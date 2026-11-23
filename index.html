@@ -1740,7 +1740,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.35', VERSIE_DATUM = '26-10-2026';
+const VERSIE = 'v8.36', VERSIE_DATUM = '26-10-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -4962,7 +4962,35 @@ function tekenHistorie(){
 const isoDT = d => d ? lokaalIso(d).slice(0, 16) : '';
 const opgelostRij = x => `<span class="oprij"${x.kritiek || x.opgelost ? '' : ' hidden'}>Storing opgelost</span><b class="oprij"${x.kritiek || x.opgelost ? '' : ' hidden'}><input type="datetime-local" id="d-opgelost" class="datumkeuze" value="${isoDT(x.opgelost)}" data-oud="${isoDT(x.opgelost)}" title="Datum en tijd waarop de kritieke storing exact is verholpen (rapportage)"></b>`;
 document.addEventListener('change', e => { if(e.target.id !== 'd-kritiek') return; document.querySelectorAll('#detail .oprij').forEach(el => el.hidden = !e.target.checked && !$('#d-opgelost').value); });
+/* Een melding openen mag nooit stil mislukken. Staat hij (nog) niet in de geladen gegevens (bijvoorbeeld een gesloten melding
+   terwijl het archief nog op de achtergrond laadt), dan haalt SubmIT eerst die ene melding uit AFAS. Lukt dat niet: melding met de reden. */
+const meldingHalen = new Map();
+function haalMelding(nr){
+  const k = String(nr); if(meldingHalen.has(k)) return meldingHalen.get(k);
+  const p = (async () => {
+    if(DEMO) return null;
+    const rijen = await connectorAlles(INST.connSla, filterOp('Nummer', kaalNr(k)));
+    const nrs = new Set(items.map(x => String(x.nr)));
+    const nieuw = bouwItems(rijen, new Map(sbCache)).filter(x => !nrs.has(String(x.nr)));
+    if(nieuw.length){ items = [...items, ...nieuw]; try{ pasInUitToe(); }catch(e){} }
+    return items.find(y => String(y.nr) === k) || null;
+  })().finally(() => meldingHalen.delete(k));
+  meldingHalen.set(k, p); return p;
+}
 function openDetail(nr){
+  if(items.some(y => String(y.nr) === String(nr))){
+    try{ return openDetailEcht(nr); }
+    catch(e){ console.error('SubmIT: melding openen mislukt', nr, e); toast(`Openen van melding ${kaalNr(nr)} mislukt: ${e.message}`, true); return; }
+  }
+  console.warn('SubmIT: melding ' + nr + ' staat nog niet in de geladen gegevens; ophalen uit AFAS');
+  toast(`Melding ${kaalNr(nr)} ophalen uit AFAS…`);
+  haalMelding(nr).then(x => {
+    if(!x){ toast(`Melding ${kaalNr(nr)} is niet gevonden in AFAS.`, true); return; }
+    const d = $('#detail'); if(d.open && huidig && huidig.x && String(huidig.x.nr) !== String(x.nr)) return;   // intussen een andere melding geopend
+    openDetail(x.nr);
+  }).catch(e => { console.error('SubmIT: melding ophalen mislukt', nr, e); toast(`Melding ${kaalNr(nr)} ophalen lukte niet: ${e.message}`, true); });
+}
+function openDetailEcht(nr){
   setTimeout(() => { const p = $('#kbpaneel'); if(p && !p.hidden && p.classList.contains('naastlade')){ KB.inMelding = true; kbSuggesties(); kbTeken(); } }, 0);
   navNu = String(nr); document.querySelectorAll('#detail .navpijl').forEach(b => b.disabled = false); setTimeout(navPush, 0);
   const x = items.find(y => String(y.nr) === String(nr)); if(!x) return; huidig = {x, wf:null};
@@ -9272,6 +9300,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.36', d: '23-11-2026', p: ['Klikken op een melding werkt nu altijd. Staat hij nog niet in de geladen gegevens (bijvoorbeeld kort na het opstarten), dan haalt SubmIT hem eerst uit AFAS. Lukt openen niet, dan zie je waarom.']},
   {v: 'v8.35', d: '20-11-2026', p: ['Projecten: per project een mapje naar de projectmap op Werksite › Staf › ICT › 10. Projecten. SubmIT gebruikt het AFAS-veld Projectmap, anders de map die met het projectnummer begint.', 'Staat de map in een andere submap dan de status (lopend, on hold, afgerond), dan krijgt het mapje een oranje stip. Geen map gevonden: het mapje is grijs.']},
   {v: 'v8.34', d: '20-11-2026', p: ['Nieuwe iconen voor Meldingen, Nieuwe melding en Team in de linkerbalk, in dezelfde stijl als SharePoint, Outlook en Power BI.']},
   {v: 'v8.33', d: '20-11-2026', p: ['Wisselen tussen schermen gaat met een korte, zachte overgang.', 'Microsoft-koppeling (To-do, Kennisbank, ICT-mailbox) blijft werken na een herstart: verloopt de inlog (na 24 uur), dan verbindt SubmIT onzichtbaar opnieuw met je bestaande Microsoft-sessie.', 'Nieuwe iconen: Power BI bij Rapportage, Copilot overal waar AI meedoet.']},
@@ -9471,9 +9500,7 @@ setInterval(checkKritiek, 15000);   // ook als AFAS-data ververst is (kritiek di
 { const m = location.hash.match(/melding=([^&]+)/); if(m){ sessie.set('mict-open-melding', decodeURIComponent(m[1])); history.replaceState(null, '', location.pathname + location.search); } }
 async function openGedeeld(nr){
   nr = nr || sessie.get('mict-open-melding'); if(!nr) return; sessie.weg('mict-open-melding');
-  let x = items.find(y => String(y.nr) === String(nr));
-  if(!x){ toast(`Melding ${nr} wordt opgezocht…`); await laadAlleGesloten(); x = items.find(y => String(y.nr) === String(nr)); }
-  if(x){ navLijst = []; openDetail(x.nr); } else toast(`Melding ${nr} is niet gevonden.`, true);
+  navLijst = []; openDetail(nr);   // haalt hem zo nodig eerst uit AFAS
 }
 addEventListener('hashchange', () => { if(history.state && history.state.submit) return;   // terug/vooruit binnen SubmIT: dat regelt popstate
   const m = location.hash.match(/melding=([^&]+)/); if(m && profiel){ history.replaceState(null, '', location.pathname + location.search); openGedeeld(decodeURIComponent(m[1])); } });
