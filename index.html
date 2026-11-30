@@ -1740,7 +1740,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.36', VERSIE_DATUM = '26-10-2026';
+const VERSIE = 'v8.37', VERSIE_DATUM = '26-10-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -4977,7 +4977,9 @@ function haalMelding(nr){
   })().finally(() => meldingHalen.delete(k));
   meldingHalen.set(k, p); return p;
 }
+let laatsteOpen = {nr: '', t: 0}, detailOpenT = 0;   // voor het vangnet hieronder: kwam de klik wel bij openDetail aan?
 function openDetail(nr){
+  laatsteOpen = {nr: String(nr), t: Date.now()};
   if(items.some(y => String(y.nr) === String(nr))){
     try{ return openDetailEcht(nr); }
     catch(e){ console.error('SubmIT: melding openen mislukt', nr, e); toast(`Openen van melding ${kaalNr(nr)} mislukt: ${e.message}`, true); return; }
@@ -4990,6 +4992,28 @@ function openDetail(nr){
     openDetail(x.nr);
   }).catch(e => { console.error('SubmIT: melding ophalen mislukt', nr, e); toast(`Melding ${kaalNr(nr)} ophalen lukte niet: ${e.message}`, true); });
 }
+/* Vangnet: gaat na een klik op een melding binnen een seconde geen venster open, dan legt SubmIT vast wat er aan de hand was
+   (console en opslag 'mict-klikdiag', laatste 10), tekent het scherm opnieuw en opent de melding alsnog. De gebruiker merkt er niets van. */
+const KLIK_RIJ = 'tr[data-nr], .voorregel[data-nr], .tl-rij[data-nr], .tl-zonder [data-nr], .vbk-rij[data-nr]';
+document.addEventListener('click', e => {
+  const rij = e.target.closest && e.target.closest(KLIK_RIJ); if(!rij || e.button !== 0) return;
+  const bin = e.target.closest('a, input, select, textarea, label, [data-pmap], .kolfilter, .mfknop, [data-fav], button');
+  if(bin && bin !== rij) return;
+  const nr = String(rij.dataset.nr), t0 = Date.now(), x0 = e.clientX, y0 = e.clientY;
+  setTimeout(() => {
+    if(document.querySelector('dialog[open]') || meldingHalen.has(nr) || detailOpenT >= t0) return;   // ging wel open (ook al weer dicht) of wordt nog opgehaald
+    const bovenop = document.elementFromPoint(x0, y0);
+    const diag = {wanneer: new Date().toLocaleString('nl-NL'), versie: VERSIE, nr, tab, bereikt: laatsteOpen.nr === nr && laatsteOpen.t >= t0,
+      inGegevens: items.some(y => String(y.nr) === nr), meldingen: items.length, rijNogInScherm: rij.isConnected, tegengehouden: e.defaultPrevented,
+      bovenop: bovenop ? bovenop.tagName + (bovenop.id ? '#' + bovenop.id : '') + (typeof bovenop.className === 'string' && bovenop.className ? '.' + bovenop.className.split(' ')[0] : '') : 'niets',
+      detail: {open: $('#detail').open, klasse: $('#detail').className}, laden: !!laadBezig, fout: status.fout || ''};
+    console.warn('SubmIT vangnet: melding ging niet open na klik, wordt alsnog geopend', diag);
+    try{ const l = opslag.get('mict-klikdiag') || []; l.unshift(diag); opslag.set('mict-klikdiag', l.slice(0, 10)); }catch(err){}
+    try{ teken(); }catch(err){ console.error(err); }
+    if(!navLijst.includes(nr)) navLijst = [nr];
+    openDetail(nr);
+  }, 1000);
+}, true);
 function openDetailEcht(nr){
   setTimeout(() => { const p = $('#kbpaneel'); if(p && !p.hidden && p.classList.contains('naastlade')){ KB.inMelding = true; kbSuggesties(); kbTeken(); } }, 0);
   navNu = String(nr); document.querySelectorAll('#detail .navpijl').forEach(b => b.disabled = false); setTimeout(navPush, 0);
@@ -5043,7 +5067,7 @@ function openDetailEcht(nr){
     [...document.querySelectorAll('#detail .kaart2 > span')].filter(sp => wegLabels.has(sp.textContent.replace(/\*/g, '').trim())).forEach(sp => { const b = sp.nextElementSibling; if(b && b.tagName === 'B') b.remove(); sp.remove(); });
     const lbl = [...document.querySelectorAll('#detail .kaart2 > span')].find(sp => sp.textContent.trim() === 'Melder'); if(lbl) lbl.textContent = 'Instuurder';
     const mi = $('#d-melderinfo'); if(mi) mi.remove(); }
-  $('#detail').dataset.gewijzigd = ''; if(!$('#detail').open) $('#detail').showModal();
+  $('#detail').dataset.gewijzigd = ''; if(!$('#detail').open) $('#detail').showModal(); detailOpenT = Date.now();
   $('#detail-in').scrollTop = 0; zetNavPijlen(x); setTimeout(() => { tekenAanwezig(); seinAanwezig(); }, 50);
   $('#detail').oninput = e => { if(e.target.id === 'tekst') pasHoogteAan(e.target); if(e.target.id === 'tekst' && huidig && huidig.autoTekst != null && e.target.value !== huidig.autoTekst){ huidig.autoTekst = null; e.target.classList.remove('voorstel'); } mailVooraf(); };
   $('#detail').onchange = e => { if(/^d-(afd|verantw|status|gepland)$/.test(e.target.id)) autoReactie(); mailVooraf(); };
@@ -9300,6 +9324,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.37', d: '27-11-2026', p: ['Vangnet: gaat een melding na een klik niet open, dan opent SubmIT hem binnen een seconde alsnog en legt vast wat er aan de hand was.']},
   {v: 'v8.36', d: '23-11-2026', p: ['Klikken op een melding werkt nu altijd. Staat hij nog niet in de geladen gegevens (bijvoorbeeld kort na het opstarten), dan haalt SubmIT hem eerst uit AFAS. Lukt openen niet, dan zie je waarom.']},
   {v: 'v8.35', d: '20-11-2026', p: ['Projecten: per project een mapje naar de projectmap op Werksite › Staf › ICT › 10. Projecten. SubmIT gebruikt het AFAS-veld Projectmap, anders de map die met het projectnummer begint.', 'Staat de map in een andere submap dan de status (lopend, on hold, afgerond), dan krijgt het mapje een oranje stip. Geen map gevonden: het mapje is grijs.']},
   {v: 'v8.34', d: '20-11-2026', p: ['Nieuwe iconen voor Meldingen, Nieuwe melding en Team in de linkerbalk, in dezelfde stijl als SharePoint, Outlook en Power BI.']},
