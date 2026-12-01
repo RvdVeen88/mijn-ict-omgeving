@@ -490,6 +490,7 @@ textarea{width:100%;min-height:96px;border:1.5px solid var(--lijn);border-radius
 .vink{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--grijs)}
 .hint{font-size:12.5px;color:var(--grijs)}
 .fout{color:var(--rood);font-size:13px}
+input.veldfout{border-color:var(--rood)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--rood) 18%,transparent)}small.hint.fout{font-size:inherit}
 
 .scherm{min-height:100vh;display:grid;place-items:center;padding:24px}
 .kaart{background:var(--vlak);border-radius:36px;box-shadow:var(--schaduw);padding:34px 38px;width:min(560px,100%);display:flex;flex-direction:column;gap:14px}
@@ -1740,7 +1741,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.37', VERSIE_DATUM = '26-10-2026';
+const VERSIE = 'v8.38', VERSIE_DATUM = '26-10-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -9069,15 +9070,24 @@ document.addEventListener('click', e => {
 });
 /* mogelijke storing: 3 of meer open meldingen met hetzelfde kernwoord in de laatste uren (en nog niet kritiek) */
 const STORING_UREN = 4, STORING_MIN = 3;
+/* Woorden die niets over een systeem zeggen tellen nooit mee; en een woord telt alleen als het nu duidelijk vaker voorkomt dan normaal
+   (piek t.o.v. de afgelopen 30 dagen). Woorden die in meer dan 3% van alle meldingen staan (zoals "aanmaken") zijn te algemeen. */
+const STORING_STOP = new Set('aanmaken aanmaak aanvragen aanvraag aangevraagd account accounts toegang rechten recht autorisatie wijzigen wijziging wijzigingen verwijderen toevoegen aanpassen aanpassing nieuwe nieuw nieuwe medewerker medewerkers gebruiker gebruikers collega collegas indienst uitdienst installeren installatie bestellen bestelling vervangen verzoek ticket hulp vraagje locatie kliniek klinieken dcklinieken afdeling graag zsm spoed urgent'.split(' '));
 let STORINGEN = [], STORING_NR = new Map();
 const negeerSleutel = () => 'mict-storing-genegeerd-' + (sub || 'demo');   // per gebruiker: genegeerde mogelijke storingen (meldingnummers)
 function zoekStoringen(){
   // meldingen van ICT zelf (bv. "Feedback SubmIT") zijn geen storing; en één persoon met drie meldingen ook niet
   const vanIct = x => { const ml = (typeof medewerkers !== 'undefined' && medewerkers) || []; return ml.some(m => m.ict) ? isIctStrikt(x.melder) : isIctCollega(x.melder); };
   const grens = Date.now() - STORING_UREN * 36e5, recent = items.filter(x => !x.afgesloten && !x.inuit && !isChange(x) && x.aangemaakt && +x.aangemaakt >= grens && !vanIct(x));
-  const perWoord = new Map(); recent.forEach(x => woordenVan(x.onderwerp).forEach(w => { if(!perWoord.has(w)) perWoord.set(w, []); perWoord.get(w).push(x); }));
+  const perWoord = new Map(); recent.forEach(x => woordenVan(x.onderwerp).filter(w => !STORING_STOP.has(w)).forEach(w => { if(!perWoord.has(w)) perWoord.set(w, []); perWoord.get(w).push(x); }));
+  // normaal niveau per woord: de 30 dagen vóór dit venster
+  const van30 = grens - 30 * 864e5, basis = items.filter(x => !x.inuit && !isChange(x) && x.aangemaakt && +x.aangemaakt >= van30 && +x.aangemaakt < grens), tel30 = new Map();
+  basis.forEach(x => woordenVan(x.onderwerp).forEach(w => tel30.set(w, (tel30.get(w) || 0) + 1)));
+  const piek = (w, n) => { const b = tel30.get(w) || 0; if(basis.length >= 100 && b / basis.length > 0.03) return false;   // te algemeen
+    const verwacht = b / 49.5;   // ±22 werkdagen × 9 uur, in vensters van 4 uur
+    return n >= Math.max(STORING_MIN, Math.ceil(verwacht * 4)); };
   const groepen = [];
-  [...perWoord.entries()].filter(([, l]) => l.length >= STORING_MIN).sort((a, b) => b[1].length - a[1].length).forEach(([w, l]) => {
+  [...perWoord.entries()].filter(([w, l]) => l.length >= STORING_MIN && piek(w, l.length)).sort((a, b) => b[1].length - a[1].length).forEach(([w, l]) => {
     const nrs = l.map(x => String(x.nr)); if(groepen.some(g => nrs.every(n => g.nrs.includes(n)))) return;   // zelfde groep onder een ander woord
     if(l.some(kritiekActief)) return;   // al kritiek: dan staat hij al in het rode blok
     if(new Set(l.map(x => norm(x.melder))).size < 2) return;   // alles van dezelfde melder: geen storing
@@ -9324,6 +9334,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.38', d: '01-12-2026', p: ['Mail naar een nieuwe melding slepen: de toelichting is nu de inhoud van de mail zelf, zonder handtekening en eerdere berichten. Samenvatten met AI kan met een knop, en je kunt terug naar de mailtekst.', 'Wordt de afzender niet gevonden als medewerker, dan blijft het melderveld leeg en rood in plaats van dat jij de melder wordt. Interne afzenders worden beter herkend.', 'Mogelijke storing: algemene woorden zoals aanmaken, account of toegang tellen niet meer mee, en een woord telt alleen als het nu veel vaker voorkomt dan normaal.']},
   {v: 'v8.37', d: '27-11-2026', p: ['Vangnet: gaat een melding na een klik niet open, dan opent SubmIT hem binnen een seconde alsnog en legt vast wat er aan de hand was.']},
   {v: 'v8.36', d: '23-11-2026', p: ['Klikken op een melding werkt nu altijd. Staat hij nog niet in de geladen gegevens (bijvoorbeeld kort na het opstarten), dan haalt SubmIT hem eerst uit AFAS. Lukt openen niet, dan zie je waarom.']},
   {v: 'v8.35', d: '20-11-2026', p: ['Projecten: per project een mapje naar de projectmap op Werksite › Staf › ICT › 10. Projecten. SubmIT gebruikt het AFAS-veld Projectmap, anders de map die met het projectnummer begint.', 'Staat de map in een andere submap dan de status (lopend, on hold, afgerond), dan krijgt het mapje een oranje stip. Geen map gevonden: het mapje is grijs.']},
@@ -9593,9 +9604,9 @@ async function mailNaarMelding(f){
   if(!(await vraag('Mail omzetten naar melding?', `"${f.name}" is een e-mail. Wil je het onderwerp en de inhoud van deze mail gebruiken voor de melding? De mail blijft in beide gevallen als bijlage bewaard.`, 'Ja, omzetten', 'Nee, alleen bijlage'))) return;
   let m; try{ m = await leesMail(f); }catch(e){ toast('De mail kon niet worden gelezen: ' + e.message, true); return; }
   const schoon = String(m.tekst || '').replace(/\r\n/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-  const kop = [m.van || m.vanMail ? `Van: ${m.van || ''}${m.vanMail && !String(m.van).includes(m.vanMail) ? ` <${m.vanMail}>` : ''}`.trim() : '', m.datum && !isNaN(m.datum) ? `Verzonden: ${fmtDatum(m.datum)} ${fmtTijd(m.datum)}` : '', m.onderwerp ? `Onderwerp: ${m.onderwerp}` : ''].filter(Boolean).join('\n');
   f2.ond.value = String(m.onderwerp || '').replace(/^\s*((re|fw|fwd|antw|doorst)\s*:\s*)+/i, '').slice(0, 80); f2.ond.dispatchEvent(new Event('input'));
-  f2.tx.value = (kop ? kop + '\n\n' : '') + schoon.slice(0, 30000);
+  const kopKort = ['Uit de e-mail' + (m.van ? ' van ' + m.van : ''), m.datum && !isNaN(m.datum) ? fmtDatum(m.datum) + ' ' + fmtTijd(m.datum) : ''].filter(Boolean).join(', ') + ':';
+  f2.tx.value = kopKort + '\n\n' + mailInhoud(schoon, m.onderwerp).slice(0, 30000);
   // melder: de afzender, als die eenduidig in de medewerkerslijst staat
   let gevonden = '';
   try{ const lijst = await laadMedewerkers(), n = norm(m.van);
@@ -9606,25 +9617,57 @@ async function mailNaarMelding(f){
     let kand = mailOk ? lijst.filter(x => x.mail && x.mail.toLowerCase() === ml) : [];
     if(kand.length !== 1 && n) kand = lijst.filter(x => norm(x.vol) === n || norm(x.naam) === n);
     if(kand.length !== 1 && m.van){ const z = zak(m.van); kand = lijst.filter(x => z && (zak(x.vol) === z || zak(x.naam) === z)); }
+    if(kand.length !== 1 && m.van){ const w = new Set(zak(m.van).split(' ')); kand = lijst.filter(x => { const d = zak(x.vol || x.naam).split(' ').filter(s => s.length > 1); return d.length >= 2 && d.every(s => w.has(s)); }); }   // "Piet Jansen | DC Klinieken"
+    if(kand.length !== 1 && /^\/o=/i.test(ml)){ const cn = (ml.match(/cn=([^/]+)$/) || [, ''])[1].replace(/^[0-9a-f]{20,}-/, ''); const lok = plat(cn);   // intern adres (X500): laatste cn= is het account
+      if(lok) kand = lijst.filter(x => { const d = String(x.vol || '').split(/\s+/), vn = d[0] || '', rest = plat(d.slice(1).join('')); return (x.mail && plat(x.mail.split('@')[0]) === lok) || (rest && (lok === plat(vn) + rest || lok === plat(vn).slice(0, 1) + rest)); }); }
     if(kand.length !== 1 && mailOk){ const lok = plat(ml.split('@')[0]);
       kand = lijst.filter(x => { const d = String(x.vol || '').split(/\s+/), vn = d[0] || '', rest = plat(d.slice(1).join('')); return lok && rest && (lok === plat(vn) + rest || lok === plat(vn).slice(0, 1) + rest); }); }
     if(kand.length === 1){ const x = kand[0]; $('#n-melder').value = `${x.naam} (${x.id})`; f2.melderId.value = x.id; $('#n-melder').dataset.std = '0'; stelLocatieVoor(x); gevonden = x.vol; } }catch(e){}
-  const h = $('#n-melder-hint'); if(h) h.textContent = gevonden ? `Melder overgenomen uit de mail: ${gevonden}.` : (m.van ? `Afzender "${m.van}" niet gevonden als medewerker; kies de melder zelf.` : h.textContent);
+  const h = $('#n-melder-hint'), mi = $('#n-melder');
+  if(gevonden){ if(h){ h.textContent = `Melder overgenomen uit de mail: ${gevonden}.`; h.classList.remove('fout'); } if(mi) mi.classList.remove('veldfout'); }
+  else if(mi){   // niet jezelf laten staan: veld leeg en rood, opslaan kan pas met een melder
+    mi.value = ''; f2.melderId.value = ''; mi.dataset.std = '0'; mi.classList.add('veldfout');
+    if(h){ h.textContent = m.van || m.vanMail ? `Afzender "${m.van || m.vanMail}" niet gevonden als medewerker. Kies de melder.` : 'Kies de melder.'; h.classList.add('fout'); }
+    mi.addEventListener('input', () => { mi.classList.remove('veldfout'); if(h) h.classList.remove('fout'); }, {once: true}); }
   $('#nieuw').dataset.gewijzigd = '1'; f2.ond.focus();
-  // AI maakt er een gestructureerde toelichting van; de mail zelf zit als bijlage in de melding. Mislukt het, dan blijft de tekst van de mail staan.
+  // De toelichting is de mail zelf (zonder handtekening en eerdere berichten). Samenvatten met AI kan met de knop; daarna kun je terug naar de mailtekst.
   const ruw = f2.tx.value, h3 = f2.tx.closest('.toelblok') && [...f2.tx.closest('.toelblok').querySelectorAll('h3')].find(h => /Toelichting/.test(h.textContent));
   let st = $('#n-tx-ai'); if(!st && h3){ h3.insertAdjacentHTML('beforeend', ' <small class="hint" id="n-tx-ai"></small>'); st = $('#n-tx-ai'); }
-  if(st) st.innerHTML = `${AI_ICO(12)} AI maakt een overzichtelijke toelichting van de mail…`; f2.tx.classList.add('aibezig');
   const bron = [`(Toelichting gemaakt door AI uit de e-mail${m.van ? ' van ' + m.van : ''}`, m.datum && !isNaN(m.datum) ? `verzonden ${fmtDatum(m.datum)} ${fmtTijd(m.datum)}` : '', 'de mail zit als bijlage bij de melding)'].filter(Boolean).join(', ');
-  try{
-    const j = await aiApi({soort: 'mail', mail: {onderwerp: m.onderwerp || '', van: m.van || '', tekst: mailAnoniem(schoon).slice(0, 12000)}});
-    if(!$('#n-form') || f2.tx.value !== ruw) return;   // venster dicht of de collega typt al zelf: niet overschrijven
-    if(!j.toelichting) throw new Error('geen antwoord');
-    f2.tx.value = mailKort(j.toelichting) + '\n\n' + bron; f2.tx.dispatchEvent(new Event('input')); { const lv = f2.tx.parentElement.querySelector('.linkveld') || f2.tx; lv.style.maxHeight = '420px'; }   // hele toelichting in beeld (tot 420px)
-    if(st) st.innerHTML = `${AI_ICO(12)} door AI gemaakt uit de mail; controleer en vul aan`;
-    toast('Mail omgezet: onderwerp ingevuld, toelichting door AI gemaakt');
-  }catch(e){ if(st) st.textContent = 'AI lukte niet; de tekst van de mail staat erin.'; toast('Mail omgezet: onderwerp en toelichting zijn ingevuld'); }
-  finally{ f2.tx.classList.remove('aibezig'); }
+  const knop = () => { if(!st) return; st.innerHTML = `<button type="button" class="linkknop" id="n-tx-aik">${AI_ICO(12)} Samenvatten met AI</button>`;
+    $('#n-tx-aik').onclick = async () => {
+      st.innerHTML = `${AI_ICO(12)} AI maakt een samenvatting…`; f2.tx.classList.add('aibezig'); const voor = f2.tx.value;
+      try{
+        const j = await aiApi({soort: 'mail', mail: {onderwerp: m.onderwerp || '', van: m.van || '', tekst: mailAnoniem(schoon).slice(0, 12000)}});
+        if(!$('#n-form') || f2.tx.value !== voor) return;
+        if(!j.toelichting) throw new Error('geen antwoord');
+        f2.tx.value = mailKort(j.toelichting) + '\n\n' + bron; f2.tx.dispatchEvent(new Event('input'));
+        st.innerHTML = `${AI_ICO(12)} samenvatting door AI · <button type="button" class="linkknop" id="n-tx-terug">terug naar de mailtekst</button>`;
+        $('#n-tx-terug').onclick = () => { f2.tx.value = ruw; f2.tx.dispatchEvent(new Event('input')); knop(); };
+      }catch(e){ st.textContent = 'Samenvatten lukte niet: ' + e.message; setTimeout(knop, 4000); }
+      finally{ f2.tx.classList.remove('aibezig'); }
+    }; };
+  knop();
+  f2.tx.dispatchEvent(new Event('input')); { const lv = f2.tx.parentElement.querySelector('.linkveld') || f2.tx; lv.style.maxHeight = '420px'; }
+  toast(gevonden ? 'Mail omgezet: onderwerp, inhoud en melder ingevuld' : 'Mail omgezet: kies nog de melder');
+}
+/* tekst van de mail voor de toelichting: alleen het bovenste bericht, zonder handtekening en eerdere berichten.
+   Bij een doorgestuurde mail met (bijna) lege eigen tekst komt het doorgestuurde bericht erbij. */
+function mailInhoud(tx, onderwerp){
+  const t = String(tx || '').replace(/[ \t]*<mailto:[^<>\s]+>/gi, '').replace(/[ \t]*<https?:\/\/[^<>\s]+>/gi, '').replace(/\[cid:[^\]]*\]/gi, '').replace(/^[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
+  const r = t.split('\n'), delen = []; let s = 0;
+  for(let i = 1; i < r.length; i++){
+    if(/^\s*(van|from)\s*:\s*\S/i.test(r[i]) && r.slice(i + 1, i + 5).some(l => /^\s*(verzonden|sent|datum|date)\s*:/i.test(l))){ delen.push(r.slice(s, i).join('\n')); s = i; }
+    else if(/^-{2,}\s*(original message|oorspronkelijk bericht|doorgestuurd bericht|forwarded message)/i.test(r[i])){ delen.push(r.slice(s, i).join('\n')); s = i + 1; }
+  }
+  delen.push(r.slice(s).join('\n'));
+  const groet = /^\s*(met\s+)?(vriendelijke|hartelijke|beste|warme)?\s*groet(en)?\b|^\s*m\.?v\.?g\.?\s*,?\s*$|^\s*(kind|best|warm)\s+regards\b|^\s*regards\b|^\s*groetjes\b/i;
+  const zonderHand = d => { const l = d.trim().split('\n'), g = l.findIndex(x => groet.test(x)); if(g < 0) return l.join('\n').trim();
+    let n = g + 1; while(n < l.length && !l[n].trim()) n++; return l.slice(0, Math.min(n + 1, l.length)).join('\n').trim(); };
+  let uit = zonderHand(delen[0]);
+  const eigen = uit.replace(/\s+/g, ' ').length;
+  if(delen.length > 1 && (eigen < 250 || /^\s*(fw|fwd|doorst|tr)\s*:/i.test(onderwerp || ''))) uit = (uit ? uit + '\n\n' : '') + '--- Doorgestuurd bericht ---\n' + zonderHand(delen[1]);
+  return uit || t;
 }
 /* mailvoorbeeld rustiger maken: linkadressen achter tekst weg, handtekeningen en eerdere berichten in de draad ingeklapt (klik om te tonen). Alles blijft tekst (esc). */
 function mailOpmaak(tx, onderwerp){
