@@ -491,6 +491,10 @@ textarea{width:100%;min-height:96px;border:1.5px solid var(--lijn);border-radius
 .hint{font-size:12.5px;color:var(--grijs)}
 .fout{color:var(--rood);font-size:13px}
 .dl-tip{margin:10px 0 4px;display:flex;flex-direction:column;gap:8px}.dl-tip[hidden]{display:none}
+.dl-aandacht{outline:2px solid #E0761F;outline-offset:3px;border-radius:8px;animation:dlPuls 1.6s ease-in-out infinite;background:color-mix(in srgb,#E0761F 10%,transparent)}
+select.dl-aandacht{outline-offset:1px}
+@keyframes dlPuls{50%{outline-color:color-mix(in srgb,#E0761F 25%,transparent);box-shadow:0 0 0 5px color-mix(in srgb,#E0761F 12%,transparent)}}
+@media (prefers-reduced-motion: reduce){.dl-aandacht{animation:none}}
 .dl-advies{border:1.5px solid color-mix(in srgb,#E0761F 55%,transparent);background:linear-gradient(180deg,color-mix(in srgb,#E0761F 10%,transparent),color-mix(in srgb,#E0761F 4%,transparent));border-radius:18px;padding:14px 18px;display:flex;flex-direction:column;gap:9px}
 .dl-advies.ernstig{border-color:color-mix(in srgb,var(--rood) 60%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--rood) 11%,transparent),color-mix(in srgb,var(--rood) 4%,transparent))}
 .dl-akop{display:flex;align-items:center;gap:8px;font-size:13.5px}.dl-akop .linkknop{font-size:11.5px;margin-left:8px}
@@ -507,7 +511,7 @@ textarea{width:100%;min-height:96px;border:1.5px solid var(--lijn);border-radius
 .dl-blok > b{color:#B85C12;font-weight:600}.dl-blok.ernstig{border-color:color-mix(in srgb,var(--rood) 45%,transparent);background:color-mix(in srgb,var(--rood) 8%,transparent)}.dl-blok.ernstig > b{color:var(--rood)}
 .dl-knoppen{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dl-knoppen .knop.klein{padding:5px 12px;font-size:12.5px;text-decoration:none}
 select.dlernst{width:auto;min-width:110px;margin-left:6px;padding-top:3px;padding-bottom:3px}
-.dl-b-reg{fill:#E0A040}.dl-b-ern{fill:var(--rood)}.dl-b-cy{fill:var(--blauw-2,#5B8DEF)}.dl-b-cye{fill:#7B5BE0}.dl-leg i.dl-b-cye{background:#7B5BE0}.cyberkeuze{display:inline-flex;align-items:center;gap:6px}
+.dl-b-reg{fill:#E0A040}.dl-b-ern{fill:var(--rood)}.dl-b-cy{fill:var(--blauw-2,#5B8DEF)}.dl-b-cye{fill:#7B5BE0}.dl-leg i.dl-b-cye{background:#7B5BE0}.cyberkeuze{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .dl-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-1px}.dl-leg i.dl-b-reg{background:#E0A040}.dl-leg i.dl-b-ern{background:var(--rood)}.dl-leg i.dl-b-cy{background:var(--blauw-2,#5B8DEF)}
 .dl-rap .rap-tegel.rood b{color:var(--rood)}.dl-rap h4{margin:0 0 8px;font-size:12.5px;color:var(--grijs);font-weight:600}
 .dl-lijst{display:flex;flex-direction:column;gap:2px}.dl-rap .rap-svg{max-height:190px}.dl-regel small{grid-column:2}
@@ -1768,7 +1772,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.41', VERSIE_DATUM = '26-10-2026';
+const VERSIE = 'v8.42', VERSIE_DATUM = '26-10-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -8949,6 +8953,15 @@ function dlMail(c, x, b, soort){
   return `mailto:${encodeURIComponent(c.mail || '')}?subject=${encodeURIComponent(onderwerp)}&body=${encodeURIComponent(body)}`;
 }
 const dlHoofd = s => String(s || '').replace(/^./, c => c.toUpperCase());
+// welke velden wijken af van het advies (die krijgen een opvallende rand tot ze goed staan)
+function dlNodig(b, staat){
+  if(!b) return {};
+  const dlJa = b.dl !== 'nee', cyJa = b.cyber !== 'nee';
+  return {kritiek: (b.kritiek === 'ja' && !staat.kritiek) || (b.kritiek === 'nee' && staat.kritiek),
+    datalek: dlJa && !staat.datalek, ernst: dlJa && staat.ernstVeld && staat.ernst !== b.dl,
+    cyber: cyJa && staat.cyberVeld && staat.cyber !== b.cyber && staat.cyber !== 'ernstig'};
+}
+function dlMarkeer(nodig, el){ Object.entries(el).forEach(([k, e]) => { if(e) e.classList.toggle('dl-aandacht', !!nodig[k]); }); }
 // één adviesblok: uitkomst, waarom en vervolgstappen. Leeg ('') als er niets te adviseren valt of alles al gedaan is.
 function dlTipHtml(b, staat, x){
   const dlJa = b.dl !== 'nee', cyJa = b.cyber !== 'nee';
@@ -9004,7 +9017,8 @@ async function dlDetailInit(x, opnieuw){
   const gemaild = () => (opslag.get('mict-dl-gemaild') || []).includes(String(x.nr));
   const teken = () => { const staat = {datalek: dd && dd.checked, ernst: dlErnstVan(sel) || (/ernst/i.test(x.dlErnst || '') ? 'ernstig' : /regul/i.test(x.dlErnst || '') ? 'regulier' : ''), ernstVeld: !!m.dlErnst,
       cyber: dlCyberVan(csel) || x.cyberErnst || '', cyberVeld: !!m.cyber, contacten, gemaild: gemaild(), kritiek: !!($('#d-kritiek') && $('#d-kritiek').checked)};
-    const h = dlTipHtml(b, staat, x); vak.innerHTML = h; vak.hidden = !h; };
+    const h = dlTipHtml(b, staat, x); vak.innerHTML = h; vak.hidden = !h;
+    dlMarkeer(h ? dlNodig(b, staat) : {}, {kritiek: $('#d-kritiek') && $('#d-kritiek').closest('label'), datalek: dd && dd.closest('label'), ernst: sel, cyber: csel}); };
   teken(); csel && csel.addEventListener('change', teken); dd && dd.addEventListener('change', teken); sel && sel.addEventListener('change', teken); $('#d-kritiek') && $('#d-kritiek').addEventListener('change', teken);
   vak.onclick = e => {
     if(e.target.closest('[data-dlover]')){
@@ -9014,7 +9028,7 @@ async function dlDetailInit(x, opnieuw){
       $('#detail').dataset.gewijzigd = '1'; toast('Overgenomen: klik op Opslaan om het in AFAS vast te leggen'); teken(); return; }
     if(e.target.closest('[data-dlmail]')){ const l = opslag.get('mict-dl-gemaild') || []; if(!l.includes(String(x.nr))) opslag.set('mict-dl-gemaild', [...l, String(x.nr)].slice(-300)); setTimeout(teken, 400); return; }
     if(e.target.closest('[data-dlopnieuw]')){ vak.innerHTML = `<p class="hint">${AI_ICO(13)} AI beoordeelt de melding opnieuw…</p>`; dlDetailInit(x, true); return; }
-    if(e.target.closest('[data-dlnee]')){ const s = DL.negeer(); s.add(String(x.nr)); opslag.set('mict-dl-negeer', [...s].slice(-500)); vak.hidden = true; }
+    if(e.target.closest('[data-dlnee]')){ const s = DL.negeer(); s.add(String(x.nr)); opslag.set('mict-dl-negeer', [...s].slice(-500)); vak.hidden = true; dlMarkeer({}, {a: $('#d-kritiek') && $('#d-kritiek').closest('label'), b: dd && dd.closest('label'), c: sel, d: csel}); }
   };
 }
 function dlNieuwInit(){
@@ -9026,13 +9040,15 @@ function dlNieuwInit(){
   let laatste = null;
   const kijk = async () => { if(nee || !$('#n-form')) return; const b = laatste = await dlBeoordeel('nieuw', f.ond.value, f.tx.value, {kritiek: f.kritiek && f.kritiek.checked});
     const staat = {datalek: f.datalek.checked, ernst: dlErnstVan(f.dlernst), ernstVeld: !!m.dlErnst, cyber: dlCyberVan(f.cyber), cyberVeld: !!m.cyber, kritiek: !!(f.kritiek && f.kritiek.checked)};
-    const h = dlTipHtml(b, staat, null); vak.innerHTML = h; vak.hidden = !h; };
+    const h = dlTipHtml(b, staat, null); vak.innerHTML = h; vak.hidden = !h;
+    dlMarkeer(h ? dlNodig(b, staat) : {}, {kritiek: f.kritiek && f.kritiek.closest('label'), datalek: f.datalek.closest('label'), ernst: f.dlernst, cyber: f.cyber}); };
   const later = () => { clearTimeout(tmr); tmr = setTimeout(kijk, 2500); };   // pas na een korte pauze in het typen
+  [f.datalek, f.dlernst, f.cyber, f.kritiek].forEach(e => e && e.addEventListener('change', () => { if(laatste) kijk(); }));
   f.ond.addEventListener('input', later); f.tx.addEventListener('input', later); f.kritiek && f.kritiek.addEventListener('change', later); f.tx.addEventListener('blur', () => { clearTimeout(tmr); kijk(); });
   vak.addEventListener('click', e => {
     const z = e.target.closest('[data-dlzet]'); if(z){ f.datalek.checked = true; toon(); dlZetErnst(f.dlernst, z.dataset.dlzet); kijk(); return; }
     if(e.target.closest('[data-dlover]') && laatste){ if(laatste.dl !== 'nee'){ f.datalek.checked = true; toon(); dlZetErnst(f.dlernst, laatste.dl); } if(laatste.cyber !== 'nee') dlZetCyber(f.cyber, laatste.cyber === 'ernstig' ? 'J2' : 'J1'); if(f.kritiek && laatste.kritiek){ f.kritiek.checked = laatste.kritiek === 'ja'; f.kritiek.dispatchEvent(new Event('change', {bubbles: true})); } kijk(); return; }
-    if(e.target.closest('[data-dlnee]')){ nee = true; vak.hidden = true; }
+    if(e.target.closest('[data-dlnee]')){ nee = true; vak.hidden = true; dlMarkeer({}, {a: f.kritiek && f.kritiek.closest('label'), b: f.datalek.closest('label'), c: f.dlernst, d: f.cyber}); }
   });
 }
 
@@ -9620,6 +9636,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.42', d: '02-12-2026', p: ['AI-advies: de velden die volgens het advies aangepast moeten worden (Kritieke storing, Datalek, Ernst, Cyberincident) krijgen een oranje, zacht knipperende rand tot ze goed staan.']},
   {v: 'v8.41', d: '02-12-2026', groot: true, p: ['AI-advies kritieke storing, datalek en cyberincident: AI leest elke open melding inhoudelijk. Kritiek = de storing blokkeert direct de patiëntenzorg én er is geen workaround; ondersteunende systemen (financiën, HR, salaris) zijn hoog, niet kritiek. Valt er iets te adviseren, dan staat bovenaan één blok met de uitkomst, waarom en concrete vervolgstappen voor deze melding. Overnemen zet de vinkjes in één keer goed; bij ernstig mail je Marleen (of Robert/Arenda) met één klik. Geen advies = geen blok.']},
   {v: 'v8.40', d: '02-12-2026', p: ['Cyberincident is nu een keuze (Ja - regulier, Ja - ernstig, Nee) en volgt de beslisboom: ook een kritieke storing of foutieve update telt als cyberincident; langer dan 4 uur stil, cruciale systemen ernstig verstoord, medische gegevens of BSN gelekt of letsel = mogelijk significant (Cbw).']},
   {v: 'v8.39', d: '02-12-2026', groot: true, p: ['Datalekken: bij een open melding (en tijdens het invullen van een nieuwe) schat SubmIT in of het om een datalek gaat, volgens de criteria van de Autoriteit Persoonsgegevens. Regulier (zoals een brief naar de verkeerde patiënt of zorgverlener): vinkje Datalek aan met ernst Regulier, apart melden is niet nodig. Groot of ernstig: vinkje aan met ernst Ernstig en Marleen informeren (bij afwezigheid Robert of Arenda) met een kant-en-klare mail.', 'Cyberincidenten volgens de beslisboom (IGJ/Cbw): SubmIT schat in of er sprake is van een cyberincident (ook bij een storing of foutieve update) en of het mogelijk significant is. In de melding kies je Cyberincident: Ja - regulier, Ja - ernstig of Nee. Bij ernstig: direct escaleren naar ICT en Privacy & Informatiebeveiliging, met een kant-en-klare mail.', 'Rapportage: nieuw blok Datalekken en cyberincidenten, met aantallen per periode, het verloop over 12 maanden, per locatie en de laatste meldingen.']},
