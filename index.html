@@ -23,6 +23,7 @@
   --vlak:#FFFFFF; --opaccent:#FFFFFF; --bg1:#FFFFFF; --bg2:#F4F6FA; --bg3:#E6EEFF;
   --rail-bg:rgba(255,255,255,.8); --rail-ico:#6B7899; --rail-hover:#EEF3FC; --rail-act:#053787; --rail-act-ink:#fff;
   --schaduw:0 8px 28px rgba(5,55,135,.08);
+  --focus:#5B3FC4; --focus-licht:#F4F0FE;
   --font:'Axiforma','Poppins','Segoe UI',Helvetica,Arial,sans-serif;
 }
 :root[data-thema="donker"]{
@@ -34,6 +35,7 @@
   --vlak:#141D33; --opaccent:#0B1633; --bg1:#0E1628; --bg2:#0C1323; --bg3:#101B35;
   --rail-bg:rgba(255,255,255,.05); --rail-ico:#7C88A6; --rail-hover:rgba(255,255,255,.06); --rail-act:#9DBEFF; --rail-act-ink:#0C1323;
   --schaduw:0 8px 28px rgba(0,0,0,.35); color-scheme:dark;
+  --focus:#B9A8FF; --focus-licht:rgba(185,168,255,.13);
 }
 @media (prefers-color-scheme: dark){ :root:not([data-thema="licht"]){
   --blauw:#9DBEFF; --blauw-2:#6F9BEA; --lichtblauw:#3E5E98; --lichtblauw-2:rgba(111,155,234,.18);
@@ -44,6 +46,7 @@
   --vlak:#141D33; --opaccent:#0B1633; --bg1:#0E1628; --bg2:#0C1323; --bg3:#101B35;
   --rail-bg:rgba(255,255,255,.05); --rail-ico:#7C88A6; --rail-hover:rgba(255,255,255,.06); --rail-act:#9DBEFF; --rail-act-ink:#0C1323;
   --schaduw:0 8px 28px rgba(0,0,0,.35); color-scheme:dark;
+  --focus:#B9A8FF; --focus-licht:rgba(185,168,255,.13);
 } }
 *{box-sizing:border-box;margin:0;padding:0}
 /* keuzelijsten: de uitklaplijst volgt het thema (anders lichte achtergrond met lichte tekst in donker thema) */
@@ -263,7 +266,7 @@ main{flex:1;padding:6px 28px 20px;display:flex;flex-direction:column;gap:18px;mi
 .todo-nieuw{display:flex;align-items:center;gap:12px;padding:12px 22px;border-bottom:2px solid var(--lichtblauw)}
 .todo-nieuw > span[aria-hidden]{font-size:24px;line-height:1;color:var(--blauw-2);width:24px;text-align:center}
 .todo-nieuw input{flex:1;border:0;outline:0;background:transparent;font-size:15px;color:var(--inkt)}
-.taak{display:grid;grid-template-columns:28px 1fr auto auto auto;gap:12px;align-items:center;padding:10px 22px;border-bottom:1px solid var(--lijn)}
+.taak{display:grid;grid-template-columns:28px 1fr auto auto auto auto;gap:12px;align-items:center;padding:10px 22px;border-bottom:1px solid var(--lijn)}
 .taak:hover{background:var(--achtergrond)}
 .tdvink{width:22px;height:22px;border-radius:50%;border:2px solid var(--grijs);background:transparent;display:grid;place-items:center;padding:0;cursor:default}
 .tdvink:hover{border-color:var(--blauw-2)}
@@ -916,6 +919,40 @@ dialog#detail.groot .dlg-in{max-height:calc(100vh - 24px);height:100%;box-sizing
 dialog#detail.groot .tijdlijn{max-height:none;flex:1 1 auto;min-height:220px}
 dialog#detail.groot .kaart2 .lang{max-height:360px}
 dialog#detail.groot .kaart2 select.afdkeuze,dialog#detail.groot .kaart2 input.datumkeuze{width:300px}
+/* focus (punaise): vastgezet = bovenaan, rustig paars accent */
+.focusknop{margin-left:auto;border:1px solid transparent;background:transparent;color:var(--grijs);width:32px;height:32px;padding:0;border-radius:50%;display:grid;place-items:center;cursor:default;flex:none}
+.focusknop svg{width:18px;height:18px}.focusknop:hover,.focusknop:focus-visible{color:var(--focus);background:var(--focus-licht)}
+.focusknop.aan{color:var(--focus);background:var(--focus-licht);border-color:color-mix(in srgb,var(--focus) 35%,transparent)}
+.focusknop.aan .pinkop,.fo-pin .pinkop,.fpin .pinkop,.vb-focus h3 .pinkop,#fv-kop .pinkop,.subkop .fpin .pinkop{fill:currentColor}
+.dlg-kop > .focusknop ~ .afasknop,.dlg-kop > .focusknop ~ .pmknop{margin-left:6px}.dlg-kop > .focusknop ~ .pmknop + .afasknop{margin-left:0}
+.fpin{display:inline-grid;place-items:center;color:var(--focus);margin-right:6px;vertical-align:-3px}.fpin svg{width:14px;height:14px}
+table.tabel tbody tr.focusrij > td{background:var(--focus-licht)}tr.focusrij td.ond{font-weight:600}
+table.tabel tbody tr.focusrij.laatstefocus > td{border-bottom:2px solid color-mix(in srgb,var(--focus) 35%,var(--lijn))}
+.subkop.focussub{color:var(--focus)}
+td.ond > .fpin + .pmcel{display:inline-flex;max-width:calc(100% - 22px);vertical-align:middle}
+.taak .focusknop{width:26px;height:26px;margin:0}.taak .focusknop svg{width:16px;height:16px}.taak .focusknop:not(.aan){opacity:0}.taak:hover .focusknop,.taak .focusknop:focus-visible{opacity:1}
+.taak.focusrij{box-shadow:inset 3px 0 0 var(--focus)}.taak.focusrij > .titel{font-weight:600}
+.vb-focus{margin:28px 0 36px;max-width:820px;border:1px solid var(--lijn);border-radius:16px;padding:14px 16px;background:var(--vlak)}
+.vb-focus h3{display:flex;align-items:center;gap:8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--focus);margin:0 0 6px;font-weight:600}.vb-focus h3 svg{width:16px;height:16px}
+.vb-focus h3 small{margin-left:auto;color:var(--grijs);font-weight:500;letter-spacing:0}
+.fo-rij{display:grid;grid-template-columns:20px minmax(0,1fr) auto 104px 24px;gap:10px;align-items:center;padding:8px 4px;border-top:1px solid var(--lijn);cursor:default;border-radius:8px}
+.fo-rij:first-of-type{border-top:0}.fo-rij:hover,.fo-rij:focus-visible{background:var(--focus-licht);outline:0}
+.fo-pin{color:var(--focus);display:grid;place-items:center}.fo-pin svg{width:16px;height:16px}
+.fo-t{font-weight:500;color:var(--inkt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fo-t small{margin-left:8px;color:var(--grijs);font-weight:400;font-size:12px}
+.fo-dl{font-size:12px;font-weight:600;color:var(--oranje);text-align:right;white-space:nowrap}.fo-dl.laat{color:var(--rood)}
+.fo-los{border:0;background:transparent;color:var(--grijs);font-size:17px;line-height:1;width:24px;height:24px;border-radius:50%;opacity:0;cursor:default}.fo-rij:hover .fo-los,.fo-los:focus-visible{opacity:1}.fo-los:hover{background:var(--rail-hover);color:var(--inkt)}
+.fsoort{font-style:normal;font-size:11px;font-weight:600;border-radius:6px;padding:1px 7px;white-space:nowrap;color:var(--blauw);background:var(--lichtblauw-2)}
+.fsoort.fs-change{color:#7B5BE0;background:rgba(123,91,224,.12)}.fsoort.fs-project{color:var(--groen);background:var(--groen-licht)}.fsoort.fs-to-do{color:var(--oranje);background:var(--oranje-licht)}
+.vb-focus .vb-leeg{font-size:13px;color:var(--grijs);margin:4px 0 2px}
+@media (max-width:700px){.fo-rij{grid-template-columns:18px minmax(0,1fr) auto 24px}.fo-dl{display:none}.fo-t small{display:block;margin:0}.fo-los{opacity:1}}
+.focusvol{border:0;border-radius:18px;padding:20px 22px;max-width:440px;width:calc(100% - 32px);background:var(--vlak);color:var(--inkt);box-shadow:0 20px 60px rgba(3,31,77,.3)}
+.focusvol::backdrop{background:rgba(5,20,50,.35)}
+#fv-kop{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--focus);margin:0 0 6px}#fv-kop svg{width:18px;height:18px}
+.focusvol p{font-size:13.5px;color:var(--grijs);margin:0 0 12px}.fv-lijst{display:flex;flex-direction:column;gap:6px}
+.fv-lijst button{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--lijn);background:var(--vlak);color:var(--inkt);font:inherit;font-size:13.5px;text-align:left;padding:9px 12px;border-radius:10px;cursor:default}
+.fv-lijst button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fv-lijst button:hover,.fv-lijst button:focus-visible{border-color:var(--focus);background:var(--focus-licht);outline:0}
+.fv-onder{display:flex;justify-content:flex-end;margin-top:14px}
+#focusmenu button{display:flex;align-items:center;gap:8px}#focusmenu svg{width:16px;height:16px;color:var(--focus)}#focusmenu small{color:var(--grijs);font-size:11.5px}#focusmenu kbd{margin-left:auto;font-size:11px;color:var(--grijs);border:1px solid var(--lijn);border-radius:5px;padding:0 5px}
 .todoknop{margin-left:auto;border:0;background:transparent;color:var(--grijs);padding:4px;border-radius:8px;cursor:default;display:grid;place-items:center}
 .todoknop:hover{color:var(--blauw);background:var(--lichtblauw-2)}
 .todoknop svg{width:20px;height:20px}
@@ -1817,7 +1854,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.44', VERSIE_DATUM = '26-10-2026';
+const VERSIE = 'v8.45', VERSIE_DATUM = '03-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -1846,6 +1883,105 @@ const opslag = { get(k){ try{ return JSON.parse(localStorage.getItem(k) || 'null
 const sessie = { get(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }, set(k, v){ try{ sessionStorage.setItem(k, v); }catch(e){} }, weg(k){ try{ sessionStorage.removeItem(k); }catch(e){} } };
 let toastT = 0;
 function toast(t, fout){ const el = $('#toast'); const host = document.querySelector('dialog[open]') || document.body; if(el.parentNode !== host) host.appendChild(el); el.textContent = t; el.className = 'zichtbaar' + (fout ? ' fout' : ''); clearTimeout(toastT); toastT = setTimeout(() => el.className = '', fout ? 7000 : 3500); }
+/* ================= Focus: max 5 vastgezette meldingen, changes, projecten en to-do's (punaise) ================= */
+// Persoonlijk, per AFAS-gebruiker (gaat mee met de online instellingen). Vastgezet = altijd bovenaan elke lijst en uitgeschreven op het Overzicht.
+// Sleutels: m:<meldingnr> (meldingen en changes), p:<projectcode>, t:<to-do-id>. Afgesloten of afgevinkt = vanzelf weer los.
+const FOCUS_MAX = 5;
+const PIN_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="pinkop" d="M9 4h6l-1 5 3 3v2H7v-2l3-3z"/><path d="M12 14v6"/></svg>';
+let FOCUS = (opslag.get('mict-focus') || []).filter(f => f && typeof f.k === 'string');
+let fHover = null;
+const isFocus = k => FOCUS.some(f => f.k === k);
+const focusRang = k => { const i = FOCUS.findIndex(f => f.k === k); return i < 0 ? 99 : i; };
+const focusSleutelVan = el => { if(!el) return null; const r = el.closest('[data-focus], tr[data-nr], tr[data-proj], .taak[data-taak], .tdextra-rij[data-tdtl]'); if(!r) return null;
+  return r.dataset.focus || (r.dataset.nr ? 'm:' + r.dataset.nr : r.dataset.proj ? 'p:' + r.dataset.proj : r.dataset.taak ? 't:' + r.dataset.taak : r.dataset.tdtl ? 't:' + r.dataset.tdtl : null); };
+// de actuele gegevens achter een vastgezet item (of null als die (nog) niet geladen zijn)
+function focusInfo(k){ const s = k.slice(0, 1), id = k.slice(2);
+  if(s === 'm'){ const x = items.find(y => String(y.nr) === id); if(!x) return null;
+    return {titel: x.onderwerp, soort: isChange(x) ? 'Change' : 'Melding', nr: nrT(x), sub: toonStatus(x.status) || '', dl: x.projEind || x.gepland || null, dicht: !!x.afgesloten}; }
+  if(s === 'p'){ const p = (PRJ.lijst || []).find(y => String(y.code) === id); if(!p) return null;
+    return {titel: p.onderwerp, soort: 'Project', nr: p.code, sub: p.status || '', dl: p.projEind || null, dicht: !!p.afgesloten}; }
+  if(s === 't'){ const t = TD.status === 'ok' && TD.data ? TD.data.taken.find(y => y.id === id) : null; if(!t) return null;
+    return {titel: t.titel, soort: 'To-do', nr: '', sub: tdLijstNaam(t.lijst), dl: t.deadline ? new Date(t.deadline + 'T00:00:00') : null, dicht: !!t.klaar}; }
+  return null; }
+// afgesloten, afgevinkt of verdwenen (zodra die soort geladen is) = de plek komt vrij
+function focusOpruimen(){
+  const weg = FOCUS.filter(f => { const i = focusInfo(f.k), s = f.k[0];
+    if(i) return i.dicht;
+    return s === 'm' ? !!status.bijgewerkt && items.length > 0 && alleGeladen : s === 'p' ? !!PRJ.geladen && !PRJ.fout : s === 't' ? TD.status === 'ok' && !!TD.data : false; });
+  if(!weg.length) return;
+  FOCUS = FOCUS.filter(f => !weg.includes(f)); opslag.set('mict-focus', FOCUS);
+  toast(weg.length === 1 ? `“${kort(weg[0].t || '', 40)}” is afgerond en niet meer vastgezet` : `${weg.length} afgeronde items zijn niet meer vastgezet`);
+}
+const focusKnop = (k, cls = '') => `<button type="button" class="focusknop ${cls}${isFocus(k) ? ' aan' : ''}" data-focus="${esc(k)}" aria-pressed="${isFocus(k)}" title="${isFocus(k) ? 'Losmaken (F)' : 'Vastzetten als focus: altijd bovenaan en op je Overzicht (F)'}" aria-label="${isFocus(k) ? 'Losmaken' : 'Vastzetten als focus'}">${PIN_ICO}</button>`;
+function focusVerver(){
+  document.querySelectorAll('.focusknop[data-focus]').forEach(b => { const a = isFocus(b.dataset.focus); b.classList.toggle('aan', a); b.setAttribute('aria-pressed', a); b.title = a ? 'Losmaken (F)' : 'Vastzetten als focus: altijd bovenaan en op je Overzicht (F)'; b.setAttribute('aria-label', a ? 'Losmaken' : 'Vastzetten als focus'); });
+  try{ teken(); }catch(e){}
+}
+function focusZet(k, aan = !isFocus(k)){
+  if(!k) return;
+  if(aan === isFocus(k)) return;
+  if(!aan){ const f = FOCUS.find(y => y.k === k); FOCUS = FOCUS.filter(y => y.k !== k); opslag.set('mict-focus', FOCUS); toast(`Losgemaakt: ${kort(f && f.t || '', 50)}`); focusVerver(); return; }
+  const i = focusInfo(k); if(i && i.dicht){ toast('Een afgeronde melding kun je niet vastzetten', true); return; }
+  const nieuw = {k, t: i ? i.titel : '', s: i ? i.soort : '', at: Date.now()};
+  if(FOCUS.length >= FOCUS_MAX) return focusVol(nieuw);
+  FOCUS = [...FOCUS, nieuw]; opslag.set('mict-focus', FOCUS);
+  toast(`Vastgezet (${FOCUS.length}/${FOCUS_MAX}): ${kort(nieuw.t, 50)}`); focusVerver();
+}
+// al 5? kies welke er los mag
+function focusVol(nieuw){
+  let d = $('#focusvol'); if(d) d.remove();
+  (document.querySelector('dialog[open]') || document.body).insertAdjacentHTML('beforeend', `<dialog id="focusvol" class="focusvol" aria-labelledby="fv-kop"><h3 id="fv-kop">${PIN_ICO}Je hebt al ${FOCUS_MAX} vastgezet</h3><p>Welke mag los, zodat <b>${esc(kort(nieuw.t || 'dit item', 60))}</b> erbij kan?</p>
+    <div class="fv-lijst">${FOCUS.map(f => { const i = focusInfo(f.k) || {titel: f.t, soort: f.s}; return `<button type="button" data-fvweg="${esc(f.k)}"><span>${esc(i.titel || f.k)}</span><i class="fsoort fs-${esc(String(i.soort || '').toLowerCase())}">${esc(i.soort || '')}</i></button>`; }).join('')}</div>
+    <div class="fv-onder"><button type="button" class="knop" data-fvweg="">Annuleren</button></div></dialog>`);
+  d = $('#focusvol'); d.showModal();
+  d.addEventListener('close', () => d.remove());
+  d.addEventListener('click', e => { if(e.target === d){ d.close(); return; } const b = e.target.closest('[data-fvweg]'); if(!b) return;
+    const weg = b.dataset.fvweg; d.close(); if(!weg) return;
+    FOCUS = [...FOCUS.filter(f => f.k !== weg), nieuw]; opslag.set('mict-focus', FOCUS); toast(`Vastgezet: ${kort(nieuw.t, 50)}`); focusVerver(); });
+}
+// het blok op het Overzicht
+function focusBlok(){
+  focusOpruimen();
+  const rijen = FOCUS.map(f => { const i = focusInfo(f.k) || {titel: f.t, soort: f.s, sub: '', dl: null};
+    const td = f.k[0] === 't', laat = i.dl && +i.dl < +vandaagBegin();
+    return `<div class="fo-rij" role="button" tabindex="0" ${td ? `data-tdtl="${esc(f.k.slice(2))}"` : `data-focusopen="${esc(f.k)}"`} data-focus="${esc(f.k)}" title="Openen · rechtermuisknop of F = losmaken">
+      <span class="fo-pin">${PIN_ICO}</span><span class="fo-t">${esc(i.titel || '')}<small>${esc([i.nr, i.sub].filter(Boolean).join(' · '))}</small></span><i class="fsoort fs-${esc(String(i.soort || '').toLowerCase())}">${esc(i.soort || '')}</i><span class="fo-dl${laat ? ' laat' : ''}">${i.dl ? (laat ? 'te laat · ' : '') + fmtDatum(i.dl) : ''}</span>
+      <button type="button" class="fo-los" data-focus="${esc(f.k)}" data-focuslos aria-label="Losmaken" title="Losmaken">×</button></div>`; }).join('');
+  return `<div class="vb-focus"><h3>${PIN_ICO}Vastgezet<small>${FOCUS.length}/${FOCUS_MAX}</small></h3>${rijen || '<p class="vb-leeg">Zet tot vijf meldingen, changes, projecten of to-do’s vast met de punaise (of toets F boven een regel). Ze staan dan hier en bovenaan elke lijst.</p>'}</div>`;
+}
+document.addEventListener('click', e => {
+  const los = e.target.closest('[data-focuslos]'); if(los){ e.stopPropagation(); focusZet(los.dataset.focus, false); return; }
+  const k = e.target.closest('.focusknop[data-focus]'); if(k){ e.stopPropagation(); e.preventDefault(); focusZet(k.dataset.focus); return; }
+  const o = e.target.closest('[data-focusopen]'); if(!o) return; const key = o.dataset.focusopen, id = key.slice(2);
+  if(key[0] === 'm'){ navLijst = FOCUS.filter(f => f.k[0] === 'm').map(f => f.k.slice(2)); openDetail(id); }
+  else if(key[0] === 'p'){ if((PRJ.lijst || []).some(p => String(p.code) === id)) openProject(id); else toast('Projecten worden nog opgehaald…'); }
+}, true);
+document.addEventListener('keydown', e => { if(e.key !== 'Enter') return; const o = e.target.closest && e.target.closest('.fo-rij'); if(o && e.target === o){ e.preventDefault(); o.click(); } });
+// F = vastzetten/losmaken: de open melding of het project, anders de regel onder de muis
+document.addEventListener('mouseover', e => { fHover = focusSleutelVan(e.target && e.target.closest ? e.target : null); });
+document.addEventListener('keydown', e => {
+  if(e.key !== 'f' && e.key !== 'F' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target; if(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+  const dlg = document.querySelector('dialog[open]');
+  const k = dlg ? (dlg.querySelector('.dlg-kop .focusknop[data-focus]') || {}).dataset?.focus : focusSleutelVan(document.activeElement && document.activeElement !== document.body ? document.activeElement : null) || fHover;
+  if(!k) return; e.preventDefault(); focusZet(k);
+});
+// rechtermuisknop op een regel: vastzetten of losmaken
+document.addEventListener('contextmenu', e => {
+  if(!e.target.closest || e.target.closest('a, input, textarea, [contenteditable]')) return; const s = getSelection(); if(s && s.rangeCount && !s.isCollapsed) return;
+  const k = focusSleutelVan(e.target); if(!k) return;
+  const r = e.target.closest('[data-focus], tr[data-nr], tr[data-proj], .taak, .tdextra-rij'); if(r && r.classList.contains('dicht')) return;
+  const tk = r && r.classList.contains('taak') && r.classList.contains('klaar'); if(tk) return;
+  e.preventDefault();
+  let m = $('#focusmenu'); if(m) m.remove();
+  (document.querySelector('dialog[open]') || document.body).insertAdjacentHTML('beforeend', `<div class="kbkeuze" id="focusmenu" role="menu"><button type="button" role="menuitem" data-fm="1">${PIN_ICO}${isFocus(k) ? 'Losmaken' : `Vastzetten als focus <small>${FOCUS.length}/${FOCUS_MAX}</small>`}<kbd>F</kbd></button></div>`);
+  m = $('#focusmenu'); m.style.left = Math.min(innerWidth - m.offsetWidth - 12, e.clientX) + 'px'; m.style.top = Math.min(innerHeight - m.offsetHeight - 12, e.clientY) + 'px';
+  const weg = () => { m.remove(); document.removeEventListener('mousedown', buiten, true); document.removeEventListener('keydown', esc_, true); };
+  const buiten = ev => { if(!ev.target.closest('#focusmenu')) weg(); }, esc_ = ev => { if(ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); weg(); } };
+  setTimeout(() => { document.addEventListener('mousedown', buiten, true); document.addEventListener('keydown', esc_, true); }, 0);
+  m.onclick = ev => { if(!ev.target.closest('[data-fm]')) return; weg(); focusZet(k); };
+  m.querySelector('button').focus();
+});
 
 /* ---- werktijd: ma t/m vr binnen werktijden (zelfde rekenwijze als het SLA-dashboard) ---- */
 const hm = (s, std) => { const [h, m] = String(s || std).split(':').map(Number); return isNaN(h) ? hm(std, std) : [h, m || 0]; };
@@ -2913,13 +3049,18 @@ function tabel(id, l, opties = {}){
   tabelTel[id] = {n: l.length, totaal};
   const s = sortering[id];
   if(s && elkeKol(s.k)){ const c = elkeKol(s.k); l = [...l].sort((a, b) => { const x = c.w(a), y = c.w(b); return (x < y ? -1 : x > y ? 1 : 0) * s.op || (+b.aangemaakt || 0) - (+a.aangemaakt || 0); }); }
+  const fKey = x => opties.set ? null : opties.proj ? 'p:' + x.code : x.nr != null && !x.afgesloten ? 'm:' + x.nr : null;
+  const fN = FOCUS.length ? l.filter(x => { const k = fKey(x); return k && isFocus(k); }).length : 0;
+  if(fN) l = [...l].sort((a, b) => focusRang(fKey(a)) - focusRang(fKey(b)));   // vastgezet altijd bovenaan (stabiel: de rest houdt zijn volgorde)
   const max = opties.max && !blokOpen.has(id) ? opties.max : 400, zicht = l.slice(0, max);
+  const fCls = (x, i) => { const k = fKey(x); return k && isFocus(k) ? ' focusrij' + (i === fN - 1 && fN < zicht.length ? ' laatstefocus' : '') : ''; };
+  const fTd = (c, x) => { const k = fKey(x); return k && isFocus(k) && c.cls.split(' ').includes('ond') ? `<span class="fpin" title="Vastgezet">${PIN_ICO}</span>` : ''; };
   tabelVolgorde[id] = l.map(x => String(x.nr)); tabelExport[id] = {kol, l};   // voor vorige/volgende in het ticket: de hele lijst in deze volgorde, ook wat (nog) niet getoond wordt
   const mfA = mfActief(id);
   return `<div class="tw"><table class="tabel" data-tabel="${id}"><thead><tr>${kol.map((c, i) => `<th data-sort="${c.k}" ${breedteVan(c) ? `style="width:${breedteVan(c)}"` : ''} class="${c.cls.replace(/(^|\s)(nr|ond|sig|zacht)(?=\s|$)/g, '$1').trim()}" ${s && s.k === c.k ? `aria-sort="${s.op > 0 ? 'ascending' : 'descending'}"` : ''}>${i === 0 ? `<button type="button" class="mfknop${actief.length ? ' aan' : ''}" data-mf="${esc(id)}" aria-haspopup="true" title="${esc(mfA ? 'Filter: ' + mfA.naam : actief.length ? 'Filters actief · filter opslaan of kiezen' : 'Filters: kies een opgeslagen filter of maak er een')}" aria-label="Filters">${ico('<path d="M3 5h18l-7 8v6l-4 2v-8z"/>')}</button>` : ''}${c.t}${s && s.k === c.k ? `<span class="pijl">${s.op > 0 ? '▲' : '▼'}</span>` : ''}<span class="kolgreep" data-greep="${c.k}" title="Sleep om de breedte aan te passen · dubbelklik = passend"></span></th>`).join('')}</tr>
     <tr class="kolfilter${kfOpen && kfOpen.id === id ? ' open' : ''}">${kol.map(c => `<th class="${c.cls.replace(/(^|\s)(nr|ond|sig|zacht)(?=\s|$)/g, '$1').trim()}">${KEUZE.has(c.k) ? `<button type="button" class="kfknop${kfActief(kf[c.k]) ? ' aan' : ''}" data-kf="${c.k}" data-keuze aria-haspopup="true" aria-label="Filter op ${c.t}">${esc(kfLabel(kf[c.k], opties_[c.k] || []))}</button>` : (() => { const v = typeof kf[c.k] === 'string' ? kf[c.k] : '', o = KF_OPS.find(o => o.op === kfParse(v).op);
       return `<span class="kfveld"><button type="button" class="kfop${o.op !== 'bevat' ? ' aan' : ''}" data-kfop="${c.k}" title="Filteroptie: ${o.t}" aria-label="Filteroptie voor ${esc(c.t || 'kolom')}: ${o.t}">${ico(o.ico)}</button><input size="3" data-kf="${c.k}" value="${esc(v)}" placeholder="Filter…" aria-label="Filter op ${c.t}" class="${kfActief(v) ? 'aan' : ''}"></span>`; })()}</th>`).join('')}</tr></thead>
-    <tbody>${!zicht.length ? `<tr class="geenrij"><td colspan="${kol.length}">Geen ${opties.proj ? 'projecten' : 'meldingen'} met deze filters. <button type="button" class="linkknop" data-wisfilter="${esc(id)}">Filters wissen</button></td></tr>` : ''}${zicht.map(x => opties.set ? `<tr class="${x._dicht || (opties.klik && x.afgesloten) ? 'dicht' : ''}"${x.nr && (x._x || opties.klik) ? ` data-nr="${esc(x.nr)}"` : ''}>${kol.map(c => `<td class="${c.cls}" title="${esc(kolTekst(c, x))}">${c.html(x)}</td>`).join('')}</tr>` : opties.proj ? `<tr class="${x.afgesloten ? 'dicht' : ''}" data-proj="${esc(x.code)}" tabindex="0">${kol.map(c => `<td class="${c.cls}" title="${esc(kolTekst(c, x))}">${c.html(x)}</td>`).join('')}</tr>` : `<tr draggable="${x.afgesloten ? 'false' : 'true'}" class="${KLEUR[ernst(x)]}${kritiekActief(x) ? ' kritiekrij' : ''}${x.afgesloten ? ' dicht' : ''}${(x._sg || []).some(s => s.code === 'ongelezen') ? ' ongelezen' : ''}" data-nr="${esc(x.nr)}">${kol.map(c => `<td class="${c.cls}"${c.k === 'sig' ? '' : ` title="${esc(kolTekst(c, x))}"`}>${c.html(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <tbody>${!zicht.length ? `<tr class="geenrij"><td colspan="${kol.length}">Geen ${opties.proj ? 'projecten' : 'meldingen'} met deze filters. <button type="button" class="linkknop" data-wisfilter="${esc(id)}">Filters wissen</button></td></tr>` : ''}${zicht.map((x, fi) => opties.set ? `<tr class="${x._dicht || (opties.klik && x.afgesloten) ? 'dicht' : ''}"${x.nr && (x._x || opties.klik) ? ` data-nr="${esc(x.nr)}"` : ''}>${kol.map(c => `<td class="${c.cls}" title="${esc(kolTekst(c, x))}">${c.html(x)}</td>`).join('')}</tr>` : opties.proj ? `<tr class="${x.afgesloten ? 'dicht' : ''}${fCls(x, fi)}" data-proj="${esc(x.code)}" tabindex="0">${kol.map(c => `<td class="${c.cls}" title="${esc(kolTekst(c, x))}">${fTd(c, x)}${c.html(x)}</td>`).join('')}</tr>` : `<tr draggable="${x.afgesloten ? 'false' : 'true'}" class="${KLEUR[ernst(x)]}${kritiekActief(x) ? ' kritiekrij' : ''}${x.afgesloten ? ' dicht' : ''}${(x._sg || []).some(s => s.code === 'ongelezen') ? ' ongelezen' : ''}${fCls(x, fi)}" data-nr="${esc(x.nr)}">${kol.map(c => `<td class="${c.cls}"${c.k === 'sig' ? '' : ` title="${esc(kolTekst(c, x))}"`}>${fTd(c, x)}${c.html(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     ${actief.length ? `<p class="filterinfo">${mfA ? `<b>Filter: ${esc(mfA.naam)}</b> · ` : ''}${l.length} van ${totaal} na filteren · <button type="button" class="linkknop" data-wisfilter="${esc(id)}">Filters wissen</button></p>` : ''}
     ${l.length > max ? `<button type="button" class="meer" data-blok="${id}">${blokOpen.has(id) ? 'Minder tonen' : `Alle ${l.length} tonen`}</button>` : ''}`;
 }
@@ -3162,6 +3303,7 @@ function voorbladHtml(){
     ${krit.length ? `<div class="vb-kritiek" role="alert"><h3>${KRIT_ICO}${krit.length === 1 ? 'Kritieke storing' : krit.length + ' kritieke storingen'}<small>zorgproces verstoord: gaat voor alles</small></h3>${krit.map(x => `<button type="button" class="vbk-rij" data-nr="${esc(x.nr)}"><b>${esc(nrT(x))}</b><span>${esc(x.onderwerp)}<small>${esc([x.afdeling, x.locatie, x.verantw ? 'bij ' + (benIk(x.verantw) ? 'jou' : x.verantw) : 'nog niemand', 'sinds ' + kortDatum(x.aangemaakt)].filter(Boolean).join(' · '))}</small></span></button>`).join('')}</div>` : ''}
     ${STORINGEN.length ? `<div class="vb-storing"><h3>${KRIT_ICO}${STORINGEN.length === 1 ? 'Mogelijke storing' : STORINGEN.length + ' mogelijke storingen'}<small>meerdere vergelijkbare meldingen in korte tijd</small></h3>${STORINGEN.map((g, i) => `<div class="vbs-groep"><div class="vbs-kop">${g.nrs.length} meldingen over “${esc(g.woord)}”${g.loc ? ' · ' + esc(g.loc) : ''} <small class="hint" style="font-weight:400">sinds ${fmtTijd(g.sinds)}</small><button type="button" class="knop" data-storingnegeer="${i}" title="Geen storing: deze melding over deze meldingen niet meer tonen">Negeren</button><button type="button" class="knop" data-storingkrit="${i}" title="Maakt een nieuwe melding als kritieke storing aan, met de vergelijkbare meldingen erin">Kritieke storing aanmaken</button></div><div class="vbs-nrs">${g.nrs.map(nr => { const y = items.find(z => String(z.nr) === nr); return `<span><button type="button" data-storingnr="${esc(nr)}" data-groep="${i}">${esc(nr)}</button> ${esc(kort(y ? y.onderwerp : '', 46))}</span>`; }).join('')}</div></div>`).join('')}</div>` : ''}
     <p class="vb-groet">${groet}, ${esc(voornaam)}</p><p class="vb-dag">${dag}<small>${esc(zin)}</small></p>
+    ${focusBlok()}
     <div class="vb-cijfers">${waarden.map(k => `<button type="button" class="vb-c ${k.laadt ? 'laadt' : k.n ? (k.kl || '') : 'nul'}" data-weergave="${k.id}" title="${esc(k.laadt ? 'Wordt opgehaald…' : k.uitleg || 'Toon deze meldingen')}"><b>${k.laadt ? '–' : k.n}</b><span>${esc(k.t)}</span></button>`).join('')}</div>
     ${plan.length || td.n ? `<div class="vb-lijsten ${(plan.length ? 1 : 0) + td.n > 1 ? '' : 'een'}">
       ${plan.length ? `<div><h3>Eerstvolgende werkzaamheden</h3>${plan.map(x => regel(x, beginDag(x.gepland).getTime() === vandaagBegin().getTime() ? 'vandaag' : fmtDatum(x.gepland))).join('')}</div>` : ''}
@@ -3362,8 +3504,8 @@ const projRolRang = x => { const r = norm(x.rol); return /opdrachtgever|sponsor/
 const projRolGroep = x => { const k = projRolRang(x); return k === 0 ? 'Opdrachtgever' : k === 1 ? 'Projectleider' : k === 3 ? 'Projectlid' : (x.rol || 'Overige rol'); };
 const projLaat = x => !!(x.projEind && +x.projEind < +vandaagBegin());
 const projStd = (a, b) => projRolRang(a) - projRolRang(b) || projLaat(b) - projLaat(a) || +(a.projEind || 9e15) - +(b.projEind || 9e15);
-const projTabel = (l, dicht) => l.length ? (() => { const g = new Map(); [...l].sort(projStd).forEach(x => { const k = projRolGroep(x); if(!g.has(k)) g.set(k, []); g.get(k).push(x); });
-    return [...g].map(([k, v]) => `<h3 class="subkop">${esc(k)} <b>${v.length}</b></h3>` + tabel('lijst:projecten', v, {proj: true})).join(''); })() : `<p class="leeg">${dicht ? 'Geen afgeronde projecten.' : 'Geen open projecten.'}${PRJ.diag && !dicht ? `<br><small>Gelezen uit AFAS: ${esc(PRJ.diag)}</small>` : ''}</p>`;
+const projTabel = (l, dicht) => l.length ? (() => { const g = new Map(); [...l].sort(projStd).forEach(x => { const k = !dicht && isFocus('p:' + x.code) ? 'Vastgezet' : projRolGroep(x); if(!g.has(k)) g.set(k, []); g.get(k).push(x); });
+    return [...g].sort(([a], [b]) => (b === 'Vastgezet') - (a === 'Vastgezet')).map(([k, v]) => `<h3 class="subkop${k === 'Vastgezet' ? ' focussub' : ''}">${k === 'Vastgezet' ? `<span class="fpin">${PIN_ICO}</span>` : ''}${esc(k)} <b>${k === 'Vastgezet' ? v.length + '/' + FOCUS_MAX : v.length}</b></h3>` + tabel('lijst:projecten', v, {proj: true})).join(''); })() : `<p class="leeg">${dicht ? 'Geen afgeronde projecten.' : 'Geen open projecten.'}${PRJ.diag && !dicht ? `<br><small>Gelezen uit AFAS: ${esc(PRJ.diag)}</small>` : ''}</p>`;
 const projSectie = (l, dicht) => `<h3 class="subkop">Mijn projecten <b>${l.length}</b></h3>` + (PRJ.fout ? `<p class="leeg">Projecten ophalen lukte niet (${esc(PRJ.fout)}); zie Connectoren &amp; velden.</p>` : projTabel(l, dicht));
 // Nieuwe meldingen en afdelingen: changes en verbeteracties eronder, zodat niets buiten beeld valt (tellen niet mee in het getal, net als op het SLA-dashboard)
 const chOnder = t => t === 'nieuw' ? open().filter(x => isChange(x) && !x.inuit && !String(x.verantw || '').trim())
@@ -3382,7 +3524,7 @@ function meldSectie(dicht, w, isDicht){
 function todoSectie(w){
   if(TD.status !== 'ok') return `<h3 class="subkop">To-do</h3><p class="leeg">${TD.status === 'laden' ? 'Microsoft To Do laden…' : 'Nog niet gekoppeld met Microsoft To Do. <button type="button" class="linkknop" data-weergave="todo">Koppelen</button>'}</p>`;
   let l = tdOpenL(); if(w) l = l.filter(t => norm([t.titel, t.notitie].join(' ')).includes(w)); l = [...l].sort(tdSorteer);
-  return `<h3 class="subkop">To-do <b>${l.length}</b></h3>` + (l.length ? `<div class="tdextra">${l.map(t => `<button type="button" class="tdextra-rij" data-tdtl="${esc(t.id)}" title="Openen in To-do"><span class="tdx-titel">${t.belangrijk ? '<i class="tdx-ster" aria-label="belangrijk">★</i>' : ''}${esc(t.titel)}<small>${esc(tdLijstNaam(t.lijst))}${t.ticket || t.melding ? ' · melding ' + esc(kaalNr(t.ticket || t.melding)) : ''}</small></span>${tdDl(t.deadline)}</button>`).join('')}</div>` : '<p class="leeg">Geen open to-do’s.</p>');
+  return `<h3 class="subkop">To-do <b>${l.length}</b></h3>` + (l.length ? `<div class="tdextra">${l.map(t => `<button type="button" class="tdextra-rij" data-tdtl="${esc(t.id)}" title="Openen in To-do"><span class="tdx-titel">${isFocus('t:' + t.id) ? `<span class="fpin">${PIN_ICO}</span>` : ''}${t.belangrijk ? '<i class="tdx-ster" aria-label="belangrijk">★</i>' : ''}${esc(t.titel)}<small>${esc(tdLijstNaam(t.lijst))}${t.ticket || t.melding ? ' · melding ' + esc(kaalNr(t.ticket || t.melding)) : ''}</small></span>${tdDl(t.deadline)}</button>`).join('')}</div>` : '<p class="leeg">Geen open to-do’s.</p>');
 }
 function chSectie(dicht, w, isDicht){
   let l = dicht ? dichtVan('ch:mijn') : open().filter(isChange).filter(isMijn);
@@ -5108,7 +5250,7 @@ function openDetailEcht(nr){
   const r = (t, w, o = {}) => w || o.altijd ? `<span>${t}</span><b>${o.html ? w : esc(w || '')}</b>` : '';
   const link = INST.ticketUrl && x.sbid ? INST.ticketUrl.replace('{sbid}', encodeURIComponent(x.sbid)).replace('{nr}', encodeURIComponent(x.nr)) : '';
   $('#detail-in').innerHTML = `
-    <div class="dlg-kop"><div><h2 id="d-kop">${esc(x.inuit ? 'In-/uitdienst' : (x.type || 'Melding'))} ${esc(nrT(x))}</h2></div><span class="aanwezig" id="d-aanwezig" hidden></span><button type="button" class="afasknop" id="d-afas" title="Melding openen in AFAS InSite (nieuw tabblad)" aria-label="Melding openen in AFAS">${ICO_AFAS}</button><button type="button" class="todoknop" data-todovan="${esc(x.nr)}" title="To-do maken bij deze melding" aria-label="To-do maken bij deze melding">${TD_VINK_PLUS}</button><button type="button" class="grootknop" data-groot aria-label="Venster groter of kleiner" title="${$('#detail').classList.contains('groot') ? 'Kleiner venster' : 'Venster vergroten'}">${$('#detail').classList.contains('groot') ? ICO_KLEIN : ICO_GROOT}</button>${fbKnop()}<button class="sluit" data-sluit aria-label="Sluiten">×</button></div>
+    <div class="dlg-kop"><div><h2 id="d-kop">${esc(x.inuit ? 'In-/uitdienst' : (x.type || 'Melding'))} ${esc(nrT(x))}</h2></div><span class="aanwezig" id="d-aanwezig" hidden></span>${x.afgesloten ? '' : focusKnop('m:' + x.nr)}<button type="button" class="afasknop" id="d-afas" title="Melding openen in AFAS InSite (nieuw tabblad)" aria-label="Melding openen in AFAS">${ICO_AFAS}</button><button type="button" class="todoknop" data-todovan="${esc(x.nr)}" title="To-do maken bij deze melding" aria-label="To-do maken bij deze melding">${TD_VINK_PLUS}</button><button type="button" class="grootknop" data-groot aria-label="Venster groter of kleiner" title="${$('#detail').classList.contains('groot') ? 'Kleiner venster' : 'Venster vergroten'}">${$('#detail').classList.contains('groot') ? ICO_KLEIN : ICO_GROOT}</button>${fbKnop()}<button class="sluit" data-sluit aria-label="Sluiten">×</button></div>
     ${(() => { const sg = x._sg.filter(s => s.code !== 'onvolledig').sort((a, b) => (b.code === 'kritiekwas') - (a.code === 'kritiekwas')); return sg.length ? `<div class="stappen"><span class="chips">${sg.map(c => SJABLOON_SIG[c.code] && !x.afgesloten ? `<button type="button" class="chipknop" data-sjabloon="sig:${c.code}" title="Klik voor een voorsteltekst aan de melder">${chip(c)}</button>` : chip(c)).join('')}</span></div>` : ''; })()}
     ${!x.afgesloten && isNieuw(x) ? `<div class="checklist" id="d-check">${checklist(x)}</div>` : ''}
     <div id="dl-tip" class="dl-tip" hidden></div>
@@ -7698,7 +7840,7 @@ async function tdKoppel(){
   catch(e){ TD.status = msOpgeslagen() ? 'verlopen' : 'geen'; tdTeken(); toast(e.message, true); }
 }
 const tdLijstNaam = id => ((TD.data.lijsten || []).find(l => l.id === id) || {}).naam || '';
-const tdSorteer = (a, b) => (b.belangrijk ? 1 : 0) - (a.belangrijk ? 1 : 0) || (a.deadline || '9999').localeCompare(b.deadline || '9999') || (b.gemaakt || '').localeCompare(a.gemaakt || '');
+const tdSorteer = (a, b) => focusRang('t:' + a.id) - focusRang('t:' + b.id) || (b.belangrijk ? 1 : 0) - (a.belangrijk ? 1 : 0) || (a.deadline || '9999').localeCompare(b.deadline || '9999') || (b.gemaakt || '').localeCompare(a.gemaakt || '');
 const TD_VINK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const TD_STER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
 // deadline als vast labeltje rechts in de rij: grijs, vandaag blauw, te laat rood (overal hetzelfde: to-do's en Planner)
@@ -7713,11 +7855,12 @@ function tdRij(t){
       <span>Lijst</span><b><select class="afdkeuze" data-veld="lijst">${TD.data.lijsten.map(l => `<option value="${esc(l.id)}" ${l.id === t.lijst ? 'selected' : ''}>${esc(l.naam)}</option>`).join('')}</select></b>
       <span>Notitie</span><b><textarea class="toelinvoer" data-veld="notitie" rows="2">${esc(t.notitie || '')}</textarea></b></div>
       <div class="acties">${t.melding ? `<button type="button" class="knop klein" data-tdactie="ticket">Melding ${esc(t.melding)} openen</button>` : ''}<button type="button" class="linkknop weg" data-tdactie="weg">Verwijderen</button></div></div>` : '';
-  return `<div class="taak ${t.klaar ? 'klaar' : ''} ${TD.open === t.id ? 'open' : ''}" data-taak="${esc(t.id)}" draggable="${TD.open === t.id ? 'false' : 'true'}">
+  return `<div class="taak ${t.klaar ? 'klaar' : ''} ${TD.open === t.id ? 'open' : ''}${!t.klaar && isFocus('t:' + t.id) ? ' focusrij' : ''}" data-taak="${esc(t.id)}" draggable="${TD.open === t.id ? 'false' : 'true'}">
     <button type="button" class="tdvink" data-tdactie="vink" aria-label="${t.klaar ? 'Weer openzetten' : 'Afvinken'}">${TD_VINK}</button>
     ${TD.open === t.id ? `<span class="titel"><input class="ondinvoer titelinvoer" data-veld="titel" value="${esc(t.titel)}" aria-label="Titel van de to-do" spellcheck="true"></span>`   // open: de titel zelf is het invoerveld
       : `<span class="titel" data-tdactie="open" title="${esc(t.titel)}">${esc(t.titel)}${sub.length ? `<small>${sub.join(' · ')}</small>` : ''}</span>`}${tdDl(t.deadline, t.klaar)}
     ${t.melding ? `<span class="gekoppeld">✓ melding ${esc(kaalNr(t.melding))}</span>` : t.klaar || t.ticket ? '<span></span>' : '<button type="button" class="naarafas" data-tdactie="naarafas" title="Maak van deze to-do een melding">+ Melding aanmaken</button>'}
+    ${t.klaar ? '<span></span>' : focusKnop('t:' + t.id)}
     <button type="button" class="ster" data-tdactie="belangrijk" aria-pressed="${!!t.belangrijk}" title="${t.belangrijk ? 'Niet meer belangrijk' : 'Markeer als belangrijk'}">${TD_STER}</button>
     ${detail}</div>`;
 }
@@ -8158,7 +8301,7 @@ function openProject(code){
   const dlg = $('#projdlg'), iso = d => d ? isoD(d) : '';
   const voorstel = voortgangVoorstel(p);
   $('#projdlg-in').innerHTML = `<div class="dlg-kop"><div><small>Project ${esc(p.code)} · jij bent ${esc(p.rol.toLowerCase())}</small><h2>${esc(p.onderwerp)}</h2></div>
-      ${pmKnop(p)}${INST.projectUrl ? `<button type="button" class="afasknop" id="p-afas" title="Project openen in AFAS InSite (nieuw tabblad)" aria-label="Project openen in AFAS">${ICO_AFAS}</button>` : ''}${fbKnop()}<button class="sluit" data-psluit aria-label="Sluiten">×</button></div>
+      ${p.afgesloten ? '' : focusKnop('p:' + p.code)}${pmKnop(p)}${INST.projectUrl ? `<button type="button" class="afasknop" id="p-afas" title="Project openen in AFAS InSite (nieuw tabblad)" aria-label="Project openen in AFAS">${ICO_AFAS}</button>` : ''}${fbKnop()}<button class="sluit" data-psluit aria-label="Sluiten">×</button></div>
     <form id="p-form" onsubmit="return false" style="display:flex;flex-direction:column;gap:14px">
     <div class="kaarten">
       <div class="kaart2"><h3>Project</h3><span>Projectleider</span><b>${esc(p.leider || '')}</b><span>Start</span><b>${p.projStart ? fmtDatum(p.projStart) : ''}</b><span>Einde</span><b>${p.projEind ? fmtDatum(p.projEind) : ''}</b>${p.team.length ? `<span>Team</span><b>${esc(p.team.join(', '))}</b>` : ''}</div>
@@ -8236,7 +8379,7 @@ document.addEventListener('keydown', e => { if(e.key === 'Enter' && (tab === 'pr
 // Wat je instelt staat in de browser én online, per AFAS-gebruiker. Bij inloggen halen we het op en voegen we samen
 // (per instelling wint de nieuwste); wijzig je iets, dan gaat het 3 seconden later mee. Zonder verbinding werkt alles gewoon lokaal.
 const SYNC_VAST = ['mict-wv-team', 'mict-mfilters', 'mict-tl-links', 'mict-thema', 'mict-soort', 'mict-kolommen-uit', 'mict-kolvolgorde', 'mict-kolbreedte', 'mict-chzoom', 'mict-chweergave', 'mict-werk-ons', 'mict-afd-ons',
-  'mict-venster-groot', 'mict-recente-melders', 'mict-tlsoort', 'mict-samen', 'mict-extra', 'mict-kolzelf', 'mict-regels', 'mict-tour-gezien', 'mict-gelezen', 'mict-interne-notities'];
+  'mict-venster-groot', 'mict-recente-melders', 'mict-tlsoort', 'mict-samen', 'mict-extra', 'mict-kolzelf', 'mict-regels', 'mict-tour-gezien', 'mict-gelezen', 'mict-interne-notities', 'mict-focus'];
 const SYNC_META = 'mict-sync-tijden';
 const syncUrl = () => INST.instellingenUrl || String(INST.tokenFunctie || '').replace(/afas-token\/?$/, 'ict-instellingen');
 const syncNaam = k => k.startsWith('mict-profiel-') ? 'profiel' : SYNC_VAST.includes(k) ? k : null;   // profiel staat lokaal per AFAS-sub, online gewoon 'profiel'
@@ -8295,6 +8438,7 @@ function syncToepassen(){
   werkOns = !!opslag.get('mict-werk-ons'); afdOns = !!opslag.get('mict-afd-ons');
   Object.keys(soortKeuze).forEach(k => delete soortKeuze[k]); Object.assign(soortKeuze, opslag.get('mict-soort') || {});
   chWeergave = opslag.get('mict-chweergave') || 'lijst'; chZoom = opslag.get('mict-chzoom') || 'kwartaal';
+  FOCUS = (opslag.get('mict-focus') || []).filter(f => f && typeof f.k === 'string');
   $('#detail').classList.toggle('groot', !!opslag.get('mict-venster-groot'));
   const t = opslag.get('mict-thema'); if(t) document.documentElement.dataset.thema = t;
   $('#ik').classList.toggle('nieuw', !opslag.get(TOUR_GEZIEN));
@@ -9875,6 +10019,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.45', d: '03-12-2026', groot: true, p: ['Nieuw: vastzetten met de punaise. Zet tot vijf meldingen, changes, projecten of to-do’s vast als focus: ze staan altijd bovenaan elke lijst en uitgeschreven op je Overzicht.', 'Vastzetten of losmaken kan met de punaise in de kop van een melding of project, bij een to-do, met de rechtermuisknop op een regel of met toets F.', 'Al vijf vastgezet? SubmIT vraagt welke er los mag. Afgeronde meldingen en afgevinkte to-do’s komen vanzelf weer los. Je focus gaat mee naar je andere pc’s.']},
   {v: 'v8.44', d: '02-12-2026', p: ['Rapportage gebruikt de volle breedte van het scherm; het verloop past zich aan de breedte aan.', 'Presenteren: klik op een blok (tegel, grafiek, signaal, veiligheid) en het komt groot naar voren. Nog een klik, Esc of ernaast klikken zet het terug.']},
   {v: 'v8.43', d: '02-12-2026', groot: true, p: ['Rapportage vernieuwd: strakker en op een vaste breedte, tegels met een minigrafiek en een gekleurd verschil, het verloop als lijnen met details bij aanwijzen.', 'Nieuw: Wat valt op. SubmIT zoekt zelf naar stijgers, terugkerende problemen, een groeiende achterstand, oude meldingen, trage afdelingen, piekmomenten, kennisbank-gaten en veiligheid, en geeft per signaal een advies en de onderliggende meldingen.', 'AI maakt van de signalen maximaal vijf actiepunten met een voorgestelde eigenaar, te kopiëren of als Word voor het overleg.', 'Nieuw blok Veiligheid en continuïteit: datalekken, cyberincidenten en kritieke storingen over 12 maanden.']},
   {v: 'v8.42', d: '02-12-2026', p: ['AI-advies: de velden die volgens het advies aangepast moeten worden (Kritieke storing, Datalek, Ernst, Cyberincident) krijgen een oranje, zacht knipperende rand tot ze goed staan.']},
