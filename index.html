@@ -1012,7 +1012,7 @@ table.tabel tbody tr.focusrij.laatstefocus > td{border-bottom:2px solid color-mi
 .ov-sdots{display:flex;gap:3px;height:8px;align-items:center}.ov-sdots i{width:8px;height:8px;border-radius:50%;background:var(--p-mel-t);opacity:.8}.ov-sd.ov-leeg .ov-sdots i{width:4px;height:4px;background:var(--lijn);opacity:1}
 .ov-sdots i.k-rood{background:var(--p-rood-t)}.ov-sdots i.k-oranje{background:var(--p-td-t)}.ov-sdots i.k-paars{background:var(--p-chg-t)}.ov-sdots i.k-groen{background:var(--p-prj-t)}
 .ov-sdn{font-size:11px;color:var(--grijs);text-transform:uppercase;letter-spacing:.05em;opacity:.75}.ov-sd.nu .ov-sdn{color:var(--p-mel-t);font-weight:600;opacity:1}
-.ov-komend h3 small{margin-left:auto;font-weight:400;opacity:.8}.ov-komend .tdmeer{margin-top:16px}
+.ov-komend h3 small{margin-left:auto;font-weight:400;opacity:.8}.ov-komend h3 .tdlogo{width:17px;height:14px;flex:none}.ov-komend .tdmeer{margin-top:16px}
 .ov-km{all:unset;box-sizing:border-box;width:calc(100% + 16px);display:grid;grid-template-columns:70px minmax(0,1fr) max-content;gap:14px;align-items:center;padding:15px 8px;margin:0 -8px;font-size:14px;color:var(--inkt);border-radius:10px;cursor:default}
 .ov-km + .ov-km{background:linear-gradient(var(--lijn),var(--lijn)) 8px 0/calc(100% - 16px) 1px no-repeat}.ov-km:hover,.ov-km:focus-visible{background:var(--rail-hover);outline:0}
 p.ov-km{margin:0 -8px}.ov-kd{font-size:12px;color:var(--grijs);white-space:nowrap}.ov-kd.laat{color:var(--p-rood-t);font-weight:500}
@@ -1084,7 +1084,7 @@ select.voorstel,input.voorstel,textarea.voorstel,.linkveld.voorstel,.kaart2 sele
 .sjgroep .sjabloonkeuze{border:0;background-color:transparent;padding-left:4px}
 .sjai{border:0;background:transparent;width:22px;height:22px;border-radius:50%;font-size:12px;line-height:1;cursor:default;color:var(--grijs);opacity:.45;display:grid;place-items:center;transition:opacity .15s,color .15s}
 .sjai:hover{opacity:1;background:#f4eeff}.sjai[aria-pressed="true"]{color:var(--blauw);opacity:.9}
-.ai-ico{display:inline-block;vertical-align:-2px;margin-right:5px;flex:none}.ai2 .ai-ico{margin-right:0}
+.ai-ico{display:inline-block;vertical-align:-2px;margin-right:5px;flex:none}.ai2 .ai-ico{margin-right:0}.ov-aiico .ai-ico{margin:0;display:block}#bw-lip .ai-ico,.bw-kop .ai-ico,.bw-ma .ai-ico{margin:0}
 .sjai .ai-ico{margin:0;display:block;transition:filter .15s}.sjai[aria-pressed="false"] .ai-ico{filter:grayscale(1)}.sjai[aria-pressed="false"]:hover .ai-ico{filter:none}.sjai.bezig{animation:aiPuls 1s ease-in-out infinite}
 .sjabloonkeuze{border:1.5px solid var(--lijn);background:var(--vlak);color:var(--blauw);border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:default}
 .oog{display:inline-grid;place-items:center;color:var(--blauw-2);margin-right:6px;vertical-align:-3px;cursor:default}
@@ -2041,7 +2041,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.82', VERSIE_DATUM = '04-12-2026';
+const VERSIE = 'v8.84', VERSIE_DATUM = '04-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3624,6 +3624,7 @@ function ovStrip(ev){
     return `<button type="button" class="ov-sd${nu ? ' nu' : ''}${l.length ? '' : ' ov-leeg'}" data-ovdag="${+d}" title="${esc(tip)}" aria-label="${esc(tip)}"><span class="ov-sdots">${l.slice(0, 4).map(e => `<i class="k-${e.k}"></i>`).join('') || '<i></i>'}</span><span class="ov-sdn">${DGN[d.getDay()]}</span></button>`; }).join('')}</div>`;
 }
 // komende dagen: geplande werkzaamheden op jouw naam en to-do's met een deadline (te laat eerst), in één lijst op datum
+const TODO_LOGO = '<svg class="tdlogo" viewBox="0 0 2000 1640" aria-hidden="true"><defs><linearGradient id="tdlogo-g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2B86E6"/><stop offset="1" stop-color="#5AC4F8"/></linearGradient></defs><rect x="283" y="443" width="560" height="1000" rx="130" fill="#1B5BBB" transform="rotate(-45 563 943)"/><rect x="893" y="-12" width="573" height="1583" rx="130" fill="url(#tdlogo-g)" transform="rotate(45 1180 780)"/></svg>';   // Microsoft To Do
 function ovKomend(){
   const vandaag = tdIso(new Date()), grens = tdIso(new Date(Date.now() + 7 * DAG)), r = [];
   mijnOpen().filter(x => x.gepland && +x.gepland >= +vandaagBegin() && +x.gepland < +vandaagBegin() + 8 * DAG).forEach(x => r.push({d: tdIso(beginDag(x.gepland)), laat: false, x}));
@@ -3632,7 +3633,7 @@ function ovKomend(){
   const wanneer = o => o.laat ? 'te laat' : o.d === vandaag ? 'vandaag' : (() => { const d = new Date(o.d + 'T00:00:00'); return DGN[d.getDay()] + ' ' + d.getDate() + '-' + (d.getMonth() + 1); })();
   const rij = o => o.x ? `<p class="voorregel ov-km" data-nr="${esc(o.x.nr)}"><span class="ov-kd">${wanneer(o)}</span><span class="ov-kt">${esc(o.x.onderwerp)}</span><i class="ov-ks ${isChange(o.x) ? 'fs-change' : 'fs-melding'}">${isChange(o.x) ? 'Change' : 'Melding'}</i></p>`
     : `<button type="button" class="ov-km" data-tdnaar="${esc(o.t.id)}" data-tdbron="${o.t.bron}" title="${esc(o.t.titel)}"><span class="ov-kd${o.laat ? ' laat' : ''}">${wanneer(o)}</span><span class="ov-kt">${o.t.belangrijk ? `<span class="ov-ster">${TD_STER}</span>` : ''}${esc(o.t.titel)}</span><i class="ov-ks fs-to-do">${o.t.bron === 'planner' ? 'Planner' : 'To-do'}</i></button>`;
-  return `<div class="vb-todo ov-komend"><h3 class="ov-h">Komende dagen<small>werkzaamheden en to-do</small></h3>${r.length ? r.slice(0, 8).map(rij).join('') : '<p class="vb-leeg">Niets gepland en geen to-do’s met een deadline in de komende 7 dagen.</p>'}${r.length > 8 || TD.status === 'ok' ? (() => { const n = TD.status === 'ok' && TD.data ? TD.data.taken.filter(t => !t.klaar).length : 0; return `<button type="button" class="tdmeer" data-tdnaar="" data-tdlijst="alle">${r.length > 8 ? `Nog ${r.length - 8} · ` : ''}Alle ${n ? n + ' ' : ''}to-do’s ›</button>`; })() : ''}</div>`;
+  return `<div class="vb-todo ov-komend"><h3 class="ov-h">${TODO_LOGO}Komende dagen<small>werkzaamheden en to-do</small></h3>${r.length ? r.slice(0, 8).map(rij).join('') : '<p class="vb-leeg">Niets gepland en geen to-do’s met een deadline in de komende 7 dagen.</p>'}${r.length > 8 || TD.status === 'ok' ? (() => { const n = TD.status === 'ok' && TD.data ? TD.data.taken.filter(t => !t.klaar).length : 0; return `<button type="button" class="tdmeer" data-tdnaar="" data-tdlijst="alle">${r.length > 8 ? `Nog ${r.length - 8} · ` : ''}Alle ${n ? n + ' ' : ''}to-do’s ›</button>`; })() : ''}</div>`;
 }
 function voorbladHtml(){
   const nu = new Date(), u = nu.getHours(), voornaam = String(profiel.naam || '').split(' ')[0];
@@ -10473,6 +10474,8 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.84', d: '04-12-2026', p: ['Overzicht: Komende dagen heeft het Microsoft To Do-icoon in de kop, net zoals Vastgezet de punaise heeft.']},
+  {v: 'v8.83', d: '04-12-2026', p: ['Het AI-icoon in het blokje bij de briefing (overzicht en rustscherm) staat weer precies in het midden.']},
   {v: 'v8.82', d: '04-12-2026', p: ['Bijwerken met AI: een deadline of geplande datum is nergens verplicht, maar de AI vraagt er wel naar als die ontbreekt, bij changes nadrukkelijker. Bij changes kan de AI nu ook de deadline (einddatum) voorstellen en zetten.']},
   {v: 'v8.81', d: '04-12-2026', p: ['Bijwerken met AI: een to-do zonder deadline is geen reden meer (een deadline is optioneel). Op het overzicht komen alleen to-do’s langs waarvan de deadline verlopen is of die al 14 dagen niet zijn bijgewerkt; bij Waarom dit punt staat dan bijvoorbeeld "21 dagen stil".']},
   {v: 'v8.80', d: '04-12-2026', p: ['Bijwerken met AI: per punt zie je nu waarom het in de lijst staat (bijvoorbeeld "Melder 7 werkdagen stil", "Planning verlopen" of "Deadline verlopen"), met uitleg. Het lipje verschijnt pas als SubmIT helemaal geladen is, niet meer half linksboven tijdens het laden.']},
