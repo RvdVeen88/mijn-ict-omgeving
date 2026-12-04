@@ -1602,6 +1602,25 @@ i.stil::before{content:'';position:absolute;z-index:2;top:-3px;right:-3px;width:
 #rustscherm .rs-cijf{display:flex;flex-wrap:wrap;align-items:baseline}#rustscherm .rs-cijf > i{font-style:normal;color:var(--lijn);margin:0 9px}
 #rustscherm .rs-cijf b{font-weight:500;color:var(--inkt)}#rustscherm .rs-cijf .nul b{color:var(--lijn);font-weight:400}#rustscherm .rs-cijf .rood b{color:var(--p-rood-t)}#rustscherm .rs-cijf .groen b{color:var(--p-prj-t)}
 #rustscherm .rs-mail{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}#rustscherm .rs-mail img{width:20px;height:20px;object-fit:contain}#rustscherm .rs-mail b{color:var(--inkt);font-weight:500}
+/* K6: het rustscherm is het Overzicht zonder menu; rechtsboven mail en klok */
+#rustscherm .rs-ov{position:absolute;inset:6vh 6vw 8vh;overflow:hidden;pointer-events:none}
+#rustscherm .rs-ov .voorblad{max-width:2100px;margin:0 auto}
+#rustscherm .rs-ov .ov-pg{margin-top:0}
+#rustscherm .rs-ov .ov-kop{flex-wrap:nowrap}
+#rustscherm .rs-rechts{margin-left:auto;display:flex;align-items:flex-end;gap:36px}
+#rustscherm .rs-ov .rs-klok{font-size:clamp(56px,4.6vw,92px);line-height:1;margin:0}
+#rustscherm .rs-mailblok{display:flex;align-items:center;gap:14px;padding-right:36px;margin-bottom:6px;border-right:1px solid var(--lijn)}
+#rustscherm .rs-mailblok img{width:28px;height:28px}#rustscherm .rs-mailblok b{font-size:clamp(32px,2.4vw,46px);font-weight:300;color:var(--blauw);line-height:1}#rustscherm .rs-mailblok span{font-size:13.5px;color:var(--grijs);line-height:1.4}
+#rustscherm .rs-ai{display:flex;align-items:flex-start;gap:14px;margin:0 0 56px;min-height:90px;width:auto}
+#rustscherm .rs-zdots{margin-top:12px}
+#rustscherm .rs-feest{position:absolute;inset:-100vh 0 0;pointer-events:none;--sn:rgba(255,255,255,.5);background-size:100% 100vh;animation:rsSneeuw 26s linear infinite}
+:root:not([data-thema="donker"]) #rustscherm .rs-feest{--sn:rgba(62,102,194,.28)}
+@media (prefers-color-scheme: dark){:root:not([data-thema="licht"]) #rustscherm .rs-feest{--sn:rgba(255,255,255,.5)}}
+#rustscherm .rs-feest.sneeuw{background-image:radial-gradient(2px 2px at 8% 20%,var(--sn) 50%,transparent),radial-gradient(1.5px 1.5px at 22% 70%,var(--sn) 50%,transparent),radial-gradient(2px 2px at 35% 35%,var(--sn) 50%,transparent),radial-gradient(1.5px 1.5px at 48% 82%,var(--sn) 50%,transparent),radial-gradient(2.5px 2.5px at 61% 15%,var(--sn) 50%,transparent),radial-gradient(1.5px 1.5px at 72% 55%,var(--sn) 50%,transparent),radial-gradient(2px 2px at 84% 30%,var(--sn) 50%,transparent),radial-gradient(1.5px 1.5px at 93% 78%,var(--sn) 50%,transparent),radial-gradient(2px 2px at 15% 45%,var(--sn) 50%,transparent),radial-gradient(2px 2px at 55% 48%,var(--sn) 50%,transparent),radial-gradient(1.5px 1.5px at 40% 8%,var(--sn) 50%,transparent),radial-gradient(2px 2px at 78% 92%,var(--sn) 50%,transparent)}
+#rustscherm .rs-feest.vonk{inset:0;animation:rsVonk 3.6s ease-in-out infinite alternate;background-size:auto;background-image:radial-gradient(2px 2px at 12% 18%,#F2C46D 50%,transparent),radial-gradient(1.5px 1.5px at 28% 62%,#E79AC4 50%,transparent),radial-gradient(2px 2px at 46% 24%,#9DBEFF 50%,transparent),radial-gradient(1.5px 1.5px at 63% 74%,#F2C46D 50%,transparent),radial-gradient(2px 2px at 79% 16%,#E79AC4 50%,transparent),radial-gradient(1.5px 1.5px at 90% 58%,#9DBEFF 50%,transparent)}
+@keyframes rsSneeuw{from{transform:translateY(0)}to{transform:translateY(100vh)}}
+@keyframes rsVonk{from{opacity:.25}to{opacity:.8}}
+@media (prefers-reduced-motion: reduce){#rustscherm .rs-feest{animation:none}}
 #rustscherm .rs-hint{position:absolute;left:0;right:0;bottom:3vh;text-align:center;color:var(--grijs);font-size:12.5px;opacity:.7}
 @media (max-width:900px){#rustscherm .rs-onder{flex-direction:column;align-items:flex-start;gap:8px}#rustscherm .rs-strip{display:none}}
 @media (prefers-reduced-motion: reduce){#rustscherm{transition:none;animation:none}#rustscherm .rs-dp,#rustscherm .rs-sec i,#rustscherm .rs-paneel,#rustscherm .rs-regel .act{animation:none}}
@@ -1942,7 +1961,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.71', VERSIE_DATUM = '04-12-2026';
+const VERSIE = 'v8.72', VERSIE_DATUM = '04-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3473,17 +3492,17 @@ function typUit(el, html, klaar, vanaf){
 }
 // volgende zin: vervagen en de nieuwe uittypen; na het typen blijft de zin even staan
 function brfZet(direct){
-  const el0 = $('.ov-zin'); if(!el0 || !BRF.zinnen || BRF.laden){ BRF.typt = false; BRF.weg = true; return; }
+  const el0 = $('#blokken .ov-zin'); if(!el0 || !BRF.zinnen || BRF.laden){ BRF.typt = false; BRF.weg = true; return; }
   BRF.typt = true; BRF.klaarT = 0;   // meteen 'bezig': de lus mag pas verder als deze zin helemaal is uitgetypt
-  const meta = $('.ov-meta'); if(meta) meta.innerHTML = brfMeta();
+  const meta = $('#blokken .ov-meta'); if(meta) meta.innerHTML = brfMeta();
   el0.classList.add('weg');
   setTimeout(() => brfTyp(0), direct ? 120 : 380);
 }
 // typt de huidige zin in het vak dat er nu staat; ververst het scherm tussendoor, dan gaat hij in het nieuwe vak verder waar hij was
 function brfTyp(vanaf){
-  const el = $('.ov-zin'); if(!el || BRF.laden || !BRF.zinnen){ BRF.typt = false; BRF.weg = true; return; }
+  const el = $('#blokken .ov-zin'); if(!el || BRF.laden || !BRF.zinnen){ BRF.typt = false; BRF.weg = true; return; }
   el.classList.remove('weg'); BRF.typt = true; BRF.zinEl = el;
-  const meta = $('.ov-meta'); if(meta && !vanaf) meta.innerHTML = brfMeta();
+  const meta = $('#blokken .ov-meta'); if(meta && !vanaf) meta.innerHTML = brfMeta();
   typUit(el, brfHtml(BRF.zinnen[BRF.i] || ''), (afgebroken, n) => {
     if(afgebroken){ if(tab === 'mij'){ setTimeout(() => brfTyp(n || 0), 30); } else BRF.typt = false; return; }
     BRF.typt = false; BRF.klaarT = Date.now(); }, vanaf);
@@ -3491,13 +3510,13 @@ function brfTyp(vanaf){
 function brfLoop(){
   clearTimeout(BRF.tmr);
   BRF.tmr = setTimeout(function stap(){
-    if(tab === 'mij' && !document.hidden && !BRF.hover && !BRF.typt && BRF.klaarT && Date.now() - BRF.klaarT > 5500 && BRF.zinnen && BRF.zinnen.length > 1 && $('.ov-zin')){ BRF.i = (BRF.i + 1) % BRF.zinnen.length; brfZet(); }
+    if(tab === 'mij' && !document.hidden && !BRF.hover && !BRF.typt && BRF.klaarT && Date.now() - BRF.klaarT > 5500 && BRF.zinnen && BRF.zinnen.length > 1 && $('#blokken .ov-zin')){ BRF.i = (BRF.i + 1) % BRF.zinnen.length; brfZet(); }
     BRF.tmr = setTimeout(stap, 700); }, 700);
 }
 // elke keer dat je naar het Overzicht gaat, vertelt SubmIT AI het opnieuw (typend); bij een gewone verversing blijft de zin staan
 function brfNaTekenen(){
   // het scherm ververst terwijl de AI typt: het vak dat aan het typen is terugzetten, zodat de regel niet even leeg knippert
-  { const n = $('.ov-zin'), oud = BRF.zinEl; if(BRF.typt && oud && n && n !== oud && !oud.isConnected && !n.classList.contains('laad')) n.replaceWith(oud); }
+  { const n = $('#blokken .ov-zin'), oud = BRF.zinEl; if(BRF.typt && oud && n && n !== oud && !oud.isConnected && !n.classList.contains('laad')) n.replaceWith(oud); }
   if(!BRF.loopt){ BRF.loopt = true; brfLoop(); }
   if(BRF.ovIn !== false){ BRF.ovIn = false; const v = $('#blokken .voorblad'); if(v) v.classList.add('ov-in'); }   // naar het Overzicht: alles klapt soepel van boven naar beneden open
   if(BRF.weg !== false){ BRF.weg = false; BRF.typt = true; setTimeout(() => brfZet(true), 250); }
@@ -3575,18 +3594,27 @@ function rustReset(e){
   const d = $('#rustscherm'); if(d && d.open){ if(Date.now() - rustSinds > 500) rustWeg(); return; }
   clearTimeout(rustTimer); if(rustAan && profiel) rustTimer = setTimeout(rustToon, RUST_MIN * 60e3);
 }
-function rustInhoud(){   // klok, groet, dag, kritieke storing, cijfers en mail (elke 30 s bijgewerkt); AI-zin en blok wisselen apart
+function rustInhoud(){   // K6: precies het Overzicht (zonder menu), met rechtsboven mail en de klok; elke 30 s bijgewerkt, de AI-zin loopt door
   const d = $('#rustscherm'); if(!d) return;
-  if(!d.querySelector('.rs-s2')) d.innerHTML = '<div class="rs-s2" inert><div class="rs-top"></div><div class="rs-ai"></div><div class="rs-week"></div><div class="rs-vak"></div><div class="rs-stappen"></div></div><div class="rs-onder" inert></div><p class="rs-hint">Beweeg je muis om verder te gaan</p>';
-  const nu = new Date(), hh = String(nu.getHours()).padStart(2, '0'), mm = String(nu.getMinutes()).padStart(2, '0'), u = nu.getHours();
-  const groet = u < 6 ? 'Goedenacht' : u < 12 ? 'Goedemorgen' : u < 18 ? 'Goedemiddag' : 'Goedenavond', dag = nu.toLocaleDateString('nl-NL', {weekday:'long', day:'numeric', month:'long'});
-  let krit = []; try{ krit = kritiekOpen(); }catch(e){}
-  d.querySelector('.rs-top').innerHTML = `<div class="rs-klok">${hh}<span class="rs-dp">:</span>${mm}</div><span class="rs-sec"><i style="animation-delay:-${nu.getSeconds() + nu.getMilliseconds() / 1000}s"></i></span>
-    <p class="rs-groet">${groet}, ${esc(String(profiel.naam || '').split(' ')[0])}</p><div class="rs-dag">${esc(dag.charAt(0).toUpperCase() + dag.slice(1))}</div>
-    ${krit.length ? `<div class="rs-krit"><b>${krit.length === 1 ? 'Kritieke storing' : krit.length + ' kritieke storingen'}</b>${krit.slice(0, 2).map(x => `<span>${esc(nrT(x))} · ${esc(kort(x.onderwerp, 60))}</span>`).join('')}</div>` : ''}`;
-  let cijf = ''; try{ cijf = KPI.map(k => { const n = k.f().length; return `<span class="${n ? (k.kl || '') : 'nul'}"><b>${n}</b> ${esc(k.t.charAt(0).toLowerCase() + k.t.slice(1))}</span>`; }).join('<i>·</i>'); }catch(e){}
+  const nu = new Date(), hh = String(nu.getHours()).padStart(2, '0'), mm = String(nu.getMinutes()).padStart(2, '0');
   const mb = INST.ictMailbox && MB.d ? MB.d : null, img = $('#mb-knop img') ? $('#mb-knop img').src : '';
-  d.querySelector('.rs-onder').innerHTML = `<div class="rs-cijf">${cijf}</div>${mb ? `<div class="rs-mail">${img ? `<img src="${img}" alt="">` : ''}<span><b>${mb.totaal}</b> mails${mb.ongelezen ? ' · ' + mb.ongelezen + ' ongelezen' : ''}</span></div>` : ''}`;
+  const tmp = document.createElement('div'); try{ tmp.innerHTML = voorbladHtml(); }catch(e){ console.warn('rustscherm', e); return; }
+  const v = tmp.firstElementChild; if(!v) return;
+  v.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  const kop = v.querySelector('.ov-kop');
+  if(kop) kop.insertAdjacentHTML('beforeend', `<div class="rs-rechts">${mb ? `<div class="rs-mailblok">${img ? `<img src="${img}" alt="">` : ''}<b>${mb.totaal}</b><span>mails${mb.ongelezen ? `<br>${mb.ongelezen} ongelezen` : ''}</span></div>` : ''}<div class="rs-klok">${hh}<span class="rs-dp">:</span>${mm}</div></div>`);
+  const ai = v.querySelector('.ov-ai'), oud = d.querySelector('.rs-ai');
+  if(ai){ if(oud) ai.replaceWith(oud); else { const n = document.createElement('div'); n.className = 'rs-ai'; ai.replaceWith(n); } }
+  let w = d.querySelector('.rs-ov');
+  if(!w){ d.innerHTML = `<div class="rs-ov" inert></div>${rustFeest()}<p class="rs-hint">Beweeg je muis om verder te gaan</p>`; w = d.querySelector('.rs-ov'); }
+  w.replaceChildren(v);
+}
+// J5: in de kerstweek heel lichte, langzaam vallende sneeuw; rond oud en nieuw een paar zachte vonkjes
+function rustFeest(){
+  const n = new Date(), m = n.getMonth() + 1, dg = n.getDate();
+  if(m === 12 && dg >= 20 && dg <= 27) return '<div class="rs-feest sneeuw" aria-hidden="true"></div>';
+  if((m === 12 && dg === 31) || (m === 1 && dg === 1)) return '<div class="rs-feest vonk" aria-hidden="true"></div>';
+  return '';
 }
 // AI-zin: dezelfde zinnen als op het Overzicht, één tegelijk, rustig vervagend
 let rustZinI = 0;
@@ -3595,7 +3623,7 @@ function rustZin(){
   try{ brfBijwerken(); }catch(e){}
   const z = BRF.zinnen || []; if(!z.length){ el.innerHTML = ''; return; }
   const i = rustZinI++ % z.length, oud = el.querySelector('.rs-zin');
-  const zet = () => { el.innerHTML = `<span class="ov-aiico">${AI_ICO(24)}</span><div><p class="rs-zin ov-zin"></p><div class="rs-zdots">${z.length > 1 ? z.map((_, k) => `<i class="${k === i ? 'aan' : ''}"></i>`).join('') : ''}</div></div>`; typUit(el.querySelector('.rs-zin'), brfHtml(z[i])); };
+  const zet = () => { el.innerHTML = `<span class="ov-aiico">${AI_ICO(22)}</span><div class="ov-aitekst"><p class="rs-zin ov-zin"></p><div class="rs-zdots">${z.length > 1 ? z.map((_, k) => `<i class="${k === i ? 'aan' : ''}"></i>`).join('') : ''}</div></div>`; typUit(el.querySelector('.rs-zin'), brfHtml(z[i])); };
   if(oud){ oud.classList.add('weg'); setTimeout(zet, 400); } else zet();
 }
 // het blok onder de zin: Komende dagen en Vastgezet wisselen elkaar af
@@ -3618,9 +3646,9 @@ function rustToon(){
   if(!rustAan || !profiel || document.hidden || !$('#app') || $('#app').hidden) return rustReset();
   let d = $('#rustscherm'); if(!d){ document.body.insertAdjacentHTML('beforeend', '<dialog id="rustscherm" aria-label="Rustscherm"></dialog>'); d = $('#rustscherm');
     d.addEventListener('cancel', e => { if(e.target !== d) return; e.preventDefault(); rustWeg(); }); d.addEventListener('click', () => rustWeg()); }
-  rustInhoud(); rustSinds = Date.now(); d.classList.remove('weg'); const s2 = d.querySelector('.rs-s2'); if(s2){ s2.classList.remove('rs-in'); void s2.offsetWidth; s2.classList.add('rs-in'); } d.tabIndex = -1; d.showModal(); d.focus(); requestAnimationFrame(() => d.classList.add('aan'));
+  d.innerHTML = ''; rustInhoud(); rustSinds = Date.now(); d.classList.remove('weg'); { const v = d.querySelector('.voorblad'); if(v) v.classList.add('ov-in'); } d.tabIndex = -1; d.showModal(); d.focus(); requestAnimationFrame(() => d.classList.add('aan'));
   clearInterval(rustKlok); rustKlok = setInterval(rustInhoud, 30e3);   // tijd en cijfers blijven actueel
-  rustStapI = 0; rustZinI = 0; rustZin(); rustStap(); clearInterval(rustStapT); rustStapT = setInterval(() => { rustZin(); rustStap(); }, 9e3);
+  rustZinI = 0; rustZin(); clearInterval(rustStapT); rustStapT = setInterval(rustZin, 9e3);
 }
 function rustWeg(){
   const d = $('#rustscherm'); clearInterval(rustKlok); clearInterval(rustStapT); if(!d || !d.open) return rustReset();
@@ -10348,6 +10376,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.72', d: '04-12-2026', p: ['Rustscherm in de stijl van het Overzicht (K6): begroeting, AI-zin, de cijfers, Vastgezet en Komende dagen; rechtsboven de klok met ernaast je mail. Het klapt net zo open als het Overzicht.', 'Feestdagen: in de kerstweek valt er op het rustscherm heel lichte sneeuw, rond oud en nieuw twinkelen een paar zachte vonkjes.']},
   {v: 'v8.71', d: '04-12-2026', p: ['Eigen achtergrond loopt nu ook door onder de balk onderaan (“Live · bijgewerkt”) en de vaste balk onder lijsten.']},
   {v: 'v8.70', d: '04-12-2026', p: ['Eigen achtergrond: via je profielmenu rechtsboven → Achtergrond kies je een rustige achtergrond of je eigen foto. SubmIT legt er altijd een licht waas over, zodat het strak blijft. Je keuze gaat mee naar je andere apparaten; een eigen foto blijft in de browser waar je hem kiest.']},
   {v: 'v8.69', d: '04-12-2026', p: ['Klikbare tekst in de AI-zin is rustiger: SubmIT-blauw zonder markeerstift (kritiek blijft rood), bij aanwijzen een dunne lijn; het aantal staat als klein grijs bolletje ernaast. Ook op het rustscherm.']},
