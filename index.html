@@ -1887,7 +1887,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.50', VERSIE_DATUM = '04-12-2026';
+const VERSIE = 'v8.51', VERSIE_DATUM = '04-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3337,8 +3337,10 @@ function weekGebeurtenissen(){
       ev.push({t: +o.datum, k: o.datalek ? (e === 'ernstig' ? 'rood' : 'oranje') : 'paars', soort: o.datalek ? 'Datalek' : 'Cyberincident', kort: o.datalek ? 'Datalek' : 'Cyberincident', titel: o.datalek ? 'Datalek geregistreerd' : 'Cyberincident geregistreerd',
         sub: [e, o.cyber ? 'cyber ' + o.cyber : '', o.loc, o.open ? 'nog open' : 'afgehandeld'].filter(Boolean).join(' · '), nrs: [o.nr], prive: true}); });
     rapSignalen({van: new Date(v), tot: new Date(), label: 'Afgelopen 7 dagen'}).filter(s => s.soort === 'Stijger').slice(0, 2).forEach(s => { const l = s.nrs.map(n => items.find(y => String(y.nr) === String(n))).filter(x => x && x.aangemaakt);
-      ev.push({t: l.length ? Math.min(...l.map(x => +x.aangemaakt)) : Date.now(), k: 'paars', soort: 'Trend', kort: 'Trend', titel: s.titel.replace(/"/g, ''), sub: s.waarom, nrs: s.nrs, voorbeelden: s.voorbeelden || []}); });
-    STORINGEN.forEach(g => ev.push({t: +g.sinds || Date.now(), k: 'oranje', soort: 'Mogelijke storing', kort: 'Mogelijke storing', titel: `${g.nrs.length} meldingen over “${g.woord}”`, sub: [g.loc, 'mogelijk een storing'].filter(Boolean).join(' · '), nrs: g.nrs,
+      const perDag = new Map(); l.filter(x => +x.aangemaakt >= v).forEach(x => { const k = +beginDag(x.aangemaakt); perDag.set(k, (perDag.get(k) || 0) + 1); });
+      const piek = [...perDag].sort((a, c) => c[1] - a[1] || c[0] - a[0])[0];
+      ev.push({t: piek ? piek[0] + 12 * 36e5 : Date.now(), k: 'paars', soort: 'Trend', perDag: true, kort: 'Trend', titel: s.titel.replace(/"/g, ''), sub: s.waarom, nrs: s.nrs, voorbeelden: s.voorbeelden || []}); });
+    STORINGEN.forEach(g => ev.push({t: +g.sinds || Date.now(), k: 'oranje', soort: 'Mogelijke storing', perDag: true, kort: 'Mogelijke storing', titel: `${g.nrs.length} meldingen over “${g.woord}”`, sub: [g.loc, 'mogelijk een storing'].filter(Boolean).join(' · '), nrs: g.nrs,
       voorbeelden: g.nrs.slice(0, 4).map(n => { const y = items.find(z => String(z.nr) === String(n)); return y ? kort(y.onderwerp || '', 80) : ''; }).filter(Boolean)}));
     alle.filter(x => isChange(x) && x.afgesloten && x.statusDatum && +x.statusDatum >= v).slice(0, 4).forEach(x => ev.push({t: +x.statusDatum, k: 'blauw', soort: 'Change afgerond', kort: 'Change afgerond', titel: x.onderwerp || 'Change', sub: 'change ' + nrT(x) + ' afgerond', nrs: [x.nr]}));
     if(alleGeladen){ const dl = (a, z) => rapMed(alle.filter(x => x.afgesloten && !isChange(x) && x.aangemaakt && rapInR(x.statusDatum, a, z)).map(x => (+x.statusDatum - +x.aangemaakt) / DAG));
@@ -3418,8 +3420,10 @@ function brfLoop(){
 function brfNaTekenen(){ if(!BRF.loopt){ BRF.loopt = true; brfLoop(); if(opslag.get('mict-brief-getypt') !== tdIso(new Date()) + '|' + BRF.bron) setTimeout(() => brfZet(), 600); } }
 document.addEventListener('click', e => {
   const d = e.target.closest('[data-brf]'); if(d){ BRF.i = +d.dataset.brf; brfZet(true); brfLoop(); return; }
-  const sd = e.target.closest('[data-ovdag]'); if(sd){ const d = +sd.dataset.ovdag, l = (WK.ev || []).filter(x => +beginDag(x.t) === d), nrs = [...new Set(l.flatMap(x => x.nrs || []))];
-    if(!l.length) return; if(l.length === 1 && nrs.length === 1){ navLijst = []; openDetail(String(nrs[0])); } else if(nrs.length) rapLijst(`Wat speelde er op ${DGL[new Date(d).getDay()]}`, nrs); else { tab = 'rapport'; teken(); scrollTo(0, 0); } return; }
+  const sd = e.target.closest('[data-ovdag]'); if(sd){ const d = +sd.dataset.ovdag, l = (WK.ev || []).filter(x => +beginDag(x.t) === d);
+    const opDag = n => { const y = items.find(z => String(z.nr) === String(n)); return y && y.aangemaakt && +beginDag(y.aangemaakt) === d; };
+    const nrs = [...new Set(l.flatMap(x => (x.nrs || []).filter(n => !x.perDag || opDag(n))))];
+    if(!l.length) return; if(nrs.length === 1){ navLijst = []; openDetail(String(nrs[0])); } else if(nrs.length) rapLijst(`Wat speelde er op ${DGL[new Date(d).getDay()]} ${fmtDatum(new Date(d)).slice(0, 5)}`, nrs); else { tab = 'rapport'; teken(); scrollTo(0, 0); } return; }
   const a = e.target.closest('[data-brfev]'); if(!a) return;
   const ev = BRF.ev[+a.dataset.brfev]; if(!ev) return;
   if(!ev.nrs || !ev.nrs.length){ tab = 'rapport'; teken(); scrollTo(0, 0); return; }
@@ -3431,7 +3435,7 @@ document.addEventListener('mouseover', e => { BRF.hover = !!(e.target.closest &&
 function ovStrip(ev){
   const dagen = Array.from({length: 7}, (_, i) => new Date(+vandaagBegin() - (6 - i) * DAG));
   return `<div class="ov-strip" role="group" aria-label="Afgelopen 7 dagen">${dagen.map(d => { const l = ev.filter(e => +beginDag(e.t) === +d).sort((a, b) => a.t - b.t), nu = +d === +vandaagBegin();
-    const tip = `${DGL[d.getDay()]}${nu ? ' (vandaag)' : ''}: ${l.length ? l.map(e => e.titel + (e.sub ? ' – ' + e.sub : '')).join('\n') : 'niets bijzonders'}`;
+    const tip = `${DGL[d.getDay()]}${nu ? ' (vandaag)' : ''}: ${l.length ? l.map(e => e.titel + (e.perDag ? ' (piekdag)' : e.sub ? ' – ' + e.sub : '')).join('\n') : 'niets bijzonders'}`;
     return `<button type="button" class="ov-sd${nu ? ' nu' : ''}${l.length ? '' : ' ov-leeg'}" data-ovdag="${+d}" title="${esc(tip)}" aria-label="${esc(tip)}"><span class="ov-sdots">${l.slice(0, 4).map(e => `<i class="k-${e.k}"></i>`).join('') || '<i></i>'}</span><span class="ov-sdn">${DGN[d.getDay()]}</span></button>`; }).join('')}</div>`;
 }
 // komende dagen: geplande werkzaamheden op jouw naam en to-do's met een deadline (te laat eerst), in één lijst op datum
@@ -9272,7 +9276,9 @@ function rapSignaalKaart(s, i){
 }
 // lijst met meldingen achter een signaal
 function rapLijst(titel, nrs){
-  let d = $('#rapdlg'); if(!d){ document.body.insertAdjacentHTML('beforeend', '<dialog id="rapdlg" class="lade" aria-label="Meldingen"></dialog>'); d = $('#rapdlg'); }
+  let d = $('#rapdlg'); if(!d){ document.body.insertAdjacentHTML('beforeend', '<dialog id="rapdlg" class="lade" aria-label="Meldingen"></dialog>'); d = $('#rapdlg');
+    let begon = false; d.addEventListener('mousedown', e => { begon = e.target === d; });   // klik naast de lade = sluiten
+    d.addEventListener('click', e => { if(!begon || e.target !== d) return; const r = d.getBoundingClientRect(); if(e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); }); }
   const l = nrs.map(n => items.find(y => String(y.nr) === String(n))).filter(Boolean);
   d.innerHTML = `<div class="dlg-in"><div class="dlg-kop"><div><small>Rapportage</small><h2>${esc(titel)}</h2></div><button type="button" class="sluit" data-rapdicht aria-label="Sluiten">×</button></div>
     <div class="dl-lijst">${l.map(x => `<button type="button" class="dl-regel" data-raplijst="${esc(x.nr)}"><span>${x.aangemaakt ? fmtDatum(x.aangemaakt) : ''}</span><b>${esc(kaalNr(x.nr))} · ${esc(x.onderwerp || '')}</b><small>${esc([x.melder, locVan(x), x.afdeling, x.afgesloten ? 'afgehandeld' : x.status].filter(Boolean).join(' · '))}</small></button>`).join('') || '<p class="hint">Geen meldingen gevonden.</p>'}</div></div>`;
@@ -10194,6 +10200,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.51', d: '04-12-2026', p: ['Overzicht, week als puntjes: een trend staat nu op de drukste dag in plaats van op de dag van de eerste melding, en een klik op een dag toont alleen de meldingen van die dag.', 'Een lijst met meldingen (zoals “Wat speelde er” of een signaal in de rapportage) sluit je nu ook door ernaast te klikken.']},
   {v: 'v8.50', d: '04-12-2026', p: ['Het rustscherm in de nieuwe stijl: klok en datum in het midden, daaronder de AI-zin van het Overzicht (één tegelijk) en de week als puntjes. Komende dagen en Vastgezet wisselen elkaar rustig af; de cijfers en de ICT-mailbox staan als één regel onderaan.']},
   {v: 'v8.49', d: '04-12-2026', p: ['Slimmere trends: algemene woorden als “foutmelding”, “probleem” of “storing” tellen niet meer als trend. Een trend zegt nu waar het over gaat, bijvoorbeeld “outlook komt veel vaker voor (vooral wachtwoord, inloggen)”. Dit geldt ook voor “Wat valt op” in de rapportage.']},
   {v: 'v8.48', d: '04-12-2026', groot: true, p: ['Nieuw Overzicht: rustiger en zachter, met de cijfers in één regel naast de datum.', 'SubmIT AI vertelt bovenaan in korte zinnen, één tegelijk, wat er de afgelopen 7 dagen speelde: kritieke storingen, datalekken, trends en goed nieuws. De eerste keer op een dag typt hij de zinnen uit; klik op een gekleurd stukje om de meldingen te openen.', 'Naast de AI-zin staat de week als stille puntjes: één stipje per gebeurtenis; ga er met de muis op staan om te zien wat het was. Links je vastgezette items, rechts “Komende dagen”: geplande werkzaamheden en to-do’s in één lijst, te laat eerst.']},
