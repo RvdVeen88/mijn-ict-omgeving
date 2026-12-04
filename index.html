@@ -1823,7 +1823,7 @@ i.stil::before{content:'';position:absolute;z-index:2;top:-3px;right:-3px;width:
 /* ===== Bijwerken met AI: lipje bovenin, scherm schuift van boven naar beneden ===== */
 #bw-lip{position:fixed;top:0;left:50%;transform:translate(-50%,0);z-index:60;display:flex;align-items:center;gap:9px;padding:7px 16px 8px 11px;border:1px solid color-mix(in srgb,var(--blauw-2) 40%,transparent);border-top:0;border-radius:0 0 15px 15px;background:color-mix(in srgb,var(--lichtblauw-2) 85%,var(--vlak));color:var(--blauw);font-family:inherit;font-size:13.5px;font-weight:500;line-height:1.2;cursor:pointer;box-shadow:0 6px 18px rgba(16,30,60,.08);transition:transform .25s,opacity .25s,padding .2s}
 #bw-lip:hover{padding-top:10px}#bw-lip .ai-ico{width:19px;height:19px}#bw-lip b{font-weight:400;font-size:12px;opacity:.8}
-#bw-lip[hidden]{display:none}
+#bw-lip[hidden]{display:none}#bw-lip{animation:bwlip .4s ease both}@keyframes bwlip{from{opacity:0;transform:translate(-50%,-100%)}}
 body.bw-open #bw-lip{transform:translate(-50%,-110%);opacity:0;pointer-events:none}
 #bw{position:fixed;top:0;bottom:0;right:0;left:var(--bw-l,90px);z-index:59;display:flex;flex-direction:column;padding:18px 28px 0;background:var(--bg2);border-radius:0 0 26px 26px;box-shadow:0 30px 60px rgba(0,0,0,.28);transform:translateY(-104%);visibility:hidden;transition:transform .5s cubic-bezier(.22,.8,.3,1),visibility 0s .5s}
 #bw.open{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.22,.8,.3,1),visibility 0s}
@@ -1841,7 +1841,7 @@ body.bw-open .werk{opacity:.3;transition:opacity .4s}
 .bw-vel{display:grid;grid-template-columns:1fr 1fr;gap:14px 30px;margin-top:20px}
 .bw-vel div{font-size:12px;color:var(--grijs)}.bw-vel b{display:block;font-size:14.5px;font-weight:400;color:var(--inkt);margin-top:3px}
 .bw-vel b.w{color:var(--rood)}.bw-vel b.nw{color:var(--groen)}.bw-vel s{color:var(--grijs);margin-right:8px}.bw-vel small{color:var(--grijs);font-size:11.5px}
-.bw-sg{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.bw-sg span{font-size:12px;padding:3px 9px;border-radius:10px;background:var(--rood-licht);color:var(--rood)}
+.bw-waarom{margin-top:18px;padding:12px 14px;border-radius:14px;background:var(--oranje-licht);border-left:3px solid var(--oranje)}.bw-waarom p.k{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--oranje)}.bw-waarom div{font-size:13px;line-height:1.5;color:var(--inkt);margin-top:4px}.bw-waarom b{font-weight:600;margin-right:6px}.bw-waarom span{color:var(--grijs)}
 .bw-hist{margin-top:22px;border-top:1px solid var(--lijn);padding-top:14px}
 .bw-hist p.k{font-size:12px;color:var(--grijs);margin:0 0 10px}
 .bw-re{display:flex;gap:12px;margin-bottom:12px;font-size:13px;color:var(--inkt);line-height:1.5;white-space:pre-wrap}
@@ -2041,7 +2041,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.79', VERSIE_DATUM = '04-12-2026';
+const VERSIE = 'v8.80', VERSIE_DATUM = '04-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -10473,6 +10473,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.80', d: '04-12-2026', p: ['Bijwerken met AI: per punt zie je nu waarom het in de lijst staat (bijvoorbeeld "Melder 7 werkdagen stil", "Planning verlopen" of "Deadline verlopen"), met uitleg. Het lipje verschijnt pas als SubmIT helemaal geladen is, niet meer half linksboven tijdens het laden.']},
   {v: 'v8.79', d: '04-12-2026', p: ['Nieuw: Bijwerken met AI. Klik bovenin het midden op het lipje (of toets D): het scherm schuift naar beneden en de AI loopt samen met je door wat aandacht nodig heeft, of door de lijst die je op dat moment ziet. Zeg per punt hoe het ervoor staat; de AI stelt een reactie, geplande datum, deadline, doorzetten of afhandelen voor. Niets gaat naar AFAS of To Do voordat jij op Doorvoeren klikt. Sluiten met het lipje onderin of Esc.']},
   {v: 'v8.78', d: '04-12-2026', p: ['Eigen achtergrond: de browser vervaagt je foto nu zelf (op de videokaart), glad op elk scherm. De achtergrond staat er vanaf het eerste beeld; er flitst niet meer eerst een andere achtergrond. De balk onderin is matglas.']},
   {v: 'v8.77', d: '04-12-2026', p: ['Eigen achtergrond: de blur is nu glad. Hij wordt op de resolutie van je scherm gemaakt en zonder kwaliteitsverlies bewaard, dus geen korrelige blokjes meer.']},
@@ -11103,9 +11104,9 @@ function bwInit(){
     e.preventDefault(); BW.open ? bwSluit() : bwOpen();
   });
   addEventListener('resize', bwPlek);
-  setInterval(bwLip, 1500); bwLip();
+  setInterval(bwLip, 1000);
 }
-const bwMag = () => typeof profiel !== 'undefined' && !!profiel && !(document.body.classList.contains('rust') || ($('#rustscherm') && !$('#rustscherm').hidden));
+const bwMag = () => typeof profiel !== 'undefined' && !!profiel && !!$('#app') && !$('#app').hidden && (!$('#s-start') || $('#s-start').hidden) && (document.querySelector('.werk') || {}).offsetWidth > 400 && !(document.body.classList.contains('rust') || ($('#rustscherm') && !$('#rustscherm').hidden));
 function bwLip(){ const l = $('#bw-lip'); if(!l) return; const z = bwMag() && tab !== 'connectoren'; if(l.hidden === z) l.hidden = !z; bwPlek(); }
 function bwPlek(){
   const w = document.querySelector('.werk'); if(!w) return; const r = w.getBoundingClientRect();
@@ -11147,14 +11148,23 @@ const bwX = p => p && p.k === 'm' ? items.find(x => String(x.nr) === p.id) : nul
 const bwT = p => p && p.k === 't' && TD.data ? TD.data.taken.find(t => t.id === p.id) : null;
 const bwS = p => { const k = p.k + ':' + p.id; return BW.punten[k] || (BW.punten[k] = {ber: [], kaarten: [], gestart: false}); };
 const bwDatum = iso => iso ? fmtDatum(new Date(iso + 'T00:00:00')) : '';
+// waarom staat dit punt in de lijst: de signalen van de melding (norm overschreden, planning verlopen, ...) of de deadline van de to-do
+function bwWaarom(p){
+  const x = bwX(p), t = bwT(p), vandaag = tdIso(new Date());
+  if(x){ const sg = (x._sg || []).filter(g => g.ernst >= 2).map(g => ({kort: g.tekst, uitleg: g.uitleg || ''}));
+    return sg.length ? sg : [{kort: 'Staat in de lijst die je open had', uitleg: 'Geen norm overschreden; je loopt deze lijst door.'}]; }
+  if(t){ if(t.deadline && t.deadline < vandaag) return [{kort: 'Deadline verlopen · ' + bwDatum(t.deadline), uitleg: `De deadline was ${bwDatum(t.deadline)}. Zet een nieuwe deadline of vink hem af.`}];
+    if(!t.deadline) return [{kort: 'Geen deadline', uitleg: 'Zonder deadline komt een to-do niet terug in Komende dagen en raakt hij snel uit beeld.'}];
+    return [{kort: 'Staat in de lijst die je open had', uitleg: 'Deadline ' + bwDatum(t.deadline) + '.'}]; }
+  return [];
+}
 // openingsvraag per punt: vast sjabloon, zodat er pas een AI-aanroep is als jij iets zegt
 function bwStart(){
   const p = bwPunt(); if(!p) return; const s = bwS(p); if(s.gestart){ bwTeken(); return; } s.gestart = true;
   const x = bwX(p), t = bwT(p);
-  if(x){ const sg = (x._sg || []).filter(g => g.ernst >= 2).map(g => g.tekst.toLowerCase());
-    s.ber.push({rol: 'ai', tekst: `${BW.i ? 'Volgende' : 'Eerste'}: melding ${nrT(x)}, “${x.onderwerp}”. ${sg.length ? sg.join(', ').replace(/^./, c => c.toUpperCase()) + '.' : 'Status ' + toonStatus(x.status) + '.'} Wat is de stand?`}); }
-  else if(t){ const vandaag = tdIso(new Date());
-    s.ber.push({rol: 'ai', tekst: `${BW.i ? 'Volgende' : 'Eerste'}: to-do “${t.titel}” (${t.deadline ? (t.deadline < vandaag ? 'deadline verlopen: ' : 'deadline ') + bwDatum(t.deadline) : 'geen deadline'}). Moet die nog, of kan hij dicht?`}); }
+  const w = bwWaarom(p).map(r => r.kort.charAt(0).toLowerCase() + r.kort.slice(1)), om = w.length ? ` Hij staat hier omdat: ${w.join(', ')}.` : '';
+  if(x) s.ber.push({rol: 'ai', tekst: `${BW.i ? 'Volgende' : 'Eerste'}: melding ${nrT(x)}, “${x.onderwerp}”.${om} Wat is de stand?`});
+  else if(t) s.ber.push({rol: 'ai', tekst: `${BW.i ? 'Volgende' : 'Eerste'}: to-do “${t.titel}”.${om} Moet die nog, of kan hij dicht?`});
   else s.ber.push({rol: 'ai', tekst: 'Dit punt bestaat niet meer; ik sla het over.'});
   bwTeken();
 }
@@ -11187,7 +11197,7 @@ function bwKaart(p){
       <div>Verantwoordelijke<b${v ? ' class="nw"' : ''}>${v ? `<s>${esc(x.verantw || 'niemand')}</s>${esc(v.a.naam)} <small>· voorstel</small>` : esc(x.verantw || '–')}</b></div>
       <div>Geplande datum<b class="${g ? 'nw' : x.gepland && +x.gepland < +vandaagBegin() ? 'w' : ''}">${g ? `<s>${x.gepland ? fmtDatum(x.gepland) : 'leeg'}</s>${bwDatum(g.a.datum)} <small>· voorstel</small>` : x.gepland ? fmtDatum(x.gepland) : '–'}</b></div>
       <div>Laatste activiteit<b>${esc(laatsteActiviteit(x))}</b></div></div>
-      ${(x._sg || []).filter(q => q.ernst >= 2).length ? `<div class="bw-sg">${x._sg.filter(q => q.ernst >= 2).map(q => `<span title="${esc(q.uitleg || '')}">${esc(q.tekst)}</span>`).join('')}</div>` : ''}
+${bwWaaromHtml(p)}
       <div class="bw-hist"><p class="k">Toelichting</p><div class="bw-re"><i>✎</i><div>${esc(toel || 'Geen toelichting.')}</div></div>
       ${r ? `<div class="bw-re nieuw"><i>${esc(String(profiel.naam || '').split(' ').map(w => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase())}</i><div>${esc(r.a.tekst)}<small>voorstel van SubmIT AI · nog niet geplaatst</small></div></div>` : ''}
       <p style="margin-top:14px"><button type="button" class="knop" data-bw="openmelding">Melding openen</button></p></div>`;
@@ -11199,11 +11209,12 @@ function bwKaart(p){
       <div class="bw-vel"><div>Status<b${af ? ' class="nw"' : ''}>${af ? '<s>open</s>afgevinkt <small>· voorstel</small>' : 'open'}</b></div>
       <div>Deadline<b class="${d ? 'nw' : t.deadline && t.deadline < tdIso(new Date()) ? 'w' : ''}">${d ? `<s>${t.deadline ? bwDatum(t.deadline) : 'geen'}</s>${bwDatum(d.a.datum)} <small>· voorstel</small>` : t.deadline ? bwDatum(t.deadline) : 'geen'}</b></div>
       <div>Belangrijk<b${st ? ' class="nw"' : ''}>${t.belangrijk ? 'ja ★' : st ? 'ja ★ <small>· voorstel</small>' : 'nee'}</b></div></div>
-      <div class="bw-hist"><p class="k">Notitie</p><div class="bw-re"><i>✎</i><div>${esc(t.notitie || 'Geen notitie.')}</div></div>
+      ${bwWaaromHtml(p)}<div class="bw-hist"><p class="k">Notitie</p><div class="bw-re"><i>✎</i><div>${esc(t.notitie || 'Geen notitie.')}</div></div>
       ${no ? `<div class="bw-re nieuw"><i>+</i><div>${esc(no.a.tekst)}<small>voorstel van SubmIT AI · nog niet toegevoegd</small></div></div>` : ''}</div>`;
   }
   return '<p>Dit punt bestaat niet meer.</p>';
 }
+const bwWaaromHtml = p => { const w = bwWaarom(p); return w.length ? `<div class="bw-waarom"><p class="k">Waarom dit punt</p>${w.map(r => `<div><b>${esc(r.kort)}</b>${r.uitleg ? `<span>${esc(r.uitleg)}</span>` : ''}</div>`).join('')}</div>` : ''; };
 const BW_LABEL = {reactie: 'Reactie aan de melder', gepland: 'Geplande datum', verantwoordelijke: 'Verantwoordelijke', afhandelen: 'Melding afhandelen', deadline: 'Deadline', notitie: 'Notitie toevoegen', belangrijk: 'Belangrijk', afvinken: 'To-do afvinken', todo: 'Nieuwe to-do'};
 function bwGesprek(p){
   const s = bwS(p), x = bwX(p), t = bwT(p);
