@@ -1878,7 +1878,7 @@ body.bw-open .werk{opacity:.3;transition:opacity .4s}
 .bw-leeg{margin:auto;text-align:center;color:var(--grijs);font-size:15px;max-width:460px;line-height:1.6}
 .bw-leeg b{display:block;color:var(--inkt);font-size:20px;font-weight:400;margin-bottom:8px}
 .bw-sam{margin-left:30px;font-size:13px;color:var(--inkt);line-height:1.6}.bw-sam li{margin:2px 0}
-#detail.bw-stil{opacity:0!important;pointer-events:none}#detail.bw-stil::backdrop{background:transparent}
+#detail.bw-stil,#projdlg.bw-stil{opacity:0!important;pointer-events:none}#detail.bw-stil::backdrop,#projdlg.bw-stil::backdrop{background:transparent}
 @media (max-width:1100px){.bw-body{flex-direction:column}.bw-cp{width:auto;min-height:420px}}
 </style>
 <script src="mijn-ict-config.js"></script>
@@ -2041,7 +2041,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.84', VERSIE_DATUM = '04-12-2026';
+const VERSIE = 'v8.85', VERSIE_DATUM = '04-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -10474,6 +10474,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.85', d: '04-12-2026', p: ['Bijwerken met AI neemt nu ook projecten mee waar jij projectleider of opdrachtgever bent, als de deadline verstreken is of er 30 dagen geen projectupdate is geweest. Als projectleider stel je samen een update, voortgang en datum gereed op; als opdrachtgever zet de AI een vraag om een update aan de projectleider in het project. Alles via het gewone projectvenster en pas na Doorvoeren.']},
   {v: 'v8.84', d: '04-12-2026', p: ['Overzicht: Komende dagen heeft het Microsoft To Do-icoon in de kop, net zoals Vastgezet de punaise heeft.']},
   {v: 'v8.83', d: '04-12-2026', p: ['Het AI-icoon in het blokje bij de briefing (overzicht en rustscherm) staat weer precies in het midden.']},
   {v: 'v8.82', d: '04-12-2026', p: ['Bijwerken met AI: een deadline of geplande datum is nergens verplicht, maar de AI vraagt er wel naar als die ontbreekt, bij changes nadrukkelijker. Bij changes kan de AI nu ook de deadline (einddatum) voorstellen en zetten.']},
@@ -11095,7 +11096,7 @@ const BW_MAX = 40, BW_TD_STIL = 14;   // to-do: na zoveel dagen zonder wijziging
 const bwTdStil = t => { const d = new Date(t.gewijzigd || t.gemaakt || 0); return isNaN(d) || !+d ? 0 : Math.floor((Date.now() - d) / DAG); };
 function bwInit(){
   if($('#bw-lip')) return;
-  document.body.insertAdjacentHTML('beforeend', `<button type="button" id="bw-lip" hidden title="Bijwerken met AI: samen je meldingen en to-do’s doorlopen (toets D)">${AI_ICO(19)}Bijwerken met AI <b>⌄</b></button>
+  document.body.insertAdjacentHTML('beforeend', `<button type="button" id="bw-lip" hidden title="Bijwerken met AI: samen je meldingen, projecten en to-do’s doorlopen (toets D)">${AI_ICO(19)}Bijwerken met AI <b>⌄</b></button>
 <section id="bw" role="dialog" aria-modal="false" aria-label="Bijwerken met AI" aria-hidden="true"></section>`);
   $('#bw-lip').addEventListener('click', bwOpen);
   $('#bw').addEventListener('click', bwKlik);
@@ -11127,6 +11128,10 @@ function bwVerzamel(){
     const ids = [...document.querySelectorAll('#v-todo .taak[data-taak]:not(.klaar)')].map(e => e.dataset.taak);
     return {bron: 'de to-do’s in deze lijst', l: ids.map(id => td.find(t => t.id === id)).filter(t => t && !t.klaar).map(t => ({k: 't', id: t.id}))};
   }
+  if(tab === 'projecten'){
+    const codes = [...new Set([...document.querySelectorAll('#v-lijst [data-proj]')].map(e => e.dataset.proj))];
+    return {bron: 'de projecten in deze lijst waar jij projectleider of opdrachtgever bent', l: codes.map(c => PRJ.lijst.find(y => String(y.code) === String(c))).filter(q => q && !q.afgesloten && projRolRang(q) <= 1).map(q => ({k: 'p', id: String(q.code)}))};
+  }
   if(tab !== 'mij'){
     const tb = [...document.querySelectorAll('#v-lijst table[data-tabel]')].find(t => t.offsetParent);
     const nrs = tb ? (tabelVolgorde[tb.dataset.tabel] || []) : [...document.querySelectorAll('#lijst [data-nr]')].map(e => e.dataset.nr);
@@ -11135,7 +11140,8 @@ function bwVerzamel(){
   }
   const m = KPI[0].f().slice().sort((a, b) => sigGewicht(b) - sigGewicht(a)).map(x => ({k: 'm', id: String(x.nr)}));
   const t = td.filter(t => !t.klaar && ((t.deadline && t.deadline < vandaag) || bwTdStil(t) >= BW_TD_STIL)).sort((a, b) => (a.deadline && a.deadline < vandaag ? 0 : 1) - (b.deadline && b.deadline < vandaag ? 0 : 1) || String(a.deadline || '').localeCompare(String(b.deadline || '')) || bwTdStil(b) - bwTdStil(a)).map(t => ({k: 't', id: t.id}));
-  return {bron: 'wat aandacht nodig heeft', l: [...m, ...t]};
+  const pj = (PRJ.lijst || []).filter(q => !q.afgesloten && projRolRang(q) <= 1 && bwProjSignaal(q).length).map(q => ({k: 'p', id: String(q.code)}));
+  return {bron: 'wat aandacht nodig heeft', l: [...m, ...pj, ...t]};
 }
 function bwOpen(){
   if(!bwMag() || BW.open) return;
@@ -11150,6 +11156,17 @@ function bwSluit(){
   if(BW.log.length){ toast(`Bijwerken met AI: ${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd.`); try{ teken(); }catch(e){} }
 }
 const bwPunt = () => BW.lijst[BW.i];
+const bwP = p => p && p.k === 'p' ? (PRJ.lijst || []).find(y => String(y.code) === p.id) : null;
+const bwPL = q => projRolRang(q) === 1;   // projectleider (anders opdrachtgever)
+const BW_PRJ_STIL = 30;
+const bwProjEind = q => q.gereedPlanning || q.projEind || null;
+function bwProjSignaal(q){   // project: deadline verstreken of al 30 dagen geen projectupdate
+  const r = [], eind = bwProjEind(q), sinds = q.laatsteOp || q.projStart || null, dagen = sinds ? Math.floor((Date.now() - sinds) / DAG) : 0;
+  if(eind && +eind < +vandaagBegin()) r.push({kort: 'Deadline verlopen · ' + fmtDatum(eind), uitleg: `De ${q.gereedPlanning ? 'datum gereed' : 'einddatum'} was ${fmtDatum(eind)} en het project loopt nog.`});
+  if(sinds && dagen >= BW_PRJ_STIL) r.push({kort: q.laatsteOp ? `${dagen} dagen geen projectupdate` : 'Nog geen projectupdate', uitleg: q.laatsteOp ? `De laatste update was op ${fmtDatum(q.laatsteOp)}.` : `Gestart op ${fmtDatum(q.projStart)}, sindsdien geen update.`});
+  return r;
+}
+const bwVoortOpties = () => ((PRJ.meta && PRJ.meta.voort && PRJ.meta.voort.waarden) || []).map(v => v.naam).filter(Boolean);
 const bwX = p => p && p.k === 'm' ? items.find(x => String(x.nr) === p.id) : null;
 const bwT = p => p && p.k === 't' && TD.data ? TD.data.taken.find(t => t.id === p.id) : null;
 const bwS = p => { const k = p.k + ':' + p.id; return BW.punten[k] || (BW.punten[k] = {ber: [], kaarten: [], gestart: false}); };
@@ -11159,6 +11176,7 @@ function bwWaarom(p){
   const x = bwX(p), t = bwT(p), vandaag = tdIso(new Date());
   if(x){ const sg = (x._sg || []).filter(g => g.ernst >= 2).map(g => ({kort: g.tekst, uitleg: g.uitleg || ''}));
     return sg.length ? sg : [{kort: 'Staat in de lijst die je open had', uitleg: 'Geen norm overschreden; je loopt deze lijst door.'}]; }
+  const pr = bwP(p); if(pr){ const r = bwProjSignaal(pr); return r.length ? r : [{kort: 'Staat in de lijst die je open had', uitleg: `Jij bent ${pr.rol.toLowerCase()}.`}]; }
   if(t){ const r = [], stil = bwTdStil(t), sinds = t.gewijzigd || t.gemaakt;
     if(t.deadline && t.deadline < vandaag) r.push({kort: 'Deadline verlopen · ' + bwDatum(t.deadline), uitleg: `De deadline was ${bwDatum(t.deadline)}. Zet een nieuwe deadline of vink hem af.`});
     if(stil >= BW_TD_STIL) r.push({kort: `${stil} dagen stil`, uitleg: `Sinds ${fmtDatum(new Date(sinds))} niet meer bijgewerkt. Is hij nog actueel?`});
@@ -11172,6 +11190,8 @@ function bwStart(){
   const w = bwWaarom(p).map(r => r.kort.charAt(0).toLowerCase() + r.kort.slice(1)), om = w.length ? ` Hij staat hier omdat: ${w.join(', ')}.` : '';
   if(x){ const dlVeld = heeftProjDatums(x), extra = dlVeld && !x.projEind ? ' Er staat nog geen deadline op; bij een change werken we daar graag mee.' : !dlVeld && !x.gepland ? ' Is er al een geplande datum? (optioneel)' : '';
     s.ber.push({rol: 'ai', tekst: `${BW.i ? 'Volgende' : 'Eerste'}: ${isChange(x) ? 'change' : 'melding'} ${nrT(x)}, “${x.onderwerp}”.${om} Wat is de stand?${extra}`}); }
+  else if(bwP(p)){ const pr = bwP(p), pl = bwPL(pr);
+    s.ber.push({rol: 'ai', tekst: `${BW.i ? 'Volgende' : 'Eerste'}: project ${pr.code}, “${pr.onderwerp}” (jij bent ${pr.rol.toLowerCase()}).${om} ${pl ? `Hoe staat het ervoor?${pr.gereedPlanning ? '' : ' Er staat nog geen datum gereed; die wil ik bij een project graag vastleggen.'}` : `Wil je ${pr.leider || 'de projectleider'} om een update vragen, of weet je de stand al?`}`}); }
   else if(t) s.ber.push({rol: 'ai', tekst: `${BW.i ? 'Volgende' : 'Eerste'}: to-do “${t.titel}”.${om} Moet die nog, of kan hij dicht?${t.deadline ? '' : ' Een deadline is optioneel; noem er een als je die wilt.'}`});
   else s.ber.push({rol: 'ai', tekst: 'Dit punt bestaat niet meer; ik sla het over.'});
   bwTeken();
@@ -11187,7 +11207,7 @@ function bwTeken(){
   if(!n) body = `<div class="bw-leeg"><b>Niets om bij te werken</b>In ${esc(BW.bron || 'dit scherm')} staat nu niets open. Open een andere lijst en probeer het daar, of geniet ervan.</div>`;
   else if(!p) body = `<div class="bw-leeg"><b>Klaar, alles is doorgelopen</b>${BW.log.length ? `${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd:<ul class="bw-sam" style="text-align:left">${BW.log.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : 'Er is niets gewijzigd.'}${BW.meer > 0 ? `<p>Er stonden nog ${BW.meer} punten na de eerste ${BW_MAX}; open Bijwerken met AI nog een keer om verder te gaan.</p>` : ''}</div>`;
   else body = `<div class="bw-body"><section class="bw-kaart">${bwKaart(p)}</section><aside class="bw-cp"><div class="bw-cb" id="bw-cb">${bwGesprek(p)}</div>
-    <div class="bw-chips">${(p.k === 'm' ? ['Moet nog', 'Kan dicht', heeftProjDatums(bwX(p) || {}) ? 'Deadline…' : 'Gepland op…', 'Doorzetten naar…', 'Overslaan'] : ['Moet nog', 'Kan dicht', 'Deadline…', 'Belangrijk', 'Overslaan']).map(c => `<button type="button" data-bwchip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <div class="bw-chips">${(p.k === 'p' ? (bwPL(bwP(p) || {}) ? ['Loopt op schema', 'Loopt achter', 'Datum gereed…', 'Overslaan'] : ['Update vragen', 'Loopt goed', 'Overslaan']) : p.k === 'm' ? ['Moet nog', 'Kan dicht', heeftProjDatums(bwX(p) || {}) ? 'Deadline…' : 'Gepland op…', 'Doorzetten naar…', 'Overslaan'] : ['Moet nog', 'Kan dicht', 'Deadline…', 'Belangrijk', 'Overslaan']).map(c => `<button type="button" data-bwchip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     <div class="bw-inv"><textarea id="bw-in" rows="1" placeholder="Typ je antwoord… (Enter = versturen)"></textarea><button type="button" id="bw-stuur" data-bw="stuur" disabled aria-label="Versturen"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></aside></div>`;
   const oud = $('#bw-in'), waarde = oud ? oud.value : '', foc = document.activeElement === oud;
   s.innerHTML = kop + body + sluit;
@@ -11211,6 +11231,17 @@ ${bwWaaromHtml(p)}
       ${r ? `<div class="bw-re nieuw"><i>${esc(String(profiel.naam || '').split(' ').map(w => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase())}</i><div>${esc(r.a.tekst)}<small>voorstel van SubmIT AI · nog niet geplaatst</small></div></div>` : ''}
       <p style="margin-top:14px"><button type="button" class="knop" data-bw="openmelding">Melding openen</button></p></div>`;
   }
+  const pr = bwP(p);
+  if(pr){ const u = vs('projupdate'), g = vs('gereed'), vo = vs('voortgang'), pl = bwPL(pr);
+    return `<span class="nr">Project ${esc(pr.code)} · jij bent ${esc(pr.rol.toLowerCase())}</span><h2>${esc(pr.onderwerp)}</h2>
+      <div class="sub">${esc(['Projectleider ' + (pr.leider || '–'), pr.status ? 'fase ' + pr.status : ''].filter(Boolean).join(' · '))}</div>
+      <div class="bw-vel"><div>Voortgang<b${vo ? ' class="nw"' : ''}>${vo ? `<s>${esc(pr.voortgang || '–')}</s>${esc(vo.a.waarde)} <small>· voorstel</small>` : esc(pr.voortgang || '–')}</b></div>
+      <div>Datum gereed<b class="${g ? 'nw' : pr.gereedPlanning && +pr.gereedPlanning < +vandaagBegin() ? 'w' : ''}">${g ? `<s>${pr.gereedPlanning ? fmtDatum(pr.gereedPlanning) : 'geen'}</s>${bwDatum(g.a.datum)} <small>· voorstel</small>` : pr.gereedPlanning ? fmtDatum(pr.gereedPlanning) : 'geen'}</b></div>
+      <div>Start / einde<b>${pr.projStart ? fmtDatum(pr.projStart) : '–'} → ${pr.projEind ? fmtDatum(pr.projEind) : '–'}</b></div>
+      <div>Laatste update<b>${pr.laatsteOp ? fmtDatum(pr.laatsteOp) : 'geen'}</b></div></div>
+      ${bwWaaromHtml(p)}<div class="bw-hist"><p class="k">Laatste projectupdate</p><div class="bw-re"><i>✎</i><div>${esc(pr.laatste || 'Nog geen update.')}</div></div>
+      ${u ? `<div class="bw-re nieuw"><i>+</i><div>${esc(u.a.tekst)}<small>${pl ? 'update' : 'vraag aan ' + esc(pr.leider || 'de projectleider')} · voorstel van SubmIT AI · nog niet geplaatst</small></div></div>` : ''}
+      <p style="margin-top:14px"><button type="button" class="knop" data-bw="openproject">Project openen</button></p></div>`; }
   if(t){
     const d = vs('deadline'), af = vs('afvinken'), st = vs('belangrijk'), no = vs('notitie'), lijst = (TD.data.lijsten.find(l => l.id === t.lijst) || {}).naam || '';
     return `<span class="nr">To-do${lijst ? ' · ' + esc(lijst) : ''}</span><h2>${t.belangrijk || st ? '★ ' : ''}${esc(t.titel)}</h2>
@@ -11224,7 +11255,7 @@ ${bwWaaromHtml(p)}
   return '<p>Dit punt bestaat niet meer.</p>';
 }
 const bwWaaromHtml = p => { const w = bwWaarom(p); return w.length ? `<div class="bw-waarom"><p class="k">Waarom dit punt</p>${w.map(r => `<div><b>${esc(r.kort)}</b>${r.uitleg ? `<span>${esc(r.uitleg)}</span>` : ''}</div>`).join('')}</div>` : ''; };
-const BW_LABEL = {reactie: 'Reactie aan de melder', gepland: 'Geplande datum', verantwoordelijke: 'Verantwoordelijke', afhandelen: 'Melding afhandelen', deadline: 'Deadline', notitie: 'Notitie toevoegen', belangrijk: 'Belangrijk', afvinken: 'To-do afvinken', todo: 'Nieuwe to-do'};
+const BW_LABEL = {projupdate: 'Projectupdate', gereed: 'Datum gereed', voortgang: 'Voortgang', reactie: 'Reactie aan de melder', gepland: 'Geplande datum', verantwoordelijke: 'Verantwoordelijke', afhandelen: 'Melding afhandelen', deadline: 'Deadline', notitie: 'Notitie toevoegen', belangrijk: 'Belangrijk', afvinken: 'To-do afvinken', todo: 'Nieuwe to-do'};
 function bwGesprek(p){
   const s = bwS(p), x = bwX(p), t = bwT(p);
   const html = s.ber.map(b => {
@@ -11232,14 +11263,18 @@ function bwGesprek(p){
     if(b.rol === 'ik') return `<div class="bw-mu">${esc(b.tekst)}</div>`;
     if(b.rol === 'denk') return `<div class="bw-ma denk">${AI_ICO(20)}<span>Even denken</span></div>`;
     const k = s.kaarten.find(q => q.id === b.kaart); if(!k) return ''; const a = k.a;
-    const st = k.st === 'ok' ? `✓ ${BW_LABEL[a.soort]} doorgevoerd` : k.st === 'over' ? `${BW_LABEL[a.soort]} · overgeslagen` : k.st === 'bezig' ? `${BW_LABEL[a.soort]} · bezig…` : BW_LABEL[a.soort];
+    const lab = a.soort === 'projupdate' && bwP(p) && !bwPL(bwP(p)) ? 'Update vragen aan ' + (bwP(p).leider || 'projectleider') : BW_LABEL[a.soort];
+    const st = k.st === 'ok' ? `✓ ${lab} doorgevoerd` : k.st === 'over' ? `${lab} · overgeslagen` : k.st === 'bezig' ? `${lab} · bezig…` : lab;
     let ab = '';
     if(k.bewerk){
-      if(a.soort === 'reactie' || a.soort === 'notitie' || (a.soort === 'afhandelen')) ab = `<textarea data-bwveld="tekst">${esc(a.tekst || '')}</textarea>`;
-      else if(a.soort === 'gepland' || a.soort === 'deadline') ab = `<input type="date" data-bwveld="datum" value="${esc(a.datum || '')}">`;
+      if(a.soort === 'reactie' || a.soort === 'notitie' || a.soort === 'projupdate' || (a.soort === 'afhandelen')) ab = `<textarea data-bwveld="tekst">${esc(a.tekst || '')}</textarea>`;
+      else if(a.soort === 'voortgang') ab = `<select data-bwveld="waarde">${(bwVoortOpties().length ? bwVoortOpties() : [a.waarde]).map(v => `<option${norm(v) === norm(a.waarde) ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
+      else if(a.soort === 'gepland' || a.soort === 'deadline' || a.soort === 'gereed') ab = `<input type="date" data-bwveld="datum" value="${esc(a.datum || '')}">`;
       else if(a.soort === 'verantwoordelijke') ab = `<select data-bwveld="code">${(BW.collegas || []).map(c => `<option value="${esc(c.code)}"${c.code === a.code ? ' selected' : ''}>${esc(c.naam)}</option>`).join('')}</select>`;
       else if(a.soort === 'todo') ab = `<input data-bwveld="titel" value="${esc(a.titel || '')}" style="width:100%"><div class="bw-df" style="margin-top:6px"><span>Deadline</span><input type="date" data-bwveld="datum" value="${esc(a.datum || '')}"></div>`;
-    } else if(a.soort === 'reactie' || a.soort === 'notitie') ab = `<q>${esc(a.tekst)}</q>`;
+    } else if(a.soort === 'reactie' || a.soort === 'notitie' || a.soort === 'projupdate') ab = `<q>${esc(a.tekst)}</q>`;
+    else if(a.soort === 'gereed') ab = `<div class="bw-df"><span>Datum gereed</span><s>${esc(k.oud.gereed)}</s>→<b>${bwDatum(a.datum)}</b></div>`;
+    else if(a.soort === 'voortgang') ab = `<div class="bw-df"><span>Voortgang</span><s>${esc(k.oud.voortgang)}</s>→<b>${esc(a.waarde)}</b></div>`;
     else if(a.soort === 'afhandelen') ab = `<div class="bw-df"><span>Status</span><s>${esc(k.oud.status)}</s>→<b>Afgehandeld</b></div>${a.tekst ? `<q style="margin-top:6px">${esc(a.tekst)}</q>` : ''}`;
     else if(a.soort === 'gepland') ab = `<div class="bw-df"><span>Geplande datum</span><s>${esc(k.oud.gepland)}</s>→<b>${bwDatum(a.datum)}</b></div>`;
     else if(a.soort === 'deadline') ab = `<div class="bw-df"><span>Deadline</span><s>${esc(k.oud.deadline)}</s>→<b>${bwDatum(a.datum)}</b></div>`;
@@ -11248,7 +11283,7 @@ function bwGesprek(p){
     else if(a.soort === 'afvinken') ab = `<div class="bw-df"><b>${esc(t ? t.titel : '')}</b></div>`;
     else if(a.soort === 'todo') ab = `<div class="bw-df"><b>${esc(a.titel)}</b>${a.datum ? `<span style="min-width:0">· deadline ${bwDatum(a.datum)}</span>` : ''}</div>`;
     const knoppen = k.st === 'open' || k.st === 'fout' ? `<div class="bw-akn"><button type="button" class="knop vol" data-bwk="door" data-id="${k.id}">${k.st === 'fout' ? 'Opnieuw' : 'Doorvoeren'}</button><button type="button" class="knop" data-bwk="${k.bewerk ? 'klaar' : 'pas'}" data-id="${k.id}">${k.bewerk ? 'Klaar met aanpassen' : 'Aanpassen'}</button><button type="button" class="knop" data-bwk="over" data-id="${k.id}">Overslaan</button></div>` : '';
-    return `<div class="bw-ak ${k.st}" data-kaart="${k.id}"><div class="at">${st}<small>${x ? esc(nrT(x)) : 'to-do'}</small></div><div class="ab">${ab}</div>${k.fout ? `<div class="ft">${esc(k.fout)}</div>` : ''}${knoppen}</div>`;
+    return `<div class="bw-ak ${k.st}" data-kaart="${k.id}"><div class="at">${st}<small>${x ? esc(nrT(x)) : bwP(p) ? 'project ' + esc(bwP(p).code) : 'to-do'}</small></div><div class="ab">${ab}</div>${k.fout ? `<div class="ft">${esc(k.fout)}</div>` : ''}${knoppen}</div>`;
   }).join('');
   const open = s.kaarten.filter(k => k.st === 'open' || k.st === 'fout').length;
   const verder = s.klaar && !open && !BW.bezig ? `<div class="bw-ma">${AI_ICO(20)}<div><button type="button" class="knop vol" data-bw="volgende">${BW.i + 1 < BW.lijst.length ? 'Volgende punt ›' : 'Afronden ›'}</button></div></div>` : '';
@@ -11262,6 +11297,7 @@ async function bwKlik(e){
     if(w === 'volgende'){ const p = bwPunt(); if(p) bwS(p).klaar = true; return bwNaar(BW.i + 1); }
     if(w === 'vorige') return bwNaar(BW.i - 1);
     if(w === 'stuur') return bwStuur();
+    if(w === 'openproject'){ const q = bwP(bwPunt()); if(q) openProject(q.code); return; }
     if(w === 'openmelding'){ const x = bwX(bwPunt()); if(x){ navLijst = []; openDetail(x.nr); } return; } }
   if(c){ const v = c.dataset.bwchip, p = bwPunt();
     if(v === 'Overslaan'){ if(p) bwS(p).klaar = true; return bwNaar(BW.i + 1); }
@@ -11282,6 +11318,9 @@ function bwContext(p){
   if(x) return {soort: 'melding', nummer: nrT(x), type: x.type || '', onderwerp: anoniem(x.onderwerp, x), toelichting: anoniem(kort(kaal(x.toelichting || toelCache.get(String(x.nr)) || ''), 500), x),
     status: toonStatus(x.status), verantwoordelijke: !x.verantw ? 'niemand' : benIk(x.verantw) ? 'de gebruiker zelf' : x.verantw, gepland: x.gepland ? tdIso(x.gepland) : '',
     signalen: (x._sg || []).map(g => g.tekst), laatsteActiviteit: anoniem(laatsteActiviteit(x), x), eigenMelding: eigenMelding(x), isChange: isChange(x), heeftDeadline: heeftProjDatums(x), deadline: x.projEind ? tdIso(x.projEind) : ''};
+  const pr = bwP(p);
+  if(pr) return {soort: 'project', rol: bwPL(pr) ? 'projectleider' : 'opdrachtgever', code: pr.code, onderwerp: pr.onderwerp, projectleider: pr.leider || '', fase: pr.status || '', voortgang: pr.voortgang || '', voortgangOpties: bwVoortOpties(),
+    datumGereed: pr.gereedPlanning ? tdIso(pr.gereedPlanning) : '', einde: pr.projEind ? tdIso(pr.projEind) : '', laatsteUpdate: pr.laatsteOp ? tdIso(pr.laatsteOp) : '', laatsteTekst: kort(pr.laatste || '', 400)};
   if(t) return {soort: 'todo', titel: t.titel, deadline: t.deadline || '', belangrijk: !!t.belangrijk, notitie: kort(t.notitie || '', 400), hoortBijMelding: t.ticket || ''};
   return {};
 }
@@ -11298,7 +11337,7 @@ async function bwStuur(){
   const zin = String((j && (j.zin || j.vraag)) || '').trim(); if(zin) s.ber.push({rol: 'ai', tekst: zin});
   const acties = bwSchoon(p, (j && j.acties) || []);
   for(const a of acties){ if(a.soort === 'verantwoordelijke') await bwZoekCollega(a);
-    const x = bwX(p), t = bwT(p), kaart = {id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), a, st: 'open', oud: {gepland: x && x.gepland ? fmtDatum(x.gepland) : 'leeg', deadline: t && t.deadline ? bwDatum(t.deadline) : x && x.projEind ? fmtDatum(x.projEind) : 'geen', verantw: (x && x.verantw) || 'niemand', status: x ? toonStatus(x.status) : ''}}; s.kaarten.push(kaart); s.ber.push({rol: 'kaart', kaart: kaart.id}); }
+    const x = bwX(p), t = bwT(p), kaart = {id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), a, st: 'open', oud: {gepland: x && x.gepland ? fmtDatum(x.gepland) : 'leeg', voortgang: (bwP(p) || {}).voortgang || '–', gereed: bwP(p) && bwP(p).gereedPlanning ? fmtDatum(bwP(p).gereedPlanning) : 'geen', deadline: t && t.deadline ? bwDatum(t.deadline) : x && x.projEind ? fmtDatum(x.projEind) : 'geen', verantw: (x && x.verantw) || 'niemand', status: x ? toonStatus(x.status) : ''}}; s.kaarten.push(kaart); s.ber.push({rol: 'kaart', kaart: kaart.id}); }
   if(j && j.klaar && !acties.length && !s.kaarten.some(k => k.st === 'open' || k.st === 'fout')) s.klaar = true;
   if(acties.length) s.klaar = false;
   if(j && j.klaar && acties.length) s.straksKlaar = true;
@@ -11307,10 +11346,10 @@ async function bwStuur(){
 }
 // alleen acties die bij dit soort punt horen, met geldige datums; afhandelen neemt een losse reactie mee
 function bwSchoon(p, l){
-  const px = bwX(p), mag = p.k === 'm' ? ['reactie', 'gepland', 'verantwoordelijke', 'afhandelen', 'todo', ...(px && heeftProjDatums(px) ? ['deadline'] : [])] : ['deadline', 'notitie', 'belangrijk', 'afvinken', 'todo'];
+  const px = bwX(p), pr = bwP(p), mag = p.k === 'p' ? (pr && bwPL(pr) ? ['projupdate', 'gereed', 'voortgang', 'todo'] : ['projupdate', 'todo']) : p.k === 'm' ? ['reactie', 'gepland', 'verantwoordelijke', 'afhandelen', 'todo', ...(px && heeftProjDatums(px) ? ['deadline'] : [])] : ['deadline', 'notitie', 'belangrijk', 'afvinken', 'todo'];
   const iso = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) ? String(d) : '';
-  let r = (Array.isArray(l) ? l : []).filter(a => a && mag.includes(a.soort)).map(a => ({soort: a.soort, ...(a.tekst ? {tekst: kort(String(a.tekst), 1500)} : {}), ...(iso(a.datum) ? {datum: iso(a.datum)} : {}), ...(a.naam ? {naam: kort(String(a.naam), 80)} : {}), ...(a.titel ? {titel: kort(String(a.titel), 200)} : {})}))
-    .filter(a => !((a.soort === 'gepland' || a.soort === 'deadline') && !a.datum) && !((a.soort === 'reactie' || a.soort === 'notitie') && !a.tekst) && !(a.soort === 'todo' && !a.titel) && !(a.soort === 'verantwoordelijke' && !a.naam));
+  let r = (Array.isArray(l) ? l : []).filter(a => a && mag.includes(a.soort)).map(a => ({soort: a.soort, ...(a.tekst ? {tekst: kort(String(a.tekst), 1500)} : {}), ...(iso(a.datum) ? {datum: iso(a.datum)} : {}), ...(a.naam ? {naam: kort(String(a.naam), 80)} : {}), ...(a.titel ? {titel: kort(String(a.titel), 200)} : {}), ...(a.waarde ? {waarde: kort(String(a.waarde), 60)} : {})}))
+    .filter(a => !((a.soort === 'gepland' || a.soort === 'deadline') && !a.datum) && !((a.soort === 'reactie' || a.soort === 'notitie' || a.soort === 'projupdate') && !a.tekst) && !(a.soort === 'gereed' && !a.datum) && !(a.soort === 'voortgang' && !a.waarde) && !(a.soort === 'todo' && !a.titel) && !(a.soort === 'verantwoordelijke' && !a.naam));
   const af = r.find(a => a.soort === 'afhandelen'), re = r.find(a => a.soort === 'reactie');
   if(af && re && !af.tekst){ af.tekst = re.tekst; r = r.filter(a => a !== re); }
   if(af) r = r.filter(a => a.soort !== 'gepland' && !(p.k === 'm' && a.soort === 'deadline'));   // afhandelen: plannen is dan niet meer nodig
@@ -11335,11 +11374,31 @@ async function bwVoerUit(p, kaart){
       t.gewijzigd = new Date().toISOString();
       if(a.soort === 'afvinken'){ t.klaar = true; t.klaarOp = new Date().toISOString(); BW.log.push(`To-do “${kort(t.titel, 50)}”: afgevinkt`); }
       tdBewaar(); }
+    else if(bwP(p)){ const pr = bwP(p); await bwProject(pr, a); BW.log.push(`Project ${pr.code}: ${a.soort === 'projupdate' ? (bwPL(pr) ? 'update geplaatst' : 'update gevraagd aan ' + (pr.leider || 'de projectleider')) : a.soort === 'gereed' ? 'datum gereed ' + bwDatum(a.datum) : 'voortgang ' + a.waarde}`); }
     else if(x){ await bwMelding(x, a); BW.log.push(`${nrT(x)}: ${a.soort === 'reactie' ? 'reactie geplaatst' : a.soort === 'gepland' ? 'gepland op ' + bwDatum(a.datum) : a.soort === 'deadline' ? 'deadline ' + bwDatum(a.datum) : a.soort === 'verantwoordelijke' ? 'verantwoordelijke ' + a.naam : 'afgehandeld'}`); }
     else throw new Error('Dit punt bestaat niet meer.');
     kaart.st = 'ok';
   }catch(e){ kaart.st = 'fout'; kaart.fout = String(e.message || e); }
   bwKlaarCheck(p); bwTeken();
+}
+// project: via het projectvenster (zelfde opslaan als met de hand); de vraag "je bent niet de projectleider" komt alleen bij velden, niet bij een update
+async function bwProject(pr, a){
+  const W = ms => new Promise(r => setTimeout(r, ms)), d = $('#projdlg');
+  if(d.open) throw new Error('Er staat al een project open; sluit dat eerst.');
+  d.classList.add('bw-stil'); openProject(pr.code);
+  try{
+    const f = () => $('#p-form');
+    for(let i = 0; i < 60; i++){ if(f() && f().voort && !f().voort.disabled) break; await W(200); }
+    if(!f()) throw new Error('Het projectvenster opende niet.');
+    if(a.soort === 'projupdate') f().tekst.value = a.tekst;
+    if(a.soort === 'gereed'){ if(!f().gereed) throw new Error('Datum gereed kan hier niet worden aangepast.'); f().gereed.value = a.datum; }
+    if(a.soort === 'voortgang'){ const o = [...f().voort.options].find(o => norm(o.textContent) === norm(a.waarde)) || [...f().voort.options].find(o => norm(o.textContent).includes(norm(a.waarde)));
+      if(!o) throw new Error(`Voortgang "${a.waarde}" bestaat niet in AFAS.`); f().voort.value = o.value; f().voort.classList.remove('voorstel'); }
+    $('#p-fout').textContent = '';
+    if(a.soort !== 'projupdate') d.classList.remove('bw-stil');   // je kunt de vraag "niet de projectleider" dan zien
+    await bewaarProject(pr);
+    if(d.open){ const fo = $('#p-fout') && $('#p-fout').textContent; d.classList.remove('bw-stil'); throw new Error(fo || 'Niet opgeslagen; kijk in het projectvenster.'); }
+  } finally { if(!d.open) d.classList.remove('bw-stil'); }
 }
 async function bwMelding(x, a){
   const W = ms => new Promise(r => setTimeout(r, ms)), d = $('#detail');
@@ -11366,6 +11425,12 @@ setTimeout(bwInit, 0);
 // demo: zonder Azure een redelijk antwoord, zodat de flow te bekijken en te testen is
 AI_DEMO.bijwerken = b => {
   const g = (b.gesprek || []).filter(x => x.rol === 'gebruiker'), t = String((g[g.length - 1] || {}).tekst || ''), m = (b.punt || {}).soort === 'melding', a = [];
+  if((b.punt || {}).soort === 'project'){ const pl = b.punt.rol === 'projectleider';
+    if(/overslaan/i.test(t)) return {zin: 'Prima, ik sla dit project over.', acties: [], klaar: true};
+    if(!pl) return /update vragen|vraag/i.test(t) ? {zin: 'Dit is de vraag die ik in het project zet:', acties: [{soort: 'projupdate', tekst: `Vraag aan ${b.punt.projectleider || 'de projectleider'}: kun je een update geven over de voortgang, de planning en eventuele knelpunten?`}], klaar: true} : {zin: 'Genoteerd.', acties: [], klaar: true};
+    const dm = t.match(/(\d{1,2})-(\d{1,2})(?:-(\d{4}))?/); if(dm) a.push({soort: 'gereed', datum: `${dm[3] || new Date().getFullYear()}-${dm[2].padStart(2, '0')}-${dm[1].padStart(2, '0')}`});
+    if(/achter/i.test(t)) a.push({soort: 'voortgang', waarde: 'Loopt achter'}); else if(/schema/i.test(t)) a.push({soort: 'voortgang', waarde: 'Op schema'});
+    a.push({soort: 'projupdate', tekst: t}); return {zin: 'Dit stel ik voor:', acties: a, klaar: true}; }
   const vandaag = new Date(), iso = d => tdIso(d);
   let datum = ''; const dm = t.match(/(\d{1,2})-(\d{1,2})(?:-(\d{4}))?/);
   if(dm) datum = `${dm[3] || vandaag.getFullYear()}-${dm[2].padStart(2, '0')}-${dm[1].padStart(2, '0')}`;
