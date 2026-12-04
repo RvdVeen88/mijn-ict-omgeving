@@ -962,7 +962,7 @@ table.tabel tbody tr.focusrij.laatstefocus > td{border-bottom:2px solid color-mi
   #rustscherm .rs-s2.rs-in > :nth-child(2){animation-delay:.1s}#rustscherm .rs-s2.rs-in > :nth-child(3){animation-delay:.2s}#rustscherm .rs-s2.rs-in > :nth-child(4){animation-delay:.3s}#rustscherm .rs-s2.rs-in > :nth-child(5){animation-delay:.4s}
 }
 @keyframes ovIn{from{opacity:0;transform:translateY(-14px);clip-path:inset(0 0 100% 0)}60%{clip-path:inset(0 0 -20px 0)}to{opacity:1;transform:none;clip-path:inset(0 0 -20px 0)}}
-.ov-pg{max-width:1680px;margin:16px 0 40px}   /* links uitgelijnd zoals de rest van SubmIT; op een heel breed scherm niet eindeloos breed */
+.ov-pg{margin:16px auto 40px}   /* gebruikt de volle breedte van de pagina, in het midden (zoals mockup D1) */
 .ov-kop{display:flex;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:44px}.ov-kop .vb-dag{margin:4px 0 0}
 .ov-cijfers{margin-left:auto;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 0;padding-bottom:8px;font-size:13px;color:var(--grijs)}
 .ov-cijfers > i{font-style:normal;color:var(--lijn);margin:0 9px}
@@ -1535,13 +1535,13 @@ dialog#detail .composer textarea#tekst{min-height:190px;max-height:460px;resize:
 
 /* ================= brede schermen (QHD, ultrawide, 4K) ================= */
 @media (min-width:1800px){
-  #v-mij{width:100%;max-width:1800px;margin:0}#v-todo{width:100%}   /* links uitgelijnd, net als de lijsten */
+  #v-mij{width:100%;max-width:2100px;margin:0 auto}#v-todo{width:100%}   /* Overzicht: volle breedte, in het midden; pas op een heel breed scherm een grens */
   dialog#detail.lade{width:clamp(880px,44vw,1180px)}
   dialog.lade.nieuwdlg{width:clamp(880px,44vw,1180px)}
   .teampaneel{width:420px}
 }
 @media (min-width:2600px){
-  #v-mij{max-width:1800px}
+  #v-mij{max-width:2100px}
   .tabel td.ond,.tabel td.k-p-naam{font-size:14.5px}
 }
 
@@ -1924,7 +1924,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.62', VERSIE_DATUM = '04-12-2026';
+const VERSIE = 'v8.63', VERSIE_DATUM = '04-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3439,32 +3439,41 @@ function brfBlok(){
 }
 // volgende zin: vervagen, de nieuwe typen (de eerste ronde van de dag) of gewoon tonen
 // typt de inhoud van el letter voor letter uit (met cursor), alsof SubmIT AI het je op dat moment vertelt
-function typUit(el, html, klaar){
+function typUit(el, html, klaar, vanaf){
   const id = (el._typ = (el._typ || 0) + 1);   // een nieuwe zin in hetzelfde vak stopt de vorige
   el.innerHTML = html;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){ if(klaar) klaar(); return; }
   const ns = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while(n = w.nextNode()) ns.push([n, n.textContent]); ns.forEach(([n]) => n.textContent = '');
-  const caret = document.createElement('span'); caret.className = 'ov-caret'; let a = 0, b = 0;
+  const caret = document.createElement('span'); caret.className = 'ov-caret'; let a = 0, b = 0, getypt = 0;
+  // verder waar het vorige vak (voor een verversing) gebleven was
+  for(let rest = vanaf || 0; rest > 0 && a < ns.length;){ const t = ns[a][1], k = Math.min(rest, t.length - b); ns[a][0].textContent = t.slice(0, b + k); b += k; rest -= k; getypt += k; if(b >= t.length){ a++; b = 0; } }
   el.appendChild(caret);
-  (function tik(){ if(el._typ !== id) return; if(!el.isConnected || !ns.every(([n]) => n.parentNode)) return klaar && klaar(true);
+  (function tik(){ if(el._typ !== id) return; if(!el.isConnected || !ns.every(([n]) => n.parentNode)) return klaar && klaar(true, getypt);
     if(a >= ns.length){ setTimeout(() => caret.remove(), 900); return klaar && klaar(); }
-    const [n, t] = ns[a]; n.textContent = t.slice(0, ++b); n.parentNode.insertBefore(caret, n.nextSibling); if(b >= t.length){ a++; b = 0; }
+    const [n, t] = ns[a]; n.textContent = t.slice(0, ++b); getypt++; n.parentNode.insertBefore(caret, n.nextSibling); if(b >= t.length){ a++; b = 0; }
     const ch = t[b - 1]; setTimeout(tik, ch === '.' ? 260 : ch === ',' || ch === ':' ? 140 : 18 + Math.random() * 26); })();
 }
 // volgende zin: vervagen en de nieuwe uittypen; na het typen blijft de zin even staan
 function brfZet(direct){
-  const el = $('.ov-zin'); if(!el || !BRF.zinnen || BRF.laden){ BRF.typt = false; BRF.weg = true; return; }
+  const el0 = $('.ov-zin'); if(!el0 || !BRF.zinnen || BRF.laden){ BRF.typt = false; BRF.weg = true; return; }
+  BRF.typt = true; BRF.klaarT = 0;   // meteen 'bezig': de lus mag pas verder als deze zin helemaal is uitgetypt
   const meta = $('.ov-meta'); if(meta) meta.innerHTML = brfMeta();
-  el.classList.add('weg');
-  setTimeout(() => { if(!el.isConnected) return; el.classList.remove('weg'); BRF.typt = true;
-    typUit(el, brfHtml(BRF.zinnen[BRF.i] || ''), afgebroken => { BRF.typt = false;
-      if(afgebroken){ if(tab === 'mij' && $('.ov-zin')){ BRF.typt = true; setTimeout(() => brfZet(true), 30); } return; }   // scherm ververste tijdens het typen: gewoon verder typen in het nieuwe vak
-      BRF.klaarT = Date.now(); }); }, direct ? 120 : 380);
+  el0.classList.add('weg');
+  setTimeout(() => brfTyp(0), direct ? 120 : 380);
+}
+// typt de huidige zin in het vak dat er nu staat; ververst het scherm tussendoor, dan gaat hij in het nieuwe vak verder waar hij was
+function brfTyp(vanaf){
+  const el = $('.ov-zin'); if(!el || BRF.laden || !BRF.zinnen){ BRF.typt = false; BRF.weg = true; return; }
+  el.classList.remove('weg'); BRF.typt = true;
+  const meta = $('.ov-meta'); if(meta && !vanaf) meta.innerHTML = brfMeta();
+  typUit(el, brfHtml(BRF.zinnen[BRF.i] || ''), (afgebroken, n) => {
+    if(afgebroken){ if(tab === 'mij'){ setTimeout(() => brfTyp(n || 0), 30); } else BRF.typt = false; return; }
+    BRF.typt = false; BRF.klaarT = Date.now(); }, vanaf);
 }
 function brfLoop(){
   clearTimeout(BRF.tmr);
   BRF.tmr = setTimeout(function stap(){
-    if(tab === 'mij' && !document.hidden && !BRF.hover && !BRF.typt && Date.now() - (BRF.klaarT || 0) > 5500 && BRF.zinnen && BRF.zinnen.length > 1 && $('.ov-zin')){ BRF.i = (BRF.i + 1) % BRF.zinnen.length; brfZet(); }
+    if(tab === 'mij' && !document.hidden && !BRF.hover && !BRF.typt && BRF.klaarT && Date.now() - BRF.klaarT > 5500 && BRF.zinnen && BRF.zinnen.length > 1 && $('.ov-zin')){ BRF.i = (BRF.i + 1) % BRF.zinnen.length; brfZet(); }
     BRF.tmr = setTimeout(stap, 700); }, 700);
 }
 // elke keer dat je naar het Overzicht gaat, vertelt SubmIT AI het opnieuw (typend); bij een gewone verversing blijft de zin staan
@@ -10279,6 +10288,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.63', d: '04-12-2026', p: ['De AI-tekst op het Overzicht sprong bij het openen snel door meerdere zinnen; nu typt hij elke zin helemaal uit en wacht hij daarna even, ook als het scherm tussendoor ververst.', 'Overzicht staat weer in het midden en gebruikt de volle breedte van de pagina.']},
   {v: 'v8.62', d: '04-12-2026', p: ['Nieuw opstarteffect: als het laden klaar is, vliegt het SubmIT-logo naar zijn plek linksboven en ontvouwt alles zich vanuit het logo, als een zachte golf over het scherm.']},
   {v: 'v8.61', d: '04-12-2026', p: ['Overzicht klapt bij het openen soepel van boven naar beneden open: begroeting, AI-zin, cijfers en dan de regels één voor één. Ook het rustscherm komt zo binnen. Met “minder beweging” in Windows staat alles meteen in beeld.']},
   {v: 'v8.60', d: '04-12-2026', p: ['Overzicht staat nu links uitgelijnd en gebruikt meer van de breedte (tot 1680 px), in plaats van smal in het midden.']},
