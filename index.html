@@ -552,6 +552,16 @@ input.veldfout{border-color:var(--rood)!important;box-shadow:0 0 0 3px color-mix
 .intro .woord{fill:var(--blauw);opacity:0;transform:translateX(-40px);transition:opacity .45s ease .55s,transform .55s cubic-bezier(.2,.9,.3,1) .55s}
 .intro.klaar .mk{transform:translateX(0)}
 .intro.klaar .woord{opacity:1;transform:translateX(0)}
+.intro.klaar.vlieg .woord{opacity:0;transform:translateX(-30px);transition:opacity .2s ease,transform .25s ease}
+/* opstarten: het vliegende logo en de golf vanuit het logo */
+.opvlucht{position:fixed;z-index:300;pointer-events:none;transform-origin:0 0;transition:transform .7s cubic-bezier(.65,0,.25,1),opacity .25s ease}
+.opvlucht svg{display:block;width:100%;height:100%;fill:var(--blauw);overflow:visible}
+.opvlucht.weg{opacity:0}
+#app.op-wacht{clip-path:circle(0 at var(--gx,40px) var(--gy,40px))}
+#app.op-golf{animation:opGolf .9s cubic-bezier(.45,0,.2,1) both}
+@keyframes opGolf{from{clip-path:circle(0 at var(--gx) var(--gy))}to{clip-path:circle(150vmax at var(--gx) var(--gy))}}
+.op-in{animation:opIn .45s ease both}
+@keyframes opIn{from{opacity:0;transform:translate(-6px,-6px)}to{opacity:1;transform:none}}
 .intro.klaar .st{animation:iSter .5s cubic-bezier(.3,1.6,.5,1) forwards}
 .intro.klaar .ster2{animation-delay:.75s}.intro.klaar .ster1{animation-delay:.85s}.intro.klaar .ster4{animation-delay:.95s}.intro.klaar .ster3{animation-delay:1.03s}
 @keyframes iSter{0%{opacity:0;transform:scale(0) rotate(-40deg)}70%{opacity:1;transform:scale(1.25) rotate(0)}100%{opacity:1;transform:scale(1)}}
@@ -939,7 +949,20 @@ table.tabel tbody tr.focusrij.laatstefocus > td{border-bottom:2px solid color-mi
 .taak .focusknop{width:26px;height:26px;margin:0}.taak .focusknop svg{width:16px;height:16px}.taak .focusknop:not(.aan){opacity:0}.taak:hover .focusknop,.taak .focusknop:focus-visible{opacity:1}
 .taak.focusrij{box-shadow:inset 3px 0 0 var(--focus)}.taak.focusrij > .titel{font-weight:600}
 /* Overzicht (v8.48): zacht en rustig, max. 1240 px breed; kop met cijfers, AI-zin, tijdlijn, twee gelijke kolommen */
-.ov-pg{max-width:1240px;margin:16px auto 40px}
+/* openklappen bij het binnenkomen op het Overzicht (en bij het rustscherm): kort na elkaar, van boven naar beneden */
+@media (prefers-reduced-motion: no-preference){
+  .voorblad.ov-in > *,.voorblad.ov-in .ov-pg > *,.voorblad.ov-in .ov-k2 h3,.voorblad.ov-in .fo-rij,.voorblad.ov-in .ov-km,.voorblad.ov-in .vb-focus .vb-leeg,.voorblad.ov-in .ov-komend .tdmeer,#rustscherm .rs-s2.rs-in > *{animation:ovIn .55s cubic-bezier(.2,.8,.2,1) both}
+  .voorblad.ov-in > .ov-pg,.voorblad.ov-in .ov-k2{animation:none}
+  .voorblad.ov-in .ov-pg > :nth-child(2){animation-delay:.07s}.voorblad.ov-in .ov-pg > :nth-child(3){animation-delay:.14s}
+  .voorblad.ov-in .ov-k2 h3{animation-delay:.21s}
+  .voorblad.ov-in .ov-k2 :nth-child(2 of .fo-rij, .ov-km){animation-delay:.27s}
+  .voorblad.ov-in .fo-rij:nth-child(2),.voorblad.ov-in .ov-km:nth-child(2){animation-delay:.27s}.voorblad.ov-in .fo-rij:nth-child(3),.voorblad.ov-in .ov-km:nth-child(3){animation-delay:.32s}
+  .voorblad.ov-in .fo-rij:nth-child(4),.voorblad.ov-in .ov-km:nth-child(4){animation-delay:.37s}.voorblad.ov-in .fo-rij:nth-child(5),.voorblad.ov-in .ov-km:nth-child(5){animation-delay:.42s}
+  .voorblad.ov-in .fo-rij:nth-child(6),.voorblad.ov-in .ov-km:nth-child(6){animation-delay:.47s}.voorblad.ov-in .ov-km:nth-child(n+7),.voorblad.ov-in .ov-komend .tdmeer,.voorblad.ov-in .vb-focus .vb-leeg{animation-delay:.5s}
+  #rustscherm .rs-s2.rs-in > :nth-child(2){animation-delay:.1s}#rustscherm .rs-s2.rs-in > :nth-child(3){animation-delay:.2s}#rustscherm .rs-s2.rs-in > :nth-child(4){animation-delay:.3s}#rustscherm .rs-s2.rs-in > :nth-child(5){animation-delay:.4s}
+}
+@keyframes ovIn{from{opacity:0;transform:translateY(-14px);clip-path:inset(0 0 100% 0)}60%{clip-path:inset(0 0 -20px 0)}to{opacity:1;transform:none;clip-path:inset(0 0 -20px 0)}}
+.ov-pg{max-width:1680px;margin:16px 0 40px}   /* links uitgelijnd zoals de rest van SubmIT; op een heel breed scherm niet eindeloos breed */
 .ov-kop{display:flex;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:44px}.ov-kop .vb-dag{margin:4px 0 0}
 .ov-cijfers{margin-left:auto;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 0;padding-bottom:8px;font-size:13px;color:var(--grijs)}
 .ov-cijfers > i{font-style:normal;color:var(--lijn);margin:0 9px}
@@ -1512,7 +1535,7 @@ dialog#detail .composer textarea#tekst{min-height:190px;max-height:460px;resize:
 
 /* ================= brede schermen (QHD, ultrawide, 4K) ================= */
 @media (min-width:1800px){
-  #v-mij{width:100%;max-width:1560px;margin:0 auto}#v-todo{width:100%}
+  #v-mij{width:100%;max-width:1800px;margin:0}#v-todo{width:100%}   /* links uitgelijnd, net als de lijsten */
   dialog#detail.lade{width:clamp(880px,44vw,1180px)}
   dialog.lade.nieuwdlg{width:clamp(880px,44vw,1180px)}
   .teampaneel{width:420px}
@@ -1901,7 +1924,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.59', VERSIE_DATUM = '04-12-2026';
+const VERSIE = 'v8.62', VERSIE_DATUM = '04-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3447,6 +3470,7 @@ function brfLoop(){
 // elke keer dat je naar het Overzicht gaat, vertelt SubmIT AI het opnieuw (typend); bij een gewone verversing blijft de zin staan
 function brfNaTekenen(){
   if(!BRF.loopt){ BRF.loopt = true; brfLoop(); }
+  if(BRF.ovIn !== false){ BRF.ovIn = false; const v = $('#blokken .voorblad'); if(v) v.classList.add('ov-in'); }   // naar het Overzicht: alles klapt soepel van boven naar beneden open
   if(BRF.weg !== false){ BRF.weg = false; BRF.typt = true; setTimeout(() => brfZet(true), 250); }
 }
 document.addEventListener('click', e => {
@@ -3565,7 +3589,7 @@ function rustToon(){
   if(!rustAan || !profiel || document.hidden || !$('#app') || $('#app').hidden) return rustReset();
   let d = $('#rustscherm'); if(!d){ document.body.insertAdjacentHTML('beforeend', '<dialog id="rustscherm" aria-label="Rustscherm"></dialog>'); d = $('#rustscherm');
     d.addEventListener('cancel', e => { if(e.target !== d) return; e.preventDefault(); rustWeg(); }); d.addEventListener('click', () => rustWeg()); }
-  rustInhoud(); rustSinds = Date.now(); d.classList.remove('weg'); d.tabIndex = -1; d.showModal(); d.focus(); requestAnimationFrame(() => d.classList.add('aan'));
+  rustInhoud(); rustSinds = Date.now(); d.classList.remove('weg'); const s2 = d.querySelector('.rs-s2'); if(s2){ s2.classList.remove('rs-in'); void s2.offsetWidth; s2.classList.add('rs-in'); } d.tabIndex = -1; d.showModal(); d.focus(); requestAnimationFrame(() => d.classList.add('aan'));
   clearInterval(rustKlok); rustKlok = setInterval(rustInhoud, 30e3);   // tijd en cijfers blijven actueel
   rustStapI = 0; rustZinI = 0; rustZin(); rustStap(); clearInterval(rustStapT); rustStapT = setInterval(() => { rustZin(); rustStap(); }, 9e3);
 }
@@ -3986,7 +4010,7 @@ addEventListener('popstate', async e => {
 });
 let tekenTab = null;
 function teken(){
-  try{ if(tab !== 'mij') BRF.weg = true; }catch(e){}
+  try{ if(tab !== 'mij'){ BRF.weg = true; BRF.ovIn = true; } }catch(e){}
   const wissel = tekenTab !== null && tekenTab !== tab; tekenTab = tab;
   const f = document.activeElement, fk = f && f.matches && f.matches('.kolfilter input[data-kf]') ? {id: f.closest('table').dataset.tabel, k: f.dataset.kf, pos: f.selectionStart} : null;
   tekenEcht(); navPush();
@@ -10255,6 +10279,9 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.62', d: '04-12-2026', p: ['Nieuw opstarteffect: als het laden klaar is, vliegt het SubmIT-logo naar zijn plek linksboven en ontvouwt alles zich vanuit het logo, als een zachte golf over het scherm.']},
+  {v: 'v8.61', d: '04-12-2026', p: ['Overzicht klapt bij het openen soepel van boven naar beneden open: begroeting, AI-zin, cijfers en dan de regels één voor één. Ook het rustscherm komt zo binnen. Met “minder beweging” in Windows staat alles meteen in beeld.']},
+  {v: 'v8.60', d: '04-12-2026', p: ['Overzicht staat nu links uitgelijnd en gebruikt meer van de breedte (tot 1680 px), in plaats van smal in het midden.']},
   {v: 'v8.59', d: '04-12-2026', p: ['Overzicht: de cijfers staan nu groot onder de AI-zin; “aandacht nodig” valt op, de rest staat rustig ernaast. De weekpuntjes zijn weg.', 'SubmIT AI wacht tijdens het laden met “Even geduld, ik bekijk de meldingen…” en begint daarna vanzelf te typen (de tekst bleef eerst soms leeg).', 'Klik op een gekleurd stuk in de AI-zin, zoals een trend, om de meldingen te zien die erbij horen; het getal erachter zegt hoeveel het er zijn.']},
   {v: 'v8.58', d: '04-12-2026', p: ['Menu: de gloed onder het geselecteerde onderdeel is weg; alleen het zachte blauwe verloop blijft.']},
   {v: 'v8.57', d: '04-12-2026', p: ['Menu: het geselecteerde onderdeel is nu een zachte, ronde knop met een licht blauw verloop en een zachte gloed, in licht en donker. Geldt ook voor de to-do-lijsten in het menu.']},
@@ -10655,7 +10682,38 @@ const INTRO_LOGO = `<div class="intro" id="intro" aria-hidden="true" style="--p:
   <g class="mk"><path class="pijl-basis" d="M518 257L517 258L512 259L509 261L507 261L506 262L489 267L486 269L472 273L469 275L446 282L443 284L441 284L440 285L438 285L437 286L402 297L432 312L437 316L414 341L414 342L403 353L403 354L376 384L342 345L342 344L331 332L331 331L325 325L320 318L313 311L295 331L295 332L278 350L278 351L271 358L271 359L261 369L261 370L221 414L221 415L212 424L212 425L205 432L205 433L181 459L181 460L166 476L166 477L118 531L164 496L168 494L184 482L188 478L204 466L208 464L235 443L243 438L255 428L259 426L260 427L258 431L256 433L247 451L245 453L242 460L240 462L227 488L318 396L319 396L326 403L326 404L372 454L469 347L471 348L471 349L475 353L475 354L479 358L479 359L483 363L495 379L496 379L496 375L497 374L497 370L498 369L498 364L499 363L499 359L500 358L500 353L501 352L501 347L502 346L502 342L503 341L503 337L504 336L504 332L505 331L506 320L507 319L507 315L508 314L508 309L509 308L509 304L510 303L510 298L511 297L511 293L512 292L512 287L513 286L514 276L515 275L515 270L516 269L516 264L517 263L517 259Z"/><path class="pijl-vol" d="M518 257L517 258L512 259L509 261L507 261L506 262L489 267L486 269L472 273L469 275L446 282L443 284L441 284L440 285L438 285L437 286L402 297L432 312L437 316L414 341L414 342L403 353L403 354L376 384L342 345L342 344L331 332L331 331L325 325L320 318L313 311L295 331L295 332L278 350L278 351L271 358L271 359L261 369L261 370L221 414L221 415L212 424L212 425L205 432L205 433L181 459L181 460L166 476L166 477L118 531L164 496L168 494L184 482L188 478L204 466L208 464L235 443L243 438L255 428L259 426L260 427L258 431L256 433L247 451L245 453L242 460L240 462L227 488L318 396L319 396L326 403L326 404L372 454L469 347L471 348L471 349L475 353L475 354L479 358L479 359L483 363L495 379L496 379L496 375L497 374L497 370L498 369L498 364L499 363L499 359L500 358L500 353L501 352L501 347L502 346L502 342L503 341L503 337L504 336L504 332L505 331L506 320L507 319L507 315L508 314L508 309L509 308L509 304L510 303L510 298L511 297L511 293L512 292L512 287L513 286L514 276L515 275L515 270L516 269L516 264L517 263L517 259Z"/><path class="st ster2" d="M452 195L446 217L444 219L442 219L441 220L438 220L434 222L423 224L427 226L430 226L431 227L434 227L435 228L438 228L439 229L444 230L446 232L447 237L448 238L448 241L449 242L449 245L450 246L450 249L451 250L451 253L452 254L452 251L455 243L457 232L459 230L461 230L462 229L465 229L473 226L480 225L480 224L477 224L476 223L473 223L472 222L469 222L465 220L459 219L457 217L457 214L454 206Z"/><path class="st ster1" d="M505 121L505 124L504 125L502 136L500 140L500 143L498 147L498 150L497 151L495 161L484 165L481 165L480 166L465 169L461 171L454 172L456 172L460 174L463 174L464 175L467 175L468 176L471 176L472 177L475 177L479 179L486 180L490 182L493 182L496 186L496 189L498 193L500 204L502 208L505 223L506 218L508 214L508 211L510 207L510 204L511 203L513 192L515 188L515 185L517 182L520 182L521 181L524 181L525 180L528 180L536 177L539 177L547 174L557 172L554 172L553 171L546 170L542 168L535 167L531 165L524 164L520 162L517 162L515 160L513 149L511 145L511 142L510 141L510 138L509 137L509 134L508 133L508 130L507 129L506 122Z"/><path class="st ster4" d="M576 177L572 191L569 193L566 193L565 194L557 196L560 196L561 197L571 199L573 202L574 209L576 213L577 207L580 199L594 196L589 194L582 193L579 191L579 188L577 184Z"/><path class="st ster3" d="M567 228L565 233L564 240L562 244L562 247L559 250L539 255L549 257L550 258L553 258L557 260L560 260L563 266L563 269L564 270L564 273L565 274L565 277L566 278L567 283L567 280L569 276L569 273L572 265L572 262L574 260L577 260L581 258L584 258L585 257L588 257L589 256L594 255L573 249L569 238Z"/></g>
   <g class="woord"><path d="M644 316L630 313L622 313L621 312L600 314L591 317L581 323L571 335L567 346L566 357L569 371L574 380L581 387L592 394L615 403L628 410L633 415L637 423L638 431L637 432L637 438L632 447L626 452L615 456L590 455L580 452L568 446L563 462L564 465L580 471L589 473L597 473L598 474L619 473L638 466L644 462L652 453L658 438L658 420L652 405L647 399L636 391L624 385L609 380L598 374L591 367L587 358L587 348L589 343L596 335L601 332L608 330L626 330L640 334L647 338L652 320ZM685 360L685 438L689 453L693 460L704 470L712 473L728 474L737 472L747 467L759 455L760 456L761 471L778 471L777 360L757 360L757 431L756 436L753 443L746 451L739 455L731 457L722 456L715 452L709 445L706 438L705 422L704 421L704 360ZM809 308L809 464L808 465L808 471L825 471L826 456L827 455L840 468L852 473L867 474L883 470L895 462L901 455L907 445L912 427L912 404L908 388L901 375L892 366L883 361L872 358L859 358L848 361L838 367L830 376L829 375L829 308ZM856 374L868 375L878 380L885 388L889 396L892 409L891 429L885 444L875 454L867 457L854 457L843 452L833 441L829 427L829 405L830 404L830 399L834 389L842 380L851 375ZM936 360L936 371L937 372L937 471L957 472L957 402L958 397L964 384L969 379L977 375L992 376L1000 383L1005 396L1005 471L1006 472L1024 472L1025 471L1025 399L1028 389L1031 384L1036 379L1044 375L1056 375L1062 378L1069 386L1072 394L1072 400L1073 401L1073 471L1093 471L1093 396L1092 395L1092 389L1087 375L1082 368L1076 363L1070 360L1062 358L1046 359L1033 365L1024 374L1021 379L1016 370L1007 362L995 358L985 358L976 360L967 365L959 373L956 378L954 370L954 360Z" fill-rule="evenodd"/><path class="it" d="M1125 310L1124 311L1124 345L1125 346L1124 347L1125 348L1125 360L1124 361L1124 465L1125 466L1125 471L1160 471L1160 430L1161 429L1161 412L1160 411L1161 410L1160 409L1160 360L1161 359L1160 357L1161 355L1161 338L1160 337L1161 325L1160 324L1161 323L1160 322L1160 310L1159 311L1158 310L1127 310L1126 311ZM1183 310L1181 311L1181 340L1226 340L1227 341L1227 471L1260 471L1261 472L1261 342L1263 340L1307 340L1307 310Z"/></g></svg></div>`;
 function introNiveau(){}   // het lichtspoor draait zolang het laden duurt; geen niveau nodig
-async function introUit(){ const i = $('#intro'); if(!i) return; i.style.setProperty('--p', 100); await wacht(350); i.classList.add('klaar'); $('#s-start').classList.add('weg'); await wacht(matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : 1900); $('#s-start').classList.remove('weg'); }
+async function introUit(){ const i = $('#intro'); if(!i) return false; i.style.setProperty('--p', 100); await wacht(350); i.classList.add('klaar'); $('#s-start').classList.add('weg');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ await wacht(200); $('#s-start').classList.remove('weg'); return false; }
+  await wacht(1650);   // woordmerk en sterren staan
+  try{ await opstartVlucht(i); return true; }catch(e){ console.warn('opstart-effect', e); $('#s-start').classList.remove('weg'); return !$('#app').hidden; }
+}
+// opstarten (F3): het logo vliegt naar zijn vaste plek linksboven en daarna ontvouwt alles zich vanuit het logo, als een zachte golf
+async function opstartVlucht(i){
+  const sv = i.querySelector('svg'), r = sv.getBoundingClientRect(), sc = r.width / 1215, w0 = 505 * sc, h0 = 435 * sc;
+  i.classList.add('vlieg'); await wacht(220);
+  const vl = document.createElement('div'); vl.className = 'opvlucht'; vl.setAttribute('aria-hidden', 'true');
+  vl.innerHTML = `<svg viewBox="105 110 505 435">${SUBMIT_MARK}</svg>`;
+  Object.assign(vl.style, {left: r.left + 'px', top: r.top + 'px', width: w0 + 'px', height: h0 + 'px'});
+  document.body.appendChild(vl);
+  const app = $('#app'); app.classList.add('op-wacht');
+  toonApp(); $('#s-start').classList.remove('weg');
+  const lg = app.querySelector('.rail .logo'), ls = lg && lg.getClientRects().length ? lg.querySelector('svg').getBoundingClientRect() : null;
+  let cx = 40, cy = 40;
+  if(ls && ls.width){
+    const hw = ls.width * 435 / 505;
+    void vl.offsetWidth;
+    vl.style.transform = `translate(${ls.left - r.left}px,${ls.top + (ls.height - hw) / 2 - r.top}px) scale(${ls.width / w0})`;
+    cx = ls.left + ls.width / 2; cy = ls.top + ls.height / 2;
+    await wacht(700);
+  }
+  app.style.setProperty('--gx', cx + 'px'); app.style.setProperty('--gy', cy + 'px');
+  const stuk = [...app.querySelectorAll('.rail > .r:not([hidden]), .rail > .rail-scheid, #nav h4, #nav .it, .bovenbalk > *')];
+  stuk.forEach(e => { const b = e.getBoundingClientRect(); e.style.animationDelay = Math.round(Math.hypot(b.left - cx, b.top - cy) * .35) + 'ms'; e.classList.add('op-in'); });
+  const v = $('#blokken .voorblad'); if(v){ v.classList.remove('ov-in'); void v.offsetWidth; v.classList.add('ov-in'); }
+  app.classList.remove('op-wacht'); app.classList.add('op-golf');
+  setTimeout(() => vl.classList.add('weg'), 120); setTimeout(() => vl.remove(), 450);
+  setTimeout(() => { app.classList.remove('op-golf'); stuk.forEach(e => { e.classList.remove('op-in'); e.style.animationDelay = ''; }); }, 1900);
+}
 function laadKaart(naam){
   toonStart(`${INTRO_LOGO}${naam ? groet(naam) : ''}
     <div class="voortgang" id="laad-voortgang"><div class="regel"><span>${naam ? 'Ik haal eerst je openstaande meldingen op' : 'Meldingen ophalen uit AFAS'}</span><b>0%</b></div>
@@ -10683,7 +10741,7 @@ function laadKaart(naam){
     console.info('SubmIT opstarten:', START.fasen.map(([n, ms]) => `${n} ${(ms / 1000).toFixed(1)} s`).join(' · '), START.meldingen, START.filterFout);
     if(status.fout && !items.length){ startInlog('Meldingen ophalen mislukt: ' + status.fout); return; }
     if(!profiel.ingesteld){ profiel = {...profiel, ingesteld: true}; opslag.set(profielSleutel(), profiel); }
-    await introUit(); toonApp(); if(!opslag.get(TOUR_GEZIEN)) setTimeout(() => { if(!document.querySelector('dialog[open]')) startTour(); }, 2500);
+    if(!(await introUit())) toonApp(); if(!opslag.get(TOUR_GEZIEN)) setTimeout(() => { if(!document.querySelector('dialog[open]')) startTour(); }, 2500);
     tdStart(); setTimeout(seinAanwezig, 2000); setTimeout(openGedeeld, 300);
     if(!DEMO) setTimeout(() => { laadSubjMeta().catch(() => {}); zoekZichtVeld().catch(() => {}); zorgReactieKol().catch(() => {}); }, 1500);   // alvast klaarzetten: het eerste melding opent dan sneller
     laadRecentDicht();   // afgehandeld laatste 7 dagen: meteen, tegelijk met taken en melders
