@@ -1970,7 +1970,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.76', VERSIE_DATUM = '04-12-2026';
+const VERSIE = 'v8.77', VERSIE_DATUM = '04-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -4324,13 +4324,20 @@ function agWaas(m){ if(!m) return {l: .6, d: .8};
   const kl = (v, a, b) => Math.round(Math.min(b, Math.max(a, v)) * 100) / 100, druk = Math.max(0, (m.sd || 0) - .1);
   return {l: kl(.30 + .30 * (1 - m.l) + .8 * druk, .32, .7), d: kl(.58 + .16 * m.l + .6 * druk, .6, .85)}; }   // O2: licht waas (± 40% / 70%) met een zachte blur
 // de eigen foto zacht vervagen (4 px op schermgrootte): de foto blijft herkenbaar, de fijne details lopen niet meer door de tekst
-const AG_VAAG = {src: '', url: ''};
-function agVaag(src){ if(AG_VAAG.src === src && AG_VAAG.url) return Promise.resolve(AG_VAAG.url);
+const AG_VAAG = {src: '', url: '', b: 0};
+function agVaag(src){ const dpr = Math.min(2, devicePixelRatio || 1), b = Math.round(innerWidth * dpr);
+  if(AG_VAAG.src === src && AG_VAAG.url && Math.abs(AG_VAAG.b - b) < 200) return Promise.resolve(AG_VAAG.url);
+  // op schermresolutie tekenen en zonder verlies (PNG) bewaren: geen JPEG-blokjes en geen uitvergrote pixels, dus een gladde blur
   return new Promise(ok => { const i = new Image(); i.onload = () => { try{
-    const w = Math.min(1920, i.naturalWidth), hh = Math.round(i.naturalHeight * w / i.naturalWidth), c = document.createElement('canvas'); c.width = w; c.height = hh;
-    const g = c.getContext('2d'), r = Math.max(2, Math.round(4 * w / Math.max(1280, innerWidth))); if(!('filter' in g)) return ok('');
-    g.drawImage(i, -r * 3, -r * 3, w + r * 6, hh + r * 6); g.filter = `blur(${r}px)`; g.drawImage(c, 0, 0);   // eerst iets groter tekenen: geen donkere randen
-    const u = c.toDataURL('image/jpeg', .82); AG_VAAG.src = src; AG_VAAG.url = u; ok(u); }catch(e){ ok(''); } }; i.onerror = () => ok(''); i.src = src; }); }
+    const vh = innerHeight * dpr, s = Math.max(b / i.naturalWidth, vh / i.naturalHeight), w = Math.min(3840, Math.round(i.naturalWidth * s)), hh = Math.round(i.naturalHeight * w / i.naturalWidth);
+    const c = document.createElement('canvas'); c.width = w; c.height = hh; const g = c.getContext('2d'), r = Math.round(4 * dpr);
+    if(!('filter' in g)) return ok('');
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.filter = `blur(${r}px)`; g.drawImage(i, -r * 3, -r * 3, w + r * 6, hh + r * 6);   // iets groter tekenen: geen donkere randen
+    c.toBlob(bl => { if(!bl) return ok(''); if(AG_VAAG.url) URL.revokeObjectURL(AG_VAAG.url); const u = URL.createObjectURL(bl); Object.assign(AG_VAAG, {src, url: u, b}); ok(u); }, 'image/png');
+  }catch(e){ ok(''); } }; i.onerror = () => ok(''); i.src = src; }); }
+// ander scherm of venster veel breder/smaller: opnieuw op de juiste resolutie
+{ let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if((opslag.get('mict-achtergrond') || '') === 'eigen') agToepas(); }, 600); }); }
 // meet een foto één keer: gemiddelde helderheid (l) en hoe druk hij is (sd = verschil in licht)
 function agMeet(src){ return new Promise(ok => { const i = new Image(); i.onload = () => { try{
   const c = document.createElement('canvas'); c.width = c.height = 48; const g = c.getContext('2d'); g.drawImage(i, 0, 0, 48, 48); const d = g.getImageData(0, 0, 48, 48).data;
@@ -4354,8 +4361,8 @@ function agKiezen(){
         opslag.set('mict-achtergrond', d._k || ''); agToepas(); d.close(); toast(d._k ? 'Achtergrond opgeslagen' : 'Achtergrond uit'); } });
     $('#ag-bestand').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if(!f) return; if(!/^image\//.test(f.type)){ toast('Kies een afbeelding (jpg, png of webp).', true); return; }
       const rd = new FileReader(); rd.onload = () => { const i = new Image(); i.onload = () => {
-        const s = Math.min(1, 1920 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth * s); c.height = Math.round(i.naturalHeight * s);
-        c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); let u = c.toDataURL('image/jpeg', .72); if(u.length > 900000) u = c.toDataURL('image/jpeg', .5);
+        const s = Math.min(1, 2560 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth * s); c.height = Math.round(i.naturalHeight * s);
+        c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); let u = c.toDataURL('image/jpeg', .86); if(u.length > 1500000) u = c.toDataURL('image/jpeg', .72); if(u.length > 1500000) u = c.toDataURL('image/jpeg', .55);
         d._foto = u; d._k = 'eigen'; agTeken(d); }; i.onerror = () => toast('Deze afbeelding kan niet worden gelezen.', true); i.src = rd.result; }; rd.readAsDataURL(f); };
   }
   d._k = opslag.get('mict-achtergrond') || ''; d._foto = opslag.get('mict-ag-foto') || ''; if(d._k === 'eigen' && !d._foto) d._k = '';
@@ -10409,6 +10416,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.77', d: '04-12-2026', p: ['Eigen achtergrond: de blur is nu glad. Hij wordt op de resolutie van je scherm gemaakt en zonder kwaliteitsverlies bewaard, dus geen korrelige blokjes meer.']},
   {v: 'v8.76', d: '04-12-2026', p: ['Eigen achtergrond (O2): je foto blijft veel beter zichtbaar met een lichter waas (± 40% in licht, ± 70% in donker) en een zachte blur, zodat de details niet door de tekst lopen.']},
   {v: 'v8.75', d: '04-12-2026', p: ['Eigen achtergrond: het waas past zich aan je foto aan. Een lichte foto blijft in de lichte weergave beter zichtbaar (minder wit), een donkere of drukke foto krijgt wat meer waas; in donker precies andersom.']},
   {v: 'v8.74', d: '04-12-2026', p: ['Met een eigen achtergrond blijven lichtgrijze details (nullen, streepjes tussen regels) altijd zichtbaar; bij een drukke eigen foto legt SubmIT er vanzelf een iets sterker waas over.', 'Lijsten lopen altijd door tot de rechterrand van het witte blok, ook als je zelf kolombreedtes hebt ingesteld.', 'Projecten: het projectmapje staat in een eigen smalle kolom (Map), netjes onder elkaar.']},
