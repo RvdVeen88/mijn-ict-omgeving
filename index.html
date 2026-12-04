@@ -1925,7 +1925,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.65', VERSIE_DATUM = '04-12-2026';
+const VERSIE = 'v8.66', VERSIE_DATUM = '04-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3465,7 +3465,7 @@ function brfZet(direct){
 // typt de huidige zin in het vak dat er nu staat; ververst het scherm tussendoor, dan gaat hij in het nieuwe vak verder waar hij was
 function brfTyp(vanaf){
   const el = $('.ov-zin'); if(!el || BRF.laden || !BRF.zinnen){ BRF.typt = false; BRF.weg = true; return; }
-  el.classList.remove('weg'); BRF.typt = true;
+  el.classList.remove('weg'); BRF.typt = true; BRF.zinEl = el;
   const meta = $('.ov-meta'); if(meta && !vanaf) meta.innerHTML = brfMeta();
   typUit(el, brfHtml(BRF.zinnen[BRF.i] || ''), (afgebroken, n) => {
     if(afgebroken){ if(tab === 'mij'){ setTimeout(() => brfTyp(n || 0), 30); } else BRF.typt = false; return; }
@@ -3479,6 +3479,8 @@ function brfLoop(){
 }
 // elke keer dat je naar het Overzicht gaat, vertelt SubmIT AI het opnieuw (typend); bij een gewone verversing blijft de zin staan
 function brfNaTekenen(){
+  // het scherm ververst terwijl de AI typt: het vak dat aan het typen is terugzetten, zodat de regel niet even leeg knippert
+  { const n = $('.ov-zin'), oud = BRF.zinEl; if(BRF.typt && oud && n && n !== oud && !oud.isConnected && !n.classList.contains('laad')) n.replaceWith(oud); }
   if(!BRF.loopt){ BRF.loopt = true; brfLoop(); }
   if(BRF.ovIn !== false){ BRF.ovIn = false; const v = $('#blokken .voorblad'); if(v) v.classList.add('ov-in'); }   // naar het Overzicht: alles klapt soepel van boven naar beneden open
   if(BRF.weg !== false){ BRF.weg = false; BRF.typt = true; setTimeout(() => brfZet(true), 250); }
@@ -10289,6 +10291,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.66', d: '04-12-2026', p: ['De AI-zin knipperde soms tijdens het typen als het scherm op de achtergrond ververste; dat gebeurt niet meer.']},
   {v: 'v8.65', d: '04-12-2026', p: ['Het scheidingsstreepje na “vraagt nu je aandacht” is weg.']},
   {v: 'v8.64', d: '04-12-2026', p: ['Cijfers op het Overzicht staan nu op gelijke afstand van elkaar, ook “vraagt nu je aandacht” en “Planning verlopen”.']},
   {v: 'v8.63', d: '04-12-2026', p: ['De AI-tekst op het Overzicht sprong bij het openen snel door meerdere zinnen; nu typt hij elke zin helemaal uit en wacht hij daarna even, ook als het scherm tussendoor ververst.', 'Overzicht staat weer in het midden en gebruikt de volle breedte van de pagina.']},
