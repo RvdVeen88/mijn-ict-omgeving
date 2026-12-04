@@ -21,7 +21,7 @@
   --rood:#B42318; --rood-licht:#FDECEA; --oranje:#B54708; --oranje-licht:#FEF0E3; --groen:#1E7F4F; --groen-licht:#E7F4EC;
   --zebra:#F1F4F9; --greep:#C9D3E6;
   --vlak:#FFFFFF; --opaccent:#FFFFFF; --bg1:#FFFFFF; --bg2:#F4F6FA; --bg3:#E6EEFF;
-  --ag-waas:rgba(246,248,252,.84); --rail-bg:rgba(255,255,255,.8); --rail-ico:#6B7899; --rail-hover:#EEF3FC; --rail-act:#053787; --rail-act-ink:#fff;
+  --ag-waas:rgba(246,248,252,.84); --ag-licht:rgba(255,255,255,.38); --rail-bg:rgba(255,255,255,.8); --rail-ico:#6B7899; --rail-hover:#EEF3FC; --rail-act:#053787; --rail-act-ink:#fff;
   --schaduw:0 8px 28px rgba(5,55,135,.08);
   --focus:#5B3FC4; --focus-licht:#F4F0FE;
   --nav-act:linear-gradient(135deg,#E3ECFD,#D4E1FB); --nav-act-ink:#24479A; --nav-act-ico:#3E66C2; --nav-act-gloed:none; --nav-act-b:rgba(255,255,255,.75);
@@ -35,7 +35,7 @@
   --rood:#FF7A6E; --rood-licht:rgba(255,122,110,.16); --oranje:#FFB067; --oranje-licht:rgba(255,176,103,.14); --groen:#52C98F; --groen-licht:rgba(82,201,143,.16);
   --zebra:rgba(255,255,255,.035); --greep:#3A4868;
   --vlak:#141D33; --opaccent:#0B1633; --bg1:#0E1628; --bg2:#0C1323; --bg3:#101B35;
-  --ag-waas:rgba(12,19,35,.86); --rail-bg:rgba(255,255,255,.05); --rail-ico:#7C88A6; --rail-hover:rgba(255,255,255,.06); --rail-act:#9DBEFF; --rail-act-ink:#0C1323;
+  --ag-waas:rgba(12,19,35,.86); --ag-licht:transparent; --rail-bg:rgba(255,255,255,.05); --rail-ico:#7C88A6; --rail-hover:rgba(255,255,255,.06); --rail-act:#9DBEFF; --rail-act-ink:#0C1323;
   --schaduw:0 8px 28px rgba(0,0,0,.35); color-scheme:dark;
   --focus:#B9A8FF; --focus-licht:rgba(185,168,255,.13);
   --nav-act:linear-gradient(135deg,rgba(127,163,236,.26),rgba(127,163,236,.14)); --nav-act-ink:#DCE7FF; --nav-act-ico:#AFC6FA; --nav-act-gloed:none; --nav-act-b:rgba(255,255,255,.14);
@@ -48,7 +48,7 @@
   --rood:#FF7A6E; --rood-licht:rgba(255,122,110,.16); --oranje:#FFB067; --oranje-licht:rgba(255,176,103,.14); --groen:#52C98F; --groen-licht:rgba(82,201,143,.16);
   --zebra:rgba(255,255,255,.035); --greep:#3A4868;
   --vlak:#141D33; --opaccent:#0B1633; --bg1:#0E1628; --bg2:#0C1323; --bg3:#101B35;
-  --ag-waas:rgba(12,19,35,.86); --rail-bg:rgba(255,255,255,.05); --rail-ico:#7C88A6; --rail-hover:rgba(255,255,255,.06); --rail-act:#9DBEFF; --rail-act-ink:#0C1323;
+  --ag-waas:rgba(12,19,35,.86); --ag-licht:transparent; --rail-bg:rgba(255,255,255,.05); --rail-ico:#7C88A6; --rail-hover:rgba(255,255,255,.06); --rail-act:#9DBEFF; --rail-act-ink:#0C1323;
   --schaduw:0 8px 28px rgba(0,0,0,.35); color-scheme:dark;
   --focus:#B9A8FF; --focus-licht:rgba(185,168,255,.13);
   --nav-act:linear-gradient(135deg,rgba(127,163,236,.26),rgba(127,163,236,.14)); --nav-act-ink:#DCE7FF; --nav-act-ico:#AFC6FA; --nav-act-gloed:none; --nav-act-b:rgba(255,255,255,.14);
@@ -1137,6 +1137,11 @@ tr.flits td{animation:flits 2.4s ease-out}
 .fotodlg::backdrop{background:rgba(5,15,40,.45)}
 /* eigen achtergrond (H1): achter het hele scherm, altijd met een licht waas erover zodat het strak blijft */
 html.met-ag body,html.met-ag .voet,html.met-ag .tw-voet.vast{background:linear-gradient(var(--ag-waas),var(--ag-waas)),var(--ag) center/cover no-repeat fixed}   /* balken die meeplakken krijgen dezelfde (vaste) achtergrond: naadloos */
+ /* op een eigen achtergrond: pastelvlakken krijgen een effen onderlaag en een haarfijne rand in hun eigen kleur, zodat ze nooit in de foto oplossen */
+html.met-ag .ov-k2 .fo-rij,html.met-ag .ov-k2 .fo-rij:hover,html.met-ag .ov-k2 .fo-rij:focus-visible{--pv:var(--p-mel);--pr:var(--p-mel-t);background:linear-gradient(var(--ag-licht),var(--ag-licht)),linear-gradient(var(--pv),var(--pv)),var(--vlak);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pr) 24%,transparent)}
+html.met-ag .ov-k2 .fo-rij.fs-change{--pv:var(--p-chg);--pr:var(--p-chg-t)}html.met-ag .ov-k2 .fo-rij.fs-project{--pv:var(--p-prj);--pr:var(--p-prj-t)}html.met-ag .ov-k2 .fo-rij.fs-to-do{--pv:var(--p-td);--pr:var(--p-td-t)}
+html.met-ag .it[aria-pressed="true"],html.met-ag .tdlijst[aria-pressed="true"]{background:linear-gradient(var(--ag-licht),var(--ag-licht)),var(--nav-act),var(--vlak);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--nav-act-ink) 22%,transparent)}
+html.met-ag .it b:where(:not([class])){background:var(--vlak);box-shadow:inset 0 0 0 1px var(--lijn)}
 .agdlg{width:min(620px,calc(100vw - 32px))}
 .agdlg p.uitleg{margin:-4px 0 4px;font-size:13px;color:var(--grijs)}
 .ag-rs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -1961,7 +1966,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.72', VERSIE_DATUM = '04-12-2026';
+const VERSIE = 'v8.73', VERSIE_DATUM = '04-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -10376,6 +10381,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.73', d: '04-12-2026', p: ['Met een eigen achtergrond blijven gekleurde vlakken (Vastgezet, de actieve menuknop, tellertjes) goed zichtbaar: een effen onderlaag en een haarfijne rand in hun eigen kleur. Zonder achtergrond verandert er niets.']},
   {v: 'v8.72', d: '04-12-2026', p: ['Rustscherm in de stijl van het Overzicht (K6): begroeting, AI-zin, de cijfers, Vastgezet en Komende dagen; rechtsboven de klok met ernaast je mail. Het klapt net zo open als het Overzicht.', 'Feestdagen: in de kerstweek valt er op het rustscherm heel lichte sneeuw, rond oud en nieuw twinkelen een paar zachte vonkjes.']},
   {v: 'v8.71', d: '04-12-2026', p: ['Eigen achtergrond loopt nu ook door onder de balk onderaan (“Live · bijgewerkt”) en de vaste balk onder lijsten.']},
   {v: 'v8.70', d: '04-12-2026', p: ['Eigen achtergrond: via je profielmenu rechtsboven → Achtergrond kies je een rustige achtergrond of je eigen foto. SubmIT legt er altijd een licht waas over, zodat het strak blijft. Je keuze gaat mee naar je andere apparaten; een eigen foto blijft in de browser waar je hem kiest.']},
