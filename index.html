@@ -1825,10 +1825,12 @@ i.stil::before{content:'';position:absolute;z-index:2;top:-3px;right:-3px;width:
 #sjdlg code{background:var(--lichtblauw-2);color:var(--blauw);padding:0 5px;border-radius:5px;font-size:12px}
 
 /* ===== Bijwerken met AI: lipje bovenin, scherm schuift van boven naar beneden ===== */
-#bw-lip{position:fixed;top:0;left:50%;transform:translate(-50%,0);z-index:60;display:flex;align-items:center;gap:9px;padding:7px 16px 8px 11px;border:1px solid color-mix(in srgb,var(--blauw-2) 40%,transparent);border-top:0;border-radius:0 0 15px 15px;background:color-mix(in srgb,var(--lichtblauw-2) 85%,var(--vlak));color:var(--blauw);font-family:inherit;font-size:13.5px;font-weight:500;line-height:1.2;cursor:pointer;box-shadow:0 6px 18px rgba(16,30,60,.08);transition:transform .25s,opacity .25s,padding .2s}
-#bw-lip:hover{padding-top:10px}#bw-lip .bw-tel{min-width:20px;height:18px;border-radius:9px;background:var(--oranje);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center;padding:0 6px}:root[data-thema="donker"] #bw-lip .bw-tel{color:#1A1206}#bw-lip{background:color-mix(in srgb,var(--vlak) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#bw-lip .ai-ico{width:19px;height:19px}#bw-lip b{font-weight:400;font-size:12px;opacity:.8}
-#bw-lip[hidden]{display:none}#bw-lip.laadt{opacity:.6;cursor:progress}#bw-lip{animation:bwlip .4s ease both}@keyframes bwlip{from{opacity:0;transform:translate(-50%,-100%)}}
-body.bw-open #bw-lip{transform:translate(-50%,-110%);opacity:0;pointer-events:none}
+#bw-lip[hidden]{display:none}#bw-lip .ai-ico{width:23px;height:23px;margin:0}#bw-lip.laadt{opacity:.6;cursor:progress}
+.rail .r .tel.bw-tel{background:var(--oranje);top:2px;right:0}:root[data-thema="donker"] .rail .r .tel.bw-tel{color:#1A1206}
+#bw-lip .bw-ring{position:absolute;inset:3px;border-radius:13px;border:2px solid rgba(124,108,240,.55);opacity:0;pointer-events:none}
+#bw-lip.heeft .bw-ring{animation:bwring 2.6s ease-out infinite}@keyframes bwring{0%{opacity:.85;transform:scale(.85)}70%,100%{opacity:0;transform:scale(1.22)}}
+@media (prefers-reduced-motion: reduce){#bw-lip.heeft .bw-ring{animation:none}}
+#bw-lip[aria-pressed="true"]{background:var(--rail-hover)}
 #bw{position:fixed;top:0;bottom:0;right:0;left:var(--bw-l,90px);z-index:59;display:flex;flex-direction:column;padding:18px 28px 0;background:transparent;transform:translateY(-104%);visibility:hidden;transition:transform .5s cubic-bezier(.22,.8,.3,1),visibility 0s .5s}
 #bw.open{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.22,.8,.3,1),visibility 0s}
 @media (prefers-reduced-motion: reduce){#bw,#bw.open{transition:none}}
@@ -2046,7 +2048,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.87', VERSIE_DATUM = '04-12-2026';
+const VERSIE = 'v8.88', VERSIE_DATUM = '04-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -10479,6 +10481,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.88', d: '04-12-2026', p: ['Bijwerken met AI zit nu in de balk links, onder Rapportage: het AI-icoon met een oranje bolletje met het aantal punten dat bijgewerkt kan worden (zoals Outlook). Staat er niets, dan is er geen bolletje. Klik of toets D om te openen en weer te sluiten; het lipje bovenin is weg.']},
   {v: 'v8.87', d: '04-12-2026', p: ['Bijwerken met AI: het lipje staat er alleen als er echt iets bij te werken is, met het aantal erbij. In lijsten telt alleen mee wat een signaal heeft (norm overschreden, deadline verlopen, te lang stil). Het scherm is nu matglas: de pagina verdwijnt en de kaarten zweven over je achtergrond.', 'Met een eigen achtergrond zijn alle blokken (lijsten, To-do, Projecten, Rapportage, Overzicht) nu matglas: 82% met een zachte blur, net als de zijbalk.']},
   {v: 'v8.86', d: '04-12-2026', p: ['Bijwerken met AI: de laatste projectupdate wordt nu opgehaald uit de projectupdates zelf (zoals in het projectvenster). Een project waar je net een update op gaf, komt dus niet meer langs als "nog geen projectupdate".']},
   {v: 'v8.85', d: '04-12-2026', p: ['Bijwerken met AI neemt nu ook projecten mee waar jij projectleider of opdrachtgever bent, als de deadline verstreken is of er 30 dagen geen projectupdate is geweest. Als projectleider stel je samen een update, voortgang en datum gereed op; als opdrachtgever zet de AI een vraag om een update aan de projectleider in het project. Alles via het gewone projectvenster en pas na Doorvoeren.']},
@@ -11103,9 +11106,10 @@ const BW_MAX = 40, BW_TD_STIL = 14;   // to-do: na zoveel dagen zonder wijziging
 const bwTdStil = t => { const d = new Date(t.gewijzigd || t.gemaakt || 0); return isNaN(d) || !+d ? 0 : Math.floor((Date.now() - d) / DAG); };
 function bwInit(){
   if($('#bw-lip')) return;
-  document.body.insertAdjacentHTML('beforeend', `<button type="button" id="bw-lip" hidden title="Bijwerken met AI: samen je meldingen, projecten en to-do’s doorlopen (toets D)">${AI_ICO(19)}Bijwerken met AI <span class="bw-tel"></span><b>⌄</b></button>
-<section id="bw" role="dialog" aria-modal="false" aria-label="Bijwerken met AI" aria-hidden="true"></section>`);
-  $('#bw-lip').addEventListener('click', bwOpen);
+  const rap = $('#rap-knop'), knop = `<span class="rail-scheid" aria-hidden="true"></span><button type="button" class="r" id="bw-lip" hidden aria-pressed="false" aria-label="Bijwerken met AI" title="Bijwerken met AI (toets D)">${AI_ICO(23)}<span class="tel bw-tel"></span><i class="bw-ring" aria-hidden="true"></i></button>`;
+  if(rap) rap.insertAdjacentHTML('afterend', knop); else document.body.insertAdjacentHTML('beforeend', knop);   // in de rail, onder Rapportage (V1)
+  document.body.insertAdjacentHTML('beforeend', '<section id="bw" role="dialog" aria-modal="false" aria-label="Bijwerken met AI" aria-hidden="true"></section>');
+  $('#bw-lip').addEventListener('click', () => BW.open ? bwSluit() : bwOpen());
   $('#bw').addEventListener('click', bwKlik);
   $('#bw').addEventListener('keydown', e => { if(e.target.id === 'bw-in' && e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); bwStuur(); } });
   $('#bw').addEventListener('input', e => { if(e.target.id === 'bw-in'){ e.target.style.height = 'auto'; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; const k = $('#bw-stuur'); if(k) k.disabled = !e.target.value.trim() || BW.bezig; } });
@@ -11125,12 +11129,12 @@ const bwMag = () => typeof profiel !== 'undefined' && !!profiel && !!$('#app') &
 function bwLip(){ const l = $('#bw-lip'); if(!l) return; let n = 0;
   if(bwMag() && tab !== 'connectoren' && !BW.open){ try{ n = bwVerzamel().l.length; }catch(e){ n = 0; }
     if(INST.connProjUpdates && (PRJ.lijst || []).length && !BW.versBezig && (!BW.versT || Date.now() - BW.versT > 6e5)){ BW.versBezig = true; bwProjVers().finally(() => { BW.versBezig = false; BW.versT = Date.now(); }); } }
-  const z = n > 0 || BW.open; if(l.hidden === z) l.hidden = !z;
-  const t = l.querySelector('.bw-tel'); if(t){ const s = n > BW_MAX ? BW_MAX + '+' : String(n); if(t.textContent !== s) t.textContent = s; }
-  l.title = `Bijwerken met AI: ${n} ${n === 1 ? 'punt vraagt' : 'punten vragen'} om een update (toets D)`; bwPlek(); }
+  const z = bwMag(); if(l.hidden === z) l.hidden = !z; l.setAttribute('aria-pressed', BW.open ? 'true' : 'false');
+  if(!BW.open){ const t = l.querySelector('.bw-tel'), s = n > BW_MAX ? BW_MAX + '+' : n ? String(n) : ''; if(t && t.textContent !== s) t.textContent = s; l.classList.toggle('heeft', n > 0);
+    l.title = n ? `Bijwerken met AI: ${n} ${n === 1 ? 'punt vraagt' : 'punten vragen'} om een update (toets D)` : 'Bijwerken met AI: niets bij te werken (toets D)'; }
+  bwPlek(); }
 function bwPlek(){
   const w = document.querySelector('.werk'); if(!w) return; const r = w.getBoundingClientRect();
-  const l = $('#bw-lip'); if(l) l.style.left = Math.round(r.left + r.width / 2) + 'px';
   const rl = document.querySelector('.rail'), rr = rl && rl.offsetParent ? rl.getBoundingClientRect().right + 12 : r.left;   // het menu valt eronder, de rail blijft zichtbaar
   $('#bw').style.setProperty('--bw-l', Math.max(0, Math.round(Math.min(rr, r.left))) + 'px');
 }
@@ -11169,10 +11173,10 @@ async function bwOpen(){
   const v = bwVerzamel(); BW.lijst = v.l.slice(0, BW_MAX); BW.bron = v.bron; BW.i = 0; BW.punten = {}; BW.log = []; BW.meer = v.l.length - BW.lijst.length;
   BW.open = true; bwPlek(); document.body.classList.add('bw-open');
   const s = $('#bw'); s.setAttribute('aria-hidden', 'false'); bwTeken(); requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('open')));
-  if(BW.lijst.length) bwStart(); setTimeout(() => { const i = $('#bw-in'); if(i) i.focus(); }, 520);
+  if(BW.lijst.length) bwStart(); setTimeout(() => { const i = $('#bw-in'); if(i) i.focus(); }, 520); bwLip();
 }
 function bwSluit(){
-  if(!BW.open) return; BW.open = false;
+  if(!BW.open) return; BW.open = false; setTimeout(bwLip, 0);
   const s = $('#bw'); s.classList.remove('open'); s.setAttribute('aria-hidden', 'true'); document.body.classList.remove('bw-open');
   if(BW.log.length){ toast(`Bijwerken met AI: ${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd.`); try{ teken(); }catch(e){} }
 }
