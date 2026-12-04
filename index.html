@@ -24,6 +24,7 @@
   --rail-bg:rgba(255,255,255,.8); --rail-ico:#6B7899; --rail-hover:#EEF3FC; --rail-act:#053787; --rail-act-ink:#fff;
   --schaduw:0 8px 28px rgba(5,55,135,.08);
   --focus:#5B3FC4; --focus-licht:#F4F0FE;
+  --nav-act:linear-gradient(135deg,#E3ECFD,#D4E1FB); --nav-act-ink:#24479A; --nav-act-ico:#3E66C2; --nav-act-gloed:0 8px 20px rgba(74,111,184,.18),inset 0 1px 0 rgba(255,255,255,.7); --nav-act-b:rgba(255,255,255,.75);
   --p-mel:#EEF3FD; --p-mel-t:#4A6FB8; --p-chg:#F3F0FC; --p-chg-t:#7A66C9; --p-prj:#EDF7F2; --p-prj-t:#3F8F6E; --p-td:#FCF3EA; --p-td-t:#B77A45; --p-rood:#FCEFEA; --p-rood-t:#C0634D;
   --font:'Axiforma','Poppins','Segoe UI',Helvetica,Arial,sans-serif;
 }
@@ -37,6 +38,7 @@
   --rail-bg:rgba(255,255,255,.05); --rail-ico:#7C88A6; --rail-hover:rgba(255,255,255,.06); --rail-act:#9DBEFF; --rail-act-ink:#0C1323;
   --schaduw:0 8px 28px rgba(0,0,0,.35); color-scheme:dark;
   --focus:#B9A8FF; --focus-licht:rgba(185,168,255,.13);
+  --nav-act:linear-gradient(135deg,rgba(127,163,236,.26),rgba(127,163,236,.14)); --nav-act-ink:#DCE7FF; --nav-act-ico:#AFC6FA; --nav-act-gloed:0 8px 22px rgba(60,100,200,.28); --nav-act-b:rgba(255,255,255,.14);
   --p-mel:rgba(127,163,236,.12); --p-mel-t:#9DB8F2; --p-chg:rgba(160,140,230,.13); --p-chg-t:#BBAAF5; --p-prj:rgba(95,175,140,.12); --p-prj-t:#86CBA9; --p-td:rgba(232,162,106,.12); --p-td-t:#E8B48A; --p-rood:rgba(217,118,95,.14); --p-rood-t:#F0A08C;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-thema="licht"]){
@@ -49,6 +51,7 @@
   --rail-bg:rgba(255,255,255,.05); --rail-ico:#7C88A6; --rail-hover:rgba(255,255,255,.06); --rail-act:#9DBEFF; --rail-act-ink:#0C1323;
   --schaduw:0 8px 28px rgba(0,0,0,.35); color-scheme:dark;
   --focus:#B9A8FF; --focus-licht:rgba(185,168,255,.13);
+  --nav-act:linear-gradient(135deg,rgba(127,163,236,.26),rgba(127,163,236,.14)); --nav-act-ink:#DCE7FF; --nav-act-ico:#AFC6FA; --nav-act-gloed:0 8px 22px rgba(60,100,200,.28); --nav-act-b:rgba(255,255,255,.14);
   --p-mel:rgba(127,163,236,.12); --p-mel-t:#9DB8F2; --p-chg:rgba(160,140,230,.13); --p-chg-t:#BBAAF5; --p-prj:rgba(95,175,140,.12); --p-prj-t:#86CBA9; --p-td:rgba(232,162,106,.12); --p-td-t:#E8B48A; --p-rood:rgba(217,118,95,.14); --p-rood-t:#F0A08C;
 } }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -227,18 +230,18 @@ main{flex:1;padding:6px 28px 20px;display:flex;flex-direction:column;gap:18px;mi
 .todo-indeling .todo-rechts > .blok{box-shadow:none;border-radius:0;background:transparent}
 .todo-indeling:not(:has(> .todo-kop)) > .todo-rechts{grid-column:1/-1}
 .todo-indeling:not(:has(> .todo-kop)){grid-template-columns:minmax(0,1fr)}
-.tdnav .todo-kop{position:static;gap:10px}.tdnav{margin:2px 0 6px}.tdnav .todo-lijsten{gap:1px}.tdnav .tdlijst{padding-left:34px!important;font-size:13.5px}.tdnav .tdlijst[aria-pressed="true"]{background:var(--lichtblauw-2);color:var(--blauw)}.tdnav .tdlijst[aria-pressed="true"] b{background:var(--vlak);color:var(--blauw)}:root[data-thema="donker"] .tdnav .tdlijst[aria-pressed="true"]{background:#1B2A4A;color:#CFE0FF}.tdnav .todo-bestand{padding-left:34px}
+.tdnav .todo-kop{position:static;gap:10px}.tdnav{margin:2px 0 6px}.tdnav .todo-lijsten{gap:1px}.tdnav .tdlijst{padding-left:34px!important;font-size:13.5px}.tdnav .tdlijst{width:calc(100% - 12px);margin-left:6px}.tdnav .todo-bestand{padding-left:34px}
 #v-todo:not(:has(.todo-kop)) .todo-rechts{margin-top:14px}
 .tdnav .tdlijst{gap:9px;padding:7px 12px}.tdnav .tdlijst svg{width:16px;height:16px}
 .tdnav .tdlijst b{font-size:12px;min-width:24px;text-align:center}
 .tdnav .tdscheid{margin:8px 12px}
 .todo-lijsten{display:flex;flex-direction:column;gap:2px}
-.tdlijst{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--inkt);border-radius:0 999px 999px 0;padding:8px 12px;font-size:14px;cursor:default;text-align:left}
+.tdlijst{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--inkt);border-radius:12px;padding:8px 12px;font-size:14px;cursor:default;text-align:left}
 .tdlijst span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tdlijst svg{width:17px;height:17px;flex:none;color:var(--grijs)}
 .tdlijst[data-lijst="belangrijk"] svg{color:#F5B400}
 .it.potstoring svg{color:var(--oranje)}.it.kritstoring svg{color:var(--rood);animation:knipper 1.4s ease-in-out infinite}.it.kritstoring span{color:var(--rood);font-weight:600}
-.it.kritstoring[aria-pressed="true"] span{color:inherit}.it.kritstoring[aria-pressed="true"] svg{color:#FFB4AB}.it.potstoring[aria-pressed="true"] svg{color:#FFD08A}
+.it.kritstoring[aria-pressed="true"] span{color:inherit}.it.kritstoring[aria-pressed="true"] svg{color:var(--rood)}.it.potstoring[aria-pressed="true"] svg{color:var(--oranje)}
 .ondinvoer{width:100%;font:inherit;color:inherit;background:transparent;border:0;border-bottom:1.5px dashed var(--lichtblauw);padding:0 0 2px;outline:0;cursor:text}
 .ondinvoer:hover{border-bottom-color:var(--blauw-2)}
 #detail .dlg-kop > div:first-child{flex:1;min-width:0;margin-right:12px}.ondinvoer:focus{border-bottom:1.5px solid var(--blauw-2)}.ondinvoer.gewijzigd{color:var(--grijs)}
@@ -256,9 +259,9 @@ main{flex:1;padding:6px 28px 20px;display:flex;flex-direction:column;gap:18px;mi
 .td-sleep .tdlijst:not([data-lijst="alle"]){outline:1.5px dashed var(--lichtblauw);outline-offset:-2px}
 .tdlijst.doel{background:var(--lichtblauw-2)!important;outline:2px solid var(--blauw-2)!important;color:var(--blauw)}
 .tdlijst.ontvangen b{animation:telPuls .45s ease-out}
-.tdlijst[aria-pressed="true"]{background:var(--blauw);color:var(--opaccent);font-weight:600}
-.tdlijst[aria-pressed="true"] svg{color:inherit}
-.tdlijst[aria-pressed="true"] b{background:rgba(255,255,255,.22);color:inherit}
+.tdlijst[aria-pressed="true"]{background:var(--nav-act);color:var(--nav-act-ink);font-weight:600;border-radius:14px;box-shadow:var(--nav-act-gloed)}
+.tdlijst[aria-pressed="true"] svg{color:var(--nav-act-ico)}
+.tdlijst[aria-pressed="true"] b{background:var(--nav-act-b);color:var(--nav-act-ink)}
 
 .lijstnieuw{display:block;padding:8px 12px;font-size:13.5px;color:var(--grijs);margin-top:4px}
 .lijstnieuw input{border:0;outline:0;background:transparent;width:100%;font-size:13.5px;color:var(--inkt)}
@@ -591,19 +594,19 @@ input.veldfout{border-color:var(--rood)!important;box-shadow:0 0 0 3px color-mix
 .nav{width:256px;flex:none;padding:18px 6px 52px 16px;display:flex;flex-direction:column;gap:1px;position:sticky;top:0;height:100vh;overflow:auto}
 .nav h4{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--grijs);margin:14px 10px 6px;font-weight:600}
 .nav h4:first-child{margin-top:4px}
-.it{display:flex;align-items:center;gap:9px;width:100%;border:0;background:transparent;text-align:left;padding:7px 12px;border-radius:0 999px 999px 0;font-size:14px;color:var(--inkt)}
+.it{display:flex;align-items:center;gap:9px;width:calc(100% - 12px);margin-left:6px;border:0;background:transparent;text-align:left;padding:8px 12px;border-radius:12px;font-size:14px;color:var(--inkt);transition:background .15s}
 .it:hover{background:var(--vlak)}
 .it svg{width:16px;height:16px;flex:none;color:var(--grijs)}
 .it .minischak{flex:none;display:inline-flex;background:var(--lijn);border-radius:999px;padding:2px;gap:1px}
 .it .minischak span{font-size:10.5px;font-weight:600;color:var(--grijs);padding:1px 5px;border-radius:999px;line-height:15px;cursor:default}
 .it .minischak span:hover{color:var(--blauw)}
 .it .minischak span[aria-pressed="true"]{background:var(--vlak);color:var(--blauw);box-shadow:0 1px 2px rgba(3,31,77,.18)}
-.it[aria-pressed="true"] .minischak{background:rgba(255,255,255,.2)}
-.it[aria-pressed="true"] .minischak span{color:rgba(255,255,255,.85)}
-.it[aria-pressed="true"] .minischak span[aria-pressed="true"]{background:#fff;color:var(--blauw)}
+.it[aria-pressed="true"] .minischak{background:var(--nav-act-b)}
+.it[aria-pressed="true"] .minischak span{color:var(--nav-act-ink);opacity:.75}.it[aria-pressed="true"] .minischak span[aria-pressed="true"]{opacity:1}
+.it[aria-pressed="true"] .minischak span[aria-pressed="true"]{background:#fff;color:#24479A}
 .it > span:not(.minischak){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it .ongstip{font-style:normal;font-size:10.5px;font-weight:700;color:var(--blauw-2);white-space:nowrap}
-.it[aria-pressed="true"] .ongstip{color:#fff}
+.it[aria-pressed="true"] .ongstip{color:var(--nav-act-ico)}
 .it b{font-size:12px;font-weight:600;color:var(--grijs);background:var(--lijn);border-radius:999px;padding:0 8px;line-height:19px;min-width:24px;text-align:center}
 .it b.rood{background:var(--rood);color:#fff}
 textarea.aibezig{opacity:.55;transition:opacity .2s}#n-tx-ai{font-weight:500;color:var(--grijs);font-size:12px;margin-left:6px}#n-tx-ai .ai-ico{vertical-align:-2px}
@@ -615,7 +618,7 @@ textarea.aibezig{opacity:.55;transition:opacity .2s}#n-tx-ai{font-weight:500;col
 @keyframes telOp{0%{opacity:0;transform:translateY(-50%) scale(.6)}15%{opacity:1;transform:translateY(-50%) scale(1.1)}30%{transform:translateY(-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-150%)}}
 @keyframes telPuls{40%{transform:scale(1.25)}}
 .statstip{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;vertical-align:1px;flex:none}.statstip.r{background:#E5675E}.statstip.o{background:#E0A23E}.statstip.g{background:#4FB57F}.statstip.z{background:var(--greep)}
-.it[aria-pressed="true"] b .statstip{box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
+.it[aria-pressed="true"] b .statstip{box-shadow:0 0 0 1.5px var(--nav-act-b)}
 .statpop{position:fixed;z-index:90;width:250px;background:var(--vlak);color:var(--inkt);border:1px solid var(--lijn);border-radius:14px;padding:13px 14px 11px;box-shadow:0 16px 40px rgba(3,20,55,.28);display:flex;flex-direction:column;gap:9px;font-size:12.5px;pointer-events:none;opacity:0;transform:translateX(-4px);transition:opacity .12s,transform .12s}
 .statpop.aan{opacity:1;transform:none}
 .statpop-kop{display:flex;align-items:baseline;justify-content:space-between}.statpop-kop b{font-size:13px;font-weight:600}.statpop-kop span{color:var(--grijs);font-size:12px}
@@ -624,16 +627,16 @@ textarea.aibezig{opacity:.55;transition:opacity .2s}#n-tx-ai{font-weight:500;col
 .statpop-voet{margin:2px 0 0;padding-top:8px;border-top:1px solid var(--lijn);color:var(--grijs);font-size:11.5px}
 .it b.stip{position:relative}.it b.stip::after{content:'';position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--goud);box-shadow:0 0 0 2px var(--vlak)}
 .it b.stip.leeg{background:none;min-width:0;padding:0;width:9px}
-.it[aria-pressed="true"]{background:var(--blauw);color:var(--opaccent);font-weight:600}
-.it[aria-pressed="true"] svg{color:var(--opaccent)}
-.it[aria-pressed="true"] b{background:rgba(255,255,255,.22);color:var(--opaccent)}
+.it[aria-pressed="true"]{background:var(--nav-act);color:var(--nav-act-ink);font-weight:600;border-radius:14px;box-shadow:var(--nav-act-gloed)}
+.it[aria-pressed="true"] svg{color:var(--nav-act-ico)}
+.it[aria-pressed="true"] b{background:var(--nav-act-b);color:var(--nav-act-ink)}
 .it .ster{color:var(--goud);font-style:normal;margin-right:-4px}
 .afdrij{display:flex;align-items:center;position:relative}
-.afdrij .it{flex:1;min-width:0}
+.afdrij .it{flex:1;min-width:0;width:auto}
 .favknop{position:absolute;left:2px;width:26px;height:26px;border:0;background:transparent;color:var(--grijs);font-size:19px;line-height:1;padding:0;opacity:.28;transition:opacity .15s,transform .15s;z-index:1}
 .afdrij:hover .favknop{opacity:.7} .favknop.aan{opacity:1} .favknop:hover{transform:scale(1.2)}
 .favknop.aan{color:#F5B400;text-shadow:0 1px 2px rgba(122,90,18,.35)}
-.it[aria-pressed="true"] ~ .favknop,.afdrij:has(.it[aria-pressed="true"]) .favknop.aan{color:#FFD02E}
+.it[aria-pressed="true"] ~ .favknop,.afdrij:has(.it[aria-pressed="true"]) .favknop.aan{color:#F5B400}
 .favknop:hover{color:var(--goud)}
 .afdrij .it{padding-left:32px}
 .wisselkop{display:flex;align-items:center;gap:6px;width:calc(100% - 4px);margin:16px 0 6px;padding:7px 12px;border-radius:0 999px 999px 0;font:inherit;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:left;cursor:default;background:transparent;color:var(--grijs);border:1.5px dashed var(--lijn);transition:background .15s,border-color .15s}
@@ -936,41 +939,41 @@ table.tabel tbody tr.focusrij.laatstefocus > td{border-bottom:2px solid color-mi
 .taak .focusknop{width:26px;height:26px;margin:0}.taak .focusknop svg{width:16px;height:16px}.taak .focusknop:not(.aan){opacity:0}.taak:hover .focusknop,.taak .focusknop:focus-visible{opacity:1}
 .taak.focusrij{box-shadow:inset 3px 0 0 var(--focus)}.taak.focusrij > .titel{font-weight:600}
 /* Overzicht (v8.48): zacht en rustig, max. 1240 px breed; kop met cijfers, AI-zin, tijdlijn, twee gelijke kolommen */
-.ov-pg{max-width:1240px;margin:0 auto}
-.ov-kop{display:flex;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:22px}.ov-kop .vb-dag{margin:4px 0 0}
+.ov-pg{max-width:1240px;margin:16px auto 40px}
+.ov-kop{display:flex;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:44px}.ov-kop .vb-dag{margin:4px 0 0}
 .ov-cijfers{margin-left:auto;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 0;padding-bottom:8px;font-size:13px;color:var(--grijs)}
 .ov-cijfers > i{font-style:normal;color:var(--lijn);margin:0 9px}
 .ov-c{all:unset;cursor:default;display:inline-flex;align-items:baseline;gap:5px;border-radius:6px}.ov-c b{font-weight:500;color:var(--inkt)}.ov-c.nul b{color:var(--lijn);font-weight:400}.ov-c.rood b{color:var(--p-rood-t)}.ov-c.groen b{color:var(--p-prj-t)}.ov-c.laadt b{animation:rsPuls 1.4s ease-in-out infinite}
 .ov-c:hover{color:var(--blauw)}.ov-c:focus-visible{outline:2px solid var(--blauw);outline-offset:2px}
 .ov-ai{display:flex;align-items:flex-start;gap:14px;margin-bottom:24px}
 .ov-aiico{flex:none;width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--p-mel),var(--p-chg));display:grid;place-items:center;box-shadow:0 6px 16px rgba(110,125,170,.12)}
-.ov-aitekst{flex:1;min-width:0}
-.ov-zin{margin:3px 0 0;font-size:20px;line-height:1.55;font-weight:300;color:var(--inkt);transition:opacity .38s,transform .38s;min-height:31px}.ov-zin.weg{opacity:0;transform:translateY(-5px)}
+.ov-aitekst{flex:1;min-width:0;min-height:90px}   /* ruimte voor twee regels: er verspringt niets als een zin langer is */
+.ov-zin{margin:5px 0 0;font-size:16px;line-height:1.6;font-weight:400;color:var(--inkt);transition:opacity .38s,transform .38s;min-height:26px;max-width:880px}.ov-zin.weg{opacity:0;transform:translateY(-5px)}
 .ov-zin a{color:var(--p-mel-t);font-weight:400;text-decoration:none;background:linear-gradient(transparent 62%,var(--p-mel) 0);cursor:default;border-radius:2px}
 .ov-zin a.k-rood{color:var(--p-rood-t);background:linear-gradient(transparent 62%,var(--p-rood) 0)}.ov-zin a.k-oranje{color:var(--p-td-t);background:linear-gradient(transparent 62%,var(--p-td) 0)}
 .ov-zin a.k-paars{color:var(--p-chg-t);background:linear-gradient(transparent 62%,var(--p-chg) 0)}.ov-zin a.k-groen{color:var(--p-prj-t);background:linear-gradient(transparent 62%,var(--p-prj) 0)}
 .ov-zin a:hover,.ov-zin a:focus-visible{filter:brightness(.92);outline:0}
 .ov-caret{display:inline-block;width:2px;height:1.05em;background:var(--p-mel-t);vertical-align:-3px;margin-left:2px;animation:ovKnip 1s steps(1) infinite}@keyframes ovKnip{50%{opacity:0}}
-.ov-meta{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--grijs)}
+.ov-meta{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:12px;color:var(--grijs)}
 .ov-dots{display:flex;gap:5px}.ov-dots button{all:unset;width:6px;height:6px;border-radius:3px;background:var(--lijn);cursor:default;transition:width .3s,background .3s}.ov-dots button.aan{width:18px;background:var(--p-mel-t)}.ov-dots button:focus-visible{outline:2px solid var(--blauw)}
 .ov-tel{margin-right:4px}.ov-bron{opacity:.8}
-.ov-h{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--grijs);margin:0 0 12px;text-transform:none;letter-spacing:0}
-.ov-k2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px}.ov-k2 > div{min-width:0}
-.ov-k2 .vb-focus{margin:0 0 28px;max-width:none;border:0;padding:0;background:none}
-.ov-k2 .vb-focus h3,.ov-k2 .vb-todo h3{font-size:12.5px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--grijs);margin:0 0 12px}.ov-k2 .vb-focus h3{color:var(--grijs)}.ov-k2 .vb-focus h3 svg{color:var(--focus)}
-.ov-k2 .fo-rij{grid-template-columns:16px 58px minmax(0,1fr) max-content 22px;gap:12px;padding:11px 14px;border:0;border-radius:16px;margin-bottom:8px;background:var(--p-mel)}
+.ov-h{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--grijs);margin:0 0 18px;text-transform:none;letter-spacing:0}
+.ov-k2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px}.ov-k2 > div{min-width:0}
+.ov-k2 .vb-focus{margin:0 0 44px;max-width:none;border:0;padding:0;background:none}
+.ov-k2 .vb-focus h3,.ov-k2 .vb-todo h3{font-size:12.5px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--grijs);margin:0 0 18px}.ov-k2 .vb-focus h3{color:var(--grijs)}.ov-k2 .vb-focus h3 svg{color:var(--focus)}
+.ov-k2 .fo-rij{grid-template-columns:16px 58px minmax(0,1fr) max-content 22px;gap:12px;padding:14px 16px;border:0;border-radius:16px;margin-bottom:12px;background:var(--p-mel)}
 .ov-k2 .fo-rij:hover,.ov-k2 .fo-rij:focus-visible{filter:brightness(.97);background:var(--p-mel)}
 .ov-k2 .fo-rij.fs-change{background:var(--p-chg)}.ov-k2 .fo-rij.fs-project{background:var(--p-prj)}.ov-k2 .fo-rij.fs-to-do{background:var(--p-td)}
 .fo-soort{font-style:normal;font-size:11.5px;font-weight:500;color:var(--p-mel-t)}.fs-change .fo-soort{color:var(--p-chg-t)}.fs-project .fo-soort{color:var(--p-prj-t)}.fs-to-do .fo-soort{color:var(--p-td-t)}
 .ov-k2 .fo-t{font-weight:500}.ov-k2 .fo-dl{font-weight:500;color:var(--p-td-t)}.ov-k2 .fo-dl.laat{color:var(--p-rood-t)}.fo-dl.fo-geen{color:var(--grijs);opacity:.6;font-weight:400}
-.ov-ai{margin-bottom:40px}
+.ov-ai{margin-bottom:68px}
 .ov-strip{flex:none;display:flex;gap:14px;align-items:flex-end;align-self:flex-end;padding-bottom:4px}
 .ov-sd{all:unset;cursor:default;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 2px;border-radius:8px}.ov-sd:not(.ov-leeg):hover,.ov-sd:focus-visible{background:var(--rail-hover);outline:0}
 .ov-sdots{display:flex;gap:3px;height:8px;align-items:center}.ov-sdots i{width:8px;height:8px;border-radius:50%;background:var(--p-mel-t);opacity:.8}.ov-sd.ov-leeg .ov-sdots i{width:4px;height:4px;background:var(--lijn);opacity:1}
 .ov-sdots i.k-rood{background:var(--p-rood-t)}.ov-sdots i.k-oranje{background:var(--p-td-t)}.ov-sdots i.k-paars{background:var(--p-chg-t)}.ov-sdots i.k-groen{background:var(--p-prj-t)}
 .ov-sdn{font-size:11px;color:var(--grijs);text-transform:uppercase;letter-spacing:.05em;opacity:.75}.ov-sd.nu .ov-sdn{color:var(--p-mel-t);font-weight:600;opacity:1}
-.ov-komend h3 small{margin-left:auto;font-weight:400;opacity:.8}
-.ov-km{all:unset;box-sizing:border-box;width:calc(100% + 16px);display:grid;grid-template-columns:70px minmax(0,1fr) max-content;gap:14px;align-items:center;padding:11px 8px;margin:0 -8px;font-size:14px;color:var(--inkt);border-radius:10px;cursor:default}
+.ov-komend h3 small{margin-left:auto;font-weight:400;opacity:.8}.ov-komend .tdmeer{margin-top:16px}
+.ov-km{all:unset;box-sizing:border-box;width:calc(100% + 16px);display:grid;grid-template-columns:70px minmax(0,1fr) max-content;gap:14px;align-items:center;padding:15px 8px;margin:0 -8px;font-size:14px;color:var(--inkt);border-radius:10px;cursor:default}
 .ov-km + .ov-km{background:linear-gradient(var(--lijn),var(--lijn)) 8px 0/calc(100% - 16px) 1px no-repeat}.ov-km:hover,.ov-km:focus-visible{background:var(--rail-hover);outline:0}
 p.ov-km{margin:0 -8px}.ov-kd{font-size:12px;color:var(--grijs);white-space:nowrap}.ov-kd.laat{color:var(--p-rood-t);font-weight:500}
 .ov-kt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}.ov-ster{display:inline-grid;color:var(--oranje)}.ov-ster svg{width:13px;height:13px;fill:currentColor}
@@ -1533,7 +1536,7 @@ i.stil::before{content:'';position:absolute;z-index:2;top:-3px;right:-3px;width:
 #rustscherm .rs-krit{margin-top:18px;display:flex;flex-direction:column;gap:4px;padding:10px 18px;border-radius:16px;background:var(--p-rood);color:var(--p-rood-t);font-size:14px}
 #rustscherm .rs-krit b{font-weight:600}#rustscherm .rs-krit span{color:var(--inkt)}
 #rustscherm .rs-ai{display:flex;align-items:flex-start;gap:14px;width:min(900px,100%);margin-top:5vh;min-height:92px}
-#rustscherm .rs-zin{font-size:clamp(19px,1.65vw,26px)}#rustscherm .rs-zin a{cursor:none}
+#rustscherm .rs-zin{font-size:clamp(17px,1.4vw,22px);min-height:2.2em}#rustscherm .rs-zin a{cursor:none}
 #rustscherm .rs-zdots{display:flex;gap:5px;margin-top:10px}#rustscherm .rs-zdots i{width:6px;height:6px;border-radius:3px;background:var(--lijn);transition:width .3s}#rustscherm .rs-zdots i.aan{width:18px;background:var(--p-mel-t)}
 #rustscherm .rs-week{margin-top:2.6vh}#rustscherm .ov-strip{gap:16px}
 #rustscherm .rs-vak{position:relative;width:min(780px,100%);flex:1;min-height:0;margin-top:4.5vh}
@@ -1887,7 +1890,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.54', VERSIE_DATUM = '04-12-2026';
+const VERSIE = 'v8.57', VERSIE_DATUM = '04-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3394,30 +3397,42 @@ const brfHtml = s => esc(s).replace(/\[\[e(\d+)\|([^\]]+)\]\]/g, (m, i, t) => { 
 const brfMeta = () => `${BRF.zinnen.length > 1 ? `<span class="ov-dots" role="group" aria-label="Zinnen">${BRF.zinnen.map((_, i) => `<button type="button" data-brf="${i}" class="${i === BRF.i ? 'aan' : ''}" aria-label="Zin ${i + 1}"></button>`).join('')}</span><span class="ov-tel">${BRF.i + 1} / ${BRF.zinnen.length}</span>` : ''}<span class="ov-bron">${BRF.bron === 'ai' ? `SubmIT AI · bijgewerkt ${fmtTijd(new Date(BRF.tijd))}` : 'SubmIT · afgelopen 7 dagen'}</span>`;
 function brfBlok(){
   brfBijwerken();
-  return `<div class="ov-ai"><span class="ov-aiico">${AI_ICO(22)}</span><div class="ov-aitekst"><p class="ov-zin" aria-live="polite">${brfHtml(BRF.zinnen[BRF.i] || '')}</p><div class="ov-meta">${brfMeta()}</div></div>${ovStrip(weekGebeurtenissen())}</div>`;
+  return `<div class="ov-ai"><span class="ov-aiico">${AI_ICO(22)}</span><div class="ov-aitekst"><p class="ov-zin" aria-live="polite">${BRF.weg !== false || BRF.typt ? '' : brfHtml(BRF.zinnen[BRF.i] || '')}</p><div class="ov-meta">${brfMeta()}</div></div>${ovStrip(weekGebeurtenissen())}</div>`;
 }
 // volgende zin: vervagen, de nieuwe typen (de eerste ronde van de dag) of gewoon tonen
+// typt de inhoud van el letter voor letter uit (met cursor), alsof SubmIT AI het je op dat moment vertelt
+function typUit(el, html, klaar){
+  el.innerHTML = html;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ if(klaar) klaar(); return; }
+  const ns = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while(n = w.nextNode()) ns.push([n, n.textContent]); ns.forEach(([n]) => n.textContent = '');
+  const caret = document.createElement('span'); caret.className = 'ov-caret'; let a = 0, b = 0;
+  el.appendChild(caret);
+  (function tik(){ if(!el.isConnected) return klaar && klaar(true);
+    if(a >= ns.length){ setTimeout(() => caret.remove(), 900); return klaar && klaar(); }
+    const [n, t] = ns[a]; n.textContent = t.slice(0, ++b); n.parentNode.insertBefore(caret, n.nextSibling); if(b >= t.length){ a++; b = 0; }
+    const ch = t[b - 1]; setTimeout(tik, ch === '.' ? 260 : ch === ',' || ch === ':' ? 140 : 18 + Math.random() * 26); })();
+}
+// volgende zin: vervagen en de nieuwe uittypen; na het typen blijft de zin even staan
 function brfZet(direct){
   const el = $('.ov-zin'); if(!el || !BRF.zinnen) return;
   const meta = $('.ov-meta'); if(meta) meta.innerHTML = brfMeta();
-  const typ = !direct && !matchMedia('(prefers-reduced-motion: reduce)').matches && opslag.get('mict-brief-getypt') !== tdIso(new Date()) + '|' + BRF.bron;
   el.classList.add('weg');
-  setTimeout(() => { if(!el.isConnected) return; el.innerHTML = brfHtml(BRF.zinnen[BRF.i] || ''); el.classList.remove('weg'); if(!typ) return;
-    const ns = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while(n = w.nextNode()) ns.push([n, n.textContent]); ns.forEach(([n]) => n.textContent = '');
-    const caret = document.createElement('span'); caret.className = 'ov-caret'; let a = 0, b = 0; BRF.typt = true;
-    (function tik(){ if(!el.isConnected){ BRF.typt = false; return; }
-      if(a >= ns.length){ caret.remove(); BRF.typt = false; if(BRF.i === BRF.zinnen.length - 1) opslag.set('mict-brief-getypt', tdIso(new Date()) + '|' + BRF.bron); return; }
-      const [n, t] = ns[a]; n.textContent = t.slice(0, ++b); n.parentNode.insertBefore(caret, n.nextSibling); if(b >= t.length){ a++; b = 0; }
-      const ch = t[b - 1]; setTimeout(tik, ch === ',' || ch === ':' ? 130 : 16 + Math.random() * 24); })(); }, direct ? 0 : 380);
+  setTimeout(() => { if(!el.isConnected) return; el.classList.remove('weg'); BRF.typt = true;
+    typUit(el, brfHtml(BRF.zinnen[BRF.i] || ''), afgebroken => { BRF.typt = false;
+      if(afgebroken){ if(tab === 'mij' && $('.ov-zin')){ BRF.typt = true; setTimeout(() => brfZet(true), 30); } return; }   // scherm ververste tijdens het typen: gewoon verder typen in het nieuwe vak
+      BRF.klaarT = Date.now(); }); }, direct ? 120 : 380);
 }
 function brfLoop(){
   clearTimeout(BRF.tmr);
   BRF.tmr = setTimeout(function stap(){
-    if(tab === 'mij' && !document.hidden && !BRF.hover && !BRF.typt && BRF.zinnen && BRF.zinnen.length > 1 && $('.ov-zin')){ BRF.i = (BRF.i + 1) % BRF.zinnen.length; brfZet(); }
-    BRF.tmr = setTimeout(stap, BRF.typt ? 800 : 6500); }, 6500);
+    if(tab === 'mij' && !document.hidden && !BRF.hover && !BRF.typt && Date.now() - (BRF.klaarT || 0) > 5500 && BRF.zinnen && BRF.zinnen.length > 1 && $('.ov-zin')){ BRF.i = (BRF.i + 1) % BRF.zinnen.length; brfZet(); }
+    BRF.tmr = setTimeout(stap, 700); }, 700);
 }
-// eerste keer op de dag: begin met typen van de eerste zin
-function brfNaTekenen(){ if(!BRF.loopt){ BRF.loopt = true; brfLoop(); if(opslag.get('mict-brief-getypt') !== tdIso(new Date()) + '|' + BRF.bron) setTimeout(() => brfZet(), 600); } }
+// elke keer dat je naar het Overzicht gaat, vertelt SubmIT AI het opnieuw (typend); bij een gewone verversing blijft de zin staan
+function brfNaTekenen(){
+  if(!BRF.loopt){ BRF.loopt = true; brfLoop(); }
+  if(BRF.weg !== false){ BRF.weg = false; BRF.typt = true; setTimeout(() => brfZet(true), 250); }
+}
 document.addEventListener('click', e => {
   const d = e.target.closest('[data-brf]'); if(d){ BRF.i = +d.dataset.brf; brfZet(true); brfLoop(); return; }
   const sd = e.target.closest('[data-ovdag]'); if(sd){ const d = +sd.dataset.ovdag, l = (WK.ev || []).filter(x => +beginDag(x.t) === d);
@@ -3510,7 +3525,7 @@ function rustZin(){
   try{ brfBijwerken(); }catch(e){}
   const z = BRF.zinnen || []; if(!z.length){ el.innerHTML = ''; return; }
   const i = rustZinI++ % z.length, oud = el.querySelector('.rs-zin');
-  const zet = () => { el.innerHTML = `<span class="ov-aiico">${AI_ICO(24)}</span><div><p class="rs-zin ov-zin">${brfHtml(z[i])}</p><div class="rs-zdots">${z.length > 1 ? z.map((_, k) => `<i class="${k === i ? 'aan' : ''}"></i>`).join('') : ''}</div></div>`; };
+  const zet = () => { el.innerHTML = `<span class="ov-aiico">${AI_ICO(24)}</span><div><p class="rs-zin ov-zin"></p><div class="rs-zdots">${z.length > 1 ? z.map((_, k) => `<i class="${k === i ? 'aan' : ''}"></i>`).join('') : ''}</div></div>`; typUit(el.querySelector('.rs-zin'), brfHtml(z[i])); };
   if(oud){ oud.classList.add('weg'); setTimeout(zet, 400); } else zet();
 }
 // het blok onder de zin: Komende dagen en Vastgezet wisselen elkaar af
@@ -3954,6 +3969,7 @@ addEventListener('popstate', async e => {
 });
 let tekenTab = null;
 function teken(){
+  try{ if(tab !== 'mij') BRF.weg = true; }catch(e){}
   const wissel = tekenTab !== null && tekenTab !== tab; tekenTab = tab;
   const f = document.activeElement, fk = f && f.matches && f.matches('.kolfilter input[data-kf]') ? {id: f.closest('table').dataset.tabel, k: f.dataset.kf, pos: f.selectionStart} : null;
   tekenEcht(); navPush();
@@ -10222,6 +10238,9 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.57', d: '04-12-2026', p: ['Menu: het geselecteerde onderdeel is nu een zachte, ronde knop met een licht blauw verloop en een zachte gloed, in licht en donker. Geldt ook voor de to-do-lijsten in het menu.']},
+  {v: 'v8.56', d: '04-12-2026', p: ['Overzicht met meer lucht: meer ruimte tussen de kop, de AI-zin en de blokken, en hogere regels bij Vastgezet en Komende dagen.']},
+  {v: 'v8.55', d: '04-12-2026', p: ['SubmIT AI op het Overzicht: kleinere, rustigere tekst, en elke zin wordt nu uitgetypt, alsof AI het je op dat moment vertelt. Na het typen blijft een zin ruim 5 seconden staan. Ook op het rustscherm.']},
   {v: 'v8.54', d: '04-12-2026', p: ['Extra vangnet bij het openen van meldingen: stuurt de browser een klik op een melding per ongeluk door naar de achtergrond, dan opent SubmIT de melding alsnog. Dit geldt ook voor projecten, to-do’s en de regels op het Overzicht.', 'Bevat ook de afhandelknop die de naam van de workflowstap volgt (zoals “Inloggegevens verstrekken” bij in dienst) uit v8.53.']},
   {v: 'v8.53', d: '04-12-2026', p: ['Workflows met eigen namen: heeft een stap geen “Afhandelen” (zoals bij in dienst: “Inloggegevens verstrekken”), dan neemt de afhandelknop de naam van die stap over en voert hij die uit.', '“Maak mij verantwoordelijk” werkt nu als Toewijzen aan mij, “Maak iemand anders verantwoordelijk” als toewijzen aan een collega.']},
   {v: 'v8.52', d: '04-12-2026', p: ['Overzicht › Komende dagen: de link toont nu het aantal open to-do’s (bijvoorbeeld “Alle 53 to-do’s ›”) en de scheidingslijnen tussen de regels zijn weer recht.']},
