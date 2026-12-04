@@ -971,7 +971,7 @@ table.tabel tbody tr.focusrij.laatstefocus > td{border-bottom:2px solid color-mi
 .ov-sdn{font-size:11px;color:var(--grijs);text-transform:uppercase;letter-spacing:.05em;opacity:.75}.ov-sd.nu .ov-sdn{color:var(--p-mel-t);font-weight:600;opacity:1}
 .ov-komend h3 small{margin-left:auto;font-weight:400;opacity:.8}
 .ov-km{all:unset;box-sizing:border-box;width:calc(100% + 16px);display:grid;grid-template-columns:70px minmax(0,1fr) max-content;gap:14px;align-items:center;padding:11px 8px;margin:0 -8px;font-size:14px;color:var(--inkt);border-radius:10px;cursor:default}
-.ov-km + .ov-km{box-shadow:0 -1px 0 var(--lijn)}.ov-km:hover,.ov-km:focus-visible{background:var(--rail-hover);outline:0}
+.ov-km + .ov-km{background:linear-gradient(var(--lijn),var(--lijn)) 8px 0/calc(100% - 16px) 1px no-repeat}.ov-km:hover,.ov-km:focus-visible{background:var(--rail-hover);outline:0}
 p.ov-km{margin:0 -8px}.ov-kd{font-size:12px;color:var(--grijs);white-space:nowrap}.ov-kd.laat{color:var(--p-rood-t);font-weight:500}
 .ov-kt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}.ov-ster{display:inline-grid;color:var(--oranje)}.ov-ster svg{width:13px;height:13px;fill:currentColor}
 .ov-ks{font-style:normal;font-size:11.5px;font-weight:500;color:var(--p-mel-t)}.ov-ks.fs-change{color:var(--p-chg-t)}.ov-ks.fs-to-do{color:var(--p-td-t)}
@@ -1887,7 +1887,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.51', VERSIE_DATUM = '04-12-2026';
+const VERSIE = 'v8.52', VERSIE_DATUM = '04-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3447,7 +3447,7 @@ function ovKomend(){
   const wanneer = o => o.laat ? 'te laat' : o.d === vandaag ? 'vandaag' : (() => { const d = new Date(o.d + 'T00:00:00'); return DGN[d.getDay()] + ' ' + d.getDate() + '-' + (d.getMonth() + 1); })();
   const rij = o => o.x ? `<p class="voorregel ov-km" data-nr="${esc(o.x.nr)}"><span class="ov-kd">${wanneer(o)}</span><span class="ov-kt">${esc(o.x.onderwerp)}</span><i class="ov-ks ${isChange(o.x) ? 'fs-change' : 'fs-melding'}">${isChange(o.x) ? 'Change' : 'Melding'}</i></p>`
     : `<button type="button" class="ov-km" data-tdnaar="${esc(o.t.id)}" data-tdbron="${o.t.bron}" title="${esc(o.t.titel)}"><span class="ov-kd${o.laat ? ' laat' : ''}">${wanneer(o)}</span><span class="ov-kt">${o.t.belangrijk ? `<span class="ov-ster">${TD_STER}</span>` : ''}${esc(o.t.titel)}</span><i class="ov-ks fs-to-do">${o.t.bron === 'planner' ? 'Planner' : 'To-do'}</i></button>`;
-  return `<div class="vb-todo ov-komend"><h3 class="ov-h">Komende dagen<small>werkzaamheden en to-do</small></h3>${r.length ? r.slice(0, 8).map(rij).join('') : '<p class="vb-leeg">Niets gepland en geen to-do’s met een deadline in de komende 7 dagen.</p>'}${r.length > 8 || TD.status === 'ok' ? `<button type="button" class="tdmeer" data-tdnaar="" data-tdlijst="alle">${r.length > 8 ? `Nog ${r.length - 8} · ` : ''}Alle to-do’s ›</button>` : ''}</div>`;
+  return `<div class="vb-todo ov-komend"><h3 class="ov-h">Komende dagen<small>werkzaamheden en to-do</small></h3>${r.length ? r.slice(0, 8).map(rij).join('') : '<p class="vb-leeg">Niets gepland en geen to-do’s met een deadline in de komende 7 dagen.</p>'}${r.length > 8 || TD.status === 'ok' ? (() => { const n = TD.status === 'ok' && TD.data ? TD.data.taken.filter(t => !t.klaar).length : 0; return `<button type="button" class="tdmeer" data-tdnaar="" data-tdlijst="alle">${r.length > 8 ? `Nog ${r.length - 8} · ` : ''}Alle ${n ? n + ' ' : ''}to-do’s ›</button>`; })() : ''}</div>`;
 }
 function voorbladHtml(){
   const nu = new Date(), u = nu.getHours(), voornaam = String(profiel.naam || '').split(' ')[0];
@@ -10200,6 +10200,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.52', d: '04-12-2026', p: ['Overzicht › Komende dagen: de link toont nu het aantal open to-do’s (bijvoorbeeld “Alle 53 to-do’s ›”) en de scheidingslijnen tussen de regels zijn weer recht.']},
   {v: 'v8.51', d: '04-12-2026', p: ['Overzicht, week als puntjes: een trend staat nu op de drukste dag in plaats van op de dag van de eerste melding, en een klik op een dag toont alleen de meldingen van die dag.', 'Een lijst met meldingen (zoals “Wat speelde er” of een signaal in de rapportage) sluit je nu ook door ernaast te klikken.']},
   {v: 'v8.50', d: '04-12-2026', p: ['Het rustscherm in de nieuwe stijl: klok en datum in het midden, daaronder de AI-zin van het Overzicht (één tegelijk) en de week als puntjes. Komende dagen en Vastgezet wisselen elkaar rustig af; de cijfers en de ICT-mailbox staan als één regel onderaan.']},
   {v: 'v8.49', d: '04-12-2026', p: ['Slimmere trends: algemene woorden als “foutmelding”, “probleem” of “storing” tellen niet meer als trend. Een trend zegt nu waar het over gaat, bijvoorbeeld “outlook komt veel vaker voor (vooral wachtwoord, inloggen)”. Dit geldt ook voor “Wat valt op” in de rapportage.']},
