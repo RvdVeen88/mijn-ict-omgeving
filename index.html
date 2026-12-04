@@ -1831,14 +1831,14 @@ i.stil::before{content:'';position:absolute;z-index:2;top:-3px;right:-3px;width:
 #bw-lip.heeft .bw-ring{animation:bwring 2.6s ease-out infinite}@keyframes bwring{0%{opacity:.85;transform:scale(.85)}70%,100%{opacity:0;transform:scale(1.22)}}
 @media (prefers-reduced-motion: reduce){#bw-lip.heeft .bw-ring{animation:none}}
 #bw-lip[aria-pressed="true"]{background:var(--rail-hover)}
-#bw{position:fixed;top:0;bottom:0;right:0;left:var(--bw-l,90px);z-index:59;display:flex;flex-direction:column;padding:18px 28px 0;background:transparent;transform:translateY(-104%);visibility:hidden;transition:transform .5s cubic-bezier(.22,.8,.3,1),visibility 0s .5s}
-#bw.open{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.22,.8,.3,1),visibility 0s}
+#bw{position:fixed;top:0;bottom:0;right:0;left:var(--bw-l,90px);z-index:59;display:flex;flex-direction:column;padding:18px 28px 22px;background:transparent;transform:translateX(-30px);opacity:0;visibility:hidden;clip-path:inset(0 100% 0 0);transition:clip-path .45s cubic-bezier(.22,.8,.3,1),transform .45s cubic-bezier(.22,.8,.3,1),opacity .3s,visibility 0s .5s}
+#bw.open{transform:none;opacity:1;clip-path:inset(0 0 0 0);visibility:visible;transition:clip-path .5s cubic-bezier(.22,.8,.3,1),transform .5s cubic-bezier(.22,.8,.3,1),opacity .25s,visibility 0s}
 @media (prefers-reduced-motion: reduce){#bw,#bw.open{transition:none}}
 body.bw-open .werk,body.bw-open #nav,body.bw-open .tdnav{opacity:0;pointer-events:none;transition:opacity .35s}body.bw-open .voet{opacity:0}
 .werk,#nav,.tdnav{transition:opacity .35s}
 .bw-glas,#bw .knop{background:color-mix(in srgb,var(--vlak) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15)}
 .bw-kop{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--grijs);min-height:34px}
-.bw-kop b{color:var(--inkt);font-weight:600}.bw-kop .ai-ico{width:22px;height:22px}
+.bw-kop b{color:var(--inkt);font-weight:600}.bw-kop .bw-titel{color:var(--inkt);font-weight:400}.bw-kop .ai-ico{width:22px;height:22px}
 .bw-stp{display:flex;gap:4px;margin-left:12px;flex-wrap:wrap;max-width:40vw}.bw-stp i{width:22px;height:5px;border-radius:3px;background:var(--lijn)}.bw-stp i.d{background:var(--groen)}.bw-stp i.n{background:var(--blauw-2)}
 .bw-kop .bw-nav{margin-left:auto;display:flex;gap:8px}
 .bw-body{display:flex;gap:24px;flex:1;min-height:0;margin-top:16px}
@@ -2048,7 +2048,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.88', VERSIE_DATUM = '04-12-2026';
+const VERSIE = 'v8.90', VERSIE_DATUM = '04-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -10481,6 +10481,8 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.90', d: '04-12-2026', p: ['De AI-hulp heet nu (Bij)werken met AI (kop niet meer vet). Hij schuift nu vanuit de balk links naar rechts open en bij sluiten weer terug naar links. De oude knop onderin is weg; sluiten doe je met het AI-icoon, het kruisje rechtsboven of Esc. Klik je terwijl het open is op een andere knop in de balk, dan sluit het meteen en ga je direct naar dat onderdeel.']},
+  {v: 'v8.89', d: '04-12-2026', p: ['Bijwerken met AI: het getal in de balk verschijnt pas als SubmIT alles geladen heeft. Het telde bij het opstarten eerst punten mee die na het laden al in orde bleken (bijvoorbeeld projecten waarvan de laatste update nog niet was opgehaald), waardoor het getal even kwam en weer verdween.']},
   {v: 'v8.88', d: '04-12-2026', p: ['Bijwerken met AI zit nu in de balk links, onder Rapportage: het AI-icoon met een oranje bolletje met het aantal punten dat bijgewerkt kan worden (zoals Outlook). Staat er niets, dan is er geen bolletje. Klik of toets D om te openen en weer te sluiten; het lipje bovenin is weg.']},
   {v: 'v8.87', d: '04-12-2026', p: ['Bijwerken met AI: het lipje staat er alleen als er echt iets bij te werken is, met het aantal erbij. In lijsten telt alleen mee wat een signaal heeft (norm overschreden, deadline verlopen, te lang stil). Het scherm is nu matglas: de pagina verdwijnt en de kaarten zweven over je achtergrond.', 'Met een eigen achtergrond zijn alle blokken (lijsten, To-do, Projecten, Rapportage, Overzicht) nu matglas: 82% met een zachte blur, net als de zijbalk.']},
   {v: 'v8.86', d: '04-12-2026', p: ['Bijwerken met AI: de laatste projectupdate wordt nu opgehaald uit de projectupdates zelf (zoals in het projectvenster). Een project waar je net een update op gaf, komt dus niet meer langs als "nog geen projectupdate".']},
@@ -11097,7 +11099,7 @@ function demoRijen(D, pad){
   if(pad.includes(INST.connTaken)) return {rows: pad.includes('skip=0') && !pad.includes('filter') ? D.taken : []};
   return {rows:[]};
 }
-/* ================= Bijwerken met AI =================
+/* ================= (Bij)werken met AI (Bijwerken met AI) =================
    Lipje bovenin het midden; het scherm schuift van boven naar beneden. De AI loopt samen met je door wat aandacht nodig heeft
    (op het overzicht) of door de lijst die je op dat moment ziet. Elke wijziging is een kaartje: pas na jouw klik op Doorvoeren
    gaat er iets naar AFAS of Microsoft To Do, via dezelfde functies als in de rest van SubmIT. */
@@ -11106,9 +11108,9 @@ const BW_MAX = 40, BW_TD_STIL = 14;   // to-do: na zoveel dagen zonder wijziging
 const bwTdStil = t => { const d = new Date(t.gewijzigd || t.gemaakt || 0); return isNaN(d) || !+d ? 0 : Math.floor((Date.now() - d) / DAG); };
 function bwInit(){
   if($('#bw-lip')) return;
-  const rap = $('#rap-knop'), knop = `<span class="rail-scheid" aria-hidden="true"></span><button type="button" class="r" id="bw-lip" hidden aria-pressed="false" aria-label="Bijwerken met AI" title="Bijwerken met AI (toets D)">${AI_ICO(23)}<span class="tel bw-tel"></span><i class="bw-ring" aria-hidden="true"></i></button>`;
+  const rap = $('#rap-knop'), knop = `<span class="rail-scheid" aria-hidden="true"></span><button type="button" class="r" id="bw-lip" hidden aria-pressed="false" aria-label="(Bij)werken met AI" title="(Bij)werken met AI (toets D)">${AI_ICO(23)}<span class="tel bw-tel"></span><i class="bw-ring" aria-hidden="true"></i></button>`;
   if(rap) rap.insertAdjacentHTML('afterend', knop); else document.body.insertAdjacentHTML('beforeend', knop);   // in de rail, onder Rapportage (V1)
-  document.body.insertAdjacentHTML('beforeend', '<section id="bw" role="dialog" aria-modal="false" aria-label="Bijwerken met AI" aria-hidden="true"></section>');
+  document.body.insertAdjacentHTML('beforeend', '<section id="bw" role="dialog" aria-modal="false" aria-label="(Bij)werken met AI" aria-hidden="true"></section>');
   $('#bw-lip').addEventListener('click', () => BW.open ? bwSluit() : bwOpen());
   $('#bw').addEventListener('click', bwKlik);
   $('#bw').addEventListener('keydown', e => { if(e.target.id === 'bw-in' && e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); bwStuur(); } });
@@ -11122,16 +11124,20 @@ function bwInit(){
     e.preventDefault(); BW.open ? bwSluit() : bwOpen();
   });
   addEventListener('resize', bwPlek);
+  document.addEventListener('click', e => { if(!BW.open) return; const r = e.target.closest && e.target.closest('.rail .r, .rail .logo, #nav, .tdnav'); if(r && r.id !== 'bw-lip') bwSluit(); }, true);   // naar een ander onderdeel: eerst dicht, de klik gaat gewoon door
   setInterval(bwLip, 2500);
 }
 const bwMag = () => typeof profiel !== 'undefined' && !!profiel && !!$('#app') && !$('#app').hidden && (!$('#s-start') || $('#s-start').hidden) && (document.querySelector('.werk') || {}).offsetWidth > 400 && !(document.body.classList.contains('rust') || ($('#rustscherm') && !$('#rustscherm').hidden));
 // lipje alleen als er echt iets bij te werken is, met het aantal; projectupdates worden op de achtergrond ververst
 function bwLip(){ const l = $('#bw-lip'); if(!l) return; let n = 0;
-  if(bwMag() && tab !== 'connectoren' && !BW.open){ try{ n = bwVerzamel().l.length; }catch(e){ n = 0; }
-    if(INST.connProjUpdates && (PRJ.lijst || []).length && !BW.versBezig && (!BW.versT || Date.now() - BW.versT > 6e5)){ BW.versBezig = true; bwProjVers().finally(() => { BW.versBezig = false; BW.versT = Date.now(); }); } }
+  if(typeof status !== 'undefined' && status.bijgewerkt && !BW.klaarT) BW.klaarT = Date.now();
+  const klaar = !!BW.klaarT && Date.now() - BW.klaarT > 10000 && (!INST.connProjUpdates || !(PRJ.lijst || []).length || !!BW.versT);   // pas tellen als alles geladen is (taken, afdeling, locatie, projectupdates), anders verspringt het getal
+  if(bwMag() && tab !== 'connectoren' && !BW.open && klaar){ try{ n = bwVerzamel().l.length; }catch(e){ n = 0; }
+  }
+  if(bwMag() && BW.klaarT && INST.connProjUpdates && (PRJ.lijst || []).length && !BW.versBezig && (!BW.versT || Date.now() - BW.versT > 6e5)){ BW.versBezig = true; bwProjVers().finally(() => { BW.versBezig = false; BW.versT = Date.now(); }); }
   const z = bwMag(); if(l.hidden === z) l.hidden = !z; l.setAttribute('aria-pressed', BW.open ? 'true' : 'false');
   if(!BW.open){ const t = l.querySelector('.bw-tel'), s = n > BW_MAX ? BW_MAX + '+' : n ? String(n) : ''; if(t && t.textContent !== s) t.textContent = s; l.classList.toggle('heeft', n > 0);
-    l.title = n ? `Bijwerken met AI: ${n} ${n === 1 ? 'punt vraagt' : 'punten vragen'} om een update (toets D)` : 'Bijwerken met AI: niets bij te werken (toets D)'; }
+    l.title = n ? `(Bij)werken met AI: ${n} ${n === 1 ? 'punt vraagt' : 'punten vragen'} om een update (toets D)` : '(Bij)werken met AI: niets bij te werken (toets D)'; }
   bwPlek(); }
 function bwPlek(){
   const w = document.querySelector('.werk'); if(!w) return; const r = w.getBoundingClientRect();
@@ -11178,7 +11184,7 @@ async function bwOpen(){
 function bwSluit(){
   if(!BW.open) return; BW.open = false; setTimeout(bwLip, 0);
   const s = $('#bw'); s.classList.remove('open'); s.setAttribute('aria-hidden', 'true'); document.body.classList.remove('bw-open');
-  if(BW.log.length){ toast(`Bijwerken met AI: ${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd.`); try{ teken(); }catch(e){} }
+  if(BW.log.length){ toast(`(Bij)werken met AI: ${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd.`); try{ teken(); }catch(e){} }
 }
 const bwPunt = () => BW.lijst[BW.i];
 const bwP = p => p && p.k === 'p' ? (PRJ.lijst || []).find(y => String(y.code) === p.id) : null;
@@ -11188,7 +11194,7 @@ const bwProjEind = q => q.gereedPlanning || q.projEind || null;
 function bwProjSignaal(q){   // project: deadline verstreken of al 30 dagen geen projectupdate
   const r = [], eind = bwProjEind(q), sinds = q.laatsteOp || q.projStart || null, dagen = sinds ? Math.floor((Date.now() - sinds) / DAG) : 0;
   if(eind && +eind < +vandaagBegin()) r.push({kort: 'Deadline verlopen · ' + fmtDatum(eind), uitleg: `De ${q.gereedPlanning ? 'datum gereed' : 'einddatum'} was ${fmtDatum(eind)} en het project loopt nog.`});
-  if(sinds && dagen >= BW_PRJ_STIL) r.push({kort: q.laatsteOp ? `${dagen} dagen geen projectupdate` : 'Nog geen projectupdate', uitleg: q.laatsteOp ? `De laatste update was op ${fmtDatum(q.laatsteOp)}.` : `Gestart op ${fmtDatum(q.projStart)}, sindsdien geen update.`});
+  if(sinds && dagen >= BW_PRJ_STIL && (q._bwT || !INST.connProjUpdates)) r.push({kort: q.laatsteOp ? `${dagen} dagen geen projectupdate` : 'Nog geen projectupdate', uitleg: q.laatsteOp ? `De laatste update was op ${fmtDatum(q.laatsteOp)}.` : `Gestart op ${fmtDatum(q.projStart)}, sindsdien geen update.`});
   return r;
 }
 const bwVoortOpties = () => ((PRJ.meta && PRJ.meta.voort && PRJ.meta.voort.waarden) || []).map(v => v.naam).filter(Boolean);
@@ -11226,11 +11232,11 @@ function bwNaar(i){ BW.i = Math.max(0, Math.min(BW.lijst.length, i)); if(BW.i < 
 function bwTeken(){
   const s = $('#bw'); if(!s) return; const n = BW.lijst.length, p = bwPunt();
   const stp = n ? `<span class="bw-stp" aria-hidden="true">${BW.lijst.map((q, i) => `<i class="${i < BW.i || (BW.punten[q.k + ':' + q.id] || {}).klaar ? 'd' : i === BW.i ? 'n' : ''}"></i>`).join('')}</span>` : '';
-  const kop = `<div class="bw-kop">${AI_ICO(22)}<b>Bijwerken met AI</b>${n ? `<span>· ${p ? `punt ${BW.i + 1} van ${n}` : 'klaar'}</span>` : ''}${stp}<span class="bw-nav">${n && BW.i > 0 ? '<button type="button" class="knop" data-bw="vorige">‹ Vorige</button>' : ''}${p ? `<button type="button" class="knop" data-bw="volgende">${BW.i + 1 < n ? 'Volgende ›' : 'Afronden ›'}</button>` : ''}</span></div>`;
-  const sluit = '<button type="button" class="bw-sluit" data-bw="sluit"><b>⌃</b>Bijwerken met AI sluiten</button>';
+  const kop = `<div class="bw-kop">${AI_ICO(22)}<span class="bw-titel">(Bij)werken met AI</span>${n ? `<span>· ${p ? `punt ${BW.i + 1} van ${n}` : 'klaar'}</span>` : ''}${stp}<span class="bw-nav">${n && BW.i > 0 ? '<button type="button" class="knop" data-bw="vorige">‹ Vorige</button>' : ''}${p ? `<button type="button" class="knop" data-bw="volgende">${BW.i + 1 < n ? 'Volgende ›' : 'Afronden ›'}</button>` : ''}<button type="button" class="knop" data-bw="sluit" title="Sluiten (Esc)" aria-label="Sluiten">✕</button></span></div>`;
+  const sluit = '';
   let body;
   if(!n) body = `<div class="bw-leeg"><b>Niets om bij te werken</b>In ${esc(BW.bron || 'dit scherm')} staat nu niets open. Open een andere lijst en probeer het daar, of geniet ervan.</div>`;
-  else if(!p) body = `<div class="bw-leeg"><b>Klaar, alles is doorgelopen</b>${BW.log.length ? `${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd:<ul class="bw-sam" style="text-align:left">${BW.log.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : 'Er is niets gewijzigd.'}${BW.meer > 0 ? `<p>Er stonden nog ${BW.meer} punten na de eerste ${BW_MAX}; open Bijwerken met AI nog een keer om verder te gaan.</p>` : ''}</div>`;
+  else if(!p) body = `<div class="bw-leeg"><b>Klaar, alles is doorgelopen</b>${BW.log.length ? `${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd:<ul class="bw-sam" style="text-align:left">${BW.log.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : 'Er is niets gewijzigd.'}${BW.meer > 0 ? `<p>Er stonden nog ${BW.meer} punten na de eerste ${BW_MAX}; open (Bij)werken met AI nog een keer om verder te gaan.</p>` : ''}</div>`;
   else body = `<div class="bw-body"><section class="bw-kaart">${bwKaart(p)}</section><aside class="bw-cp"><div class="bw-cb" id="bw-cb">${bwGesprek(p)}</div>
     <div class="bw-chips">${(p.k === 'p' ? (bwPL(bwP(p) || {}) ? ['Loopt op schema', 'Loopt achter', 'Datum gereed…', 'Overslaan'] : ['Update vragen', 'Loopt goed', 'Overslaan']) : p.k === 'm' ? ['Moet nog', 'Kan dicht', heeftProjDatums(bwX(p) || {}) ? 'Deadline…' : 'Gepland op…', 'Doorzetten naar…', 'Overslaan'] : ['Moet nog', 'Kan dicht', 'Deadline…', 'Belangrijk', 'Overslaan']).map(c => `<button type="button" data-bwchip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     <div class="bw-inv"><textarea id="bw-in" rows="1" placeholder="Typ je antwoord… (Enter = versturen)"></textarea><button type="button" id="bw-stuur" data-bw="stuur" disabled aria-label="Versturen"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></aside></div>`;
@@ -11356,7 +11362,7 @@ async function bwStuur(){
   const eerder = s.kaarten.map(k => ({...k.a, status: k.st === 'ok' ? 'doorgevoerd' : k.st === 'over' ? 'overgeslagen' : 'voorgesteld'}));
   let j = null, fout = '';
   try{ j = await aiApi({soort: 'bijwerken', vandaag: nu.toLocaleDateString('nl-NL', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) + ' (' + tdIso(nu) + ')', punt: bwContext(p), gesprek: gesprek.slice(-12), eerder}); }
-  catch(e){ fout = /onbekende soort|400/i.test(e.message) ? 'De AI-functie in Azure (ai-concept) kent "Bijwerken met AI" nog niet. Werk de functie bij; tot die tijd kun je de punten wel doorlopen en zelf aanpassen via Melding openen.' : 'De AI gaf geen antwoord: ' + e.message; }
+  catch(e){ fout = /onbekende soort|400/i.test(e.message) ? 'De AI-functie in Azure (ai-concept) kent "(Bij)werken met AI" nog niet. Werk de functie bij; tot die tijd kun je de punten wel doorlopen en zelf aanpassen via Melding openen.' : 'De AI gaf geen antwoord: ' + e.message; }
   BW.bezig = false; s.ber = s.ber.filter(b => b.rol !== 'denk');
   if(fout){ s.ber.push({rol: 'ai', tekst: fout}); return bwTeken(); }
   const zin = String((j && (j.zin || j.vraag)) || '').trim(); if(zin) s.ber.push({rol: 'ai', tekst: zin});
