@@ -1887,7 +1887,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.52', VERSIE_DATUM = '04-12-2026';
+const VERSIE = 'v8.54', VERSIE_DATUM = '04-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -4309,7 +4309,7 @@ const stapVan = x => x.afgesloten ? 2 : (x.emmer === 'nieuw' || (!x.verantw && !
 // statusicoon = het logo als voortgangsring: open (1 segment) › actief (2) › afgehandeld (hele ring + vinkje)
 const isHeropenActie = a => /heropen/i.test(a.naam);
 const isReactieActie = a => /reactie plaatsen|^reageren/i.test(a.naam), isNotitieActie = a => /interne notitie/i.test(a.naam);
-const isOppakActie = a => !sluitActie(a) && /toewijzen aan mij|in behandeling|oppakken|behandel/i.test(a.naam);
+const isOppakActie = a => !sluitActie(a) && /toewijzen aan mij|maak mij verantwoordelijk|in behandeling|oppakken|behandel/i.test(a.naam);
 // wat een actie in deze pagina doet: verantwoordelijke zetten, datum plannen of (via de workflow) de status wijzigen
 /* statussen zoals in de workflow van Aanvraag ICT: welke actie leidt tot welke status */
 const STATUS_NA = [[/^afhandelen$/i, 'Afgehandeld'], [/vraag aan melder/i, 'In afwachting melder'], [/wachten op leverancier/i, 'In afwachting leverancier'], [/inplannen|plannen/i, 'Werkzaamheden gepland'],
@@ -4320,6 +4320,10 @@ const statusNa = a => (STATUS_NA.find(([re]) => re.test(a.naam)) || [, ''])[1];
 // LET OP: 'afhandelen' bij een AFAS-actie (ActionType 1) betekent alleen dat de workflowtaak klaar is, niet dat de melding dicht gaat.
 // Ook 'Wachten op leverancier' handelt de taak af. De melding sluiten doen alleen deze acties:
 const sluitActie = a => !!a && /^afhandelen$|ticket sluiten|^akkoord$/i.test(String(a.naam).trim());
+// geen "Afhandelen" in deze stap (bv. in-/uitdienst: "Inloggegevens verstrekken")? Dan de actie die de melding verder brengt:
+// niet verantwoordelijk maken, terugsturen, verwijderen, reageren, inplannen of wachten. De knop krijgt dan de naam van die actie.
+const NIET_VERDER = /verantwoordelijk|toewijzen|collega|terug|verwijder|reactie|reageren|notitie|doorst|deleg|in behandeling|oppak|inplannen|wachten|vraag aan|heropen/i;
+const stapActie = l => (l || []).find(sluitActie) || (l || []).find(a => a && !NIET_VERDER.test(a.naam)) || null;
 // per status de beste actie uit de huidige taak (bij 'In behandeling' liefst een actie zonder mail aan de melder)
 function statusKeuzes(wf, x){
   const voorkeur = a => /informatie toevoegen/i.test(a.naam) ? 0 : /heropenen/i.test(a.naam) ? 1 : /toewijzen aan mij/i.test(a.naam) ? (!x.verantw || benIk(x.verantw) ? 2 : 9) : /reactie plaatsen/i.test(a.naam) ? 3 : 5;
@@ -4364,7 +4368,7 @@ async function snelActie(knop){
   const x = huidig.x, soort = knop.dataset.snel; knop.disabled = true; const oud = knop.textContent; knop.innerHTML = '<span class="spin" style="display:inline-block;vertical-align:-3px;margin-right:6px;width:12px;height:12px"></span>' + esc(oud);
   try{ await (huidig.wfP || huidig.wfKlaar); if(!huidig.wfP) await huidig.wfKlaar; }catch(e){}
   if(!huidig || huidig.x !== x) return;
-  const l = huidig.wf ? huidig.wf.acties : [], a = soort === 'oppak' ? l.find(isOppakActie) : l.find(sluitActie);
+  const l = huidig.wf ? huidig.wf.acties : [], a = soort === 'oppak' ? l.find(isOppakActie) : stapActie(l);
   if(!a){ knop.disabled = false; knop.textContent = oud; $('#d-fout').textContent = `De actie "${oud}" is bij deze melding (nu) niet beschikbaar in AFAS.`; return; }
   // stopt het opslaan vóór het begint (bv. afdeling nog leeg, of je kiest Annuleren), dan de knop weer bruikbaar maken
   try{ await opslaanAlles(l.indexOf(a)); }
@@ -5382,6 +5386,22 @@ function openDetail(nr){
 /* Vangnet: gaat na een klik op een melding binnen een seconde geen venster open, dan legt SubmIT vast wat er aan de hand was
    (console en opslag 'mict-klikdiag', laatste 10), tekent het scherm opnieuw en opent de melding alsnog. De gebruiker merkt er niets van. */
 const KLIK_RIJ = 'tr[data-nr], .voorregel[data-nr], .tl-rij[data-nr], .tl-zonder [data-nr], .vbk-rij[data-nr]';
+/* Vangnet 2: soms stuurt de browser een klik op een zichtbare melding door naar de achtergrond (gezien bij een collega:
+   de lijst stond goed, alles aanklikbaar, maar elementsFromPoint gaf alleen .werk). Valt een klik op de achtergrond binnen
+   de omtrek van een regel, dan klikt SubmIT die regel alsnog aan (en legt het vast in 'mict-klikdiag'). */
+const KLIK_GEO = KLIK_RIJ + ', tr[data-proj], .taak[data-taak], .fo-rij, .ov-km';
+document.addEventListener('click', e => {
+  if(!e.isTrusted || e.button !== 0 || !e.target.closest || e.target.closest(KLIK_GEO) || e.target.closest('dialog, a, button, input, select, textarea, label, [contenteditable]')) return;
+  if(!e.target.closest('.werk, main')) return;
+  const x = e.clientX, y = e.clientY;
+  const rij = [...document.querySelectorAll(KLIK_GEO)].find(r => { if(!r.offsetParent && r.tagName !== 'TR') return false; const b = r.getBoundingClientRect(); return b.width && b.height && x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });
+  if(!rij) return;
+  const doel = [...rij.querySelectorAll('td, span, b, p')].find(c => { const b = c.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; }) || rij;
+  const diag = {wanneer: new Date().toLocaleString('nl-NL'), versie: VERSIE, soort: 'klik viel naast de regel (browser)', nr: rij.dataset.nr || rij.dataset.proj || rij.dataset.taak || '', tab, raak: e.target.tagName + '.' + String(e.target.className).split(' ')[0]};
+  console.warn('SubmIT vangnet: klik viel door naar de achtergrond, de regel wordt alsnog aangeklikt', diag);
+  try{ const l = opslag.get('mict-klikdiag') || []; l.unshift(diag); opslag.set('mict-klikdiag', l.slice(0, 10)); }catch(err){}
+  e.stopPropagation(); doel.click();
+}, true);
 document.addEventListener('click', e => {
   const rij = e.target.closest && e.target.closest(KLIK_RIJ); if(!rij || e.button !== 0) return;
   const bin = e.target.closest('a, input, select, textarea, label, [data-pmap], .kolfilter, .mfknop, [data-fav], button');
@@ -6003,6 +6023,8 @@ async function laadWorkflow(x){
     // de status van een Aanvraag ICT is geen veld maar wordt door de workflow gezet: statusacties horen dan in de statuskeuze
     const viaWf = !sm.status; huidig.statusViaWf = viaWf;
     const bijMij = wf.bij.some(benIk);
+    const ka = $('#k-afhandel'), sa = stapActie(wf.acties);
+    if(ka && sa && !sluitActie(sa)){ ka.innerHTML = `${ICO_AFHANDEL}${esc(sa.naam)} <kbd>Ctrl+Shift+Enter</kbd>`; ka.title = `Voert de workflowstap "${sa.naam}" uit; je reactie (als je die schreef) gaat mee (Ctrl+Shift+Enter)`; }
     ($('#d-taak') || {}).textContent = wf.taak ? wf.taak + (bijMij ? ' · bij jou' : '') : 'geen open taak';
     const st = stapVan(x);
     const hoofd = st === 0 ? wf.acties.find(isOppakActie) : null;   // afhandelen: vaste knop naast Opslaan
@@ -6652,7 +6674,7 @@ async function zetAfdelingVeld(x, naam){
 const zichtVelden = notitie => { const zv = zichtVeld; return zv ? {[zv.code]: zv.soort === 'lijst' ? (notitie ? zv.intern : zv.extern) : (zv.omgekeerd ? notitie : !notitie)} : {}; };
 /* toewijzen via de workflow: bij 'Delegeren'/'Doorsturen' wil AFAS weten naar wie; dat veld zoeken we in de metainfo */
 async function toewijsActie(x, ikZelf, wie){
-  const wf = await workflow(x), re = ikZelf ? /toewijzen aan mij|in behandeling nemen|oppakken/i : /toewijzen aan collega|doorzetten naar collega|collega/i;
+  const wf = await workflow(x), re = ikZelf ? /toewijzen aan mij|maak mij verantwoordelijk|in behandeling nemen|oppakken/i : /toewijzen aan collega|doorzetten naar collega|iemand anders verantwoordelijk|collega/i;
   const a = wf.acties.find(a => re.test(a.naam)); if(!a) return null;
   await zoekZichtVeld();
   const extra = {};
@@ -10200,6 +10222,8 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.54', d: '04-12-2026', p: ['Extra vangnet bij het openen van meldingen: stuurt de browser een klik op een melding per ongeluk door naar de achtergrond, dan opent SubmIT de melding alsnog. Dit geldt ook voor projecten, to-do’s en de regels op het Overzicht.', 'Bevat ook de afhandelknop die de naam van de workflowstap volgt (zoals “Inloggegevens verstrekken” bij in dienst) uit v8.53.']},
+  {v: 'v8.53', d: '04-12-2026', p: ['Workflows met eigen namen: heeft een stap geen “Afhandelen” (zoals bij in dienst: “Inloggegevens verstrekken”), dan neemt de afhandelknop de naam van die stap over en voert hij die uit.', '“Maak mij verantwoordelijk” werkt nu als Toewijzen aan mij, “Maak iemand anders verantwoordelijk” als toewijzen aan een collega.']},
   {v: 'v8.52', d: '04-12-2026', p: ['Overzicht › Komende dagen: de link toont nu het aantal open to-do’s (bijvoorbeeld “Alle 53 to-do’s ›”) en de scheidingslijnen tussen de regels zijn weer recht.']},
   {v: 'v8.51', d: '04-12-2026', p: ['Overzicht, week als puntjes: een trend staat nu op de drukste dag in plaats van op de dag van de eerste melding, en een klik op een dag toont alleen de meldingen van die dag.', 'Een lijst met meldingen (zoals “Wat speelde er” of een signaal in de rapportage) sluit je nu ook door ernaast te klikken.']},
   {v: 'v8.50', d: '04-12-2026', p: ['Het rustscherm in de nieuwe stijl: klok en datum in het midden, daaronder de AI-zin van het Overzicht (één tegelijk) en de week als puntjes. Komende dagen en Vastgezet wisselen elkaar rustig af; de cijfers en de ICT-mailbox staan als één regel onderaan.']},
