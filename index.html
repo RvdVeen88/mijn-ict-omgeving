@@ -992,15 +992,17 @@ table.tabel tbody tr.focusrij.laatstefocus > td{border-bottom:2px solid color-mi
 .ov-ai{margin-bottom:46px}
 .ov-zin.laad{color:var(--grijs)}.ov-dts{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}.ov-dts i{width:5px;height:5px;border-radius:50%;background:var(--p-mel-t);opacity:.25;animation:ovDt 1.2s infinite}.ov-dts i:nth-child(2){animation-delay:.2s}.ov-dts i:nth-child(3){animation-delay:.4s}@keyframes ovDt{40%{opacity:1}}
 .ov-zin a{cursor:pointer}.ov-zin a:hover{text-decoration:underline;text-underline-offset:3px}.ov-zin a sup{font-size:10px;font-weight:600;margin-left:2px;opacity:.8}
-.ov-kpi{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:24px 0;margin:0 0 64px}
-.ov-hoofd{all:unset;cursor:default;display:flex;align-items:center;gap:18px;padding-right:48px;margin-right:48px;border-right:1px solid var(--lijn);border-radius:4px}
+.ov-kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:28px 48px;margin:0 0 64px}   /* vijf gelijke kolommen: overal dezelfde afstand */
+.ov-hoofd{all:unset;cursor:default;position:relative;display:flex;align-items:center;gap:18px;border-radius:4px}
+.ov-hoofd::after{content:'';position:absolute;right:-24px;top:6px;bottom:6px;width:1px;background:var(--lijn)}   /* scheidingslijn precies midden in de tussenruimte */
 .ov-hoofd b{font-size:72px;font-weight:200;color:var(--p-rood-t);line-height:.9}.ov-hoofd span{font-size:15px;color:var(--p-rood-t);font-weight:500;line-height:1.35}.ov-hoofd small{display:block;font-size:12.5px;font-weight:400;opacity:.8;margin-top:4px}
 .ov-hoofd:hover small{text-decoration:underline}.ov-hoofd.nul b,.ov-hoofd.nul span{color:var(--p-prj-t)}.ov-hoofd.laadt b,.ov-hoofd.laadt span{color:var(--grijs)}
-.ov-rest{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 24px}
+.ov-rest{display:contents}
 .ov-kl{all:unset;cursor:default;display:flex;flex-direction:column;border-radius:4px}.ov-kl b{font-size:36px;font-weight:200;color:var(--inkt);line-height:1}.ov-kl span{font-size:12.5px;color:var(--grijs);margin-top:8px}
 .ov-kl.nul b{color:var(--lijn)}.ov-kl.rood b{color:var(--p-rood-t)}.ov-kl.groen b{color:var(--p-prj-t)}.ov-kl.laadt b{color:var(--lijn);animation:rsPuls 1.4s ease-in-out infinite}
 .ov-kl:hover span{color:var(--blauw)}.ov-hoofd:focus-visible,.ov-kl:focus-visible{outline:2px solid var(--blauw);outline-offset:4px}
-@media (max-width:760px){.ov-kpi{grid-template-columns:minmax(0,1fr)}.ov-hoofd{border-right:0;padding-right:0;margin-right:0}.ov-rest{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1440px){.ov-kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.ov-hoofd::after{display:none}}
+@media (max-width:760px){.ov-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-hoofd{grid-column:1 / -1}}
 .ov-strip{flex:none;display:flex;gap:14px;align-items:flex-end;align-self:flex-end;padding-bottom:4px}
 .ov-sd{all:unset;cursor:default;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 2px;border-radius:8px}.ov-sd:not(.ov-leeg):hover,.ov-sd:focus-visible{background:var(--rail-hover);outline:0}
 .ov-sdots{display:flex;gap:3px;height:8px;align-items:center}.ov-sdots i{width:8px;height:8px;border-radius:50%;background:var(--p-mel-t);opacity:.8}.ov-sd.ov-leeg .ov-sdots i{width:4px;height:4px;background:var(--lijn);opacity:1}
@@ -1924,7 +1926,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.63', VERSIE_DATUM = '04-12-2026';
+const VERSIE = 'v8.64', VERSIE_DATUM = '04-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -10288,6 +10290,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.64', d: '04-12-2026', p: ['Cijfers op het Overzicht staan nu op gelijke afstand van elkaar, ook “vraagt nu je aandacht” en “Planning verlopen”.']},
   {v: 'v8.63', d: '04-12-2026', p: ['De AI-tekst op het Overzicht sprong bij het openen snel door meerdere zinnen; nu typt hij elke zin helemaal uit en wacht hij daarna even, ook als het scherm tussendoor ververst.', 'Overzicht staat weer in het midden en gebruikt de volle breedte van de pagina.']},
   {v: 'v8.62', d: '04-12-2026', p: ['Nieuw opstarteffect: als het laden klaar is, vliegt het SubmIT-logo naar zijn plek linksboven en ontvouwt alles zich vanuit het logo, als een zachte golf over het scherm.']},
   {v: 'v8.61', d: '04-12-2026', p: ['Overzicht klapt bij het openen soepel van boven naar beneden open: begroeting, AI-zin, cijfers en dan de regels één voor één. Ook het rustscherm komt zo binnen. Met “minder beweging” in Windows staat alles meteen in beeld.']},
