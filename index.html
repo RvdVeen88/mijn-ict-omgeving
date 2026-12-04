@@ -24,6 +24,7 @@
   --rail-bg:rgba(255,255,255,.8); --rail-ico:#6B7899; --rail-hover:#EEF3FC; --rail-act:#053787; --rail-act-ink:#fff;
   --schaduw:0 8px 28px rgba(5,55,135,.08);
   --focus:#5B3FC4; --focus-licht:#F4F0FE;
+  --p-mel:#EEF3FD; --p-mel-t:#4A6FB8; --p-chg:#F3F0FC; --p-chg-t:#7A66C9; --p-prj:#EDF7F2; --p-prj-t:#3F8F6E; --p-td:#FCF3EA; --p-td-t:#B77A45; --p-rood:#FCEFEA; --p-rood-t:#C0634D;
   --font:'Axiforma','Poppins','Segoe UI',Helvetica,Arial,sans-serif;
 }
 :root[data-thema="donker"]{
@@ -36,6 +37,7 @@
   --rail-bg:rgba(255,255,255,.05); --rail-ico:#7C88A6; --rail-hover:rgba(255,255,255,.06); --rail-act:#9DBEFF; --rail-act-ink:#0C1323;
   --schaduw:0 8px 28px rgba(0,0,0,.35); color-scheme:dark;
   --focus:#B9A8FF; --focus-licht:rgba(185,168,255,.13);
+  --p-mel:rgba(127,163,236,.12); --p-mel-t:#9DB8F2; --p-chg:rgba(160,140,230,.13); --p-chg-t:#BBAAF5; --p-prj:rgba(95,175,140,.12); --p-prj-t:#86CBA9; --p-td:rgba(232,162,106,.12); --p-td-t:#E8B48A; --p-rood:rgba(217,118,95,.14); --p-rood-t:#F0A08C;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-thema="licht"]){
   --blauw:#9DBEFF; --blauw-2:#6F9BEA; --lichtblauw:#3E5E98; --lichtblauw-2:rgba(111,155,234,.18);
@@ -47,6 +49,7 @@
   --rail-bg:rgba(255,255,255,.05); --rail-ico:#7C88A6; --rail-hover:rgba(255,255,255,.06); --rail-act:#9DBEFF; --rail-act-ink:#0C1323;
   --schaduw:0 8px 28px rgba(0,0,0,.35); color-scheme:dark;
   --focus:#B9A8FF; --focus-licht:rgba(185,168,255,.13);
+  --p-mel:rgba(127,163,236,.12); --p-mel-t:#9DB8F2; --p-chg:rgba(160,140,230,.13); --p-chg-t:#BBAAF5; --p-prj:rgba(95,175,140,.12); --p-prj-t:#86CBA9; --p-td:rgba(232,162,106,.12); --p-td-t:#E8B48A; --p-rood:rgba(217,118,95,.14); --p-rood-t:#F0A08C;
 } }
 *{box-sizing:border-box;margin:0;padding:0}
 /* keuzelijsten: de uitklaplijst volgt het thema (anders lichte achtergrond met lichte tekst in donker thema) */
@@ -932,6 +935,48 @@ table.tabel tbody tr.focusrij.laatstefocus > td{border-bottom:2px solid color-mi
 .fpin.voor{float:left;margin:1px 4px 0 -6px}
 .taak .focusknop{width:26px;height:26px;margin:0}.taak .focusknop svg{width:16px;height:16px}.taak .focusknop:not(.aan){opacity:0}.taak:hover .focusknop,.taak .focusknop:focus-visible{opacity:1}
 .taak.focusrij{box-shadow:inset 3px 0 0 var(--focus)}.taak.focusrij > .titel{font-weight:600}
+/* Overzicht (v8.48): zacht en rustig, max. 1240 px breed; kop met cijfers, AI-zin, tijdlijn, twee gelijke kolommen */
+.ov-pg{max-width:1240px;margin:0 auto}
+.ov-kop{display:flex;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:22px}.ov-kop .vb-dag{margin:4px 0 0}
+.ov-cijfers{margin-left:auto;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 0;padding-bottom:8px;font-size:13px;color:var(--grijs)}
+.ov-cijfers > i{font-style:normal;color:var(--lijn);margin:0 9px}
+.ov-c{all:unset;cursor:default;display:inline-flex;align-items:baseline;gap:5px;border-radius:6px}.ov-c b{font-weight:500;color:var(--inkt)}.ov-c.nul b{color:var(--lijn);font-weight:400}.ov-c.rood b{color:var(--p-rood-t)}.ov-c.groen b{color:var(--p-prj-t)}.ov-c.laadt b{animation:rsPuls 1.4s ease-in-out infinite}
+.ov-c:hover{color:var(--blauw)}.ov-c:focus-visible{outline:2px solid var(--blauw);outline-offset:2px}
+.ov-ai{display:flex;align-items:flex-start;gap:14px;margin-bottom:24px}
+.ov-aiico{flex:none;width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--p-mel),var(--p-chg));display:grid;place-items:center;box-shadow:0 6px 16px rgba(110,125,170,.12)}
+.ov-aitekst{flex:1;min-width:0}
+.ov-zin{margin:3px 0 0;font-size:20px;line-height:1.55;font-weight:300;color:var(--inkt);transition:opacity .38s,transform .38s;min-height:31px}.ov-zin.weg{opacity:0;transform:translateY(-5px)}
+.ov-zin a{color:var(--p-mel-t);font-weight:400;text-decoration:none;background:linear-gradient(transparent 62%,var(--p-mel) 0);cursor:default;border-radius:2px}
+.ov-zin a.k-rood{color:var(--p-rood-t);background:linear-gradient(transparent 62%,var(--p-rood) 0)}.ov-zin a.k-oranje{color:var(--p-td-t);background:linear-gradient(transparent 62%,var(--p-td) 0)}
+.ov-zin a.k-paars{color:var(--p-chg-t);background:linear-gradient(transparent 62%,var(--p-chg) 0)}.ov-zin a.k-groen{color:var(--p-prj-t);background:linear-gradient(transparent 62%,var(--p-prj) 0)}
+.ov-zin a:hover,.ov-zin a:focus-visible{filter:brightness(.92);outline:0}
+.ov-caret{display:inline-block;width:2px;height:1.05em;background:var(--p-mel-t);vertical-align:-3px;margin-left:2px;animation:ovKnip 1s steps(1) infinite}@keyframes ovKnip{50%{opacity:0}}
+.ov-meta{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--grijs)}
+.ov-dots{display:flex;gap:5px}.ov-dots button{all:unset;width:6px;height:6px;border-radius:3px;background:var(--lijn);cursor:default;transition:width .3s,background .3s}.ov-dots button.aan{width:18px;background:var(--p-mel-t)}.ov-dots button:focus-visible{outline:2px solid var(--blauw)}
+.ov-tel{margin-right:4px}.ov-bron{opacity:.8}
+.ov-h{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--grijs);margin:0 0 12px;text-transform:none;letter-spacing:0}
+.ov-k2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px}.ov-k2 > div{min-width:0}
+.ov-k2 .vb-focus{margin:0 0 28px;max-width:none;border:0;padding:0;background:none}
+.ov-k2 .vb-focus h3,.ov-k2 .vb-todo h3{font-size:12.5px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--grijs);margin:0 0 12px}.ov-k2 .vb-focus h3{color:var(--grijs)}.ov-k2 .vb-focus h3 svg{color:var(--focus)}
+.ov-k2 .fo-rij{grid-template-columns:16px 58px minmax(0,1fr) max-content 22px;gap:12px;padding:11px 14px;border:0;border-radius:16px;margin-bottom:8px;background:var(--p-mel)}
+.ov-k2 .fo-rij:hover,.ov-k2 .fo-rij:focus-visible{filter:brightness(.97);background:var(--p-mel)}
+.ov-k2 .fo-rij.fs-change{background:var(--p-chg)}.ov-k2 .fo-rij.fs-project{background:var(--p-prj)}.ov-k2 .fo-rij.fs-to-do{background:var(--p-td)}
+.fo-soort{font-style:normal;font-size:11.5px;font-weight:500;color:var(--p-mel-t)}.fs-change .fo-soort{color:var(--p-chg-t)}.fs-project .fo-soort{color:var(--p-prj-t)}.fs-to-do .fo-soort{color:var(--p-td-t)}
+.ov-k2 .fo-t{font-weight:500}.ov-k2 .fo-dl{font-weight:500;color:var(--p-td-t)}.ov-k2 .fo-dl.laat{color:var(--p-rood-t)}.fo-dl.fo-geen{color:var(--grijs);opacity:.6;font-weight:400}
+.ov-ai{margin-bottom:40px}
+.ov-strip{flex:none;display:flex;gap:14px;align-items:flex-end;align-self:flex-end;padding-bottom:4px}
+.ov-sd{all:unset;cursor:default;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 2px;border-radius:8px}.ov-sd:not(.ov-leeg):hover,.ov-sd:focus-visible{background:var(--rail-hover);outline:0}
+.ov-sdots{display:flex;gap:3px;height:8px;align-items:center}.ov-sdots i{width:8px;height:8px;border-radius:50%;background:var(--p-mel-t);opacity:.8}.ov-sd.ov-leeg .ov-sdots i{width:4px;height:4px;background:var(--lijn);opacity:1}
+.ov-sdots i.k-rood{background:var(--p-rood-t)}.ov-sdots i.k-oranje{background:var(--p-td-t)}.ov-sdots i.k-paars{background:var(--p-chg-t)}.ov-sdots i.k-groen{background:var(--p-prj-t)}
+.ov-sdn{font-size:11px;color:var(--grijs);text-transform:uppercase;letter-spacing:.05em;opacity:.75}.ov-sd.nu .ov-sdn{color:var(--p-mel-t);font-weight:600;opacity:1}
+.ov-komend h3 small{margin-left:auto;font-weight:400;opacity:.8}
+.ov-km{all:unset;box-sizing:border-box;width:calc(100% + 16px);display:grid;grid-template-columns:70px minmax(0,1fr) max-content;gap:14px;align-items:center;padding:11px 8px;margin:0 -8px;font-size:14px;color:var(--inkt);border-radius:10px;cursor:default}
+.ov-km + .ov-km{box-shadow:0 -1px 0 var(--lijn)}.ov-km:hover,.ov-km:focus-visible{background:var(--rail-hover);outline:0}
+p.ov-km{margin:0 -8px}.ov-kd{font-size:12px;color:var(--grijs);white-space:nowrap}.ov-kd.laat{color:var(--p-rood-t);font-weight:500}
+.ov-kt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}.ov-ster{display:inline-grid;color:var(--oranje)}.ov-ster svg{width:13px;height:13px;fill:currentColor}
+.ov-ks{font-style:normal;font-size:11.5px;font-weight:500;color:var(--p-mel-t)}.ov-ks.fs-change{color:var(--p-chg-t)}.ov-ks.fs-to-do{color:var(--p-td-t)}
+@media (max-width:900px){.ov-k2{grid-template-columns:minmax(0,1fr);gap:30px}.ov-cijfers{margin-left:0}}
+@media (max-width:760px){.ov-ai{flex-wrap:wrap}.ov-strip{margin-left:50px;align-self:auto}.ov-zin{font-size:18px}}
 .vb-focus{margin:28px 0 36px;max-width:820px;border:1px solid var(--lijn);border-radius:16px;padding:14px 16px;background:var(--vlak)}
 .vb-focus h3{display:flex;align-items:center;gap:8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--focus);margin:0 0 6px;font-weight:600}.vb-focus h3 svg{width:16px;height:16px}
 .vb-focus h3 small{margin-left:auto;color:var(--grijs);font-weight:500;letter-spacing:0}
@@ -1854,7 +1899,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.47', VERSIE_DATUM = '04-12-2026';
+const VERSIE = 'v8.48', VERSIE_DATUM = '04-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -1944,10 +1989,10 @@ function focusBlok(){
   focusOpruimen();
   const rijen = FOCUS.map(f => { const i = focusInfo(f.k) || {titel: f.t, soort: f.s, sub: '', dl: null};
     const td = f.k[0] === 't', laat = i.dl && +i.dl < +vandaagBegin();
-    return `<div class="fo-rij" role="button" tabindex="0" ${td ? `data-tdtl="${esc(f.k.slice(2))}"` : `data-focusopen="${esc(f.k)}"`} data-focus="${esc(f.k)}" title="Openen · rechtermuisknop of F = losmaken">
-      <span class="fo-pin">${PIN_ICO}</span><span class="fo-t">${esc(i.titel || '')}<small>${esc([i.nr, i.sub].filter(Boolean).join(' · '))}</small></span><i class="fsoort fs-${esc(String(i.soort || '').toLowerCase())}">${esc(i.soort || '')}</i><span class="fo-dl${laat ? ' laat' : ''}">${i.dl ? (laat ? 'te laat · ' : '') + fmtDatum(i.dl) : ''}</span>
+    return `<div class="fo-rij fs-${esc(String(i.soort || '').toLowerCase())}" role="button" tabindex="0" ${td ? `data-tdtl="${esc(f.k.slice(2))}"` : `data-focusopen="${esc(f.k)}"`} data-focus="${esc(f.k)}" title="Openen · rechtermuisknop of F = losmaken">
+      <span class="fo-pin">${PIN_ICO}</span><i class="fo-soort">${esc(i.soort || '')}</i><span class="fo-t" title="${esc([i.titel, i.nr, i.sub].filter(Boolean).join(' · '))}">${esc(i.titel || '')}</span><span class="fo-dl${laat ? ' laat' : ''}${i.dl ? '' : ' fo-geen'}">${i.dl ? (laat ? 'te laat · ' : '') + fmtDatum(i.dl).slice(0, 5) : 'geen datum'}</span>
       <button type="button" class="fo-los" data-focus="${esc(f.k)}" data-focuslos aria-label="Losmaken" title="Losmaken">×</button></div>`; }).join('');
-  return `<div class="vb-focus"><h3>${PIN_ICO}Vastgezet<small>${FOCUS.length}/${FOCUS_MAX}</small></h3>${rijen || '<p class="vb-leeg">Zet tot vijf meldingen, changes, projecten of to-do’s vast met de punaise (of toets F boven een regel). Ze staan dan hier en bovenaan elke lijst.</p>'}</div>`;
+  return `<div class="vb-focus"><h3>${PIN_ICO}Vastgezet<small>${FOCUS.length} van ${FOCUS_MAX}</small></h3>${rijen || '<p class="vb-leeg">Zet tot vijf meldingen, changes, projecten of to-do’s vast met de punaise (of toets F boven een regel). Ze staan dan hier en bovenaan elke lijst.</p>'}</div>`;
 }
 document.addEventListener('click', e => {
   const los = e.target.closest('[data-focuslos]'); if(los){ e.stopPropagation(); focusZet(los.dataset.focus, false); return; }
@@ -3283,9 +3328,134 @@ function voorbladTodo(){   // twee blokken: wat een deadline heeft (op datum) en
 }
 function tekenMij(){
   $('#tegels').innerHTML = ''; $('#blokken').innerHTML = voorbladHtml();
-  $('#titel').textContent = ''; $('#subtitel').textContent = '';
+  $('#titel').textContent = ''; $('#subtitel').textContent = ''; brfNaTekenen();
 }
 // de inhoud van het overzicht: op de pagina én in het rustscherm (één bron, dus altijd hetzelfde)
+/* ================= Overzicht: AI-briefing (één zin tegelijk), tijdlijn afgelopen 7 dagen en "Wat speelde er" =================
+   Gebeurtenissen van de afdeling (afgelopen 7 dagen): kritieke storingen, datalekken en cyberincidenten, stijgers (zelfde rekenwijze als de rapportage),
+   mogelijke storingen, afgeronde changes en de doorlooptijd t.o.v. de week ervoor. De briefing maakt AI één keer per dag (soort 'briefing');
+   tot die er is, of als AI niet lukt, maakt SubmIT de zinnen zelf uit dezelfde gebeurtenissen. */
+const WK = {ev: null, t: 0, n: -1};
+const DGN = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'], DGL = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
+const ovDagWoord = t => { const d = Math.round((+vandaagBegin() - +beginDag(t)) / DAG); return d <= 0 ? 'Vandaag' : d === 1 ? 'Gisteren' : DGL[new Date(t).getDay()].replace(/^./, c => c.toUpperCase()); };
+const ovKomma = n => String(Math.round(n * 10) / 10).replace('.', ',');
+function weekGebeurtenissen(){
+  if(WK.ev && Date.now() - WK.t < 60e3 && WK.n === items.length + (DLR.rijen ? DLR.rijen.length * 1e6 : 0) + STORINGEN.length * 1e9) return WK.ev;
+  const v = +vandaagBegin() - 6 * DAG, alle = items.filter(x => !x.inuit), ev = [];
+  try{
+    alle.filter(x => x.kritiek && x.aangemaakt && +x.aangemaakt >= v).forEach(x => { const u = x.opgelost && x.aangemaakt ? (+x.opgelost - +x.aangemaakt) / 36e5 : null;
+      ev.push({t: +x.aangemaakt, k: 'rood', soort: 'Kritieke storing', kort: 'Kritieke storing', titel: x.onderwerp || 'Kritieke storing', sub: [locVan(x), u != null ? ovKomma(u) + ' uur' : '', x.afgesloten || x.opgelost ? 'opgelost' : 'nog open'].filter(Boolean).join(' · '), nrs: [x.nr]}); });
+    (DLR.rijen || []).filter(o => (o.datalek || o.cyber) && o.datum && +o.datum >= v).forEach(o => { const e = o.datalek ? (/ernst|groot/i.test(o.ernst) ? 'ernstig' : /regul/i.test(o.ernst) ? 'regulier' : '') : '';
+      ev.push({t: +o.datum, k: o.datalek ? (e === 'ernstig' ? 'rood' : 'oranje') : 'paars', soort: o.datalek ? 'Datalek' : 'Cyberincident', kort: o.datalek ? 'Datalek' : 'Cyberincident', titel: o.datalek ? 'Datalek geregistreerd' : 'Cyberincident geregistreerd',
+        sub: [e, o.cyber ? 'cyber ' + o.cyber : '', o.loc, o.open ? 'nog open' : 'afgehandeld'].filter(Boolean).join(' · '), nrs: [o.nr], prive: true}); });
+    rapSignalen({van: new Date(v), tot: new Date(), label: 'Afgelopen 7 dagen'}).filter(s => s.soort === 'Stijger').slice(0, 2).forEach(s => { const l = s.nrs.map(n => items.find(y => String(y.nr) === String(n))).filter(x => x && x.aangemaakt);
+      ev.push({t: l.length ? Math.min(...l.map(x => +x.aangemaakt)) : Date.now(), k: 'paars', soort: 'Trend', kort: kort(s.titel.replace(/"/g, '').replace(/ komt veel vaker voor$/, ''), 22) + ' ↗', titel: s.titel.replace(/"/g, ''), sub: s.waarom, nrs: s.nrs}); });
+    STORINGEN.forEach(g => ev.push({t: +g.sinds || Date.now(), k: 'oranje', soort: 'Mogelijke storing', kort: 'Mogelijke storing', titel: `${g.nrs.length} meldingen over “${g.woord}”`, sub: [g.loc, 'mogelijk een storing'].filter(Boolean).join(' · '), nrs: g.nrs}));
+    alle.filter(x => isChange(x) && x.afgesloten && x.statusDatum && +x.statusDatum >= v).slice(0, 4).forEach(x => ev.push({t: +x.statusDatum, k: 'blauw', soort: 'Change afgerond', kort: 'Change afgerond', titel: x.onderwerp || 'Change', sub: 'change ' + nrT(x) + ' afgerond', nrs: [x.nr]}));
+    if(alleGeladen){ const dl = (a, z) => rapMed(alle.filter(x => x.afgesloten && !isChange(x) && x.aangemaakt && rapInR(x.statusDatum, a, z)).map(x => (+x.statusDatum - +x.aangemaakt) / DAG));
+      const nu = dl(new Date(v), new Date()), vo = dl(new Date(v - 7 * DAG), new Date(v));
+      if(nu != null && vo != null && Math.abs(nu - vo) >= Math.max(.3, vo * .15)) ev.push({t: +vandaagBegin() + 7 * 36e5, k: nu < vo ? 'groen' : 'oranje', soort: 'Doorlooptijd', kort: 'Doorlooptijd ' + (nu < vo ? '↘' : '↗'), titel: `Doorlooptijd ${ovKomma(nu)} dag`, sub: `was ${ovKomma(vo)} dag de week ervoor`, nrs: [], nu, vo}); }
+  }catch(e){ console.warn('weekoverzicht', e); }
+  ev.sort((a, b) => b.t - a.t);
+  WK.ev = ev; WK.t = Date.now(); WK.n = items.length + (DLR.rijen ? DLR.rijen.length * 1e6 : 0) + STORINGEN.length * 1e9;
+  return ev;
+}
+// cijfers van de afgelopen 7 dagen (voor de briefing)
+function ovCijfers(){ const v = +vandaagBegin() - 6 * DAG, alle = items.filter(x => !x.inuit), tel = (a, z, f) => alle.filter(x => rapInR(f(x), new Date(a), new Date(z))).length;
+  return {binnengekomen: tel(v, Date.now(), x => x.aangemaakt), afgehandeld: alleGeladen ? alle.filter(x => x.afgesloten && rapInR(x.statusDatum, new Date(v), new Date())).length : null,
+    vorigeBinnengekomen: tel(v - 7 * DAG, v, x => x.aangemaakt), open: alle.filter(x => !x.afgesloten).length, kritiekOpen: alle.filter(x => x.kritiek && !x.afgesloten).length}; }
+// zinnen zonder AI, uit dezelfde gebeurtenissen; [[eN|tekst]] wordt een klikbaar, gekleurd stukje
+function brfRegels(ev){
+  const z = [], c = ovCijfers(), L = (i, t) => `[[e${i}|${t}]]`;
+  if(!ev.some(e => /Kritieke|Datalek|Cyber/.test(e.soort))) z.push('Een rustige week: geen kritieke storingen en geen datalekken.');
+  ev.forEach((e, i) => {
+    if(e.soort === 'Kritieke storing') z.push(`${ovDagWoord(e.t)} was er een ${L(i, 'kritieke storing: ' + kort(e.titel, 60))}${e.sub ? ` (${e.sub})` : ''}.`);
+    else if(e.soort === 'Datalek' || e.soort === 'Cyberincident') z.push(`${ovDagWoord(e.t)} is er ${L(i, e.soort === 'Datalek' ? 'een datalek' : 'een cyberincident')} geregistreerd${e.sub ? ` (${e.sub})` : ''}.`);
+    else if(e.soort === 'Trend') z.push(`Opvallend: ${L(i, e.titel.charAt(0).toLowerCase() + e.titel.slice(1))}. ${e.sub}`);
+    else if(e.soort === 'Mogelijke storing') z.push(`Let op: ${L(i, e.titel)}; dat kan een storing zijn.`);
+    else if(e.soort === 'Doorlooptijd') z.push(e.nu < e.vo ? `Goed nieuws: de ${L(i, 'doorlooptijd daalde naar ' + ovKomma(e.nu) + ' dag')}, de week ervoor was dat ${ovKomma(e.vo)}.` : `De ${L(i, 'doorlooptijd steeg naar ' + ovKomma(e.nu) + ' dag')}, de week ervoor was dat ${ovKomma(e.vo)}.`);
+  });
+  const ch = ev.map((e, i) => [e, i]).filter(([e]) => e.soort === 'Change afgerond');
+  if(ch.length) z.push(ch.length === 1 ? `De change ${L(ch[0][1], kort(ch[0][0].titel, 50))} is afgerond.` : `Er zijn ${ch.length} changes afgerond, waaronder ${L(ch[0][1], kort(ch[0][0].titel, 50))}.`);
+  if(c.binnengekomen) z.push(`De afgelopen 7 dagen kwamen er ${c.binnengekomen} meldingen binnen${c.afgehandeld != null ? ` en zijn er ${c.afgehandeld} afgehandeld` : ''}; er staan er nu ${c.open} open.`);
+  return z.slice(0, 6);
+}
+const BRF = {zinnen: null, ev: [], bron: '', tijd: 0, i: 0, bezig: false, tmr: null, hover: false, typt: false};
+function brfBijwerken(){
+  const dag = tdIso(new Date()), opg = opslag.get('mict-briefing');
+  if(opg && opg.d === dag && Array.isArray(opg.z) && opg.z.length){ if(BRF.bron !== 'ai' || BRF.tijd !== opg.tijd){ BRF.zinnen = opg.z; BRF.ev = opg.ev || []; BRF.bron = 'ai'; BRF.tijd = opg.tijd; } return; }
+  const ev = weekGebeurtenissen(); BRF.zinnen = brfRegels(ev); BRF.ev = ev.map(e => ({k: e.k, nrs: e.nrs, titel: e.titel})); BRF.bron = 'regels'; BRF.tijd = Date.now();
+  if(BRF.i >= BRF.zinnen.length) BRF.i = 0;
+  if(!BRF.bezig && alleGeladen && DLR.rijen && Date.now() - (BRF.mis || 0) > 15 * 60e3) brfAi(ev);
+}
+async function brfAi(ev){
+  BRF.bezig = true;
+  try{
+    const j = await aiApi({soort: 'briefing', vandaag: new Date().toLocaleDateString('nl-NL', {weekday: 'long', day: 'numeric', month: 'long'}), cijfers: ovCijfers(),
+      gebeurtenissen: ev.map((e, i) => ({id: 'e' + i, soort: e.soort, wanneer: ovDagWoord(e.t).toLowerCase(), titel: e.prive ? e.soort : kort(e.titel, 120), detail: kort(e.sub, 160)}))});
+    const z = (Array.isArray(j.zinnen) ? j.zinnen : []).filter(s => typeof s === 'string' && s.trim()).map(s => kort(s.trim(), 300)).slice(0, 6);
+    if(z.length){ const tijd = Date.now(), evm = ev.map(e => ({k: e.k, nrs: e.nrs, titel: e.titel}));
+      opslag.set('mict-briefing', {d: tdIso(new Date()), z, ev: evm, tijd}); BRF.zinnen = z; BRF.ev = evm; BRF.bron = 'ai'; BRF.tijd = tijd; BRF.i = 0; brfZet(true); }
+  }catch(e){ BRF.mis = Date.now(); }
+  finally{ BRF.bezig = false; }
+}
+const brfHtml = s => esc(s).replace(/\[\[e(\d+)\|([^\]]+)\]\]/g, (m, i, t) => { const e = BRF.ev[+i]; return e ? `<a data-brfev="${i}" class="k-${e.k}" role="button" tabindex="0">${t}</a>` : t; });
+const brfMeta = () => `${BRF.zinnen.length > 1 ? `<span class="ov-dots" role="group" aria-label="Zinnen">${BRF.zinnen.map((_, i) => `<button type="button" data-brf="${i}" class="${i === BRF.i ? 'aan' : ''}" aria-label="Zin ${i + 1}"></button>`).join('')}</span><span class="ov-tel">${BRF.i + 1} / ${BRF.zinnen.length}</span>` : ''}<span class="ov-bron">${BRF.bron === 'ai' ? `SubmIT AI · bijgewerkt ${fmtTijd(new Date(BRF.tijd))}` : 'SubmIT · afgelopen 7 dagen'}</span>`;
+function brfBlok(){
+  brfBijwerken();
+  return `<div class="ov-ai"><span class="ov-aiico">${AI_ICO(22)}</span><div class="ov-aitekst"><p class="ov-zin" aria-live="polite">${brfHtml(BRF.zinnen[BRF.i] || '')}</p><div class="ov-meta">${brfMeta()}</div></div>${ovStrip(weekGebeurtenissen())}</div>`;
+}
+// volgende zin: vervagen, de nieuwe typen (de eerste ronde van de dag) of gewoon tonen
+function brfZet(direct){
+  const el = $('.ov-zin'); if(!el || !BRF.zinnen) return;
+  const meta = $('.ov-meta'); if(meta) meta.innerHTML = brfMeta();
+  const typ = !direct && !matchMedia('(prefers-reduced-motion: reduce)').matches && opslag.get('mict-brief-getypt') !== tdIso(new Date()) + '|' + BRF.bron;
+  el.classList.add('weg');
+  setTimeout(() => { if(!el.isConnected) return; el.innerHTML = brfHtml(BRF.zinnen[BRF.i] || ''); el.classList.remove('weg'); if(!typ) return;
+    const ns = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while(n = w.nextNode()) ns.push([n, n.textContent]); ns.forEach(([n]) => n.textContent = '');
+    const caret = document.createElement('span'); caret.className = 'ov-caret'; let a = 0, b = 0; BRF.typt = true;
+    (function tik(){ if(!el.isConnected){ BRF.typt = false; return; }
+      if(a >= ns.length){ caret.remove(); BRF.typt = false; if(BRF.i === BRF.zinnen.length - 1) opslag.set('mict-brief-getypt', tdIso(new Date()) + '|' + BRF.bron); return; }
+      const [n, t] = ns[a]; n.textContent = t.slice(0, ++b); n.parentNode.insertBefore(caret, n.nextSibling); if(b >= t.length){ a++; b = 0; }
+      const ch = t[b - 1]; setTimeout(tik, ch === ',' || ch === ':' ? 130 : 16 + Math.random() * 24); })(); }, direct ? 0 : 380);
+}
+function brfLoop(){
+  clearTimeout(BRF.tmr);
+  BRF.tmr = setTimeout(function stap(){
+    if(tab === 'mij' && !document.hidden && !BRF.hover && !BRF.typt && BRF.zinnen && BRF.zinnen.length > 1 && $('.ov-zin')){ BRF.i = (BRF.i + 1) % BRF.zinnen.length; brfZet(); }
+    BRF.tmr = setTimeout(stap, BRF.typt ? 800 : 6500); }, 6500);
+}
+// eerste keer op de dag: begin met typen van de eerste zin
+function brfNaTekenen(){ if(!BRF.loopt){ BRF.loopt = true; brfLoop(); if(opslag.get('mict-brief-getypt') !== tdIso(new Date()) + '|' + BRF.bron) setTimeout(() => brfZet(), 600); } }
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-brf]'); if(d){ BRF.i = +d.dataset.brf; brfZet(true); brfLoop(); return; }
+  const sd = e.target.closest('[data-ovdag]'); if(sd){ const d = +sd.dataset.ovdag, l = (WK.ev || []).filter(x => +beginDag(x.t) === d), nrs = [...new Set(l.flatMap(x => x.nrs || []))];
+    if(!l.length) return; if(l.length === 1 && nrs.length === 1){ navLijst = []; openDetail(String(nrs[0])); } else if(nrs.length) rapLijst(`Wat speelde er op ${DGL[new Date(d).getDay()]}`, nrs); else { tab = 'rapport'; teken(); scrollTo(0, 0); } return; }
+  const a = e.target.closest('[data-brfev]'); if(!a) return;
+  const ev = BRF.ev[+a.dataset.brfev]; if(!ev) return;
+  if(!ev.nrs || !ev.nrs.length){ tab = 'rapport'; teken(); scrollTo(0, 0); return; }
+  if(ev.nrs.length === 1){ navLijst = []; openDetail(String(ev.nrs[0])); } else rapLijst(ev.titel, ev.nrs);
+});
+document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.matches && e.target.matches('[data-brfev]')){ e.preventDefault(); e.target.click(); } });
+document.addEventListener('mouseover', e => { BRF.hover = !!(e.target.closest && e.target.closest('.ov-ai')); });
+// de week als stille puntjes: per dag een stipje per gebeurtenis (kleur = soort); muis erop = wat het was, klik = openen
+function ovStrip(ev){
+  const dagen = Array.from({length: 7}, (_, i) => new Date(+vandaagBegin() - (6 - i) * DAG));
+  return `<div class="ov-strip" role="group" aria-label="Afgelopen 7 dagen">${dagen.map(d => { const l = ev.filter(e => +beginDag(e.t) === +d).sort((a, b) => a.t - b.t), nu = +d === +vandaagBegin();
+    const tip = `${DGL[d.getDay()]}${nu ? ' (vandaag)' : ''}: ${l.length ? l.map(e => e.titel + (e.sub ? ' – ' + e.sub : '')).join('\n') : 'niets bijzonders'}`;
+    return `<button type="button" class="ov-sd${nu ? ' nu' : ''}${l.length ? '' : ' ov-leeg'}" data-ovdag="${+d}" title="${esc(tip)}" aria-label="${esc(tip)}"><span class="ov-sdots">${l.slice(0, 4).map(e => `<i class="k-${e.k}"></i>`).join('') || '<i></i>'}</span><span class="ov-sdn">${DGN[d.getDay()]}</span></button>`; }).join('')}</div>`;
+}
+// komende dagen: geplande werkzaamheden op jouw naam en to-do's met een deadline (te laat eerst), in één lijst op datum
+function ovKomend(){
+  const vandaag = tdIso(new Date()), grens = tdIso(new Date(Date.now() + 7 * DAG)), r = [];
+  mijnOpen().filter(x => x.gepland && +x.gepland >= +vandaagBegin() && +x.gepland < +vandaagBegin() + 8 * DAG).forEach(x => r.push({d: tdIso(beginDag(x.gepland)), laat: false, x}));
+  if(TD.status === 'ok' && TD.data) [...TD.data.taken.filter(t => !t.klaar).map(t => ({...t, bron: 'todo'})), ...(TD.planner || []).map(t => ({...t, bron: 'planner'}))].filter(t => t.deadline && t.deadline <= grens).forEach(t => r.push({d: t.deadline, laat: t.deadline < vandaag, t}));
+  r.sort((a, b) => (b.laat - a.laat) || a.d.localeCompare(b.d));
+  const wanneer = o => o.laat ? 'te laat' : o.d === vandaag ? 'vandaag' : (() => { const d = new Date(o.d + 'T00:00:00'); return DGN[d.getDay()] + ' ' + d.getDate() + '-' + (d.getMonth() + 1); })();
+  const rij = o => o.x ? `<p class="voorregel ov-km" data-nr="${esc(o.x.nr)}"><span class="ov-kd">${wanneer(o)}</span><span class="ov-kt">${esc(o.x.onderwerp)}</span><i class="ov-ks ${isChange(o.x) ? 'fs-change' : 'fs-melding'}">${isChange(o.x) ? 'Change' : 'Melding'}</i></p>`
+    : `<button type="button" class="ov-km" data-tdnaar="${esc(o.t.id)}" data-tdbron="${o.t.bron}" title="${esc(o.t.titel)}"><span class="ov-kd${o.laat ? ' laat' : ''}">${wanneer(o)}</span><span class="ov-kt">${o.t.belangrijk ? `<span class="ov-ster">${TD_STER}</span>` : ''}${esc(o.t.titel)}</span><i class="ov-ks fs-to-do">${o.t.bron === 'planner' ? 'Planner' : 'To-do'}</i></button>`;
+  return `<div class="vb-todo ov-komend"><h3 class="ov-h">Komende dagen<small>werkzaamheden en to-do</small></h3>${r.length ? r.slice(0, 8).map(rij).join('') : '<p class="vb-leeg">Niets gepland en geen to-do’s met een deadline in de komende 7 dagen.</p>'}${r.length > 8 || TD.status === 'ok' ? `<button type="button" class="tdmeer" data-tdnaar="" data-tdlijst="alle">${r.length > 8 ? `Nog ${r.length - 8} · ` : ''}Alle to-do’s ›</button>` : ''}</div>`;
+}
 function voorbladHtml(){
   const nu = new Date(), u = nu.getHours(), voornaam = String(profiel.naam || '').split(' ')[0];
   const groet = u < 6 ? 'Goedenacht' : u < 12 ? 'Goedemorgen' : u < 18 ? 'Goedemiddag' : 'Goedenavond';
@@ -3297,18 +3467,17 @@ function voorbladHtml(){
   const prio = mijnOpen().filter(x => ernst(x) >= 1).sort(sorteer).slice(0, 5);
   const plan = mijnOpen().filter(x => x.gepland && +x.gepland >= +vandaagBegin()).sort((a, b) => a.gepland - b.gepland).slice(0, 5);
   const regel = (x, extra) => `<p data-nr="${esc(x.nr)}" class="voorregel"><span class="vnr">${esc(nrT(x))}</span><em>${esc(x.onderwerp)}</em><small>${extra}</small></p>`;
-  const td = voorbladTodo();
   const krit = kritiekOpen().sort((a, b) => (b.statusDatum || b.aangemaakt || 0) - (a.statusDatum || a.aangemaakt || 0));
+  if(!DLR.rijen && !DLR.bezig) setTimeout(dlrLaad);   // datalekken en cyberincidenten voor "Wat speelde er"
   return `<div class="voorblad">
     ${krit.length ? `<div class="vb-kritiek" role="alert"><h3>${KRIT_ICO}${krit.length === 1 ? 'Kritieke storing' : krit.length + ' kritieke storingen'}<small>zorgproces verstoord: gaat voor alles</small></h3>${krit.map(x => `<button type="button" class="vbk-rij" data-nr="${esc(x.nr)}"><b>${esc(nrT(x))}</b><span>${esc(x.onderwerp)}<small>${esc([x.afdeling, x.locatie, x.verantw ? 'bij ' + (benIk(x.verantw) ? 'jou' : x.verantw) : 'nog niemand', 'sinds ' + kortDatum(x.aangemaakt)].filter(Boolean).join(' · '))}</small></span></button>`).join('')}</div>` : ''}
     ${STORINGEN.length ? `<div class="vb-storing"><h3>${KRIT_ICO}${STORINGEN.length === 1 ? 'Mogelijke storing' : STORINGEN.length + ' mogelijke storingen'}<small>meerdere vergelijkbare meldingen in korte tijd</small></h3>${STORINGEN.map((g, i) => `<div class="vbs-groep"><div class="vbs-kop">${g.nrs.length} meldingen over “${esc(g.woord)}”${g.loc ? ' · ' + esc(g.loc) : ''} <small class="hint" style="font-weight:400">sinds ${fmtTijd(g.sinds)}</small><button type="button" class="knop" data-storingnegeer="${i}" title="Geen storing: deze melding over deze meldingen niet meer tonen">Negeren</button><button type="button" class="knop" data-storingkrit="${i}" title="Maakt een nieuwe melding als kritieke storing aan, met de vergelijkbare meldingen erin">Kritieke storing aanmaken</button></div><div class="vbs-nrs">${g.nrs.map(nr => { const y = items.find(z => String(z.nr) === nr); return `<span><button type="button" data-storingnr="${esc(nr)}" data-groep="${i}">${esc(nr)}</button> ${esc(kort(y ? y.onderwerp : '', 46))}</span>`; }).join('')}</div></div>`).join('')}</div>` : ''}
-    <p class="vb-groet">${groet}, ${esc(voornaam)}</p><p class="vb-dag">${dag}<small>${esc(zin)}</small></p>
-    ${focusBlok()}
-    <div class="vb-cijfers">${waarden.map(k => `<button type="button" class="vb-c ${k.laadt ? 'laadt' : k.n ? (k.kl || '') : 'nul'}" data-weergave="${k.id}" title="${esc(k.laadt ? 'Wordt opgehaald…' : k.uitleg || 'Toon deze meldingen')}"><b>${k.laadt ? '–' : k.n}</b><span>${esc(k.t)}</span></button>`).join('')}</div>
-    ${plan.length || td.n ? `<div class="vb-lijsten ${(plan.length ? 1 : 0) + td.n > 1 ? '' : 'een'}">
-      ${plan.length ? `<div><h3>Eerstvolgende werkzaamheden</h3>${plan.map(x => regel(x, beginDag(x.gepland).getTime() === vandaagBegin().getTime() ? 'vandaag' : fmtDatum(x.gepland))).join('')}</div>` : ''}
-      ${td.html}
-    </div>` : ''}
+    <div class="ov-pg">
+    <div class="ov-kop"><div><p class="vb-groet">${groet}, ${esc(voornaam)}</p><p class="vb-dag">${dag}</p></div>
+      <div class="ov-cijfers">${waarden.map(k => `<button type="button" class="ov-c ${k.laadt ? 'laadt' : k.n ? (k.kl || '') : 'nul'}" data-weergave="${k.id}" title="${esc(k.laadt ? 'Wordt opgehaald…' : k.uitleg || 'Toon deze meldingen')}"><b>${k.laadt ? '–' : k.n}</b>${esc(k.t.charAt(0).toLowerCase() + k.t.slice(1))}</button>`).join('<i aria-hidden="true">·</i>')}</div></div>
+    ${brfBlok()}
+    <div class="ov-k2"><div>${focusBlok()}</div><div>${ovKomend()}</div></div>
+    </div>
   </div>`;
 }
 /* ================= volledig scherm: knop rechtsboven, nog eens klikken = terug ================= */
@@ -8609,6 +8778,7 @@ async function aiInstLaad(){
 }
 // demo: voorbeeldantwoorden, zodat alles zonder Azure te bekijken en te testen is
 const AI_DEMO = {
+  briefing: b => ({zinnen: [...(b.gebeurtenissen || []).slice(0, 4).map(e => `${e.wanneer.charAt(0).toUpperCase() + e.wanneer.slice(1)}: [[${e.id}|${e.titel.charAt(0).toLowerCase() + e.titel.slice(1)}]]${e.detail ? ' (' + e.detail + ')' : ''}.`), `De afgelopen 7 dagen kwamen er ${(b.cijfers || {}).binnengekomen || 0} meldingen binnen.`]}),
   acties: b => ({samenvatting: 'Er kwam deze periode meer binnen dan er werd afgehandeld; printerproblemen in Voorschoten springen eruit en een paar meldingen komen steeds terug.', acties: [{titel: 'Printerproblemen Voorschoten structureel oplossen', waarom: 'Printer komt veel vaker voor dan normaal, vooral op één locatie.', actie: 'Laat KroonCo de printers in Voorschoten nalopen en plan een vervanging als het hetzelfde model is.', eigenaar: 'ICT Service'}, {titel: 'Opruimmoment voor oude meldingen', waarom: 'De stapel open meldingen groeit.', actie: 'Plan vrijdag een uur om meldingen ouder dan 30 dagen langs te lopen.', eigenaar: 'ICT Service'}, {titel: 'Instructie voor terugkerende vragen', waarom: 'Enkele onderwerpen komen steeds terug.', actie: 'Maak een korte instructie voor de top 3 en zet die in de kennisbank.', eigenaar: 'Kernsystemen'}]}),
   mail: b => ({onderwerp: (b.mail || {}).onderwerp || 'Melding', toelichting: 'Vraag / probleem:\nDe hostingpartij wordt vervangen; ICT moet de overgang voorbereiden.\n\nDetails:\n- Betreft: hosting van de website\n- Leverancier: nieuwe hostingpartij\n\nGevraagde actie:\nPlanning voor de overgang maken en de DNS-wijziging inplannen.'}),
   tips: b => { const l = [], t = b.tekst; if(/\bword\b/.test(t)) l.push({soort: 'spelling', uitleg: 'dt-fout: het wordt', van: 'word', naar: 'wordt'});
@@ -9475,7 +9645,7 @@ async function dlrLaad(){
       return Object.assign(o, {datum: (x && x.aangemaakt) || o.datum || null, onderwerp: (x && x.onderwerp) || o.onderwerp || '', loc: x ? locVan(x) : '', open: x ? !x.afgesloten : false}); });
     DLR.fout = '';
   }catch(e){ DLR.fout = e.message; if(!DLR.rijen) DLR.rijen = []; }
-  DLR.t = Date.now(); DLR.bezig = false; if(tab === 'rapport') tekenRapport();
+  DLR.t = Date.now(); DLR.bezig = false; WK.ev = null; if(tab === 'rapport') tekenRapport(); else if(tab === 'mij' && $('.ov-pg')) tekenMij();
 }
 function dlrKaart(b){
   if(!DLR.rijen){ setTimeout(dlrLaad); return `<div class="rap-kaart rap-breed"><h3>Datalekken en cyberincidenten</h3><p class="hint">Ophalen uit AFAS…</p></div>`; }
@@ -10033,6 +10203,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.48', d: '04-12-2026', groot: true, p: ['Nieuw Overzicht: rustiger en zachter, met de cijfers in één regel naast de datum.', 'SubmIT AI vertelt bovenaan in korte zinnen, één tegelijk, wat er de afgelopen 7 dagen speelde: kritieke storingen, datalekken, trends en goed nieuws. De eerste keer op een dag typt hij de zinnen uit; klik op een gekleurd stukje om de meldingen te openen.', 'Naast de AI-zin staat de week als stille puntjes: één stipje per gebeurtenis; ga er met de muis op staan om te zien wat het was. Links je vastgezette items, rechts “Komende dagen”: geplande werkzaamheden en to-do’s in één lijst, te laat eerst.']},
   {v: 'v8.47', d: '04-12-2026', p: ['Cyberincident is nu een vinkje, net als Datalek. Vink je het aan, dan kies je Regulier of Ernstig; vink je het uit, dan is het geen cyberincident.']},
   {v: 'v8.46', d: '03-12-2026', p: ['Vastgezette meldingen en projecten: de punaise staat nu vooraan de regel in plaats van bij het onderwerp.']},
   {v: 'v8.45', d: '03-12-2026', groot: true, p: ['Nieuw: vastzetten met de punaise. Zet tot vijf meldingen, changes, projecten of to-do’s vast als focus: ze staan altijd bovenaan elke lijst en uitgeschreven op je Overzicht.', 'De punaise staat vooraan de regel. Vastzetten of losmaken kan met de punaise in de kop van een melding of project, bij een to-do, met de rechtermuisknop op een regel of met toets F.', 'Al vijf vastgezet? SubmIT vraagt welke er los mag. Afgeronde meldingen en afgevinkte to-do’s komen vanzelf weer los. Je focus gaat mee naar je andere pc’s.']},
