@@ -1899,7 +1899,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.48', VERSIE_DATUM = '04-12-2026';
+const VERSIE = 'v8.49', VERSIE_DATUM = '04-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3349,8 +3349,9 @@ function weekGebeurtenissen(){
       ev.push({t: +o.datum, k: o.datalek ? (e === 'ernstig' ? 'rood' : 'oranje') : 'paars', soort: o.datalek ? 'Datalek' : 'Cyberincident', kort: o.datalek ? 'Datalek' : 'Cyberincident', titel: o.datalek ? 'Datalek geregistreerd' : 'Cyberincident geregistreerd',
         sub: [e, o.cyber ? 'cyber ' + o.cyber : '', o.loc, o.open ? 'nog open' : 'afgehandeld'].filter(Boolean).join(' · '), nrs: [o.nr], prive: true}); });
     rapSignalen({van: new Date(v), tot: new Date(), label: 'Afgelopen 7 dagen'}).filter(s => s.soort === 'Stijger').slice(0, 2).forEach(s => { const l = s.nrs.map(n => items.find(y => String(y.nr) === String(n))).filter(x => x && x.aangemaakt);
-      ev.push({t: l.length ? Math.min(...l.map(x => +x.aangemaakt)) : Date.now(), k: 'paars', soort: 'Trend', kort: kort(s.titel.replace(/"/g, '').replace(/ komt veel vaker voor$/, ''), 22) + ' ↗', titel: s.titel.replace(/"/g, ''), sub: s.waarom, nrs: s.nrs}); });
-    STORINGEN.forEach(g => ev.push({t: +g.sinds || Date.now(), k: 'oranje', soort: 'Mogelijke storing', kort: 'Mogelijke storing', titel: `${g.nrs.length} meldingen over “${g.woord}”`, sub: [g.loc, 'mogelijk een storing'].filter(Boolean).join(' · '), nrs: g.nrs}));
+      ev.push({t: l.length ? Math.min(...l.map(x => +x.aangemaakt)) : Date.now(), k: 'paars', soort: 'Trend', kort: 'Trend', titel: s.titel.replace(/"/g, ''), sub: s.waarom, nrs: s.nrs, voorbeelden: s.voorbeelden || []}); });
+    STORINGEN.forEach(g => ev.push({t: +g.sinds || Date.now(), k: 'oranje', soort: 'Mogelijke storing', kort: 'Mogelijke storing', titel: `${g.nrs.length} meldingen over “${g.woord}”`, sub: [g.loc, 'mogelijk een storing'].filter(Boolean).join(' · '), nrs: g.nrs,
+      voorbeelden: g.nrs.slice(0, 4).map(n => { const y = items.find(z => String(z.nr) === String(n)); return y ? kort(y.onderwerp || '', 80) : ''; }).filter(Boolean)}));
     alle.filter(x => isChange(x) && x.afgesloten && x.statusDatum && +x.statusDatum >= v).slice(0, 4).forEach(x => ev.push({t: +x.statusDatum, k: 'blauw', soort: 'Change afgerond', kort: 'Change afgerond', titel: x.onderwerp || 'Change', sub: 'change ' + nrT(x) + ' afgerond', nrs: [x.nr]}));
     if(alleGeladen){ const dl = (a, z) => rapMed(alle.filter(x => x.afgesloten && !isChange(x) && x.aangemaakt && rapInR(x.statusDatum, a, z)).map(x => (+x.statusDatum - +x.aangemaakt) / DAG));
       const nu = dl(new Date(v), new Date()), vo = dl(new Date(v - 7 * DAG), new Date(v));
@@ -3371,7 +3372,7 @@ function brfRegels(ev){
   ev.forEach((e, i) => {
     if(e.soort === 'Kritieke storing') z.push(`${ovDagWoord(e.t)} was er een ${L(i, 'kritieke storing: ' + kort(e.titel, 60))}${e.sub ? ` (${e.sub})` : ''}.`);
     else if(e.soort === 'Datalek' || e.soort === 'Cyberincident') z.push(`${ovDagWoord(e.t)} is er ${L(i, e.soort === 'Datalek' ? 'een datalek' : 'een cyberincident')} geregistreerd${e.sub ? ` (${e.sub})` : ''}.`);
-    else if(e.soort === 'Trend') z.push(`Opvallend: ${L(i, e.titel.charAt(0).toLowerCase() + e.titel.slice(1))}. ${e.sub}`);
+    else if(e.soort === 'Trend') z.push(`Opvallend: ${L(i, e.titel.charAt(0).toLowerCase() + e.titel.slice(1))}; ${e.sub.charAt(0).toLowerCase() + e.sub.slice(1)}`);
     else if(e.soort === 'Mogelijke storing') z.push(`Let op: ${L(i, e.titel)}; dat kan een storing zijn.`);
     else if(e.soort === 'Doorlooptijd') z.push(e.nu < e.vo ? `Goed nieuws: de ${L(i, 'doorlooptijd daalde naar ' + ovKomma(e.nu) + ' dag')}, de week ervoor was dat ${ovKomma(e.vo)}.` : `De ${L(i, 'doorlooptijd steeg naar ' + ovKomma(e.nu) + ' dag')}, de week ervoor was dat ${ovKomma(e.vo)}.`);
   });
@@ -3383,7 +3384,7 @@ function brfRegels(ev){
 const BRF = {zinnen: null, ev: [], bron: '', tijd: 0, i: 0, bezig: false, tmr: null, hover: false, typt: false};
 function brfBijwerken(){
   const dag = tdIso(new Date()), opg = opslag.get('mict-briefing');
-  if(opg && opg.d === dag && Array.isArray(opg.z) && opg.z.length){ if(BRF.bron !== 'ai' || BRF.tijd !== opg.tijd){ BRF.zinnen = opg.z; BRF.ev = opg.ev || []; BRF.bron = 'ai'; BRF.tijd = opg.tijd; } return; }
+  if(opg && opg.d === dag && opg.v === 2 && Array.isArray(opg.z) && opg.z.length){ if(BRF.bron !== 'ai' || BRF.tijd !== opg.tijd){ BRF.zinnen = opg.z; BRF.ev = opg.ev || []; BRF.bron = 'ai'; BRF.tijd = opg.tijd; } return; }
   const ev = weekGebeurtenissen(); BRF.zinnen = brfRegels(ev); BRF.ev = ev.map(e => ({k: e.k, nrs: e.nrs, titel: e.titel})); BRF.bron = 'regels'; BRF.tijd = Date.now();
   if(BRF.i >= BRF.zinnen.length) BRF.i = 0;
   if(!BRF.bezig && alleGeladen && DLR.rijen && Date.now() - (BRF.mis || 0) > 15 * 60e3) brfAi(ev);
@@ -3392,10 +3393,10 @@ async function brfAi(ev){
   BRF.bezig = true;
   try{
     const j = await aiApi({soort: 'briefing', vandaag: new Date().toLocaleDateString('nl-NL', {weekday: 'long', day: 'numeric', month: 'long'}), cijfers: ovCijfers(),
-      gebeurtenissen: ev.map((e, i) => ({id: 'e' + i, soort: e.soort, wanneer: ovDagWoord(e.t).toLowerCase(), titel: e.prive ? e.soort : kort(e.titel, 120), detail: kort(e.sub, 160)}))});
+      gebeurtenissen: ev.map((e, i) => ({id: 'e' + i, soort: e.soort, wanneer: ovDagWoord(e.t).toLowerCase(), titel: e.prive ? e.soort : kort(e.titel, 120), detail: kort(e.sub, 160), ...(e.voorbeelden && e.voorbeelden.length && !e.prive ? {voorbeelden: e.voorbeelden} : {})}))});
     const z = (Array.isArray(j.zinnen) ? j.zinnen : []).filter(s => typeof s === 'string' && s.trim()).map(s => kort(s.trim(), 300)).slice(0, 6);
     if(z.length){ const tijd = Date.now(), evm = ev.map(e => ({k: e.k, nrs: e.nrs, titel: e.titel}));
-      opslag.set('mict-briefing', {d: tdIso(new Date()), z, ev: evm, tijd}); BRF.zinnen = z; BRF.ev = evm; BRF.bron = 'ai'; BRF.tijd = tijd; BRF.i = 0; brfZet(true); }
+      opslag.set('mict-briefing', {d: tdIso(new Date()), v: 2, z, ev: evm, tijd}); BRF.zinnen = z; BRF.ev = evm; BRF.bron = 'ai'; BRF.tijd = tijd; BRF.i = 0; brfZet(true); }
   }catch(e){ BRF.mis = Date.now(); }
   finally{ BRF.bezig = false; }
 }
@@ -9169,7 +9170,8 @@ function rapTijdlijn(c){
 const rapInR = (t, a, z) => t && +t >= +a && +t < +z;
 const rapMed = l => { const d = [...l].sort((a, c) => a - c); return d.length ? d[Math.floor(d.length / 2)] : null; };
 const rapDag = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d; };
-const rapWoordOk = w => !STOP.has(w) && !(typeof STORING_STOP !== 'undefined' && STORING_STOP.has(w)) && !KB_GENERIEK.has(w) && w.length >= 4;
+const TREND_GENERIEK = new Set('foutmelding foutmeldingen fout fouten error errors melding meldingen probleem problemen storing storingen issue issues kapot defect werkend traag langzaam vastgelopen vastloopt hangt bericht berichten vragen hulp help ticket tickets opgelost lukt melden gemeld systeem programma applicatie'.split(' '));
+const rapWoordOk = w => !STOP.has(w) && !TREND_GENERIEK.has(w) && !(typeof STORING_STOP !== 'undefined' && STORING_STOP.has(w)) && !KB_GENERIEK.has(w) && w.length >= 4;
 function rapSpark(vals, kleur){
   const w = 110, h = 32, n = vals.length; if(n < 2) return '';
   const mx = Math.max(...vals), mn = Math.min(...vals), st = w / (n - 1), y = v => h - 3 - (mx === mn ? .5 : (v - mn) / (mx - mn)) * (h - 8);
@@ -9229,10 +9231,12 @@ function rapSignalen(b){
     mN.forEach((l, k) => { const verw = (mB.get(k) || []).length / 90 * dP; if(l.length >= 4 && l.length >= 2 * verw + 1) stijgers.push({soort, k, l, verw, ratio: l.length / Math.max(.5, verw)}); }); });
   stijgers.sort((a, c) => c.ratio - a.ratio || c.l.length - a.l.length);
   const gezien = new Set();
-  stijgers.filter(s => { const key = s.l.map(x => x.nr).sort().join(); if(gezien.has(key)) return false; gezien.add(key); return true; }).slice(0, 3).forEach(s => sig.push({ernst: s.ratio >= 4 ? 2 : 1, soort: 'Stijger',
-    titel: s.soort === 'onderwerp' ? `"${s.k}" komt veel vaker voor` : `${s.soort === 'locatie' ? 'Locatie' : 'Afdeling'} ${s.k}: meer meldingen`,
+  // context: de woorden die in deze meldingen het vaakst samen voorkomen (zonder het trendwoord zelf), bv. "outlook" → "wachtwoord, inloggen"
+  const ctx = s => { const m = tel(s.l, x => [...new Set(woordenVan(x.onderwerp).filter(w => rapWoordOk(w) && w !== s.k))]); return [...m].filter(([, l]) => l.length >= 2 && l.length >= s.l.length * .25).sort((a, c) => c[1].length - a[1].length).slice(0, 2).map(([w]) => w); };
+  stijgers.filter(s => { const key = s.l.map(x => x.nr).sort().join(); if(gezien.has(key)) return false; gezien.add(key); return true; }).slice(0, 3).forEach(s => { const c = ctx(s); sig.push({ernst: s.ratio >= 4 ? 2 : 1, soort: 'Stijger', context: c, voorbeelden: s.l.slice(0, 4).map(x => kort(x.onderwerp || '', 80)),
+    titel: s.soort === 'onderwerp' ? `"${s.k}" komt veel vaker voor${c.length ? ` (vooral ${c.join(', ')})` : ''}` : `${s.soort === 'locatie' ? 'Locatie' : 'Afdeling'} ${s.k}: meer meldingen${c.length ? `, vooral over ${c.join(' en ')}` : ''}`,
     waarom: `${s.l.length}× in ${b.label.toLowerCase()}, normaal ±${Math.max(0, Math.round(s.verw))}×.`,
-    advies: s.soort === 'onderwerp' ? 'Zoek de gemeenschappelijke oorzaak en los die één keer structureel op (probleembeheer), in plaats van elke melding los.' : 'Ga na wat er op deze plek speelt (nieuwe medewerkers, een wijziging, een apparaat) en spreek de locatie- of afdelingsmanager aan.', nrs: s.l.map(x => x.nr)}));
+    advies: s.soort === 'onderwerp' ? 'Zoek de gemeenschappelijke oorzaak en los die één keer structureel op (probleembeheer), in plaats van elke melding los.' : 'Ga na wat er op deze plek speelt (nieuwe medewerkers, een wijziging, een apparaat) en spreek de locatie- of afdelingsmanager aan.', nrs: s.l.map(x => x.nr)}); });
   // 2. terugkerende problemen: dezelfde melder, vergelijkbaar onderwerp binnen 30 dagen (laatste 60 dagen)
   const recent = alle.filter(x => x.melder && x.aangemaakt && +x.aangemaakt >= Date.now() - 60 * DAG), perM = tel(recent, x => norm(x.melder)), terug = [];
   perM.forEach(l => { const s = [...l].sort((a, c) => a.aangemaakt - c.aangemaakt);
@@ -10203,6 +10207,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.49', d: '04-12-2026', p: ['Slimmere trends: algemene woorden als “foutmelding”, “probleem” of “storing” tellen niet meer als trend. Een trend zegt nu waar het over gaat, bijvoorbeeld “outlook komt veel vaker voor (vooral wachtwoord, inloggen)”. Dit geldt ook voor “Wat valt op” in de rapportage.']},
   {v: 'v8.48', d: '04-12-2026', groot: true, p: ['Nieuw Overzicht: rustiger en zachter, met de cijfers in één regel naast de datum.', 'SubmIT AI vertelt bovenaan in korte zinnen, één tegelijk, wat er de afgelopen 7 dagen speelde: kritieke storingen, datalekken, trends en goed nieuws. De eerste keer op een dag typt hij de zinnen uit; klik op een gekleurd stukje om de meldingen te openen.', 'Naast de AI-zin staat de week als stille puntjes: één stipje per gebeurtenis; ga er met de muis op staan om te zien wat het was. Links je vastgezette items, rechts “Komende dagen”: geplande werkzaamheden en to-do’s in één lijst, te laat eerst.']},
   {v: 'v8.47', d: '04-12-2026', p: ['Cyberincident is nu een vinkje, net als Datalek. Vink je het aan, dan kies je Regulier of Ernstig; vink je het uit, dan is het geen cyberincident.']},
   {v: 'v8.46', d: '03-12-2026', p: ['Vastgezette meldingen en projecten: de punaise staat nu vooraan de regel in plaats van bij het onderwerp.']},
