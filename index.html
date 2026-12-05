@@ -1846,7 +1846,8 @@ i.stil::before{content:'';position:absolute;z-index:2;top:-3px;right:-3px;width:
 #bw{position:fixed;top:0;bottom:0;right:0;left:var(--bw-l,90px);z-index:59;display:flex;flex-direction:column;padding:18px 28px 22px;background:transparent;transform:translateX(-30px);opacity:0;visibility:hidden;clip-path:inset(0 100% 0 0);transition:clip-path .45s cubic-bezier(.22,.8,.3,1),transform .45s cubic-bezier(.22,.8,.3,1),opacity .3s,visibility 0s .5s}
 #bw.open{transform:none;opacity:1;clip-path:inset(0 0 0 0);visibility:visible;transition:clip-path .5s cubic-bezier(.22,.8,.3,1),transform .5s cubic-bezier(.22,.8,.3,1),opacity .25s,visibility 0s}
 @media (prefers-reduced-motion: reduce){#bw,#bw.open{transition:none}}
-body.bw-open .werk,body.bw-open #nav,body.bw-open .tdnav{opacity:0;pointer-events:none;transition:opacity .35s}body.bw-open .voet{opacity:0}
+body.bw-open .werk > :not(.voet),body.bw-open #nav,body.bw-open .tdnav{opacity:0;pointer-events:none;transition:opacity .35s}
+body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;background:none}body.bw-open #bw{padding-bottom:calc(var(--voet-h,36px) + 6px)}
 .werk,#nav,.tdnav{transition:opacity .35s}
 .bw-glas,#bw .knop:not(.vol){background:color-mix(in srgb,var(--vlak) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15)}
 .bw-kop{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--grijs);min-height:34px}
@@ -2193,7 +2194,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.14', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.15', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -10630,6 +10631,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.15', d: '05-12-2026', p: ['Aandacht met AI: de balk onderaan (Nieuwe versie, Live · bijgewerkt) blijft nu gewoon zichtbaar, net als op alle andere pagina’s. De tekst bij een lege lijst is korter.']},
   {v: 'v9.14', d: '05-12-2026', p: ['Aandacht: de schakelaar Lijst | Met AI heeft geen eigen AI-icoon meer; het icoon staat al bij de titel.']},
   {v: 'v9.13', d: '05-12-2026', p: ['Logo terug naar één kleur: linksboven een zacht blauw zoals de menu-iconen (in donker lichtblauw), op het startscherm en in het tabblad weer gewoon zwart of wit.']},
   {v: 'v9.12', d: '05-12-2026', p: ['Het robotje is nu antraciet met een subtiel blauw randje licht van linksboven, alsof er licht op valt. In donker is het lichtgrijs met hetzelfde blauwe randje. Overal hetzelfde: linksboven, op het startscherm en in het tabblad.']},
@@ -11414,7 +11416,7 @@ function bwTeken(){
   const kop = `<div class="bw-kop">${AI_ICO(22)}<span class="bw-titel">Aandacht</span><span class="aw-seg bw-seg" role="group" aria-label="Weergave"><button type="button" data-bw="lijst" aria-pressed="false">Lijst</button><button type="button" aria-pressed="true">Met AI</button></span>${n ? `<span>· ${p ? `punt ${BW.i + 1} van ${n}` : 'klaar'}</span>` : ''}${stp}<span class="bw-nav">${n && BW.i > 0 ? '<button type="button" class="knop" data-bw="vorige">‹ Vorige</button>' : ''}${p ? `<button type="button" class="knop" data-bw="volgende">${BW.i + 1 < n ? 'Volgende ›' : 'Afronden ›'}</button>` : ''}<button type="button" class="knop" data-bw="sluit" title="Sluiten (Esc)" aria-label="Sluiten">✕</button></span></div>`;
   const sluit = '';
   let body;
-  if(!n) body = `<div class="bw-leeg"><b>Niets om bij te werken</b>In ${esc(BW.bron || 'dit scherm')} staat nu niets open. Open een andere lijst en probeer het daar, of geniet ervan.</div>`;
+  if(!n) body = `<div class="bw-leeg"><b>Niets om bij te werken</b>Er vraagt nu niets je aandacht. Geniet ervan.</div>`;
   else if(!p && !BW.tdNu && !BW.tdGevraagd && bwUit().has('todo') && (BW.alle || []).some(q => q.k === 't')){ const nt = (BW.alle || []).filter(q => q.k === 't').length;
     body = `<div class="bw-leeg"><b>Alles wat aandacht vroeg is doorgelopen</b>${BW.log.length ? `${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd.` : ''}<div class="bw-tdvraag">${AI_ICO(18)}<div>Wil je ook nog even je eigen to-do’s langs? Hoeft niet, ze tellen nergens mee.<small>${nt} to-do${nt === 1 ? '' : '’s'} met een verstreken datum of al even stil</small></div></div><p class="bw-tdknop"><button type="button" class="knop vol" data-bw="tdja">Ja, even langs</button> <button type="button" class="knop" data-bw="tdnee">Nee, klaar</button></p></div>`; }
   else if(!p) body = `<div class="bw-leeg"><b>Klaar, alles is doorgelopen</b>${BW.log.length ? `${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd:<ul class="bw-sam" style="text-align:left">${BW.log.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : 'Er is niets gewijzigd.'}${BW.meer > 0 ? `<p>Er stonden nog ${BW.meer} punten na de eerste ${BW_MAX}; open (Bij)werken met AI nog een keer om verder te gaan.</p>` : ''}</div>`;
