@@ -1848,6 +1848,8 @@ body.bw-open .werk,body.bw-open #nav,body.bw-open .tdnav{opacity:0;pointer-event
 .bw-vel{display:grid;grid-template-columns:1fr 1fr;gap:14px 30px;margin-top:20px}
 .bw-vel div{font-size:12px;color:var(--grijs)}.bw-vel b{display:block;font-size:14.5px;font-weight:400;color:var(--inkt);margin-top:3px}
 .bw-vel b.w{color:var(--rood)}.bw-vel b.nw{color:var(--groen)}.bw-vel s{color:var(--grijs);margin-right:8px}.bw-vel small{color:var(--grijs);font-size:11.5px}
+.bw-wwrap{position:relative;display:inline-block;vertical-align:middle;margin-left:8px}.bw-wq{display:inline-grid;place-items:center;width:20px;height:20px;padding:0;border-radius:50%;border:1.5px solid var(--oranje);background:var(--oranje-licht);color:var(--oranje);font:700 11.5px/1 inherit;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}.bw-wq:hover,.bw-wwrap.open .bw-wq{background:var(--oranje);color:#fff;box-shadow:0 0 0 4px var(--oranje-licht)}.bw-wq:focus-visible{outline:2px solid var(--oranje);outline-offset:2px}
+.bw-wpop{display:none;position:absolute;z-index:30;top:28px;left:-10px;width:min(440px,70vw);padding:12px 14px;border-radius:14px;background:var(--vlak);border:1px solid var(--lijn);border-left:3px solid var(--oranje);box-shadow:var(--schaduw),0 16px 44px rgba(0,0,0,.22);font-size:12.5px;line-height:1.5;color:var(--grijs);text-align:left}.bw-wwrap.open .bw-wpop{display:block}.bw-wpop p.k{margin:0 0 6px;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--oranje)}.bw-wpop b{color:var(--inkt);font-weight:600}.bw-wpop div+div{margin-top:6px}
 .bw-waarom{margin-top:18px;padding:12px 14px;border-radius:14px;background:var(--oranje-licht);border-left:3px solid var(--oranje)}.bw-waarom p.k{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--oranje)}.bw-waarom div{font-size:13px;line-height:1.5;color:var(--inkt);margin-top:4px}.bw-waarom b{font-weight:600;margin-right:6px}.bw-waarom span{color:var(--grijs)}
 .bw-hist{margin-top:22px;border-top:1px solid var(--lijn);padding-top:14px}
 .bw-hist p.k{font-size:12px;color:var(--grijs);margin:0 0 10px}
@@ -2080,7 +2082,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.95', VERSIE_DATUM = '04-12-2026';
+const VERSIE = 'v8.96', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -10513,6 +10515,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.96', d: '05-12-2026', p: ['(Bij)werken met AI: het oranje blok "Waarom dit punt" is weg. Naast het nummer van de melding, het project of de to-do staat nu een klein vraagteken; klik erop om te zien waarom het punt op de lijst staat. Rustiger, en geen dubbele tekst meer met de vraag van de AI.']},
   {v: 'v8.95', d: '05-12-2026', p: ['(Bij)werken met AI: het gesprek staat nu in de melding zelf, direct onder de toelichting, dus lezen en typen gebeurt op één plek. Het invoerveld geeft per soort punt een voorbeeld van wat je kunt zeggen (bijvoorbeeld zet door naar Rijk · plan op vrijdag · maak er een RfC van · handel af). De AI typt zijn tekst live; de voorstellen verschijnen daarna. Knoppen lichten op bij aanwijzen.']},
   {v: 'v8.94', d: '05-12-2026', p: ['(Bij)werken met AI: de chat herhaalt niet meer wat links al staat (nummer, onderwerp, reden). De openingsvraag helpt je naar een concreet antwoord, per situatie: geen reactie (is er nieuws, of waar zijn we precies mee bezig?), wachten op melder, leverancier stil, planning verlopen, nog niet opgepakt. De snelknoppen passen zich daarop aan.', 'De AI accepteert geen vaag "we zijn ermee bezig": hij vraagt door naar wat er precies gebeurt en wat de volgende stap is, zodat de melder niet aan het lijntje wordt gehouden. Rustigere chat; bij meerdere voorstellen kun je ze in één keer doorvoeren.']},
   {v: 'v8.93', d: '05-12-2026', p: ['(Bij)werken met AI kan nu het type van een melding wijzigen (bijvoorbeeld Incident → Request for change, of een change die eigenlijk een storing is → Incident) en stelt dat zelf voor als de inhoud daarom vraagt. Standaard stelt hij Request for change voor; Change alleen als het al besloten of gepland is.', 'Vanuit een to-do kan de AI nu een nieuwe melding aanmaken (bijvoorbeeld een Request for change), met type, afdeling, onderwerp en toelichting. De to-do wordt eraan gekoppeld en daarna vraagt hij of de to-do af mag.']},
@@ -11140,7 +11143,7 @@ function demoRijen(D, pad){
    Lipje bovenin het midden; het scherm schuift van boven naar beneden. De AI loopt samen met je door wat aandacht nodig heeft
    (op het overzicht) of door de lijst die je op dat moment ziet. Elke wijziging is een kaartje: pas na jouw klik op Doorvoeren
    gaat er iets naar AFAS of Microsoft To Do, via dezelfde functies als in de rest van SubmIT. */
-const BW = {open: false, lijst: [], i: 0, punten: {}, bezig: false, bron: '', log: []};
+const BW = {open: false, wOpen: -1, lijst: [], i: 0, punten: {}, bezig: false, bron: '', log: []};
 const BW_MAX = 40, BW_TD_STIL = 14;   // to-do: na zoveel dagen zonder wijziging telt hij als stil
 const bwTdStil = t => { const d = new Date(t.gewijzigd || t.gemaakt || 0); return isNaN(d) || !+d ? 0 : Math.floor((Date.now() - d) / DAG); };
 function bwInit(){
@@ -11154,6 +11157,7 @@ function bwInit(){
   $('#bw').addEventListener('input', e => { if(e.target.id === 'bw-in'){ e.target.style.height = 'auto'; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; const k = $('#bw-stuur'); if(k) k.disabled = !e.target.value.trim() || BW.bezig; } });
   document.addEventListener('keydown', e => {
     if(e.ctrlKey || e.metaKey || e.altKey) return;
+    if(e.key === 'Escape' && BW.open && BW.wOpen === BW.i && !document.querySelector('dialog[open]')){ e.preventDefault(); BW.wOpen = -1; document.querySelectorAll('#bw .bw-wwrap.open').forEach(w => w.classList.remove('open')); return; }
     if(e.key === 'Escape' && BW.open && !document.querySelector('dialog[open]')){ e.preventDefault(); bwSluit(); return; }
     if(e.key !== 'd' && e.key !== 'D') return;
     const t = e.target; if(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
@@ -11318,41 +11322,41 @@ function bwKaart(p){
   if(x){
     const g = vs('gepland'), v = vs('verantwoordelijke'), r = vs('reactie') || (vs('afhandelen') && vs('afhandelen').a.tekst ? vs('afhandelen') : null), af = vs('afhandelen');
     const toel = kort(kaal(x.toelichting || toelCache.get(String(x.nr)) || ''), 600);
-    return `<span class="nr">${isChange(x) ? 'Change' : 'Melding'} ${esc(nrT(x))}${x.type ? ' · ' + esc(x.type) : ''}</span><h2>${esc(x.onderwerp)}</h2>
+    return `<span class="nr">${isChange(x) ? 'Change' : 'Melding'} ${esc(nrT(x))}${x.type ? ' · ' + esc(x.type) : ''}</span>${bwWaaromKnop(p)}<h2>${esc(x.onderwerp)}</h2>
       <div class="sub">${esc([x.melder ? 'Melder ' + x.melder : '', x.afdeling ? 'afdeling ' + x.afdeling : '', x.aangemaakt ? 'aangemaakt ' + fmtDatum(x.aangemaakt) : ''].filter(Boolean).join(' · '))}</div>
       <div class="bw-vel"><div>Status<b${af ? ' class="nw"' : ''}>${af ? `<s>${esc(toonStatus(x.status))}</s>Afgehandeld <small>· voorstel</small>` : esc(toonStatus(x.status) || '–')}</b></div>
       <div>Verantwoordelijke<b${v ? ' class="nw"' : ''}>${v ? `<s>${esc(x.verantw || 'niemand')}</s>${esc(v.a.naam)} <small>· voorstel</small>` : esc(x.verantw || '–')}</b></div>
       <div>Geplande datum<b class="${g ? 'nw' : x.gepland && +x.gepland < +vandaagBegin() ? 'w' : ''}">${g ? `<s>${x.gepland ? fmtDatum(x.gepland) : 'leeg'}</s>${bwDatum(g.a.datum)} <small>· voorstel</small>` : x.gepland ? fmtDatum(x.gepland) : '–'}</b></div>
       ${heeftProjDatums(x) ? (() => { const dl = vs('deadline'); return `<div>Deadline<b class="${dl ? 'nw' : x.projEind && +x.projEind < +vandaagBegin() ? 'w' : ''}">${dl ? `<s>${x.projEind ? fmtDatum(x.projEind) : 'geen'}</s>${bwDatum(dl.a.datum)} <small>· voorstel</small>` : x.projEind ? fmtDatum(x.projEind) : 'geen'}</b></div>`; })() : ''}
       <div>Laatste activiteit<b>${esc(laatsteActiviteit(x))}</b></div></div>
-${bwWaaromHtml(p)}
-      <div class="bw-hist"><p class="k">Toelichting</p><div class="bw-re"><i>✎</i><div>${esc(toel || 'Geen toelichting.')}</div></div>
+<div class="bw-hist"><p class="k">Toelichting</p><div class="bw-re"><i>✎</i><div>${esc(toel || 'Geen toelichting.')}</div></div>
       ${r ? `<div class="bw-re nieuw"><i>${esc(String(profiel.naam || '').split(' ').map(w => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase())}</i><div>${esc(r.a.tekst)}<small>voorstel van SubmIT AI · nog niet geplaatst</small></div></div>` : ''}
       <p style="margin-top:14px"><button type="button" class="knop" data-bw="openmelding">Melding openen</button></p></div>`;
   }
   const pr = bwP(p);
   if(pr){ const u = vs('projupdate'), g = vs('gereed'), vo = vs('voortgang'), pl = bwPL(pr);
-    return `<span class="nr">Project ${esc(pr.code)} · jij bent ${esc(pr.rol.toLowerCase())}</span><h2>${esc(pr.onderwerp)}</h2>
+    return `<span class="nr">Project ${esc(pr.code)} · jij bent ${esc(pr.rol.toLowerCase())}</span>${bwWaaromKnop(p)}<h2>${esc(pr.onderwerp)}</h2>
       <div class="sub">${esc(['Projectleider ' + (pr.leider || '–'), pr.status ? 'fase ' + pr.status : ''].filter(Boolean).join(' · '))}</div>
       <div class="bw-vel"><div>Voortgang<b${vo ? ' class="nw"' : ''}>${vo ? `<s>${esc(pr.voortgang || '–')}</s>${esc(vo.a.waarde)} <small>· voorstel</small>` : esc(pr.voortgang || '–')}</b></div>
       <div>Datum gereed<b class="${g ? 'nw' : pr.gereedPlanning && +pr.gereedPlanning < +vandaagBegin() ? 'w' : ''}">${g ? `<s>${pr.gereedPlanning ? fmtDatum(pr.gereedPlanning) : 'geen'}</s>${bwDatum(g.a.datum)} <small>· voorstel</small>` : pr.gereedPlanning ? fmtDatum(pr.gereedPlanning) : 'geen'}</b></div>
       <div>Start / einde<b>${pr.projStart ? fmtDatum(pr.projStart) : '–'} → ${pr.projEind ? fmtDatum(pr.projEind) : '–'}</b></div>
       <div>Laatste update<b>${pr.laatsteOp ? fmtDatum(pr.laatsteOp) : 'geen'}</b></div></div>
-      ${bwWaaromHtml(p)}<div class="bw-hist"><p class="k">Laatste projectupdate</p><div class="bw-re"><i>✎</i><div>${esc(pr.laatste || 'Nog geen update.')}</div></div>
+      <div class="bw-hist"><p class="k">Laatste projectupdate</p><div class="bw-re"><i>✎</i><div>${esc(pr.laatste || 'Nog geen update.')}</div></div>
       ${u ? `<div class="bw-re nieuw"><i>+</i><div>${esc(u.a.tekst)}<small>${pl ? 'update' : 'vraag aan ' + esc(pr.leider || 'de projectleider')} · voorstel van SubmIT AI · nog niet geplaatst</small></div></div>` : ''}
       <p style="margin-top:14px"><button type="button" class="knop" data-bw="openproject">Project openen</button></p></div>`; }
   if(t){
     const d = vs('deadline'), af = vs('afvinken'), st = vs('belangrijk'), no = vs('notitie'), lijst = (TD.data.lijsten.find(l => l.id === t.lijst) || {}).naam || '';
-    return `<span class="nr">To-do${lijst ? ' · ' + esc(lijst) : ''}</span><h2>${t.belangrijk || st ? '★ ' : ''}${esc(t.titel)}</h2>
+    return `<span class="nr">To-do${lijst ? ' · ' + esc(lijst) : ''}</span>${bwWaaromKnop(p)}<h2>${t.belangrijk || st ? '★ ' : ''}${esc(t.titel)}</h2>
       <div class="sub">${t.gemaakt ? 'aangemaakt ' + fmtDatum(new Date(t.gemaakt)) : ''}${t.ticket ? ' · hoort bij melding ' + esc(t.ticket) : ''}</div>
       <div class="bw-vel"><div>Status<b${af ? ' class="nw"' : ''}>${af ? '<s>open</s>afgevinkt <small>· voorstel</small>' : 'open'}</b></div>
       <div>Deadline<b class="${d ? 'nw' : t.deadline && t.deadline < tdIso(new Date()) ? 'w' : ''}">${d ? `<s>${t.deadline ? bwDatum(t.deadline) : 'geen'}</s>${bwDatum(d.a.datum)} <small>· voorstel</small>` : t.deadline ? bwDatum(t.deadline) : 'geen'}</b></div>
       <div>Belangrijk<b${st ? ' class="nw"' : ''}>${t.belangrijk ? 'ja ★' : st ? 'ja ★ <small>· voorstel</small>' : 'nee'}</b></div></div>
-      ${bwWaaromHtml(p)}<div class="bw-hist"><p class="k">Notitie</p><div class="bw-re"><i>✎</i><div>${esc(t.notitie || 'Geen notitie.')}</div></div>
+      <div class="bw-hist"><p class="k">Notitie</p><div class="bw-re"><i>✎</i><div>${esc(t.notitie || 'Geen notitie.')}</div></div>
       ${no ? `<div class="bw-re nieuw"><i>+</i><div>${esc(no.a.tekst)}<small>voorstel van SubmIT AI · nog niet toegevoegd</small></div></div>` : ''}</div>`;
   }
   return '<p>Dit punt bestaat niet meer.</p>';
 }
+const bwWaaromKnop = p => { const w = bwWaarom(p); if(!w.length) return ''; const op = BW.wOpen === BW.i; return `<span class="bw-wwrap${op ? ' open' : ''}"><button type="button" class="bw-wq" data-bw="waarom" title="Waarom dit punt?" aria-label="Waarom dit punt?" aria-expanded="${op}">?</button><div class="bw-wpop" role="tooltip"><p class="k">Waarom dit punt</p>${w.map(r => `<div><b>${esc(r.kort)}.</b> ${r.uitleg ? esc(r.uitleg) : ''}</div>`).join('')}</div></span>`; };
 const bwWaaromHtml = p => { const w = bwWaarom(p); return w.length ? `<div class="bw-waarom"><p class="k">Waarom dit punt</p>${w.map(r => `<div><b>${esc(r.kort)}</b>${r.uitleg ? `<span>${esc(r.uitleg)}</span>` : ''}</div>`).join('')}</div>` : ''; };
 const bwMid = () => 'm' + Math.random().toString(36).slice(2, 8);
 const bwVoorbeeld = p => p.k === 'm' ? 'Vertel wat er speelt, of zeg bijvoorbeeld: zet door naar Rijk · plan op vrijdag · maak er een RfC van · handel af'
@@ -11412,11 +11416,13 @@ function bwGesprek(p){
 }
 /* ---- klikken ---- */
 async function bwKlik(e){
+  if(BW.wOpen === BW.i && !e.target.closest('.bw-wwrap')){ BW.wOpen = -1; document.querySelectorAll('#bw .bw-wwrap.open').forEach(w => { w.classList.remove('open'); w.querySelector('.bw-wq').setAttribute('aria-expanded', false); }); }
   const b = e.target.closest('[data-bw]'), c = e.target.closest('[data-bwchip]'), k = e.target.closest('[data-bwk]');
   const gr = e.target.closest('[data-bwgrp]'), nr = e.target.closest('[data-bwnaar]');
   if(gr){ const u = bwUit(), g = gr.dataset.bwgrp; u.has(g) ? u.delete(g) : u.add(g); opslag.set('mict-bw-uit', [...u]); const huidig = bwPunt(); bwFilter(huidig); bwTeken(); if(bwPunt()) bwStart(); setTimeout(bwLip, 0); return; }
   if(nr){ const i = BW.lijst.findIndex(q => q.k + ':' + q.id === nr.dataset.bwnaar); if(i >= 0) bwNaar(i); return; }
   if(b){ const w = b.dataset.bw;
+    if(w === 'waarom'){ const op = BW.wOpen !== BW.i; BW.wOpen = op ? BW.i : -1; const wr = b.closest('.bw-wwrap'); wr.classList.toggle('open', op); b.setAttribute('aria-expanded', op); return; }
     if(w === 'sluit') return bwSluit();
     if(w === 'volgende'){ const p = bwPunt(); if(p) bwS(p).klaar = true; return bwNaar(BW.i + 1); }
     if(w === 'vorige') return bwNaar(BW.i - 1);
