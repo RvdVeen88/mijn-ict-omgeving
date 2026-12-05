@@ -72,8 +72,8 @@ button{cursor:default}
 :focus-visible{outline:3px solid var(--blauw-2);outline-offset:2px}
 
 .app{display:flex;min-height:100vh}
-.rail{position:sticky;top:12px;margin:12px 0 12px 12px;height:auto;align-self:flex-start;width:62px;flex:none;border-radius:20px;background:var(--rail-bg);
-  box-shadow:var(--schaduw);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;padding:14px 0 16px;gap:8px;z-index:5}   /* compacte pil (Z1): zo hoog als de iconen */
+.rail{position:sticky;top:12px;margin:12px 0 12px 12px;height:var(--rail-h,auto);align-self:flex-start;width:62px;flex:none;border-radius:20px;background:var(--rail-bg);
+  box-shadow:var(--schaduw);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;padding:14px 0 16px;gap:8px;z-index:5}   /* Z4: loopt door tot de laatste menuregel (--rail-h, gezet door railHoogte) */
 .logo{width:40px;height:40px;margin-bottom:10px}
 .logo{cursor:default;transition:transform .15s;outline:0}.logo:hover{transform:scale(1.08)}
 .logo path,.logo rect{fill:var(--nav-act-ink)}.logo{width:40px;height:34px}.logo .oog{transform-box:fill-box;transform-origin:50% 60%}
@@ -2194,7 +2194,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.19', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.20', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -10631,6 +10631,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.20', d: '05-12-2026', p: ['De zijbalk loopt nu door tot de laatste regel van het menu en eindigt daar netjes gelijk mee. Klapt het menu verder open, dan groeit hij mee; hoger dan je scherm wordt hij nooit.']},
   {v: 'v9.19', d: '05-12-2026', p: ['De zijbalk links loopt niet meer door tot onderaan: hij is nu een compacte pil, precies zo hoog als de iconen.']},
   {v: 'v9.18', d: '05-12-2026', p: ['De groet op het startscherm is kleiner en rustiger: grijs, met alleen je voornaam iets dikker.']},
   {v: 'v9.17', d: '05-12-2026', p: ['Eén glastype: bij een achtergrond hebben de blokken (zoals Mijn meldingen) nu precies dezelfde kleur en blur als de menubalk links. De grijze laag in de tabelkop en de filterregel is weg.']},
@@ -11783,6 +11784,23 @@ window.robotBlij = () => lvSpeel('blij');
   ['mousemove', 'keydown', 'pointerdown', 'wheel'].forEach(t => addEventListener(t, wakker, {passive: true}));
   setInterval(() => { if(!LV.slaapt && Date.now() - LV.laatst > 3 * 60e3){ const l = document.querySelector('.rail .logo'); if(l && !LV.bezig){ LV.slaapt = true; l.classList.add('lv-slaap'); } } }, 10e3);
   document.addEventListener('mouseover', e => { const l = e.target.closest && e.target.closest('.rail .logo'); if(l && !l.contains(e.relatedTarget)) setTimeout(() => lvSpeel('knip'), 350); });
+})();
+
+/* Z4: de zijbalk loopt door tot de onderkant van de laatste menuregel, nooit hoger dan het scherm en nooit lager dan zijn eigen iconen */
+(function(){
+  const rail = document.querySelector('.rail'), nav = document.getElementById('nav'); if(!rail || !nav) return;
+  let wacht = 0;
+  const meet = () => { wacht = 0;
+    if(getComputedStyle(rail).position !== 'sticky'){ rail.style.removeProperty('--rail-h'); return; }   // telefoon: balk onderaan
+    const its = [...nav.querySelectorAll('.it, .tdlijst')].filter(e => e.offsetParent);
+    rail.style.removeProperty('--rail-h'); const eigen = rail.offsetHeight;
+    if(!its.length || !nav.offsetParent) return;
+    const nt = nav.getBoundingClientRect().top, onder = its[its.length - 1].getBoundingClientRect().bottom - nt + nav.scrollTop;
+    const h = Math.round(Math.min(innerHeight - 24, Math.max(eigen, onder - (rail.getBoundingClientRect().top - nt))));
+    rail.style.setProperty('--rail-h', h + 'px'); };
+  const plan = () => { if(!wacht) wacht = requestAnimationFrame(meet); };
+  new MutationObserver(plan).observe(nav, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'open']});
+  addEventListener('resize', plan); document.fonts && document.fonts.ready.then(plan); plan();
 })();
 </script>
 </body>
