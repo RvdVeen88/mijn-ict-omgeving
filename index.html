@@ -1902,6 +1902,18 @@ body.bw-open .werk,body.bw-open #nav,body.bw-open .tdnav{opacity:0;pointer-event
 .bw-ma>div{max-width:100%}
 .bw-mu{margin:4px 0}
 .bw-alles{margin-left:30px;display:flex;justify-content:flex-start}
+#bw .bw-gesprek{margin-top:20px;border-top:1px solid var(--lijn);padding-top:16px}
+#bw .bw-gesprek .bw-cb{flex:none;overflow:visible;padding:0 0 12px}
+#bw .bw-gesprek .bw-chips{padding:0 0 10px}
+#bw .bw-gesprek .bw-inv{margin:0;border:1.5px solid color-mix(in srgb,var(--blauw-2) 45%,transparent);background:color-mix(in srgb,var(--vlak) 85%,transparent)}
+#bw .bw-gesprek .bw-inv textarea::placeholder{color:var(--grijs);opacity:.9}
+#bw .typt::after{content:'';display:inline-block;width:7px;height:1em;margin-left:2px;vertical-align:-2px;background:var(--blauw-2);border-radius:2px;animation:bwcaret .9s steps(2) infinite}
+@keyframes bwcaret{50%{opacity:0}}
+#bw .knop{transition:background .15s,border-color .15s,box-shadow .15s,filter .15s}
+#bw .knop:not(.vol):hover,#bw .knop:not(.vol):focus-visible{background:var(--lichtblauw-2);border-color:color-mix(in srgb,var(--blauw-2) 60%,transparent);color:var(--blauw);box-shadow:0 0 0 3px color-mix(in srgb,var(--blauw-2) 18%,transparent)}
+#bw .knop.vol:hover,#bw .knop.vol:focus-visible{filter:brightness(1.08);box-shadow:0 0 0 3px color-mix(in srgb,var(--blauw-2) 25%,transparent)}
+#bw .bw-chips button{transition:background .15s,border-color .15s}
+#bw .bw-chips button:hover{border-color:var(--blauw-2)}
 .bw-leeg{margin:auto;text-align:center;color:var(--grijs);font-size:15px;max-width:460px;line-height:1.6}
 .bw-leeg b{display:block;color:var(--inkt);font-size:20px;font-weight:400;margin-bottom:8px}
 .bw-sam{margin-left:30px;font-size:13px;color:var(--inkt);line-height:1.6}.bw-sam li{margin:2px 0}
@@ -2068,7 +2080,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v8.94', VERSIE_DATUM = '04-12-2026';
+const VERSIE = 'v8.95', VERSIE_DATUM = '04-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -10501,6 +10513,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v8.95', d: '05-12-2026', p: ['(Bij)werken met AI: het gesprek staat nu in de melding zelf, direct onder de toelichting, dus lezen en typen gebeurt op één plek. Het invoerveld geeft per soort punt een voorbeeld van wat je kunt zeggen (bijvoorbeeld zet door naar Rijk · plan op vrijdag · maak er een RfC van · handel af). De AI typt zijn tekst live; de voorstellen verschijnen daarna. Knoppen lichten op bij aanwijzen.']},
   {v: 'v8.94', d: '05-12-2026', p: ['(Bij)werken met AI: de chat herhaalt niet meer wat links al staat (nummer, onderwerp, reden). De openingsvraag helpt je naar een concreet antwoord, per situatie: geen reactie (is er nieuws, of waar zijn we precies mee bezig?), wachten op melder, leverancier stil, planning verlopen, nog niet opgepakt. De snelknoppen passen zich daarop aan.', 'De AI accepteert geen vaag "we zijn ermee bezig": hij vraagt door naar wat er precies gebeurt en wat de volgende stap is, zodat de melder niet aan het lijntje wordt gehouden. Rustigere chat; bij meerdere voorstellen kun je ze in één keer doorvoeren.']},
   {v: 'v8.93', d: '05-12-2026', p: ['(Bij)werken met AI kan nu het type van een melding wijzigen (bijvoorbeeld Incident → Request for change, of een change die eigenlijk een storing is → Incident) en stelt dat zelf voor als de inhoud daarom vraagt. Standaard stelt hij Request for change voor; Change alleen als het al besloten of gepland is.', 'Vanuit een to-do kan de AI nu een nieuwe melding aanmaken (bijvoorbeeld een Request for change), met type, afdeling, onderwerp en toelichting. De to-do wordt eraan gekoppeld en daarna vraagt hij of de to-do af mag.']},
   {v: 'v8.92', d: '05-12-2026', p: ['(Bij)werken met AI: links staat nu de lijst met alles wat je doorloopt, per soort (Meldingen, Changes, Projecten, To-do’s). Standaard staat alles aan; klik op een soort om hem uit of aan te zetten (wordt onthouden, ook voor het getal in de balk). Klik op een punt om er direct naartoe te gaan; afgeronde punten worden doorgestreept.']},
@@ -11270,11 +11283,11 @@ function bwOpening(x){
 function bwStart(){
   const p = bwPunt(); if(!p) return; const s = bwS(p); if(s.gestart){ bwTeken(); return; } s.gestart = true;
   const x = bwX(p), t = bwT(p), pr = bwP(p), vandaag = tdIso(new Date());
-  if(x){ const o = bwOpening(x); s.chips = o.chips; s.ber.push({rol: 'ai', tekst: o.tekst}); }
+  if(x){ const o = bwOpening(x); s.chips = o.chips; s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: o.tekst}); }
   else if(pr){ const pl = bwPL(pr);
-    s.ber.push({rol: 'ai', tekst: pl ? `Wat is er sinds de laatste update gebeurd, en wat is de volgende stap?${pr.gereedPlanning ? '' : ' Er staat nog geen datum gereed; die wil ik bij een project graag vastleggen.'}` : `Wil je ${pr.leider || 'de projectleider'} om een update vragen, of weet je de stand al?`}); }
-  else if(t) s.ber.push({rol: 'ai', tekst: (t.deadline && t.deadline < vandaag ? 'De deadline is verstreken. ' : '') + 'Moet die nog, of kan hij dicht?' + (t.deadline ? ' Als hij nog moet: wat is de nieuwe datum?' : ' Een deadline is optioneel; noem er een als je die wilt.')});
-  else s.ber.push({rol: 'ai', tekst: 'Dit punt bestaat niet meer; ik sla het over.'});
+    s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: pl ? `Wat is er sinds de laatste update gebeurd, en wat is de volgende stap?${pr.gereedPlanning ? '' : ' Er staat nog geen datum gereed; die wil ik bij een project graag vastleggen.'}` : `Wil je ${pr.leider || 'de projectleider'} om een update vragen, of weet je de stand al?`}); }
+  else if(t) s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: (t.deadline && t.deadline < vandaag ? 'De deadline is verstreken. ' : '') + 'Moet die nog, of kan hij dicht?' + (t.deadline ? ' Als hij nog moet: wat is de nieuwe datum?' : ' Een deadline is optioneel; noem er een als je die wilt.')});
+  else s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: 'Dit punt bestaat niet meer; ik sla het over.'});
   bwTeken();
 }
 function bwNaar(i){ BW.i = Math.max(0, Math.min(BW.lijst.length, i)); if(BW.i < BW.lijst.length) bwStart(); else bwTeken(); setTimeout(() => { const n = $('#bw-in'); if(n) n.focus(); }, 30); }
@@ -11287,9 +11300,9 @@ function bwTeken(){
   let body;
   if(!n) body = `<div class="bw-leeg"><b>Niets om bij te werken</b>In ${esc(BW.bron || 'dit scherm')} staat nu niets open. Open een andere lijst en probeer het daar, of geniet ervan.</div>`;
   else if(!p) body = `<div class="bw-leeg"><b>Klaar, alles is doorgelopen</b>${BW.log.length ? `${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd:<ul class="bw-sam" style="text-align:left">${BW.log.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : 'Er is niets gewijzigd.'}${BW.meer > 0 ? `<p>Er stonden nog ${BW.meer} punten na de eerste ${BW_MAX}; open (Bij)werken met AI nog een keer om verder te gaan.</p>` : ''}</div>`;
-  else body = `<div class="bw-body"><section class="bw-kaart">${bwKaart(p)}</section><aside class="bw-cp"><div class="bw-cb" id="bw-cb">${bwGesprek(p)}</div>
+  else body = `<div class="bw-body"><section class="bw-kaart" id="bw-kaart">${bwKaart(p)}<div class="bw-gesprek"><div class="bw-cb" id="bw-cb">${bwGesprek(p)}</div>
     <div class="bw-chips">${(p.k === 'm' && bwS(p).chips ? bwS(p).chips : p.k === 'p' ? (bwPL(bwP(p) || {}) ? ['Loopt op schema', 'Loopt achter', 'Datum gereed…', 'Overslaan'] : ['Update vragen', 'Loopt goed', 'Overslaan']) : p.k === 'm' ? ['Moet nog', 'Kan dicht', heeftProjDatums(bwX(p) || {}) ? 'Deadline…' : 'Gepland op…', 'Doorzetten naar…', 'Overslaan'] : ['Moet nog', 'Kan dicht', 'Deadline…', 'Belangrijk', 'Overslaan']).map(c => `<button type="button" data-bwchip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-    <div class="bw-inv"><textarea id="bw-in" rows="1" placeholder="Typ je antwoord… (Enter = versturen)"></textarea><button type="button" id="bw-stuur" data-bw="stuur" disabled aria-label="Versturen"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></aside></div>`;
+    <div class="bw-inv"><textarea id="bw-in" rows="1" placeholder="${esc(bwVoorbeeld(p))}"></textarea><button type="button" id="bw-stuur" data-bw="stuur" disabled aria-label="Versturen"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></section></div>`;
   const oud = $('#bw-in'), waarde = oud ? oud.value : '', foc = document.activeElement === oud;
   if((BW.alle || []).length){ if(!n) body = `<div class="bw-leeg"><b>Alles staat uit</b>Vink links aan wat je wilt bijwerken.</div>`;
     body = body.startsWith('<div class="bw-body">') ? body.replace('<div class="bw-body">', '<div class="bw-body">' + bwLijstHtml()) : `<div class="bw-body">${bwLijstHtml()}<section class="bw-kaart bw-mid">${body}</section></div>`; }
@@ -11297,7 +11310,8 @@ function bwTeken(){
   s.innerHTML = kop + body + sluit;
   const wl = $('#bw .bw-wl'); if(wl){ wl.scrollTop = wlS; const nu = wl.querySelector('.nu'); if(nu && (nu.offsetTop < wl.scrollTop || nu.offsetTop > wl.scrollTop + wl.clientHeight - 40)) nu.scrollIntoView({block: 'nearest'}); }
   const ni = $('#bw-in'); if(ni){ ni.value = waarde; if(foc) ni.focus(); $('#bw-stuur').disabled = !waarde.trim() || BW.bezig; }
-  const cb = $('#bw-cb'); if(cb) cb.scrollTop = cb.scrollHeight;
+  const kk = $('#bw-kaart'); if(kk && BW.naarOnder){ kk.scrollTop = kk.scrollHeight; BW.naarOnder = false; }
+  bwTyp();
 }
 function bwKaart(p){
   const x = bwX(p), t = bwT(p), s = bwS(p), open = s.kaarten.filter(k => k.st === 'open' || k.st === 'fout'), vs = soort => open.find(k => k.a.soort === soort);
@@ -11340,12 +11354,27 @@ ${bwWaaromHtml(p)}
   return '<p>Dit punt bestaat niet meer.</p>';
 }
 const bwWaaromHtml = p => { const w = bwWaarom(p); return w.length ? `<div class="bw-waarom"><p class="k">Waarom dit punt</p>${w.map(r => `<div><b>${esc(r.kort)}</b>${r.uitleg ? `<span>${esc(r.uitleg)}</span>` : ''}</div>`).join('')}</div>` : ''; };
+const bwMid = () => 'm' + Math.random().toString(36).slice(2, 8);
+const bwVoorbeeld = p => p.k === 'm' ? 'Vertel wat er speelt, of zeg bijvoorbeeld: zet door naar Rijk · plan op vrijdag · maak er een RfC van · handel af'
+  : p.k === 'p' ? (bwPL(bwP(p) || {}) ? 'Hoe staat het ervoor? Of bijvoorbeeld: voortgang loopt achter · gereed per 31-01' : 'Bijvoorbeeld: vraag een update · de stand is …')
+  : 'Moet nog, kan dicht, of bijvoorbeeld: deadline dinsdag · maak er een melding van';
+// live typen van AI-tekst: één teller voor het bericht dat nog getypt wordt; wat erna komt (voorstellen) verschijnt pas als het getypt is
+const BW_STIL = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function bwTyp(){
+  if(BW.typT) return; const p = bwPunt(); if(!p) return; const s = bwS(p), b = s.ber.find(m => m.rol === 'ai' && m.pos != null && m.pos < m.tekst.length); if(!b) return;
+  BW.typT = setInterval(() => { const el = document.querySelector(`#bw [data-typ="${b.id}"]`);
+    b.pos = Math.min(b.tekst.length, b.pos + Math.max(1, Math.round(b.tekst.length / 160)));
+    if(el) el.textContent = b.tekst.slice(0, b.pos);
+    const kk = $('#bw-kaart'); if(kk && kk.scrollHeight - kk.scrollTop - kk.clientHeight < 140) kk.scrollTop = kk.scrollHeight;
+    if(b.pos >= b.tekst.length || !BW.open || bwPunt() !== p){ clearInterval(BW.typT); BW.typT = null; b.pos = b.tekst.length; BW.naarOnder = true; bwTeken(); } }, 16);
+}
 const BW_LABEL = {type: 'Type wijzigen', melding: 'Nieuwe melding aanmaken', projupdate: 'Projectupdate', gereed: 'Datum gereed', voortgang: 'Voortgang', reactie: 'Reactie aan de melder', gepland: 'Geplande datum', verantwoordelijke: 'Verantwoordelijke', afhandelen: 'Melding afhandelen', deadline: 'Deadline', notitie: 'Notitie toevoegen', belangrijk: 'Belangrijk', afvinken: 'To-do afvinken', todo: 'Nieuwe to-do'};
 function bwGesprek(p){
   const s = bwS(p), x = bwX(p), t = bwT(p);
-  let vorige = '';
-  const html = s.ber.map(b => { const vervolg = vorige === b.rol || (vorige === 'kaart' && b.rol === 'ai' && false); vorige = b.rol;
-    if(b.rol === 'ai') return `<div class="bw-ma${vervolg ? ' vervolg' : ''}">${vervolg ? '<i class="bw-ico-leeg"></i>' : AI_ICO(20)}<div>${esc(b.tekst)}</div></div>`;
+  let vorige = '', stop = false;
+  const html = s.ber.map(b => { if(stop) return ''; const vervolg = vorige === b.rol || (vorige === 'kaart' && b.rol === 'ai' && false); vorige = b.rol;
+    if(b.rol === 'ai'){ const typt = b.pos != null && b.pos < b.tekst.length; if(typt) stop = true;
+      return `<div class="bw-ma${vervolg ? ' vervolg' : ''}">${vervolg ? '<i class="bw-ico-leeg"></i>' : AI_ICO(20)}<div${typt ? ` data-typ="${b.id}" class="typt"` : ''}>${esc(typt ? b.tekst.slice(0, b.pos) : b.tekst)}</div></div>`; }
     if(b.rol === 'ik') return `<div class="bw-mu">${esc(b.tekst)}</div>`;
     if(b.rol === 'denk') return `<div class="bw-ma denk">${AI_ICO(20)}<span>Even denken</span></div>`;
     const k = s.kaarten.find(q => q.id === b.kaart); if(!k) return ''; const a = k.a;
@@ -11376,8 +11405,9 @@ function bwGesprek(p){
     return `<div class="bw-ak ${k.st}${vervolg ? ' vervolg' : ''}" data-kaart="${k.id}"><div class="at">${st}<small>${x ? esc(nrT(x)) : bwP(p) ? 'project ' + esc(bwP(p).code) : 'to-do'}</small></div><div class="ab">${ab}</div>${k.fout ? `<div class="ft">${esc(k.fout)}</div>` : ''}${knoppen}</div>`;
   }).join('');
   const open = s.kaarten.filter(k => k.st === 'open' || k.st === 'fout').length;
-  const alles = s.kaarten.filter(k => k.st === 'open').length > 1 && !BW.bezig ? `<div class="bw-alles"><button type="button" class="knop vol" data-bw="alles">Alle ${s.kaarten.filter(k => k.st === 'open').length} voorstellen doorvoeren</button></div>` : '';
-  const verder = s.klaar && !open && !BW.bezig ? `<div class="bw-ma">${AI_ICO(20)}<div><button type="button" class="knop vol" data-bw="volgende">${BW.i + 1 < BW.lijst.length ? 'Volgende punt ›' : 'Afronden ›'}</button></div></div>` : '';
+  const alles = s.kaarten.filter(k => k.st === 'open').length > 1 && !BW.bezig && !s.ber.some(m => m.rol === 'ai' && m.pos != null && m.pos < m.tekst.length) ? `<div class="bw-alles"><button type="button" class="knop vol" data-bw="alles">Alle ${s.kaarten.filter(k => k.st === 'open').length} voorstellen doorvoeren</button></div>` : '';
+  const typt = s.ber.some(m => m.rol === 'ai' && m.pos != null && m.pos < m.tekst.length);
+  const verder = !typt && s.klaar && !open && !BW.bezig ? `<div class="bw-ma">${AI_ICO(20)}<div><button type="button" class="knop vol" data-bw="volgende">${BW.i + 1 < BW.lijst.length ? 'Volgende punt ›' : 'Afronden ›'}</button></div></div>` : '';
   return html + alles + verder;
 }
 /* ---- klikken ---- */
@@ -11421,15 +11451,15 @@ function bwContext(p){
 }
 async function bwStuur(){
   const i = $('#bw-in'), tekst = i ? i.value.trim() : '', p = bwPunt(); if(!tekst || !p || BW.bezig) return;
-  const s = bwS(p); s.ber.push({rol: 'ik', tekst}); i.value = ''; s.ber.push({rol: 'denk'}); BW.bezig = true; bwTeken();
+  const s = bwS(p); s.ber.push({rol: 'ik', tekst}); i.value = ''; BW.naarOnder = true; s.ber.push({rol: 'denk'}); BW.bezig = true; bwTeken();
   const nu = new Date(), gesprek = s.ber.filter(b => b.rol === 'ai' || b.rol === 'ik').map(b => ({rol: b.rol === 'ik' ? 'gebruiker' : 'ai', tekst: kort(b.tekst, 600)}));
   const eerder = s.kaarten.map(k => ({...k.a, status: k.st === 'ok' ? 'doorgevoerd' : k.st === 'over' ? 'overgeslagen' : 'voorgesteld'}));
   let j = null, fout = '';
   try{ j = await aiApi({soort: 'bijwerken', vandaag: nu.toLocaleDateString('nl-NL', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) + ' (' + tdIso(nu) + ')', punt: bwContext(p), gesprek: gesprek.slice(-12), eerder}); }
   catch(e){ fout = /onbekende soort|400/i.test(e.message) ? 'De AI-functie in Azure (ai-concept) kent "(Bij)werken met AI" nog niet. Werk de functie bij; tot die tijd kun je de punten wel doorlopen en zelf aanpassen via Melding openen.' : 'De AI gaf geen antwoord: ' + e.message; }
   BW.bezig = false; s.ber = s.ber.filter(b => b.rol !== 'denk');
-  if(fout){ s.ber.push({rol: 'ai', tekst: fout}); return bwTeken(); }
-  const zin = String((j && (j.zin || j.vraag)) || '').trim(); if(zin) s.ber.push({rol: 'ai', tekst: zin});
+  if(fout){ s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: fout}); return bwTeken(); }
+  const zin = String((j && (j.zin || j.vraag)) || '').trim(); if(zin) s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: zin});
   const acties = bwSchoon(p, (j && j.acties) || []);
   for(const a of acties){ if(a.soort === 'verantwoordelijke' || (a.soort === 'melding' && a.naam)) await bwZoekCollega(a);
     const x = bwX(p), t = bwT(p), kaart = {id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), a, st: 'open', oud: {gepland: x && x.gepland ? fmtDatum(x.gepland) : 'leeg', voortgang: (bwP(p) || {}).voortgang || '–', gereed: bwP(p) && bwP(p).gereedPlanning ? fmtDatum(bwP(p).gereedPlanning) : 'geen', deadline: t && t.deadline ? bwDatum(t.deadline) : x && x.projEind ? fmtDatum(x.projEind) : 'geen', verantw: (x && x.verantw) || 'niemand', status: x ? toonStatus(x.status) : ''}}; s.kaarten.push(kaart); s.ber.push({rol: 'kaart', kaart: kaart.id}); }
@@ -11462,7 +11492,7 @@ async function bwVoerUit(p, kaart){
   try{
     if(a.soort === 'melding'){ const nr = await bwNieuweMelding(a, t); if(t){ t.ticket = String(nr); t.gewijzigd = new Date().toISOString(); tdBewaar(); }
       BW.log.push(`Nieuwe ${a.waarde} ${nr}: ${a.titel}`);
-      if(t){ const s = bwS(p); s.ber.push({rol: 'ai', tekst: `Melding ${nr} is aangemaakt en gekoppeld aan deze to-do. Mag de to-do afgevinkt worden?`}); const k2 = {id: 'k' + Date.now().toString(36), a: {soort: 'afvinken'}, st: 'open', oud: {}}; s.kaarten.push(k2); s.ber.push({rol: 'kaart', kaart: k2.id}); } }
+      if(t){ const s = bwS(p); s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: `Melding ${nr} is aangemaakt en gekoppeld aan deze to-do. Mag de to-do afgevinkt worden?`}); const k2 = {id: 'k' + Date.now().toString(36), a: {soort: 'afvinken'}, st: 'open', oud: {}}; s.kaarten.push(k2); s.ber.push({rol: 'kaart', kaart: k2.id}); } }
     else if(a.soort === 'todo'){ const lijst = (t && t.lijst) || (TD.data && (TD.data.lijsten.find(l => l.vast) || TD.data.lijsten[0] || {}).id); if(!lijst) throw new Error('Microsoft To Do is niet gekoppeld.');
       TD.data.taken.push({id: tdId(), titel: a.titel, lijst, klaar: false, deadline: a.datum || undefined, ticket: x ? String(x.nr) : undefined, gemaakt: new Date().toISOString()}); tdBewaar(); BW.log.push(`Nieuwe to-do: ${a.titel}${a.datum ? ' (deadline ' + bwDatum(a.datum) + ')' : ''}`); }
     else if(t){
