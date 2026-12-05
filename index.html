@@ -561,6 +561,17 @@ input.veldfout{border-color:var(--rood)!important;box-shadow:0 0 0 3px color-mix
 .opvlucht{position:fixed;z-index:300;pointer-events:none;transform-origin:0 0;transition:transform .7s cubic-bezier(.65,0,.25,1),opacity .25s ease}
 .opvlucht svg{display:block;width:100%;height:100%;fill:var(--blauw);overflow:visible}
 .opvlucht.weg{opacity:0}
+.opvlucht.weg-schiet{transition:transform .56s cubic-bezier(.7,0,.2,1),opacity .2s ease}
+.opvlucht .op-pijl{position:absolute;inset:0;transform-origin:50% 50%;transition:transform .2s cubic-bezier(.4,0,.2,1),opacity .2s ease}
+.opvlucht .op-recht{opacity:0;transform:scale(.4,.8)}
+.opvlucht.recht .op-zig{opacity:0;transform:rotate(var(--draai)) scale(1.15,.35)}
+.opvlucht.recht .op-recht{opacity:1;transform:rotate(var(--draai)) scale(.8)}
+.op-staart{position:absolute;left:50%;top:50%;width:0;height:6px;margin-top:-3px;border-radius:3px;transform-origin:0 50%;transform:rotate(var(--staart,0deg));background:linear-gradient(90deg,var(--blauw),transparent);filter:blur(1px);opacity:0}
+.opvlucht.weg-schiet .op-staart{animation:opStaart .56s ease-out forwards}
+@keyframes opStaart{0%{opacity:0;width:0}20%{opacity:.85;width:260%}80%{opacity:.7;width:320%}100%{opacity:0;width:0}}
+.rail .logo.op-plof{animation:opPlof .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes opPlof{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.op-ster svg{fill:var(--blauw)}
 #app.op-wacht{clip-path:circle(0 at var(--gx,40px) var(--gy,40px))}
 #app.op-golf{animation:opGolf .9s cubic-bezier(.45,0,.2,1) both}
 @keyframes opGolf{from{clip-path:circle(0 at var(--gx) var(--gy))}to{clip-path:circle(150vmax at var(--gx) var(--gy))}}
@@ -1963,6 +1974,24 @@ body.bw-open .werk,body.bw-open #nav,body.bw-open .tdnav{opacity:0;pointer-event
 .bw-sub{margin:14px 0 4px 4px;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--grijs)}
 .bw-tdvraag{display:flex;gap:10px;text-align:left;margin:22px auto 0;max-width:520px;font-size:14px;line-height:1.5;color:var(--inkt);padding-top:16px;border-top:1px solid var(--lijn)}.bw-tdvraag small{display:block;color:var(--grijs);font-size:12.5px}
 .bw-tdknop{margin-top:14px;display:flex;gap:8px;justify-content:center}
+/* ---- L4: start-/laadscherm zonder vlak, ring om het logo als voortgang ---- */
+.l4ring{display:none}
+#s-start.l4 .kaart{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;align-items:center;text-align:center;gap:0}
+#s-start.l4 .intro{position:relative;width:170px;height:170px;margin:0 auto 26px;display:grid;place-items:center}
+#s-start.l4 .intro svg:not(.l4ring){width:240px}
+#s-start.l4 .intro .pijl-vol{clip-path:none}
+#s-start.l4 .l4ring{display:block;position:absolute;inset:0;width:170px;height:170px;transform:rotate(-90deg);transition:opacity .35s ease}
+#s-start.l4 .l4ring circle{fill:none;stroke:color-mix(in srgb,var(--inkt) 14%,transparent);stroke-width:1.6}
+#s-start.l4 .l4ring .l4p{stroke:var(--blauw);stroke-linecap:round;stroke-dasharray:283;stroke-dashoffset:calc(283px - 2.83px * var(--p,0));transition:stroke-dashoffset .45s ease-out}
+#s-start.l4 .intro.klaar .l4ring{opacity:0}
+#s-start.l4 .groet h1{margin:0;font-size:36px;font-weight:300;color:var(--inkt)}#s-start.l4 .groet h1 b{font-weight:500;color:var(--blauw)}
+#s-start.l4 .l4-dt{margin-top:6px;font-size:14px;color:var(--grijs)}
+#s-start.l4 .voortgang{margin-top:18px;gap:2px;align-items:center}
+#s-start.l4 .voortgang .regel{justify-content:center;gap:6px;font-size:12.5px;color:var(--grijs)}#s-start.l4 .voortgang .regel b{color:var(--grijs);font-weight:500}#s-start.l4 .voortgang .regel b::before{content:'· '}
+#s-start.l4 .voortgang small.hint{display:none}
+#s-start.l4 .laden{font-size:13px;color:var(--grijs)}
+#s-start.l4 p.hint{font-size:12px;color:var(--grijs);margin:10px 0 0}#s-start.l4 p.hint:empty{display:none}
+@media (prefers-reduced-motion:reduce){#s-start.l4 .l4ring .l4p{transition:none}}
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -2124,7 +2153,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.01', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.04', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -7345,7 +7374,7 @@ function autoRol(ik){
 /* ================= start- en profielscherm ================= */
 const groetWoord = () => { const u = new Date().getHours(); return u < 12 ? 'Goedemorgen' : u < 18 ? 'Goedemiddag' : 'Goedenavond'; };
 const groet = naam => `<div class="groet"><h1>${groetWoord()}, <b>${esc(String(naam).split(' ')[0])}</b></h1></div>`;
-function toonStart(html){ $('#app').hidden = true; $('#s-start').hidden = false; $('#kaart-start').innerHTML = html; }
+function toonStart(html, l4){ $('#app').hidden = true; $('#s-start').hidden = false; $('#s-start').classList.toggle('l4', !!l4); $('#kaart-start').innerHTML = html; }
 function startInlog(fout, opnieuw){
   toonStart(`${INTRO_LOGO}<p>Jouw meldingen en taken uit AFAS op één plek. Je logt in met je gewone werkaccount; alles wat je hier doet, staat in AFAS op jouw naam.</p>
     ${fout ? `<p class="fout">${esc(fout)}</p>` : ''}<div><button class="knop vol" id="k-in">${opnieuw ? 'Opnieuw proberen' : 'Inloggen met AFAS'}</button></div>`);
@@ -10561,6 +10590,8 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.04', d: '05-12-2026', p: ['Opstarten: de pijl trekt zich in een flits recht, richt zich naar linksboven en schiet als een komeet (met een korte lichtstaart) naar zijn plek in de balk, waar het logo even opveert. Precies op het moment dat hij wegschiet spatten de sterren als vuurwerk alle kanten op, knipperen snel en zijn meteen weg.']},
+  {v: 'v9.02', d: '05-12-2026', p: ['Rustiger startscherm: het grote vlak is weg. Het logo staat in een dunne ring die rondloopt terwijl je meldingen worden opgehaald, met daaronder je groet, de datum en één regel met de voortgang.']},
   {v: 'v9.01', d: '05-12-2026', p: ['Aandacht en (Bij)werken met AI zijn één geworden. In het menu heet het nu Aandacht met AI, met het AI-icoon; eronder zie je in kleine pilletjes hoeveel changes, projecten en to-do’s er klaarstaan. Klik erop en de AI loopt direct met je door wat aandacht vraagt; bovenin kun je wisselen tussen Lijst en Met AI. De aparte AI-knop in de balk is weg; toets D werkt nog.', 'Eerst de meldingen, daarna je eigen werk (changes en projecten). Je to-do’s tellen niet mee en staan standaard uit: ben je klaar, dan vraagt de AI één keer of je ze ook nog even wilt langslopen.']},
   {v: 'v9.00', d: '05-12-2026', p: ['Menu in dezelfde stijl als de knoppen: de getallen staan nu in een klein matglazen pilletje met een dun randje (signaalstip erin, rood bij aandacht), dat op elke achtergrond leesbaar blijft. De schakelaar Mij/Alle is gewone tekst geworden, met de gekozen optie in blauw.']},
   {v: 'v8.99', d: '05-12-2026', p: ['Elke achtergrond, ook je eigen foto, krijgt nu automatisch dezelfde zachte blauwe gloed rechtsboven en een licht kleurverloop, in licht en donker. Ook in het voorbeeld bij het kiezen van een achtergrond.']},
@@ -11001,7 +11032,7 @@ const mailAnoniem = t => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[e
 const SUBMIT_MARK = `<path d="M518 257L517 258L512 259L509 261L507 261L506 262L489 267L486 269L472 273L469 275L446 282L443 284L441 284L440 285L438 285L437 286L402 297L432 312L437 316L414 341L414 342L403 353L403 354L376 384L342 345L342 344L331 332L331 331L325 325L320 318L313 311L295 331L295 332L278 350L278 351L271 358L271 359L261 369L261 370L221 414L221 415L212 424L212 425L205 432L205 433L181 459L181 460L166 476L166 477L118 531L164 496L168 494L184 482L188 478L204 466L208 464L235 443L243 438L255 428L259 426L260 427L258 431L256 433L247 451L245 453L242 460L240 462L227 488L318 396L319 396L326 403L326 404L372 454L469 347L471 348L471 349L475 353L475 354L479 358L479 359L483 363L495 379L496 379L496 375L497 374L497 370L498 369L498 364L499 363L499 359L500 358L500 353L501 352L501 347L502 346L502 342L503 341L503 337L504 336L504 332L505 331L506 320L507 319L507 315L508 314L508 309L509 308L509 304L510 303L510 298L511 297L511 293L512 292L512 287L513 286L514 276L515 275L515 270L516 269L516 264L517 263L517 259Z"/><path d="M505 121L505 124L504 125L502 136L500 140L500 143L498 147L498 150L497 151L495 161L484 165L481 165L480 166L465 169L461 171L454 172L456 172L460 174L463 174L464 175L467 175L468 176L471 176L472 177L475 177L479 179L486 180L490 182L493 182L496 186L496 189L498 193L500 204L502 208L505 223L506 218L508 214L508 211L510 207L510 204L511 203L513 192L515 188L515 185L517 182L520 182L521 181L524 181L525 180L528 180L536 177L539 177L547 174L557 172L554 172L553 171L546 170L542 168L535 167L531 165L524 164L520 162L517 162L515 160L513 149L511 145L511 142L510 141L510 138L509 137L509 134L508 133L508 130L507 129L506 122Z"/><path d="M452 195L446 217L444 219L442 219L441 220L438 220L434 222L423 224L427 226L430 226L431 227L434 227L435 228L438 228L439 229L444 230L446 232L447 237L448 238L448 241L449 242L449 245L450 246L450 249L451 250L451 253L452 254L452 251L455 243L457 232L459 230L461 230L462 229L465 229L473 226L480 225L480 224L477 224L476 223L473 223L472 222L469 222L465 220L459 219L457 217L457 214L454 206Z"/><path d="M567 228L565 233L564 240L562 244L562 247L559 250L539 255L549 257L550 258L553 258L557 260L560 260L563 266L563 269L564 270L564 273L565 274L565 277L566 278L567 283L567 280L569 276L569 273L572 265L572 262L574 260L577 260L581 258L584 258L585 257L588 257L589 256L594 255L573 249L569 238Z"/><path d="M576 177L572 191L569 193L566 193L565 194L557 196L560 196L561 197L571 199L573 202L574 209L576 213L577 207L580 199L594 196L589 194L582 193L579 191L579 188L577 184Z"/>`;
 const INTRO_LOGO = `<div class="intro" id="intro" aria-hidden="true" style="--p:0"><svg viewBox="105 110 1215 435">
   <g class="mk"><path class="pijl-basis" d="M518 257L517 258L512 259L509 261L507 261L506 262L489 267L486 269L472 273L469 275L446 282L443 284L441 284L440 285L438 285L437 286L402 297L432 312L437 316L414 341L414 342L403 353L403 354L376 384L342 345L342 344L331 332L331 331L325 325L320 318L313 311L295 331L295 332L278 350L278 351L271 358L271 359L261 369L261 370L221 414L221 415L212 424L212 425L205 432L205 433L181 459L181 460L166 476L166 477L118 531L164 496L168 494L184 482L188 478L204 466L208 464L235 443L243 438L255 428L259 426L260 427L258 431L256 433L247 451L245 453L242 460L240 462L227 488L318 396L319 396L326 403L326 404L372 454L469 347L471 348L471 349L475 353L475 354L479 358L479 359L483 363L495 379L496 379L496 375L497 374L497 370L498 369L498 364L499 363L499 359L500 358L500 353L501 352L501 347L502 346L502 342L503 341L503 337L504 336L504 332L505 331L506 320L507 319L507 315L508 314L508 309L509 308L509 304L510 303L510 298L511 297L511 293L512 292L512 287L513 286L514 276L515 275L515 270L516 269L516 264L517 263L517 259Z"/><path class="pijl-vol" d="M518 257L517 258L512 259L509 261L507 261L506 262L489 267L486 269L472 273L469 275L446 282L443 284L441 284L440 285L438 285L437 286L402 297L432 312L437 316L414 341L414 342L403 353L403 354L376 384L342 345L342 344L331 332L331 331L325 325L320 318L313 311L295 331L295 332L278 350L278 351L271 358L271 359L261 369L261 370L221 414L221 415L212 424L212 425L205 432L205 433L181 459L181 460L166 476L166 477L118 531L164 496L168 494L184 482L188 478L204 466L208 464L235 443L243 438L255 428L259 426L260 427L258 431L256 433L247 451L245 453L242 460L240 462L227 488L318 396L319 396L326 403L326 404L372 454L469 347L471 348L471 349L475 353L475 354L479 358L479 359L483 363L495 379L496 379L496 375L497 374L497 370L498 369L498 364L499 363L499 359L500 358L500 353L501 352L501 347L502 346L502 342L503 341L503 337L504 336L504 332L505 331L506 320L507 319L507 315L508 314L508 309L509 308L509 304L510 303L510 298L511 297L511 293L512 292L512 287L513 286L514 276L515 275L515 270L516 269L516 264L517 263L517 259Z"/><path class="st ster2" d="M452 195L446 217L444 219L442 219L441 220L438 220L434 222L423 224L427 226L430 226L431 227L434 227L435 228L438 228L439 229L444 230L446 232L447 237L448 238L448 241L449 242L449 245L450 246L450 249L451 250L451 253L452 254L452 251L455 243L457 232L459 230L461 230L462 229L465 229L473 226L480 225L480 224L477 224L476 223L473 223L472 222L469 222L465 220L459 219L457 217L457 214L454 206Z"/><path class="st ster1" d="M505 121L505 124L504 125L502 136L500 140L500 143L498 147L498 150L497 151L495 161L484 165L481 165L480 166L465 169L461 171L454 172L456 172L460 174L463 174L464 175L467 175L468 176L471 176L472 177L475 177L479 179L486 180L490 182L493 182L496 186L496 189L498 193L500 204L502 208L505 223L506 218L508 214L508 211L510 207L510 204L511 203L513 192L515 188L515 185L517 182L520 182L521 181L524 181L525 180L528 180L536 177L539 177L547 174L557 172L554 172L553 171L546 170L542 168L535 167L531 165L524 164L520 162L517 162L515 160L513 149L511 145L511 142L510 141L510 138L509 137L509 134L508 133L508 130L507 129L506 122Z"/><path class="st ster4" d="M576 177L572 191L569 193L566 193L565 194L557 196L560 196L561 197L571 199L573 202L574 209L576 213L577 207L580 199L594 196L589 194L582 193L579 191L579 188L577 184Z"/><path class="st ster3" d="M567 228L565 233L564 240L562 244L562 247L559 250L539 255L549 257L550 258L553 258L557 260L560 260L563 266L563 269L564 270L564 273L565 274L565 277L566 278L567 283L567 280L569 276L569 273L572 265L572 262L574 260L577 260L581 258L584 258L585 257L588 257L589 256L594 255L573 249L569 238Z"/></g>
-  <g class="woord"><path d="M644 316L630 313L622 313L621 312L600 314L591 317L581 323L571 335L567 346L566 357L569 371L574 380L581 387L592 394L615 403L628 410L633 415L637 423L638 431L637 432L637 438L632 447L626 452L615 456L590 455L580 452L568 446L563 462L564 465L580 471L589 473L597 473L598 474L619 473L638 466L644 462L652 453L658 438L658 420L652 405L647 399L636 391L624 385L609 380L598 374L591 367L587 358L587 348L589 343L596 335L601 332L608 330L626 330L640 334L647 338L652 320ZM685 360L685 438L689 453L693 460L704 470L712 473L728 474L737 472L747 467L759 455L760 456L761 471L778 471L777 360L757 360L757 431L756 436L753 443L746 451L739 455L731 457L722 456L715 452L709 445L706 438L705 422L704 421L704 360ZM809 308L809 464L808 465L808 471L825 471L826 456L827 455L840 468L852 473L867 474L883 470L895 462L901 455L907 445L912 427L912 404L908 388L901 375L892 366L883 361L872 358L859 358L848 361L838 367L830 376L829 375L829 308ZM856 374L868 375L878 380L885 388L889 396L892 409L891 429L885 444L875 454L867 457L854 457L843 452L833 441L829 427L829 405L830 404L830 399L834 389L842 380L851 375ZM936 360L936 371L937 372L937 471L957 472L957 402L958 397L964 384L969 379L977 375L992 376L1000 383L1005 396L1005 471L1006 472L1024 472L1025 471L1025 399L1028 389L1031 384L1036 379L1044 375L1056 375L1062 378L1069 386L1072 394L1072 400L1073 401L1073 471L1093 471L1093 396L1092 395L1092 389L1087 375L1082 368L1076 363L1070 360L1062 358L1046 359L1033 365L1024 374L1021 379L1016 370L1007 362L995 358L985 358L976 360L967 365L959 373L956 378L954 370L954 360Z" fill-rule="evenodd"/><path class="it" d="M1125 310L1124 311L1124 345L1125 346L1124 347L1125 348L1125 360L1124 361L1124 465L1125 466L1125 471L1160 471L1160 430L1161 429L1161 412L1160 411L1161 410L1160 409L1160 360L1161 359L1160 357L1161 355L1161 338L1160 337L1161 325L1160 324L1161 323L1160 322L1160 310L1159 311L1158 310L1127 310L1126 311ZM1183 310L1181 311L1181 340L1226 340L1227 341L1227 471L1260 471L1261 472L1261 342L1263 340L1307 340L1307 310Z"/></g></svg></div>`;
+  <g class="woord"><path d="M644 316L630 313L622 313L621 312L600 314L591 317L581 323L571 335L567 346L566 357L569 371L574 380L581 387L592 394L615 403L628 410L633 415L637 423L638 431L637 432L637 438L632 447L626 452L615 456L590 455L580 452L568 446L563 462L564 465L580 471L589 473L597 473L598 474L619 473L638 466L644 462L652 453L658 438L658 420L652 405L647 399L636 391L624 385L609 380L598 374L591 367L587 358L587 348L589 343L596 335L601 332L608 330L626 330L640 334L647 338L652 320ZM685 360L685 438L689 453L693 460L704 470L712 473L728 474L737 472L747 467L759 455L760 456L761 471L778 471L777 360L757 360L757 431L756 436L753 443L746 451L739 455L731 457L722 456L715 452L709 445L706 438L705 422L704 421L704 360ZM809 308L809 464L808 465L808 471L825 471L826 456L827 455L840 468L852 473L867 474L883 470L895 462L901 455L907 445L912 427L912 404L908 388L901 375L892 366L883 361L872 358L859 358L848 361L838 367L830 376L829 375L829 308ZM856 374L868 375L878 380L885 388L889 396L892 409L891 429L885 444L875 454L867 457L854 457L843 452L833 441L829 427L829 405L830 404L830 399L834 389L842 380L851 375ZM936 360L936 371L937 372L937 471L957 472L957 402L958 397L964 384L969 379L977 375L992 376L1000 383L1005 396L1005 471L1006 472L1024 472L1025 471L1025 399L1028 389L1031 384L1036 379L1044 375L1056 375L1062 378L1069 386L1072 394L1072 400L1073 401L1073 471L1093 471L1093 396L1092 395L1092 389L1087 375L1082 368L1076 363L1070 360L1062 358L1046 359L1033 365L1024 374L1021 379L1016 370L1007 362L995 358L985 358L976 360L967 365L959 373L956 378L954 370L954 360Z" fill-rule="evenodd"/><path class="it" d="M1125 310L1124 311L1124 345L1125 346L1124 347L1125 348L1125 360L1124 361L1124 465L1125 466L1125 471L1160 471L1160 430L1161 429L1161 412L1160 411L1161 410L1160 409L1160 360L1161 359L1160 357L1161 355L1161 338L1160 337L1161 325L1160 324L1161 323L1160 322L1160 310L1159 311L1158 310L1127 310L1126 311ZM1183 310L1181 311L1181 340L1226 340L1227 341L1227 471L1260 471L1261 472L1261 342L1263 340L1307 340L1307 310Z"/></g></svg><svg class="l4ring" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="45"/><circle class="l4p" cx="48" cy="48" r="45"/></svg></div>`;
 function introNiveau(){}   // het lichtspoor draait zolang het laden duurt; geen niveau nodig
 async function introUit(){ const i = $('#intro'); if(!i) return false; i.style.setProperty('--p', 100); await wacht(350); i.classList.add('klaar'); $('#s-start').classList.add('weg');
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){ await wacht(200); $('#s-start').classList.remove('weg'); return false; }
@@ -11013,20 +11044,34 @@ async function opstartVlucht(i){
   const sv = i.querySelector('svg'), r = sv.getBoundingClientRect(), sc = r.width / 1215, w0 = 505 * sc, h0 = 435 * sc;
   i.classList.add('vlieg'); await wacht(220);
   const vl = document.createElement('div'); vl.className = 'opvlucht'; vl.setAttribute('aria-hidden', 'true');
-  vl.innerHTML = `<svg viewBox="105 110 505 435">${SUBMIT_MARK}</svg>`;
+  const delen = SUBMIT_MARK.match(/<path[^>]*\/>/g) || [SUBMIT_MARK], pijl = delen[0], sterren = delen.slice(1);
+  // R2: de kronkelpijl trekt zich in een flits recht en vliegt als rechte pijl met een korte lichtstaart (komeet)
+  vl.innerHTML = `<i class="op-staart"></i><svg class="op-pijl op-zig" viewBox="105 110 505 435">${pijl}</svg><svg class="op-pijl op-recht" viewBox="105 110 505 435"><polygon points="196,420 480,215 455,180 578,163 523,274 498,240 214,444"/></svg>`;
   Object.assign(vl.style, {left: r.left + 'px', top: r.top + 'px', width: w0 + 'px', height: h0 + 'px'});
   document.body.appendChild(vl);
+  // de sterren blijven eerst staan; ze spatten pas uiteen op het moment dat de pijl echt wegschiet
+  const sterEl = sterren.map(p => { const st = document.createElement('div'); st.className = 'opvlucht op-ster'; st.setAttribute('aria-hidden', 'true');
+    st.innerHTML = `<svg viewBox="105 110 505 435">${p}</svg>`; Object.assign(st.style, {left: r.left + 'px', top: r.top + 'px', width: w0 + 'px', height: h0 + 'px', transition: 'none'});
+    document.body.appendChild(st); setTimeout(() => st.remove(), 3000); return st; });
+  const vuurwerk = () => sterEl.forEach((st, k) => {
+    const hoek = (k / sterEl.length) * Math.PI * 2 + Math.random() * 1.2, af = 90 + Math.random() * 140, dx = Math.cos(hoek) * af, dy = Math.sin(hoek) * af;
+    const a = st.animate([{transform: 'translate(0,0) scale(1)', opacity: 1}, {opacity: .15, offset: .15}, {opacity: 1, offset: .3}, {opacity: .1, offset: .45}, {opacity: 1, offset: .6}, {opacity: .2, offset: .75},
+      {transform: `translate(${dx}px,${dy}px) scale(1.25)`, opacity: 0}], {duration: 520 + Math.random() * 180, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards'});
+    a.onfinish = () => st.remove(); });
   const app = $('#app'); app.classList.add('op-wacht');
   toonApp(); $('#s-start').classList.remove('weg');
   const lg = app.querySelector('.rail .logo'), ls = lg && lg.getClientRects().length ? lg.querySelector('svg').getBoundingClientRect() : null;
   let cx = 40, cy = 40;
   if(ls && ls.width){
-    const hw = ls.width * 435 / 505;
-    void vl.offsetWidth;
-    vl.style.transform = `translate(${ls.left - r.left}px,${ls.top + (ls.height - hw) / 2 - r.top}px) scale(${ls.width / w0})`;
+    const hw = ls.width * 435 / 505, tx = ls.left - r.left, ty = ls.top + (ls.height - hw) / 2 - r.top;
+    const richting = Math.atan2(ty + hw / 2 - h0 / 2, tx + ls.width / 2 - w0 / 2) * 180 / Math.PI, draai = richting + 35.7;   // de pijl wijst van zichzelf ~36° omhoog naar rechts
+    vl.style.setProperty('--draai', draai + 'deg'); vl.style.setProperty('--staart', (richting + 180) + 'deg');
+    void vl.offsetWidth; vl.classList.add('recht'); await wacht(200);   // kronkels eruit, richten
+    vuurwerk(); vl.classList.add('weg-schiet');
+    vl.style.transform = `translate(${tx}px,${ty}px) scale(${ls.width / w0})`;
     cx = ls.left + ls.width / 2; cy = ls.top + ls.height / 2;
-    await wacht(700);
-  }
+    await wacht(560); lg.classList.add('op-plof'); setTimeout(() => lg.classList.remove('op-plof'), 700);
+  } else vuurwerk();
   app.style.setProperty('--gx', cx + 'px'); app.style.setProperty('--gy', cy + 'px');
   const stuk = [...app.querySelectorAll('.rail > .r:not([hidden]), .rail > .rail-scheid, #nav h4, #nav .it, .bovenbalk > *')];
   stuk.forEach(e => { const b = e.getBoundingClientRect(); e.style.animationDelay = Math.round(Math.hypot(b.left - cx, b.top - cy) * .35) + 'ms'; e.classList.add('op-in'); });
@@ -11036,13 +11081,14 @@ async function opstartVlucht(i){
   setTimeout(() => { app.classList.remove('op-golf'); stuk.forEach(e => { e.classList.remove('op-in'); e.style.animationDelay = ''; }); }, 1900);
 }
 function laadKaart(naam){
-  toonStart(`${INTRO_LOGO}${naam ? groet(naam) : ''}
+  const dt = (d => d.charAt(0).toUpperCase() + d.slice(1))(new Date().toLocaleDateString('nl-NL', {weekday: 'long', day: 'numeric', month: 'long'}));
+  toonStart(`${INTRO_LOGO}${naam ? groet(naam) + `<div class="l4-dt">${dt}</div>` : ''}
     <div class="voortgang" id="laad-voortgang"><div class="regel"><span>${naam ? 'Ik haal eerst je openstaande meldingen op' : 'Meldingen ophalen uit AFAS'}</span><b>0%</b></div>
     <div class="spoor"><i></i></div><small class="hint">Verbinding maken met AFAS…</small></div>
-    <p class="hint">${opslag.get(AANTAL) ? '' : 'De eerste keer duurt dit wat langer; daarna weet de pagina hoeveel er komt.'}</p>`);
+    <p class="hint">${opslag.get(AANTAL) ? '' : 'De eerste keer duurt dit wat langer; daarna weet de pagina hoeveel er komt.'}</p>`, true);
 }
 (async function start(){
-  toonStart(INTRO_LOGO + '<div class="laden">Bezig met inloggen…</div>');
+  toonStart(INTRO_LOGO + '<div class="laden">Bezig met inloggen…</div>', true);
   try{
     if(!DEMO){
       const terug = await terugVanAfas();
