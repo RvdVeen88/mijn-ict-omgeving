@@ -1156,6 +1156,9 @@ tr.flits td{animation:flits 2.4s ease-out}
 /* de achtergrond is een vaste laag achter alles; de browser vervaagt hem zelf op de videokaart (glad op elk scherm, vanaf het eerste beeld) */
 #ag-laag{display:none}
 html.met-ag #ag-laag{display:block;position:fixed;inset:calc(var(--ag-blur,0px) * -4);z-index:-1;pointer-events:none;background:var(--ag) center/cover no-repeat;filter:blur(var(--ag-blur,0px))}
+/* eigen foto: alleen vervaagd op het Overzicht (daar staan cijfers direct op de achtergrond); op de andere pagina's staat alles in panelen, dus daar mag de foto scherp */
+html.met-ag #ag-laag{transition:filter .3s cubic-bezier(.2,.7,.2,1)}   /* snelle, vloeiende overgang bij het wisselen van pagina */
+html.met-ag:has(#v-mij[hidden]) #ag-laag{filter:none}
 html.met-ag #ag-sluier{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--ag-gloed),var(--ag-waas)}
 #ag-sluier{display:none}
 html.met-ag body{background:none}
@@ -2073,6 +2076,13 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
   .rail{margin:12px 0 12px 12px;top:12px;height:calc(100vh - 24px);border-radius:14px 0 0 14px;clip-path:none;background:color-mix(in srgb,var(--inkt) 3%,color-mix(in srgb,var(--vlak) var(--glas-a),transparent));-webkit-backdrop-filter:blur(var(--glas-blur)) saturate(1.5);backdrop-filter:blur(var(--glas-blur)) saturate(1.5);box-shadow:var(--glans),-6px 10px 30px rgba(10,20,50,.12)}
   .nav{margin:12px 12px 12px 0;top:12px;height:calc(100vh - 24px);border-radius:0 14px 14px 0;clip-path:none;background:color-mix(in srgb,var(--vlak) var(--glas-a),transparent);-webkit-backdrop-filter:blur(var(--glas-blur)) saturate(1.5);backdrop-filter:blur(var(--glas-blur)) saturate(1.5);box-shadow:inset 1px 0 0 var(--lijn),inset -1px 1px 0 color-mix(in srgb,#fff 45%,transparent),10px 10px 30px rgba(10,20,50,.12)}
   body > #ikmenu{left:92px;bottom:16px}
+  /* één glaslaag achter iconenbalk + menu samen: twee losse vervagingen naast elkaar gaven een lichte streep op de naad die bij elke muisbeweging opnieuw getekend werd */
+  .rail,.nav{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .app::before{content:'';position:fixed;left:12px;top:12px;width:318px;height:calc(100vh - 24px);border-radius:14px;-webkit-backdrop-filter:blur(var(--glas-blur)) saturate(1.5);backdrop-filter:blur(var(--glas-blur)) saturate(1.5);z-index:0;pointer-events:none;transform:translateZ(0)}
+  body.bw-open .app::before{width:62px}
+  /* scroll-randeffect zoals Apple: een zachte, vervaagde band achter de werkbalk, zodat titel en Live-regel leesbaar blijven op een scherpe of drukke foto */
+  body.kn-in-blok .werk::before{content:'';position:fixed;top:0;left:342px;right:0;height:84px;background:linear-gradient(color-mix(in srgb,var(--vlak) 62%,transparent),color-mix(in srgb,var(--vlak) 0%,transparent));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);pointer-events:none;z-index:0}
+  body.kn-in-blok .werk > main{position:relative;z-index:1}
   /* zoeken + volledig scherm: in de kop van het blok; zonder blok (Overzicht) zweven ze rechtsboven */
   .werk{position:relative}
   .werk .bovenbalk{position:absolute;top:12px;right:12px;z-index:6;padding:0;width:auto;background:none}
@@ -2082,7 +2092,11 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
   body:not(.kn-in-blok) #v-todo{padding-top:44px}
   body.kn-in-blok .werk main .blok.hoofdblok{margin-top:12px!important;min-height:calc(100vh - 24px - var(--voet-h,36px))}
   /* werkbalk zoals macOS: titel + knoppen op de achtergrond, daaronder de kaart; de kaart scrolt zelf, de pagina niet */
-  body.kn-in-blok .werk main .blok.hoofdblok:has(> #lijst){background:none;box-shadow:none;overflow:visible;border-radius:0;display:flex;flex-direction:column;height:calc(100vh - 12px - var(--voet-h,34px));min-height:0}
+  body.kn-in-blok .werk main .blok.hoofdblok:has(> #lijst){background:none;box-shadow:none;overflow:visible;border-radius:0;display:flex;flex-direction:column;height:calc(100vh - 24px);min-height:0;padding-bottom:0}
+  body.kn-in-blok.voet-boven .werk > .voet{display:none}
+  .hoofdblok > header #lijst-sub{margin-left:0}
+  .hoofdblok > header #lijst-kol,.blok.hoofdblok > header > .blokknoppen,.hoofdblok > header .ookknop{flex:none;white-space:nowrap}
+  .hoofdblok > header .voet{min-width:0;overflow:hidden;flex:0 1 auto;display:inline-flex;padding:0;margin:0 auto 0 10px;font-size:12px;gap:8px;background:none;position:static;align-self:center;white-space:nowrap}
   .hoofdblok:has(> #lijst) > header{flex:none;padding:4px 6px 14px 8px;min-height:44px;align-items:center}
   .hoofdblok:has(> #lijst) > header h2{font-size:18px}
   .hoofdblok > #lijst{flex:1;min-height:0;background:var(--vlak);border-radius:14px;box-shadow:var(--glans),var(--zweef);overflow:auto}
@@ -2091,7 +2105,7 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
   /* T5: alle knoppen in één glazen balk; changes/projecten/to-do in ‘Toon ook’; iconen even groot en op één lijn */
   .hoofdblok > header #lijst-kol,.hoofdblok > header .blokknoppen{height:42px;box-sizing:border-box;background:color-mix(in srgb,var(--vlak) 55%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 40%,transparent),0 2px 10px rgba(10,20,50,.10)}
   .hoofdblok > header #lijst-kol{border-radius:999px 0 0 999px;padding:4px 6px;display:inline-flex;align-items:center;gap:2px}
-  .hoofdblok > header .blokknoppen{border-radius:0 999px 999px 0;padding:4px 8px 4px 6px;margin-left:0;border-left:0;align-self:center;align-items:center}
+  .blok.hoofdblok > header > .blokknoppen{border-radius:0 999px 999px 0;padding:4px 8px 4px 6px;margin-left:-10px;border-left:0;align-self:center;align-items:center}
   .hoofdblok > header #lijst-kol:empty{display:none}.hoofdblok > header #lijst-kol:empty + .blokknoppen{border-radius:999px;padding-left:8px}
   .hoofdblok > header .wkeuze{background:none;box-shadow:none;padding:0}
   .hoofdblok > header .wkeuze.ook-bron{display:none}
@@ -2134,6 +2148,16 @@ html.minder-glas .ikmenu,html.minder-glas #kolkeuze,html.minder-glas #combo,html
 #ookpop label{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:13.5px;color:var(--inkt);cursor:default}
 #ookpop label:hover{background:color-mix(in srgb,var(--blauw) 9%,transparent)}
 html.minder-glas #ookpop{background:var(--vlak)}
+
+/* H1 (Apple): hover = glazen pil met lichte rand; gekozen = witte, iets opgetilde pil met blauwe tekst en icoon. Overal hetzelfde: menu, iconenbalk, werkbalk. */
+:root{--hv-bg:color-mix(in srgb,#fff 38%,transparent);--hv-rand:color-mix(in srgb,#fff 55%,transparent);--sel-glans:color-mix(in srgb,#fff 70%,transparent)}
+:root[data-thema="donker"]{--hv-bg:color-mix(in srgb,#fff 10%,transparent);--hv-rand:color-mix(in srgb,#fff 18%,transparent);--sel-glans:color-mix(in srgb,#fff 8%,transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-thema="licht"]){--hv-bg:color-mix(in srgb,#fff 10%,transparent);--hv-rand:color-mix(in srgb,#fff 18%,transparent);--sel-glans:color-mix(in srgb,#fff 8%,transparent)}}
+#nav .it,.tdnav .tdlijst,.rail .r,.hoofdblok > header .wkeuze button,.hoofdblok > header .kolknop,.hoofdblok > header .blokknoppen .volknop,.hoofdblok > header .blokknoppen .zoek,.hoofdblok > header .ookknop{transition:background-color .15s,box-shadow .15s,color .15s}
+#nav .it:not([aria-pressed="true"]):hover,.tdnav .tdlijst:not([aria-pressed="true"]):hover,.rail .r:not([aria-pressed="true"]):not(.thema):hover,.hoofdblok > header .wkeuze button:not([aria-pressed="true"]):hover,.hoofdblok > header .kolknop:hover,.hoofdblok > header .blokknoppen .volknop:hover,.hoofdblok > header .blokknoppen .zoek:hover,.hoofdblok > header .ookknop:hover{background:var(--hv-bg);box-shadow:inset 0 0 0 1px var(--hv-rand);color:var(--inkt)}
+#nav .it[aria-pressed="true"],.tdnav .tdlijst[aria-pressed="true"],.rail .r[aria-pressed="true"],.hoofdblok > header .wkeuze button[aria-pressed="true"]{background:var(--vlak);color:var(--blauw);font-weight:600;box-shadow:0 1px 2px rgba(10,20,50,.10),0 4px 12px rgba(10,20,50,.10),inset 0 1px 0 var(--sel-glans)}
+#nav .it[aria-pressed="true"] b,#nav .it[aria-pressed="true"] span,#nav .it[aria-pressed="true"] svg{color:var(--blauw)}
+#nav .it.kritstoring[aria-pressed="true"] span,#nav .it.kritstoring[aria-pressed="true"] svg{color:var(--rood)}
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -2296,7 +2320,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.24', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.29', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -10735,6 +10759,11 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.29', d: '06-12-2026', p: ['Een eigen achtergrondfoto is nu alleen op het Overzicht vervaagd, omdat daar cijfers direct op de achtergrond staan. Op de andere pagina’s zie je je foto scherp; bij het wisselen zie je de vervaging snel aan- of uitgaan.', 'Achter de werkbalk zit een zachte, vervaagde band (zoals bij Apple), zodat de titel en de Live-regel ook op een drukke foto goed leesbaar blijven.']},
+  {v: 'v9.28', d: '06-12-2026', p: ['De lichte streep in het menu die bij het bewegen van je muis verdween en terugkwam, is weg: iconenbalk en menu delen nu één glaslaag.']},
+  {v: 'v9.27', d: '06-12-2026', p: ['Nieuwe hover en keuze (H1): als je over een knop of menu-item beweegt verschijnt een glazen pil met een lichte rand; wat je gekozen hebt staat als witte, iets opgetilde pil met blauwe tekst. Overal hetzelfde: menu, iconenbalk en werkbalk.']},
+  {v: 'v9.26', d: '06-12-2026', p: ['De kaart met de tabel eindigt nu op dezelfde hoogte als het menu. De regel ‘Live · bijgewerkt om …’ staat daarvoor klein in de werkbalk, naast de titel.']},
+  {v: 'v9.25', d: '06-12-2026', p: ['Toon ook werkt nu betrouwbaar: een vinkje zet Changes, Projecten of To-do direct aan of uit, en het lijstje blijft open zodat je er meer kunt aanpassen.']},
   {v: 'v9.24', d: '06-12-2026', p: ['Werkbalk zoals macOS: de titel en de knoppen staan bovenaan op je achtergrond, de kaart met de tabel daaronder. De kaart scrolt zelf; de hele pagina scrolt niet meer.', 'Alle knoppen staan in één glazen balk. Changes, Projecten en To-do toevoegen doe je nu via één knop ‘Toon ook’.', 'De iconen in de werkbalk zijn even groot en staan netjes op één lijn.']},
   {v: 'v9.23', d: '06-12-2026', p: ['Nieuwe stijl (B0): het menu zweeft als glas boven je achtergrond, met overal dezelfde marge, ronde hoeken, lichte glansrand en schaduw. Blokken, laden en pop-ups horen er als familie bij.', 'Zoeken en volledig scherm staan nu in de kop van het blok waarin je werkt; het blok begint daardoor bovenaan, op dezelfde hoogte als het menu. Op het Overzicht staan ze klein rechtsboven.', 'Menu’s, filters en zoekresultaten zijn van hetzelfde glas. Vind je dat te onrustig? Zet in je avatarmenu Minder transparantie aan.']},
   {v: 'v9.22', d: '06-12-2026', p: ['Nieuwe stijl (P2): het menu staat nu vast tegen de linkerrand, van boven tot onder, als rustig dicht paneel.', 'Alle hoeken zijn kleiner en strakker; de tabellen staan in een dichte kaart met een grijze kop in kleine hoofdletters.', 'De status van een melding staat als gekleurd label in de tabel: blauw voor nieuw, oranje voor in behandeling, grijs voor wachten en groen voor afgehandeld.']},
@@ -11938,39 +11967,44 @@ document.documentElement.classList.toggle('minder-glas', minderGlas());
   const delen = ['globzoek', 'mijalles-top', 'vol-knop'].map(id => { const e = document.getElementById(id); return e && {e, p: e.parentNode, n: e.nextSibling}; }).filter(Boolean);
   const houder = document.createElement('span'); houder.className = 'blokknoppen';
   // ‘Toon ook’: de losse knoppen ‘+ Changes / + Projecten / + To-do’ in één keuzelijst; de oorspronkelijke knoppen blijven het werk doen
-  const bronVan = kop => [...kop.querySelectorAll('.wkeuze')].find(w => [...w.querySelectorAll('button')].length && [...w.querySelectorAll('button')].every(b => /^\+/.test(b.textContent.trim())));
+  const bronVan = kop => [...kop.querySelectorAll('.wkeuze')].find(w => w.querySelector('button[data-extra]'));
   const ookBouw = kop => { const bron = bronVan(kop); let knop = kop.querySelector('.ookknop');
     if(!bron){ if(knop) knop.remove(); return; }
     bron.classList.add('ook-bron');
     if(!knop){ knop = document.createElement('button'); knop.type = 'button'; knop.className = 'ookknop'; knop.setAttribute('aria-haspopup', 'true'); bron.after(knop); }
     else if(knop.previousElementSibling !== bron) bron.after(knop);
-    const n = bron.querySelectorAll('button[aria-pressed="true"]').length;
+    const n = [...bron.querySelectorAll('button[data-extra]')].filter(b => extraHeeft(tab, b.dataset.extra)).length;
     const html = 'Toon ook' + (n ? ' <b>' + n + '</b>' : '') + ' <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-    if(knop.innerHTML !== html) knop.innerHTML = html;
+    if(knop.dataset.html !== html){ knop.dataset.html = html; knop.innerHTML = html; }   // vergelijken met wat we zelf zetten: innerHTML lezen geeft andere tekst terug en zou eindeloos opnieuw tekenen
     const pop = document.getElementById('ookpop'); if(pop && !pop.hidden) ookVul(bron); };
   const ookVul = bron => { const pop = document.getElementById('ookpop'); if(!pop || !bron) return;
-    const rijen = [...bron.querySelectorAll('button')].map((b, i) => '<label><input type="checkbox" data-ook="' + i + '"' + (b.getAttribute('aria-pressed') === 'true' ? ' checked' : '') + '> ' + esc(b.textContent.trim().replace(/^\+\s*/, '')) + '</label>').join('');
-    const html = '<div class="pk">Toon ook in deze lijst</div>' + rijen; if(pop.innerHTML !== html) pop.innerHTML = html; };
+    const rijen = [...bron.querySelectorAll('button[data-extra]')].map(b => '<label><input type="checkbox" data-ookk="' + esc(b.dataset.extra) + '"' + (extraHeeft(tab, b.dataset.extra) ? ' checked' : '') + '> ' + esc(EXTRA_NAAM[b.dataset.extra] || b.textContent.trim().replace(/^\+\s*/, '')) + '</label>').join('');
+    const html = '<div class="pk">Toon ook in deze lijst</div>' + rijen; if(pop.dataset.html !== html){ pop.dataset.html = html; pop.innerHTML = html; } };
   document.addEventListener('click', e => {
     const knop = e.target.closest('.ookknop'); let pop = document.getElementById('ookpop');
     if(knop){ if(!pop){ document.body.insertAdjacentHTML('beforeend', '<div id="ookpop" role="menu" hidden></div>'); pop = document.getElementById('ookpop'); }
       if(!pop.hidden){ pop.hidden = true; return; }
       ookVul(bronVan(knop.closest('header'))); const r = knop.getBoundingClientRect(); pop.style.left = Math.min(innerWidth - 240, r.left) + 'px'; pop.style.top = (r.bottom + 10) + 'px'; pop.hidden = false; return; }
-    const cb = e.target.closest('#ookpop input[data-ook]');
-    if(cb){ const kop = document.querySelector('.hoofdblok > header'); const bron = kop && bronVan(kop); const b = bron && bron.querySelectorAll('button')[+cb.dataset.ook]; if(b) b.click(); return; }
     if(pop && !pop.hidden && !e.target.closest('#ookpop, .ook-bron')) pop.hidden = true;
   });
   document.addEventListener('keydown', e => { const pop = document.getElementById('ookpop'); if(e.key === 'Escape' && pop && !pop.hidden) pop.hidden = true; });
+  // aan/uit gaat rechtstreeks via dezelfde instelling als de oude knoppen (per weergave onthouden)
+  document.addEventListener('change', e => { const cb = e.target.closest('#ookpop input[data-ookk]'); if(!cb) return; extraZet(tab, cb.dataset.ookk, cb.checked); teken(); });
   let wacht = 0;
-  const terug = () => { delen.forEach(o => { if(o.e.parentNode !== o.p) o.p.insertBefore(o.e, o.n && o.n.parentNode === o.p ? o.n : null); }); houder.remove(); document.body.classList.remove('kn-in-blok'); document.querySelectorAll('.hoofdblok').forEach(b => b.classList.remove('hoofdblok')); };
+  const voet = document.querySelector('.werk > .voet'), voetThuis = voet && voet.parentNode;
+  const voetTerug = () => { if(voet && voet.parentNode !== voetThuis) voetThuis.appendChild(voet); if(document.body.classList.contains('voet-boven')) document.body.classList.remove('voet-boven'); };
+  const terug = () => { voetTerug(); delen.forEach(o => { if(o.e.parentNode !== o.p) o.p.insertBefore(o.e, o.n && o.n.parentNode === o.p ? o.n : null); }); houder.remove(); if(document.body.classList.contains('kn-in-blok')) document.body.classList.remove('kn-in-blok'); document.querySelectorAll('.hoofdblok').forEach(b => b.classList.remove('hoofdblok')); };
   const plaats = () => { wacht = 0;
     const kop = mq.matches && [...werk.querySelectorAll('.blok > header')].find(h => h.offsetParent && h.parentElement.querySelector(':scope > #lijst'));
     if(!kop){ if(document.body.classList.contains('kn-in-blok') || houder.isConnected) terug(); return; }
     if(houder.parentNode !== kop) kop.appendChild(houder);
     delen.forEach(o => { if(o.e.parentNode !== houder) houder.appendChild(o.e); });
     const blok = kop.closest('.blok'); document.querySelectorAll('.hoofdblok').forEach(b => { if(b !== blok) b.classList.remove('hoofdblok'); }); blok.classList.add('hoofdblok');
-    document.body.classList.add('kn-in-blok'); ookBouw(kop); };
+    if(!document.body.classList.contains('kn-in-blok')) document.body.classList.add('kn-in-blok'); ookBouw(kop);
+    // de Live-regel (en de updateknop) naar de werkbalk, zodat de kaart net als het menu 12 px van de onderkant eindigt; in het AI-scherm blijft hij onderaan
+    if(voet){ if(document.body.classList.contains('bw-open')){ voetTerug(); } else { const na = kop.querySelector('#lijst-sub') || kop.querySelector('h2'); if(voet.parentNode !== kop || voet.previousElementSibling !== na) na.after(voet); if(!document.body.classList.contains('voet-boven')) document.body.classList.add('voet-boven'); } } };
   new MutationObserver(() => { if(!wacht) wacht = requestAnimationFrame(plaats); }).observe(werk, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden']});
+  new MutationObserver(() => { if(!wacht) wacht = requestAnimationFrame(plaats); }).observe(document.body, {attributes: true, attributeFilter: ['class']});
   mq.addEventListener('change', plaats); plaats();
 })();
 </script>
