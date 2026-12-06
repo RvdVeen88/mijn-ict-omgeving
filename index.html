@@ -2416,6 +2416,27 @@ body.bw-sleept{cursor:col-resize;user-select:none}
 /* cijfers bij mailbox en Team: groter, dikker en beter leesbaar (met een rand in de achtergrondkleur waar ze over het icoon vallen) */
 .rail #mb-knop .mb-tal:not(.let),.rail #team-knop #team-aantal{font-size:13.5px!important;font-weight:800!important;letter-spacing:-.01em;right:-1px!important;bottom:1px!important;line-height:14px!important;
   text-shadow:0 0 1px var(--vlak),0 0 2px var(--vlak),0 0 3px var(--vlak),1px 1px 0 var(--vlak),-1px -1px 0 var(--vlak),1px -1px 0 var(--vlak),-1px 1px 0 var(--vlak)!important}
+
+/* ===== Thema's zoals Apple (v9.41) ===== */
+/* Licht · voorstel (Apple-opbouw): achtergrond een stap grijzer, glas met lichte tint en schaduw, tekst en lijnen steviger */
+:root[data-thema="licht"]{--bg1:#E8ECF2;--bg2:#E2E7EE;--bg3:#DCE3EE;--achtergrond:#F1F3F7;--lijn:#D5DBE6;--grijs:#535C73;--zebra:#F3F5F9;--glas-a:62%}
+:root[data-thema="licht"] .rail,:root[data-thema="licht"] .nav{background:color-mix(in srgb,#F1F3F8 74%,transparent)!important}
+:root[data-thema="licht"] .rail{box-shadow:-6px 12px 32px rgba(10,20,50,.14)!important}
+:root[data-thema="licht"] .nav{box-shadow:inset 1px 0 0 rgba(10,20,50,.08),10px 12px 32px rgba(10,20,50,.14)!important}
+:root[data-thema="licht"] .hoofdblok > #lijst,:root[data-thema="licht"] dialog.lade{box-shadow:0 1px 2px rgba(10,20,50,.06),0 12px 32px rgba(10,20,50,.12)!important}
+:root[data-thema="licht"] .hoofdblok > header > .titelkap h2{color:#3B4458!important}
+:root[data-thema="licht"] :is(.hoofdblok > header #lijst-kol,.blok.hoofdblok > header > .blokknoppen){background:color-mix(in srgb,#F7F8FB 75%,transparent)!important;box-shadow:0 2px 12px rgba(10,20,50,.12)!important}
+:root[data-thema="licht"] .tabel th{color:#4A5368}
+
+/* Donker · B: zoals Apple: neutraal grafiet in plaats van blauw; vlakken in oplopende grijstinten (achtergrond, glas, kaart), blauw alleen als accent */
+:root[data-thema="donker"]{--bg1:#16181D;--bg2:#121418;--bg3:#1A1D24;--achtergrond:#121418;--vlak:#1E2128;--lijn:#30343D;--grijs:#9EA3AE;--inkt:#ECEEF2;--zebra:rgba(255,255,255,.035);--rail-bg:rgba(255,255,255,.05)}
+:root[data-thema="donker"] .rail,:root[data-thema="donker"] .nav{background:color-mix(in srgb,#2A2D35 55%,transparent)!important}
+:root[data-thema="donker"] .hoofdblok > #lijst,:root[data-thema="donker"] dialog.lade{box-shadow:0 16px 40px rgba(0,0,0,.5)!important}
+:root[data-thema="donker"] .hoofdblok > header > .titelkap h2{color:#B8BCC6!important}
+:root[data-thema="donker"] :is(.hoofdblok > header #lijst-kol,.blok.hoofdblok > header > .blokknoppen){background:color-mix(in srgb,#2A2D35 70%,transparent)!important}
+
+:root[data-thema="donker"] dialog.lade{--achtergrond:#272A31}
+
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -2578,7 +2599,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.40', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.41', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -11030,6 +11051,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.41', d: '06-12-2026', p: ['Nieuwe kleuren in de stijl van Apple. Licht: een iets grijzere achtergrond met witte lijsten en meldingen erop, en wat stevigere tekst en lijnen. Donker: neutraal grafiet in plaats van blauw, elke laag een tint lichter, met blauw alleen als accent.']},
   {v: 'v9.40', d: '06-12-2026', p: ['Eenmalige kennismaking met de vernieuwde SubmIT: de nieuwe uitstraling, eigen achtergrond en vooral Aandacht met AI.', 'Dag/nacht wisselen (en Team of de mailbox openen) sluit Aandacht met AI niet meer.', 'SubmIT opent nu op Mijn meldingen.', 'Status in lijsten: alleen gekleurde tekst, zonder vlak erachter.', 'Lijsten hebben onderaan altijd een rustige witte rand, ook zonder schuifbalk.', 'De laatste kolom van een lijst kun je niet meer aan de rechterkant verbreden.', 'Je eigen achtergrondfoto gaat nu mee naar andere werkplekken (als kleinere versie), net als je andere instellingen.', 'Alle glazen randen volgen nu één lichtbron (linksboven): werkbalk, lijst en geopende melding hebben dezelfde aflopende rand als het menu, steeds iets zachter naarmate ze verder van het licht staan.', 'Aandacht: de knop Met AI valt op met het AI-logo en een tip; klikken laat zien dat de AI start (of waarom niet). Het uitlegvenstertje in het menu verdwijnt weer als je de muis wegbeweegt.', 'Aandacht met AI kijkt nu ook mee op datalek, cyberincident en kritieke storing, net als bij het openen of aanmaken van een melding. Lijkt een melding daarop en is hij nog niet zo gemarkeerd, dan waarschuwt de AI en zet hij de markering met de stappen voor je klaar in de melding; jij controleert en slaat op.']},
   {v: 'v9.39', d: '06-12-2026', p: ['Bij het openen van een pagina flitst er geen schuifbalk meer terwijl de kolommen passend worden gemaakt.', 'Vastgezet heeft nu dezelfde rode kleur als de punaise.', 'Signalen in lijsten staan weer op één regel (geen hoge rijen met grote vlakken meer); te lang = afgekort, volledige tekst bij de muis.', 'Automatisch passend houdt Signaal en Status leesbaar breed; past het echt niet, dan krijg je een schuifbalk.', 'De filterregel onder de kolomkoppen is rustiger: geen "Filter…" meer in elk vakje.', 'Lijst naast een melding: de rijen blijven even hoog als daarvoor en Status (de laatste kolom) kun je daar niet meer verbreden.', 'Aandacht: met de muis op Alle (met stipje) zie je per collega hoeveel er bij hen staat, in dezelfde stijl als de andere menuknoppen.', 'Bij de ICT-mailbox staat het aantal nu in Outlook-blauw, iets groter en over de hoek van het icoon.', 'De icoontjes Kolommen en Export staan precies in het midden van hun rondje.', 'De rand van het menu is natuurlijker: helder waar het licht valt (linksboven), langs de zijkanten loopt hij geleidelijk weg en rechtsonder zie je alleen een vleugje tegenlicht.', 'Bij Team staat het aantal mensen dat online is als groen cijfer (jij telt mee), net als bij de mailbox.', 'Het vraagteken bij “Waarom dit punt?” staat mooi in het midden van zijn rondje.', 'Aandacht met AI: met het schuifje tussen Wat je doorloopt en de melding maak je de lijst breder of smaller (dubbelklik = standaard); SubmIT onthoudt je keuze.', 'Ook tussen de lijst en een melding ernaast zit een schuifje: sleep om de melding breder of smaller te maken.', 'Melding sluiten: de lijst schuift eerst rustig terug en pas daarna komen de kolommen in één keer terug, zonder verspringen.', 'Dag/nacht-knop: met de muis erop draait het icoon langzaam naar het andere, zodat je ziet wat een klik doet.', 'De cijfers bij mailbox en Team zijn groter en dikker.', 'To-do volgens hetzelfde principe als de andere pagina’s: lijst of tijdlijn kies je in de glazen werkbalk bovenin, naast zoeken en volledig scherm; de takenlijst begint op dezelfde hoogte als de andere lijsten.', 'To-do heeft dezelfde opbouw als de andere pagina’s: de titel als rustige tekst, je lijsten als glazen menu (zoals het hoofdmenu) en je taken in een witte kaart.']},
   {v: 'v9.38', d: '06-12-2026', p: ['Horizontaal (en verticaal) scrollen door een lijst verspringt niet meer als de lijst ververst of iemand meekijkt.', 'Kolommen zijn standaard automatisch passend, tenzij je zelf breedtes hebt ingesteld.', 'Het aantal achter de paginatitel is weg; dat staat al in het menu.', 'Dag- en nachtmodus zitten in één knop: klik om te wisselen.', 'De punaise is rood met een grijze naald.', 'Aandacht: staat bij Alle meer dan bij Mij, dan zie je een klein stipje bij Alle.', '"Geen open meldingen" staat netjes in het midden van de balk.', 'Het rustscherm (als je even niets doet) toont nu ook je eigen achtergrond, vervaagd zoals op het Overzicht.']},
