@@ -1865,7 +1865,7 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
 .bw-vel{display:grid;grid-template-columns:1fr 1fr;gap:14px 30px;margin-top:20px}
 .bw-vel div{font-size:12px;color:var(--grijs)}.bw-vel b{display:block;font-size:14.5px;font-weight:400;color:var(--inkt);margin-top:3px}
 .bw-vel b.w{color:var(--rood)}.bw-vel b.nw{color:var(--groen)}.bw-vel s{color:var(--grijs);margin-right:8px}.bw-vel small{color:var(--grijs);font-size:11.5px}
-.bw-wwrap{position:relative;display:inline-block;vertical-align:middle;margin-left:8px}.bw-wq{display:inline-grid;place-items:center;width:20px;height:20px;padding:0;border-radius:50%;border:1.5px solid var(--oranje);background:var(--oranje-licht);color:var(--oranje);font:700 11.5px/1 inherit;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}.bw-wq:hover,.bw-wwrap.open .bw-wq{background:var(--oranje);color:#fff;box-shadow:0 0 0 4px var(--oranje-licht)}.bw-wq:focus-visible{outline:2px solid var(--oranje);outline-offset:2px}
+.bw-wwrap{position:relative;display:inline-block;vertical-align:middle;margin-left:8px}.bw-wq{display:inline-grid;place-items:center;width:20px;height:20px;padding:2px 0 0;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--oranje);background:var(--oranje-licht);color:var(--oranje);font-family:inherit;font-weight:700;font-size:12px;line-height:1;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}.bw-wq:hover,.bw-wwrap.open .bw-wq{background:var(--oranje);color:#fff;box-shadow:0 0 0 4px var(--oranje-licht)}.bw-wq:focus-visible{outline:2px solid var(--oranje);outline-offset:2px}
 .bw-wpop{display:none;position:absolute;z-index:30;top:28px;left:-10px;width:min(440px,70vw);padding:12px 14px;border-radius:8px;background:var(--vlak);border:1px solid var(--lijn);border-left:3px solid var(--oranje);box-shadow:var(--schaduw),0 16px 44px rgba(0,0,0,.22);font-size:12.5px;line-height:1.5;color:var(--grijs);text-align:left}.bw-wwrap.open .bw-wpop{display:block}.bw-wpop p.k{margin:0 0 6px;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--oranje)}.bw-wpop b{color:var(--inkt);font-weight:600}.bw-wpop div+div{margin-top:6px}
 .bw-waarom{margin-top:18px;padding:12px 14px;border-radius:8px;background:var(--oranje-licht);border-left:3px solid var(--oranje)}.bw-waarom p.k{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--oranje)}.bw-waarom div{font-size:13px;line-height:1.5;color:var(--inkt);margin-top:4px}.bw-waarom b{font-weight:600;margin-right:6px}.bw-waarom span{color:var(--grijs)}
 .bw-hist{margin-top:22px;border-top:1px solid var(--lijn);padding-top:14px}
@@ -2194,7 +2194,7 @@ html.minder-glas #ookpop{background:var(--vlak)}
   dialog.lade.naast:is(#detail,#nieuw,#projdlg){position:fixed;inset:var(--lade-top,12px) 12px auto auto;margin:0;width:var(--det-b);max-width:none;height:calc(100vh - var(--lade-top,12px) - var(--voet-h,34px));max-height:none;z-index:50;border-radius:14px;box-shadow:var(--glans),var(--zweef);transition:width .38s cubic-bezier(.2,.8,.2,1)}
   dialog.lade.naast:is(#detail,#nieuw,#projdlg)[open]{animation:naastIn .38s cubic-bezier(.2,.8,.2,1)}
   dialog.lade.naast:is(#detail,#nieuw,#projdlg).groot{width:calc(100vw - var(--zij-b) - 12px)}
-  body.naast #lijst :is(th,td):is(.k-afd,.k-in,.k-melder,.k-wie,.k-reactie,.k-type,.k-loc,.k-pstart,.k-peind,.k-gepland,.sig,[data-sort="sig"],[data-k="sig"]){display:none}
+  :is(body.naast,body.naast-uit) #lijst :is(th,td):is(.k-afd,.k-in,.k-melder,.k-wie,.k-reactie,.k-type,.k-loc,.k-pstart,.k-peind,.k-gepland,.sig,[data-sort="sig"],[data-k="sig"]){display:none}
 }
 @keyframes naastIn{from{transform:translateX(calc(100% + 12px))}to{transform:none}}
 @media (prefers-reduced-motion:reduce){dialog.lade.naast:is(#detail,#nieuw,#projdlg)[open]{animation:none}.hoofdblok > #lijst,dialog.lade.naast:is(#detail,#nieuw,#projdlg){transition:none}}
@@ -2227,7 +2227,7 @@ html.met-ag:has(#v-mij[hidden]):has(.rap2) #ag-laag{filter:blur(var(--ag-blur,0p
 .rap2 .rap-sp .rap-spark{width:96px;height:28px;max-width:none}
 /* niets afsnijden: status en signalen passen in hun kolom; signalen mogen onder elkaar */
 .tabel td.k-status .loz{max-width:none}
-body.naast #lijst .tabel th.k-status{width:205px!important}
+:is(body.naast,body.naast-uit) #lijst .tabel th.k-status{width:205px!important}
 .rap2 :is(.rap-kaart2,.rap-tegel2,.rap-vk).rap-focus{border:0!important}
 
 /* aantal achter de paginatitel: staat al in het menu */
@@ -2382,6 +2382,28 @@ dialog.introdlg[open]{animation:introIn .38s cubic-bezier(.2,.8,.2,1)}@keyframes
                radial-gradient(60% 80% at 100% 100%,rgb(255 255 255 / calc(var(--rim-l) * .12)),transparent 75%) border-box!important}
   dialog.lade{box-shadow:-18px 0 60px rgba(3,31,77,.22)!important}
 }
+
+/* Aandacht met AI: schuifje tussen 'Wat je doorloopt' en de melding */
+.bw-wl{width:var(--bw-wl,290px)!important}
+.bw-body:has(> .bw-schuif){gap:0}
+.bw-body > .bw-schuif{flex:none;width:24px;align-self:stretch;cursor:col-resize;position:relative;touch-action:none}
+.bw-body > .bw-schuif::before{content:'';position:absolute;left:50%;top:50%;width:4px;height:44px;margin:-22px 0 0 -2px;border-radius:4px;background:color-mix(in srgb,var(--inkt) 18%,transparent);transition:background .15s,height .15s,margin .15s}
+.bw-body > .bw-schuif:hover::before,.bw-body > .bw-schuif:focus-visible::before,body.bw-sleept .bw-body > .bw-schuif::before{background:var(--blauw-2,#5B8DEF);height:72px;margin-top:-36px}
+body.bw-sleept{cursor:col-resize;user-select:none}
+@media (max-width:1100px){.bw-body > .bw-schuif{display:none}}
+
+/* schuifje tussen de lijst en een melding ernaast (zoals in Windows): melding breder of smaller */
+.lade-schuif{display:none}
+@media (min-width:1600px){
+  body.naast .lade-schuif{display:block;position:fixed;z-index:51;top:var(--lade-top,12px);height:calc(100vh - var(--lade-top,12px) - var(--voet-h,34px));left:calc(100vw - 12px - var(--det-b) - 18px);width:24px;cursor:col-resize;touch-action:none}
+  body.naast .lade-schuif::before{content:'';position:absolute;left:50%;top:50%;width:4px;height:44px;margin:-22px 0 0 -2px;border-radius:4px;background:color-mix(in srgb,var(--inkt) 18%,transparent);transition:background .15s,height .15s,margin .15s}
+  body.naast .lade-schuif:hover::before,body.naast .lade-schuif:focus-visible::before,body.lade-sleept .lade-schuif::before{background:var(--blauw-2,#5B8DEF);height:72px;margin-top:-36px}
+  body.lade-sleept,body.lade-sleept *{cursor:col-resize!important;user-select:none}
+  body.lade-sleept .hoofdblok > #lijst,body.lade-sleept dialog.lade.naast{transition:none!important}
+}
+
+/* kolommen komen na het sluiten van een melding in één keer terug, zacht ingefade */
+.werk #lijst .tw.kol-terug table{animation:kolTerug .28s ease}@keyframes kolTerug{from{opacity:.35}to{opacity:1}}
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -9331,7 +9353,7 @@ document.addEventListener('keydown', e => { if(e.key === 'Enter' && (tab === 'pr
 // (per instelling wint de nieuwste); wijzig je iets, dan gaat het 3 seconden later mee. Zonder verbinding werkt alles gewoon lokaal.
 const SYNC_VAST = ['mict-achtergrond', 'mict-wv-team', 'mict-mfilters', 'mict-tl-links', 'mict-thema', 'mict-soort', 'mict-kolommen-uit', 'mict-kolvolgorde', 'mict-kolbreedte', 'mict-chzoom', 'mict-chweergave', 'mict-werk-ons', 'mict-afd-ons',
   'mict-venster-groot', 'mict-recente-melders', 'mict-tlsoort', 'mict-samen', 'mict-extra', 'mict-kolzelf', 'mict-regels', 'mict-regels2', 'mict-nav-dicht2', 'mict-tour-gezien', 'mict-gelezen', 'mict-interne-notities', 'mict-focus',
-  'mict-kolauto', 'mict-awai-tip-weg', 'mict-intro-v940', 'mict-ag-foto-mini'];
+  'mict-kolauto', 'mict-awai-tip-weg', 'mict-intro-v940', 'mict-ag-foto-mini', 'mict-bw-wl', 'mict-det-b'];
 const SYNC_META = 'mict-sync-tijden';
 const syncUrl = () => INST.instellingenUrl || String(INST.tokenFunctie || '').replace(/afas-token\/?$/, 'ict-instellingen');
 const syncNaam = k => k.startsWith('mict-profiel-') ? 'profiel' : SYNC_VAST.includes(k) ? k : null;   // profiel staat lokaal per AFAS-sub, online gewoon 'profiel'
@@ -10997,7 +11019,7 @@ async function wisselWindows(){
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
   {v: 'v9.40', d: '06-12-2026', p: ['Eenmalige kennismaking met de vernieuwde SubmIT: de nieuwe uitstraling, eigen achtergrond en vooral Aandacht met AI.', 'Dag/nacht wisselen (en Team of de mailbox openen) sluit Aandacht met AI niet meer.', 'SubmIT opent nu op Mijn meldingen.', 'Status in lijsten: alleen gekleurde tekst, zonder vlak erachter.', 'Lijsten hebben onderaan altijd een rustige witte rand, ook zonder schuifbalk.', 'De laatste kolom van een lijst kun je niet meer aan de rechterkant verbreden.', 'Je eigen achtergrondfoto gaat nu mee naar andere werkplekken (als kleinere versie), net als je andere instellingen.', 'Alle glazen randen volgen nu één lichtbron (linksboven): werkbalk, lijst en geopende melding hebben dezelfde aflopende rand als het menu, steeds iets zachter naarmate ze verder van het licht staan.', 'Aandacht: de knop Met AI valt op met het AI-logo en een tip; klikken laat zien dat de AI start (of waarom niet). Het uitlegvenstertje in het menu verdwijnt weer als je de muis wegbeweegt.', 'Aandacht met AI kijkt nu ook mee op datalek, cyberincident en kritieke storing, net als bij het openen of aanmaken van een melding. Lijkt een melding daarop en is hij nog niet zo gemarkeerd, dan waarschuwt de AI en zet hij de markering met de stappen voor je klaar in de melding; jij controleert en slaat op.']},
-  {v: 'v9.39', d: '06-12-2026', p: ['Bij het openen van een pagina flitst er geen schuifbalk meer terwijl de kolommen passend worden gemaakt.', 'Vastgezet heeft nu dezelfde rode kleur als de punaise.', 'Signalen in lijsten staan weer op één regel (geen hoge rijen met grote vlakken meer); te lang = afgekort, volledige tekst bij de muis.', 'Automatisch passend houdt Signaal en Status leesbaar breed; past het echt niet, dan krijg je een schuifbalk.', 'De filterregel onder de kolomkoppen is rustiger: geen "Filter…" meer in elk vakje.', 'Lijst naast een melding: de rijen blijven even hoog als daarvoor en Status (de laatste kolom) kun je daar niet meer verbreden.', 'Aandacht: met de muis op Alle (met stipje) zie je per collega hoeveel er bij hen staat, in dezelfde stijl als de andere menuknoppen.', 'Bij de ICT-mailbox staat het aantal nu in Outlook-blauw, iets groter en over de hoek van het icoon.', 'De icoontjes Kolommen en Export staan precies in het midden van hun rondje.', 'De rand van het menu is natuurlijker: helder waar het licht valt (linksboven), langs de zijkanten loopt hij geleidelijk weg en rechtsonder zie je alleen een vleugje tegenlicht.', 'Bij Team staat het aantal mensen dat online is als groen cijfer (jij telt mee), net als bij de mailbox.', 'To-do volgens hetzelfde principe als de andere pagina’s: lijst of tijdlijn kies je in de glazen werkbalk bovenin, naast zoeken en volledig scherm; de takenlijst begint op dezelfde hoogte als de andere lijsten.', 'To-do heeft dezelfde opbouw als de andere pagina’s: de titel als rustige tekst, je lijsten als glazen menu (zoals het hoofdmenu) en je taken in een witte kaart.']},
+  {v: 'v9.39', d: '06-12-2026', p: ['Bij het openen van een pagina flitst er geen schuifbalk meer terwijl de kolommen passend worden gemaakt.', 'Vastgezet heeft nu dezelfde rode kleur als de punaise.', 'Signalen in lijsten staan weer op één regel (geen hoge rijen met grote vlakken meer); te lang = afgekort, volledige tekst bij de muis.', 'Automatisch passend houdt Signaal en Status leesbaar breed; past het echt niet, dan krijg je een schuifbalk.', 'De filterregel onder de kolomkoppen is rustiger: geen "Filter…" meer in elk vakje.', 'Lijst naast een melding: de rijen blijven even hoog als daarvoor en Status (de laatste kolom) kun je daar niet meer verbreden.', 'Aandacht: met de muis op Alle (met stipje) zie je per collega hoeveel er bij hen staat, in dezelfde stijl als de andere menuknoppen.', 'Bij de ICT-mailbox staat het aantal nu in Outlook-blauw, iets groter en over de hoek van het icoon.', 'De icoontjes Kolommen en Export staan precies in het midden van hun rondje.', 'De rand van het menu is natuurlijker: helder waar het licht valt (linksboven), langs de zijkanten loopt hij geleidelijk weg en rechtsonder zie je alleen een vleugje tegenlicht.', 'Bij Team staat het aantal mensen dat online is als groen cijfer (jij telt mee), net als bij de mailbox.', 'Het vraagteken bij “Waarom dit punt?” staat mooi in het midden van zijn rondje.', 'Aandacht met AI: met het schuifje tussen Wat je doorloopt en de melding maak je de lijst breder of smaller (dubbelklik = standaard); SubmIT onthoudt je keuze.', 'Ook tussen de lijst en een melding ernaast zit een schuifje: sleep om de melding breder of smaller te maken.', 'Melding sluiten: de lijst schuift eerst rustig terug en pas daarna komen de kolommen in één keer terug, zonder verspringen.', 'To-do volgens hetzelfde principe als de andere pagina’s: lijst of tijdlijn kies je in de glazen werkbalk bovenin, naast zoeken en volledig scherm; de takenlijst begint op dezelfde hoogte als de andere lijsten.', 'To-do heeft dezelfde opbouw als de andere pagina’s: de titel als rustige tekst, je lijsten als glazen menu (zoals het hoofdmenu) en je taken in een witte kaart.']},
   {v: 'v9.38', d: '06-12-2026', p: ['Horizontaal (en verticaal) scrollen door een lijst verspringt niet meer als de lijst ververst of iemand meekijkt.', 'Kolommen zijn standaard automatisch passend, tenzij je zelf breedtes hebt ingesteld.', 'Het aantal achter de paginatitel is weg; dat staat al in het menu.', 'Dag- en nachtmodus zitten in één knop: klik om te wisselen.', 'De punaise is rood met een grijze naald.', 'Aandacht: staat bij Alle meer dan bij Mij, dan zie je een klein stipje bij Alle.', '"Geen open meldingen" staat netjes in het midden van de balk.', 'Het rustscherm (als je even niets doet) toont nu ook je eigen achtergrond, vervaagd zoals op het Overzicht.']},
   {v: 'v9.37', d: '06-12-2026', p: ['Rapportage: een blok aanklikken om het uit te lichten werkt weer goed; het blok komt scherp naar voren in plaats van vervaagd achter de achtergrond.', 'Rapportage: het lijntje staat nu direct naast het cijfer, met eronder dat het de laatste 14 dagen laat zien. In een uitgelicht blok wordt de uitleg bij de grafiek niet meer afgesneden.', 'Lijsten: status en signalen worden niet meer afgekapt.']},
   {v: 'v9.36', d: '06-12-2026', p: ['Rapportage is opgebouwd zoals het Overzicht: alles rustig op de achtergrond, zonder witte blokken.', 'De paginatitel is gewone, rustig grijze tekst in plaats van een knop.', 'Een melding opent nu op dezelfde hoogte als de lijst; titel en werkbalk blijven gewoon staan.', 'Menu: standaard zijn Voor mij en Team uitgeklapt en Mijn afdelingen en Overig ingeklapt. Wat je daarna open- of dichtklapt, onthoudt SubmIT.']},
@@ -11739,7 +11761,7 @@ function bwLijstHtml(){
     const uit = u.has(g);
     return (g === (['ch', 'proj'].find(h => (BW.alle || []).some(q => bwGroep(q) === h)) || 'ch') ? '<p class="bw-sub">Eigen werk</p>' : g === 'todo' ? '<p class="bw-sub">Telt niet mee · zet aan als je wilt</p>' : '') + `<button type="button" class="bw-grp${uit ? ' uit' : ''}" data-bwgrp="${g}" aria-pressed="${!uit}" title="${uit ? 'Aanzetten' : 'Uitzetten'}"><span class="vk">${uit ? '' : '✓'}</span>${t}<i>${l.length}</i></button>`
       + (uit && g === 'todo' ? [] : l).map(q => { const k = q.k + ':' + q.id, s = BW.punten[k] || {}, nu = p && p.k === q.k && p.id === q.id, af = s.klaar && !nu;
-        return `<button type="button" class="bw-it${nu ? ' nu' : ''}${af ? ' af' : ''}${uit ? ' uit' : ''}" ${uit ? 'disabled' : `data-bwnaar="${esc(k)}"`} title="${esc(naam(q))}"><em></em><span>${esc(naam(q))}</span></button>`; }).join(''); }).join('')}</aside>`;
+        return `<button type="button" class="bw-it${nu ? ' nu' : ''}${af ? ' af' : ''}${uit ? ' uit' : ''}" ${uit ? 'disabled' : `data-bwnaar="${esc(k)}"`} title="${esc(naam(q))}"><em></em><span>${esc(naam(q))}</span></button>`; }).join(''); }).join('')}</aside><div class="bw-schuif" role="separator" aria-orientation="vertical" aria-label="Breedte van Wat je doorloopt" tabindex="0" title="Sleep om de breedte aan te passen (dubbelklik: standaard)"></div>`;
 }
 const bwP = p => p && p.k === 'p' ? (PRJ.lijst || []).find(y => String(y.code) === p.id) : null;
 const bwPL = q => projRolRang(q) === 1;   // projectleider (anders opdrachtgever)
@@ -12300,14 +12322,19 @@ function toonLade(d){
   else if(!d.open){ d.classList.remove('naast'); d.showModal(); }
 }
 ['detail', 'nieuw', 'projdlg'].forEach(id => { const d = $('#' + id); if(d) d.addEventListener('close', () => setTimeout(() => {
-  if(!d.open) d.classList.remove('naast'); if(!naastOpen()) document.body.classList.remove('naast'); }, 0)); });
+  if(!d.open) d.classList.remove('naast');
+  if(!naastOpen() && document.body.classList.contains('naast')){ const b = document.body; b.classList.add('naast-uit'); b.classList.remove('naast'); clearTimeout(window._naastUitT);
+    window._naastUitT = setTimeout(() => { if(b.classList.contains('naast')) return b.classList.remove('naast-uit');
+      const t = document.querySelector('.werk #lijst .tw'); if(t) t.classList.add('kol-terug');
+      b.classList.remove('naast-uit'); try{ if(window.kolPasNu) kolPasNu(); pasTabelBreedtes(); }catch(e){}
+      setTimeout(() => { if(t) t.classList.remove('kol-terug'); }, 300); }, 420); } }, 0)); });
 document.addEventListener('keydown', e => {   // Esc sluit ook een lade die naast de lijst staat
   if(e.key !== 'Escape' || e.defaultPrevented) return; const d = naastOpen();
   if(!d || document.querySelector('dialog[open]:modal')) return;
   e.preventDefault(); sluitDialoog(d);
 });
 /* klik op de achtergrond (niet op een melding, knop of ander onderdeel) sluit de melding die naast de lijst staat */
-{ const VRIJ = 'dialog, .blok:not(:has(> #lijst)), #lijst, .rail, .nav, nav, button, a, input, select, textarea, label, [role="button"], [contenteditable], .ikmenu, #ookpop, #combo, #kolkeuze, .zoekres, .bovenbalk, .voet, .hoofdblok > header > *, [data-nr], [data-proj], .toast';
+{ const VRIJ = '.lade-schuif, .bw-schuif, dialog, .blok:not(:has(> #lijst)), #lijst, .rail, .nav, nav, button, a, input, select, textarea, label, [role="button"], [contenteditable], .ikmenu, #ookpop, #combo, #kolkeuze, .zoekres, .bovenbalk, .voet, .hoofdblok > header > *, [data-nr], [data-proj], .toast';
   const leeg = t => t && t.closest && !t.closest(VRIJ);
   let begon = false;
   document.addEventListener('mousedown', e => { begon = e.button === 0 && leeg(e.target); }, true);
@@ -12376,6 +12403,7 @@ document.addEventListener('keydown', e => {   // Esc sluit ook een lade die naas
     if(e.target.closest('[data-kolbreedstd], [data-kolstd]')) opslag.set('mict-kolauto', false);
     if(e.target.closest('[data-kolpassend]')){ opslag.set('mict-kolauto', true); voor = ''; } }, true);
   document.addEventListener('dblclick', e => { if(e.target.closest('.kolgreep')) opslag.set('mict-kolauto', false); }, true);
+  window.kolPasNu = () => { voor = ''; pas(); };
 })();
 
 /* tijdens het wisselen van pagina of het in-/uitschuiven van menu en melding: geen schuifbalk laten flitsen terwijl de kolommen nog passend worden gemaakt */
@@ -12481,6 +12509,42 @@ setTimeout(() => { const f = opslag.get('mict-ag-foto'); if(f && !opslag.get('mi
 
 // ook voordat de aanwezigheid binnen is: jij bent online
 setTimeout(() => { const n = $('#team-aantal'); if(n && !n.textContent.trim()) n.textContent = '1'; }, 1500);
+
+/* schuifje in Aandacht met AI: 'Wat je doorloopt' breder of smaller; onthouden per gebruiker (ook op andere werkplekken) */
+(function(){
+  const MIN = 200, MAX = () => Math.max(MIN, Math.min(640, innerWidth * .45));
+  const zet = w => { w = Math.round(Math.min(MAX(), Math.max(MIN, w))); document.documentElement.style.setProperty('--bw-wl', w + 'px'); return w; };
+  { const w = opslag.get('mict-bw-wl'); if(w) zet(w); }
+  let start = null;
+  document.addEventListener('pointerdown', e => { const h = e.target.closest && e.target.closest('.bw-body > .bw-schuif'); if(!h) return;
+    const wl = document.querySelector('#bw .bw-wl'); if(!wl) return; e.preventDefault(); h.setPointerCapture && h.setPointerCapture(e.pointerId);
+    start = {x: e.clientX, w: wl.getBoundingClientRect().width}; document.body.classList.add('bw-sleept'); });
+  document.addEventListener('pointermove', e => { if(start) zet(start.w + e.clientX - start.x); });
+  const los = () => { if(!start) return; start = null; document.body.classList.remove('bw-sleept'); const w = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--bw-wl')); if(w) opslag.set('mict-bw-wl', w); };
+  document.addEventListener('pointerup', los); document.addEventListener('pointercancel', los);
+  document.addEventListener('dblclick', e => { if(e.target.closest && e.target.closest('.bw-body > .bw-schuif')){ document.documentElement.style.removeProperty('--bw-wl'); opslag.weg('mict-bw-wl'); } });
+  document.addEventListener('keydown', e => { const h = e.target.closest && e.target.closest('.bw-body > .bw-schuif'); if(!h || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return; e.preventDefault();
+    const wl = document.querySelector('#bw .bw-wl'); if(wl) opslag.set('mict-bw-wl', zet(wl.getBoundingClientRect().width + (e.key === 'ArrowRight' ? 20 : -20))); });
+})();
+
+/* schuifje tussen lijst en melding: breedte van de melding naast de lijst, onthouden per gebruiker */
+(function(){
+  const h = document.createElement('div'); h.id = 'lade-schuif'; h.className = 'lade-schuif'; h.setAttribute('role', 'separator'); h.setAttribute('aria-orientation', 'vertical');
+  h.setAttribute('aria-label', 'Breedte van de melding'); h.tabIndex = 0; h.title = 'Sleep om de melding breder of smaller te maken (dubbelklik: standaard)'; document.body.appendChild(h);
+  const zij = () => document.body.classList.contains('smal-menu') ? 86 : 342;
+  const grens = w => Math.round(Math.min(innerWidth - zij() - 12 - 420, Math.max(560, w)));   // lijst minstens 420 px, melding minstens 560 px
+  const zet = w => { w = grens(w); document.documentElement.style.setProperty('--det-b', w + 'px'); return w; };
+  { const w = opslag.get('mict-det-b'); if(w) zet(w); }
+  let start = null;
+  h.addEventListener('pointerdown', e => { const d = naastOpen(); if(!d) return; e.preventDefault(); h.setPointerCapture(e.pointerId);
+    start = {x: e.clientX, w: d.getBoundingClientRect().width}; document.body.classList.add('lade-sleept'); });
+  h.addEventListener('pointermove', e => { if(start) zet(start.w - (e.clientX - start.x)); });
+  const los = () => { if(!start) return; start = null; document.body.classList.remove('lade-sleept'); const d = naastOpen(); if(d) opslag.set('mict-det-b', Math.round(d.getBoundingClientRect().width)); try{ pasTabelBreedtes(); }catch(e){} };
+  h.addEventListener('pointerup', los); h.addEventListener('pointercancel', los);
+  h.addEventListener('dblclick', () => { document.documentElement.style.removeProperty('--det-b'); opslag.weg('mict-det-b'); });
+  h.addEventListener('keydown', e => { if(!['ArrowLeft', 'ArrowRight'].includes(e.key)) return; e.preventDefault(); const d = naastOpen(); if(d) opslag.set('mict-det-b', zet(d.getBoundingClientRect().width + (e.key === 'ArrowLeft' ? 30 : -30))); });
+  addEventListener('resize', () => { const w = opslag.get('mict-det-b'); if(w) zet(w); });
+})();
 </script>
 </body>
 </html>
