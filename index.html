@@ -2066,14 +2066,36 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
 #nav .nv-weg{display:none!important}
 #nav h4:has(button){text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;margin:2px 10px 4px 14px}
 
-/* P2 (Jira-servicedesk-stijl): zijpaneel dicht en vast tegen de linkerrand, rustige kleine hoeken, tabel als dichte kaart met grijze kop en statuslabels */
+/* B0 (Apple-stijl): het menu (iconen + menu) zweeft als glas boven de achtergrond; de inhoud (blokken, tabellen, laden) blijft dicht maar hoort er als familie bij:
+   zelfde marge (12 px), zelfde buitenhoek (14 px, binnenhoeken 6 px), zelfde lichte glansrand en schaduw. Geen glas op glas, geen glas in de inhoud. */
+:root{--glas-a:50%;--glas-blur:26px;--glans:inset 1px 1px 0 color-mix(in srgb,#fff 45%,transparent);--zweef:0 10px 30px rgba(10,20,50,.12)}
 @media (min-width:1001px){
-  .rail{margin:0;top:0;height:100vh;border-radius:0;clip-path:none;box-shadow:none;background:color-mix(in srgb,var(--inkt) 4%,var(--vlak));-webkit-backdrop-filter:none;backdrop-filter:none}
-  .nav{margin:0;top:0;height:100vh;border-radius:0;clip-path:none;background:var(--vlak);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 1px 0 0 var(--lijn),1px 0 0 var(--lijn)}
-  body > #ikmenu{left:80px;bottom:12px}
+  .rail{margin:12px 0 12px 12px;top:12px;height:calc(100vh - 24px);border-radius:14px 0 0 14px;clip-path:none;background:color-mix(in srgb,var(--inkt) 3%,color-mix(in srgb,var(--vlak) var(--glas-a),transparent));-webkit-backdrop-filter:blur(var(--glas-blur)) saturate(1.5);backdrop-filter:blur(var(--glas-blur)) saturate(1.5);box-shadow:var(--glans),-6px 10px 30px rgba(10,20,50,.12)}
+  .nav{margin:12px 12px 12px 0;top:12px;height:calc(100vh - 24px);border-radius:0 14px 14px 0;clip-path:none;background:color-mix(in srgb,var(--vlak) var(--glas-a),transparent);-webkit-backdrop-filter:blur(var(--glas-blur)) saturate(1.5);backdrop-filter:blur(var(--glas-blur)) saturate(1.5);box-shadow:inset 1px 0 0 var(--lijn),inset -1px 1px 0 color-mix(in srgb,#fff 45%,transparent),10px 10px 30px rgba(10,20,50,.12)}
+  body > #ikmenu{left:92px;bottom:16px}
+  /* zoeken + volledig scherm: in de kop van het blok; zonder blok (Overzicht) zweven ze rechtsboven */
+  .werk{position:relative}
+  .werk .bovenbalk{position:absolute;top:12px;right:12px;z-index:6;padding:0;width:auto;background:none}
+  .werk .bovenbalk #titel,.werk .bovenbalk #subtitel{display:none}
+  body.kn-in-blok .werk .bovenbalk{display:none}
+  body.kn-in-blok .werk > main{padding-top:0}
+  body.kn-in-blok .werk main .blok.hoofdblok{margin-top:12px!important;min-height:calc(100vh - 24px - var(--voet-h,36px))}
+  dialog.lade{margin:12px 12px 12px auto;height:calc(100vh - 24px);border-radius:14px;box-shadow:var(--glans),-18px 0 60px rgba(3,31,77,.22)}
 }
-.blok,html.met-ag .blok{background:var(--vlak);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:8px;box-shadow:0 0 0 1px var(--lijn),0 4px 18px rgba(10,20,50,.08)}
-html.met-ag .blok .blok,.blok .blok{box-shadow:none}
+.blok > header .blokknoppen{display:flex;align-items:center;gap:4px;margin-left:6px;padding-left:10px;border-left:1px solid var(--lijn)}
+.blok > header .blokknoppen .globzoek{position:relative}
+.blok > header .blokknoppen .zoekres{left:auto;right:0;width:min(480px,70vw)}
+.blok > header h2{white-space:nowrap}
+#nav .it{border-radius:6px}.rail .r{border-radius:6px}
+.blok,html.met-ag .blok{background:var(--vlak);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:14px;box-shadow:var(--glans),var(--zweef)}
+html.met-ag .blok .blok,.blok .blok{box-shadow:none;border-radius:8px}
+dialog,.bekijkdlg{border-radius:14px;box-shadow:var(--glans),0 20px 60px rgba(3,31,77,.3)}
+/* tijdelijke lagen (menu's, keuzelijsten, filters, zoekresultaten): hetzelfde glas, iets dichter omdat ze over de inhoud liggen */
+.ikmenu,#kolkeuze,#combo,#kfpop,.zoekres{background:color-mix(in srgb,var(--vlak) 84%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);border:0;border-radius:14px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--inkt) 8%,transparent),var(--glans),0 14px 40px rgba(3,31,77,.22)}
+/* minder transparantie: via de schakelaar in je avatarmenu of als Windows/macOS dat al vraagt */
+html.minder-glas{--glas-a:97%;--glas-blur:0px}
+@media (prefers-reduced-transparency:reduce){:root{--glas-a:97%;--glas-blur:0px}}
+html.minder-glas .ikmenu,html.minder-glas #kolkeuze,html.minder-glas #combo,html.minder-glas #kfpop,html.minder-glas .zoekres{background:var(--vlak)}
 .blok > header h2{color:var(--inkt);font-weight:600}
 .tabel th,html.met-ag .blok .tabel th{background:color-mix(in srgb,var(--inkt) 3%,var(--vlak));color:var(--grijs);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--lijn)}
 .tabel tr.kolfilter th,html.met-ag .blok .tabel tr.kolfilter th{text-transform:none;letter-spacing:0;background:var(--vlak)}
@@ -2245,7 +2267,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.22', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.23', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -7794,6 +7816,7 @@ function ikMenu(){
       <div class="iknaam"><div class="ikregel"><b>${esc(profiel.naam)}</b><button type="button" class="ikthema" data-ikm="thema" title="${isDonker() ? 'Lichte weergave' : 'Donkere weergave'}" aria-label="${isDonker() ? 'Lichte weergave' : 'Donkere weergave'}">${isDonker() ? SV('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>') : SV('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')}</button></div><small>${esc(profiel.functie || (profiel.rol === 'servicedesk' ? 'Servicedesk' : 'ICT'))}</small></div></div>
     ${schuif('stil', 'Niet storen', 'Alleen kritieke storingen melden; de rest zie je in Team', nietStoren)}
     ${schuif('rust', 'Rustscherm', 'Na 2 minuten zonder muis je overzicht; muis bewegen en je bent terug', rustAan)}
+    ${schuif('glas', 'Minder transparantie', 'Menu en pop-ups niet doorschijnend maken', minderGlas())}
     ${schuif('win', /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Pushmelding bij kritiek' : 'Windows-melding bij kritiek', 'Ook een melding als SubmIT op de achtergrond staat', windowsAan())}<hr>
     ${rij('ag', '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/>', 'Achtergrond')}
     ${rij('feedback', '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4M12 14h.01"/>', 'Feedback of fout melden')}
@@ -7807,6 +7830,7 @@ document.addEventListener('click', e => {
   const on = e.target.closest('[data-onlnr]'); if(on){ if($('#ikmenu')) $('#ikmenu').hidden = true; if($('#teampaneel')) $('#teampaneel').hidden = true; const x = items.find(y => String(y.nr) === on.dataset.onlnr); if(x){ navLijst = []; openDetail(x.nr); } else toast('Melding ' + on.dataset.onlnr + ' staat (nog) niet in de lijst.'); return; }
   const im = e.target.closest('[data-ikm]'); if(im){ if($('#ikmenu')) $('#ikmenu').hidden = true; const k = im.dataset.ikm;
     if(k === 'win'){ wisselWindows(); return; }
+    if(k === 'glas'){ const aan = !minderGlas(); opslag.set('mict-minder-glas', aan); document.documentElement.classList.toggle('minder-glas', aan); toast(aan ? 'Minder transparantie staat aan' : 'Glas staat weer aan'); return; }
     if(k === 'sjab'){ sjBeheer(); return; }
     if(k === 'ai'){ aiBeheer(); return; }
     if(k === 'kbgaten') return;
@@ -10682,6 +10706,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.23', d: '06-12-2026', p: ['Nieuwe stijl (B0): het menu zweeft als glas boven je achtergrond, met overal dezelfde marge, ronde hoeken, lichte glansrand en schaduw. Blokken, laden en pop-ups horen er als familie bij.', 'Zoeken en volledig scherm staan nu in de kop van het blok waarin je werkt; het blok begint daardoor bovenaan, op dezelfde hoogte als het menu. Op het Overzicht staan ze klein rechtsboven.', 'Menu’s, filters en zoekresultaten zijn van hetzelfde glas. Vind je dat te onrustig? Zet in je avatarmenu Minder transparantie aan.']},
   {v: 'v9.22', d: '06-12-2026', p: ['Nieuwe stijl (P2): het menu staat nu vast tegen de linkerrand, van boven tot onder, als rustig dicht paneel.', 'Alle hoeken zijn kleiner en strakker; de tabellen staan in een dichte kaart met een grijze kop in kleine hoofdletters.', 'De status van een melding staat als gekleurd label in de tabel: blauw voor nieuw, oranje voor in behandeling, grijs voor wachten en groen voor afgehandeld.']},
   {v: 'v9.21', d: '05-12-2026', p: ['Nieuw menu (K6): de iconenbalk en het menu vormen samen één paneel tot onderaan. Dunne, rustige iconen; het gekozen icoon en menu-item zijn helemaal blauw gevuld. Het menu toont alleen tekst, getallen zonder bolletje (urgent in rood).', 'Groepen in het menu klap je in en uit met + en −; SubmIT onthoudt wat je dicht hebt gezet.', 'Licht en donker kies je nu onderaan de zijbalk, met je avatar daaronder.']},
   {v: 'v9.20', d: '05-12-2026', p: ['De zijbalk loopt nu door tot de laatste regel van het menu en eindigt daar netjes gelijk mee. Klapt het menu verder open, dan groeit hij mee; hoger dan je scherm wordt hij nooit.']},
@@ -11871,6 +11896,28 @@ window.robotBlij = () => lvSpeel('blij');
   let wacht = 0;
   const doe = () => { wacht = 0; document.querySelectorAll('.tabel td.k-status:not([data-loz])').forEach(td => { const t = td.textContent.trim(); td.dataset.loz = '1'; if(!t) return; td.innerHTML = '<span class="loz" data-st="' + soort(t) + '"></span>'; td.firstChild.textContent = t; }); };
   new MutationObserver(() => { if(!wacht) wacht = requestAnimationFrame(doe); }).observe(document.body, {childList: true, subtree: true}); doe();
+})();
+
+/* B0: minder transparantie (onthouden) */
+function minderGlas(){ return opslag.get('mict-minder-glas') === true; }
+document.documentElement.classList.toggle('minder-glas', minderGlas());
+/* B0: zoeken en volledig scherm in de kop van het (eerste) blok; zonder blok of op de telefoon terug in de bovenbalk */
+(function(){
+  const werk = document.querySelector('.werk'); if(!werk) return;
+  const mq = matchMedia('(min-width:1001px)');
+  const delen = ['globzoek', 'mijalles-top', 'vol-knop'].map(id => { const e = document.getElementById(id); return e && {e, p: e.parentNode, n: e.nextSibling}; }).filter(Boolean);
+  const houder = document.createElement('span'); houder.className = 'blokknoppen';
+  let wacht = 0;
+  const terug = () => { delen.forEach(o => { if(o.e.parentNode !== o.p) o.p.insertBefore(o.e, o.n && o.n.parentNode === o.p ? o.n : null); }); houder.remove(); document.body.classList.remove('kn-in-blok'); document.querySelectorAll('.hoofdblok').forEach(b => b.classList.remove('hoofdblok')); };
+  const plaats = () => { wacht = 0;
+    const kop = mq.matches && [...werk.querySelectorAll('.blok > header')].find(h => h.offsetParent);
+    if(!kop){ if(document.body.classList.contains('kn-in-blok') || houder.isConnected) terug(); return; }
+    if(houder.parentNode !== kop) kop.appendChild(houder);
+    delen.forEach(o => { if(o.e.parentNode !== houder) houder.appendChild(o.e); });
+    const blok = kop.closest('.blok'); document.querySelectorAll('.hoofdblok').forEach(b => { if(b !== blok) b.classList.remove('hoofdblok'); }); blok.classList.add('hoofdblok');
+    document.body.classList.add('kn-in-blok'); };
+  new MutationObserver(() => { if(!wacht) wacht = requestAnimationFrame(plaats); }).observe(werk, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden']});
+  mq.addEventListener('change', plaats); plaats();
 })();
 </script>
 </body>
