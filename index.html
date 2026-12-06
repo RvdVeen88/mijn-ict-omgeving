@@ -3,7 +3,7 @@
 <head>
 <script>try{(function(){var k=JSON.parse(localStorage.getItem('mict-achtergrond')||'null')||'',r=document.documentElement,b='';
 var V={duinen:'linear-gradient(170deg,#E9D8BE,#C9B79C 50%,#8FA68E)',zee:'linear-gradient(175deg,#BFD6EA,#7FA6C9 55%,#4E7898)',bos:'linear-gradient(170deg,#C8D8C2,#7E9C82 55%,#3F5E4C)',avond:'linear-gradient(170deg,#F4C9A0,#C99AA8 55%,#6E6C9E)',stad:'linear-gradient(170deg,#D9DDE4,#A3ADBD 55%,#5E6878)'};
-if(k==='eigen'){var f=JSON.parse(localStorage.getItem('mict-ag-foto')||'null');if(f){b='url("'+f+'")';r.style.setProperty('--ag-blur','4px');}}else if(V[k])b=V[k];
+if(k==='eigen'){var f=JSON.parse(localStorage.getItem('mict-ag-foto')||'null')||JSON.parse(localStorage.getItem('mict-ag-foto-mini')||'null');if(f){b='url("'+f+'")';r.style.setProperty('--ag-blur','4px');}}else if(V[k])b=V[k];
 if(b){r.classList.add('met-ag');r.style.setProperty('--ag',b);var m=JSON.parse(localStorage.getItem('mict-ag-meting')||'null');if(m){var kl=function(v,a,c){return Math.round(Math.min(c,Math.max(a,v))*100)/100},d=Math.max(0,(m.sd||0)-.1);r.style.setProperty('--ag-a-l',kl(.30+.30*(1-m.l)+.8*d,.32,.7));r.style.setProperty('--ag-a-d',kl(.58+.16*m.l+.6*d,.6,.85));}}})();}catch(e){}</script>
 <meta charset="utf-8">
 <!-- Beveiliging (vangnet): SubmIT mag alleen verbinding maken met AFAS, Microsoft (login, Graph, SharePoint) en de eigen Azure-functies.
@@ -4870,10 +4870,10 @@ function fotoBewerken(){
 function wisAvatar(){ bewaarAvatar(''); toast('Profielfoto verwijderd'); }
 /* eigen achtergrond: per persoon; de keuze gaat mee naar je andere apparaten, een eigen foto blijft in deze browser */
 const AG_VOOR = {duinen: ['Duinen', 'linear-gradient(170deg,#E9D8BE,#C9B79C 50%,#8FA68E)'], zee: ['Zee', 'linear-gradient(175deg,#BFD6EA,#7FA6C9 55%,#4E7898)'], bos: ['Bos', 'linear-gradient(170deg,#C8D8C2,#7E9C82 55%,#3F5E4C)'], avond: ['Avond', 'linear-gradient(170deg,#F4C9A0,#C99AA8 55%,#6E6C9E)'], stad: ['Stad', 'linear-gradient(170deg,#D9DDE4,#A3ADBD 55%,#5E6878)']};
-function agBron(k){ if(k === 'eigen'){ const f = opslag.get('mict-ag-foto'); return f ? `url("${f}")` : ''; } return AG_VOOR[k] ? AG_VOOR[k][1] : ''; }
+function agBron(k){ if(k === 'eigen'){ const f = opslag.get('mict-ag-foto') || opslag.get('mict-ag-foto-mini'); return f ? `url("${f}")` : ''; } return AG_VOOR[k] ? AG_VOOR[k][1] : ''; }
 function agToepas(){ const k = opslag.get('mict-achtergrond') || '', b = agBron(k), r = document.documentElement; r.classList.toggle('met-ag', !!b); if(b) r.style.setProperty('--ag', b); else r.style.removeProperty('--ag');
   const zet = m => { const w = agWaas(m); r.style.setProperty('--ag-a-l', w.l); r.style.setProperty('--ag-a-d', w.d); };
-  if(k === 'eigen'){ const m = opslag.get('mict-ag-meting'), f = opslag.get('mict-ag-foto'); if(m) zet(m); else if(f) agMeet(f).then(m => { opslag.set('mict-ag-meting', m); zet(m); });
+  if(k === 'eigen'){ const m = opslag.get('mict-ag-meting'), f = opslag.get('mict-ag-foto') || opslag.get('mict-ag-foto-mini'); if(m) zet(m); else if(f) agMeet(f).then(m => { opslag.set('mict-ag-meting', m); zet(m); });
     r.style.setProperty('--ag-blur', '4px'); }
   else { r.style.removeProperty('--ag-blur'); zet(AG_VOOR[k] ? {l: .62, sd: .1} : null); } }
 /* hoe sterk het waas is, hangt af van de foto: een lichte foto heeft in licht weinig waas nodig (anders zie je hem niet meer),
@@ -4901,7 +4901,7 @@ function agKiezen(){
       const b = e.target.closest('[data-ag]'); if(!b){ if(e.target === d) d.close(); return; }
       if(b.dataset.ag === 'annuleer'){ d.close(); return; }
       if(b.dataset.ag === 'ok'){
-        if(d._k === 'eigen' && d._foto && d._foto !== opslag.get('mict-ag-foto')){ opslag.set('mict-ag-foto', d._foto); if(opslag.get('mict-ag-foto') !== d._foto){ toast('Deze foto is te groot om te bewaren; kies een kleinere.', true); return; } opslag.weg('mict-ag-meting'); }
+        if(d._k === 'eigen' && d._foto && d._foto !== opslag.get('mict-ag-foto')){ opslag.set('mict-ag-foto', d._foto); if(opslag.get('mict-ag-foto') !== d._foto){ toast('Deze foto is te groot om te bewaren; kies een kleinere.', true); return; } opslag.weg('mict-ag-meting'); agMini(d._foto); }
         opslag.set('mict-achtergrond', d._k || ''); agToepas(); d.close(); toast(d._k ? 'Achtergrond opgeslagen' : 'Achtergrond uit'); } });
     $('#ag-bestand').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if(!f) return; if(!/^image\//.test(f.type)){ toast('Kies een afbeelding (jpg, png of webp).', true); return; }
       const rd = new FileReader(); rd.onload = () => { const i = new Image(); i.onload = () => {
@@ -4909,7 +4909,7 @@ function agKiezen(){
         c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); let u = c.toDataURL('image/jpeg', .86); if(u.length > 1500000) u = c.toDataURL('image/jpeg', .72); if(u.length > 1500000) u = c.toDataURL('image/jpeg', .55);
         d._foto = u; d._k = 'eigen'; agTeken(d); }; i.onerror = () => toast('Deze afbeelding kan niet worden gelezen.', true); i.src = rd.result; }; rd.readAsDataURL(f); };
   }
-  d._k = opslag.get('mict-achtergrond') || ''; d._foto = opslag.get('mict-ag-foto') || ''; if(d._k === 'eigen' && !d._foto) d._k = '';
+  d._k = opslag.get('mict-achtergrond') || ''; d._foto = opslag.get('mict-ag-foto') || opslag.get('mict-ag-foto-mini') || ''; if(d._k === 'eigen' && !d._foto) d._k = '';
   agTeken(d); d.showModal();
 }
 function agTeken(d){
@@ -9307,7 +9307,8 @@ document.addEventListener('keydown', e => { if(e.key === 'Enter' && (tab === 'pr
 // Wat je instelt staat in de browser én online, per AFAS-gebruiker. Bij inloggen halen we het op en voegen we samen
 // (per instelling wint de nieuwste); wijzig je iets, dan gaat het 3 seconden later mee. Zonder verbinding werkt alles gewoon lokaal.
 const SYNC_VAST = ['mict-achtergrond', 'mict-wv-team', 'mict-mfilters', 'mict-tl-links', 'mict-thema', 'mict-soort', 'mict-kolommen-uit', 'mict-kolvolgorde', 'mict-kolbreedte', 'mict-chzoom', 'mict-chweergave', 'mict-werk-ons', 'mict-afd-ons',
-  'mict-venster-groot', 'mict-recente-melders', 'mict-tlsoort', 'mict-samen', 'mict-extra', 'mict-kolzelf', 'mict-regels', 'mict-regels2', 'mict-nav-dicht2', 'mict-tour-gezien', 'mict-gelezen', 'mict-interne-notities', 'mict-focus'];
+  'mict-venster-groot', 'mict-recente-melders', 'mict-tlsoort', 'mict-samen', 'mict-extra', 'mict-kolzelf', 'mict-regels', 'mict-regels2', 'mict-nav-dicht2', 'mict-tour-gezien', 'mict-gelezen', 'mict-interne-notities', 'mict-focus',
+  'mict-kolauto', 'mict-awai-tip-weg', 'mict-intro-v940', 'mict-ag-foto-mini'];
 const SYNC_META = 'mict-sync-tijden';
 const syncUrl = () => INST.instellingenUrl || String(INST.tokenFunctie || '').replace(/afas-token\/?$/, 'ict-instellingen');
 const syncNaam = k => k.startsWith('mict-profiel-') ? 'profiel' : SYNC_VAST.includes(k) ? k : null;   // profiel staat lokaal per AFAS-sub, online gewoon 'profiel'
@@ -9322,14 +9323,17 @@ function syncMerk(k){
 function syncPakket(){
   let m = {}; try{ m = JSON.parse(localStorage.getItem(SYNC_META) || '{}'); }catch(e){}
   const data = {};
-  ['profiel', ...SYNC_VAST].forEach(n => { const v = opslag.get(syncLokaal(n)); if(v !== null) data[n] = {v, t: m[n] || 1}; });   // nooit gewijzigd sinds de sync bestaat: t=1, de eerste pc die synct bepaalt dan de start
+  ['profiel', ...SYNC_VAST].forEach(n => { if(n === 'mict-ag-foto-mini' && opslag.get('mict-ag-foto-uit')) return; const v = opslag.get(syncLokaal(n)); if(v !== null) data[n] = {v, t: m[n] || 1}; });   // nooit gewijzigd sinds de sync bestaat: t=1, de eerste pc die synct bepaalt dan de start
   return data;
 }
 async function syncStuur(){
   if(DEMO || !syncAan) return;
   if(syncBezig){ clearTimeout(syncTimer); syncTimer = setTimeout(syncStuur, 2000); return; }
   syncBezig = true;
-  try{ const r = await fetch(syncUrl(), {method:'PUT', headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + await geldigToken()}, body: JSON.stringify({data: syncPakket()})});
+  try{ const stuur = async () => fetch(syncUrl(), {method:'PUT', headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + await geldigToken()}, body: JSON.stringify({data: syncPakket()})});
+    let r = await stuur();
+    // lukt het niet met de foto erbij (te groot voor de online opslag), dan zonder foto: de andere instellingen gaan altijd mee
+    if(!r.ok && r.status !== 401 && opslag.get('mict-ag-foto-mini') && !opslag.get('mict-ag-foto-uit')){ syncStil = true; opslag.set('mict-ag-foto-uit', true); syncStil = false; r = await stuur(); }
     syncStatus = r.ok ? 'ok' : 'fout ' + r.status; }
   catch(e){ syncStatus = 'fout: ' + e.message; }
   finally{ syncBezig = false; }
@@ -10968,7 +10972,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
-  {v: 'v9.40', d: '06-12-2026', p: ['Eenmalige kennismaking met de vernieuwde SubmIT: de nieuwe uitstraling, eigen achtergrond en vooral Aandacht met AI.', 'Dag/nacht wisselen (en Team of de mailbox openen) sluit Aandacht met AI niet meer.', 'SubmIT opent nu op Mijn meldingen.', 'Status in lijsten: alleen gekleurde tekst, zonder vlak erachter.', 'Lijsten hebben onderaan altijd een rustige witte rand, ook zonder schuifbalk.', 'De laatste kolom van een lijst kun je niet meer aan de rechterkant verbreden.', 'Aandacht: de knop Met AI valt op met het AI-logo en een tip; klikken laat zien dat de AI start (of waarom niet). Het uitlegvenstertje in het menu verdwijnt weer als je de muis wegbeweegt.', 'Aandacht met AI kijkt nu ook mee op datalek, cyberincident en kritieke storing, net als bij het openen of aanmaken van een melding. Lijkt een melding daarop en is hij nog niet zo gemarkeerd, dan waarschuwt de AI en zet hij de markering met de stappen voor je klaar in de melding; jij controleert en slaat op.']},
+  {v: 'v9.40', d: '06-12-2026', p: ['Eenmalige kennismaking met de vernieuwde SubmIT: de nieuwe uitstraling, eigen achtergrond en vooral Aandacht met AI.', 'Dag/nacht wisselen (en Team of de mailbox openen) sluit Aandacht met AI niet meer.', 'SubmIT opent nu op Mijn meldingen.', 'Status in lijsten: alleen gekleurde tekst, zonder vlak erachter.', 'Lijsten hebben onderaan altijd een rustige witte rand, ook zonder schuifbalk.', 'De laatste kolom van een lijst kun je niet meer aan de rechterkant verbreden.', 'Je eigen achtergrondfoto gaat nu mee naar andere werkplekken (als kleinere versie), net als je andere instellingen.', 'Aandacht: de knop Met AI valt op met het AI-logo en een tip; klikken laat zien dat de AI start (of waarom niet). Het uitlegvenstertje in het menu verdwijnt weer als je de muis wegbeweegt.', 'Aandacht met AI kijkt nu ook mee op datalek, cyberincident en kritieke storing, net als bij het openen of aanmaken van een melding. Lijkt een melding daarop en is hij nog niet zo gemarkeerd, dan waarschuwt de AI en zet hij de markering met de stappen voor je klaar in de melding; jij controleert en slaat op.']},
   {v: 'v9.39', d: '06-12-2026', p: ['Bij het openen van een pagina flitst er geen schuifbalk meer terwijl de kolommen passend worden gemaakt.', 'Vastgezet heeft nu dezelfde rode kleur als de punaise.', 'Signalen in lijsten staan weer op één regel (geen hoge rijen met grote vlakken meer); te lang = afgekort, volledige tekst bij de muis.', 'Automatisch passend houdt Signaal en Status leesbaar breed; past het echt niet, dan krijg je een schuifbalk.', 'De filterregel onder de kolomkoppen is rustiger: geen "Filter…" meer in elk vakje.', 'Lijst naast een melding: de rijen blijven even hoog als daarvoor en Status (de laatste kolom) kun je daar niet meer verbreden.', 'Aandacht: met de muis op Alle (met stipje) zie je per collega hoeveel er bij hen staat, in dezelfde stijl als de andere menuknoppen.', 'Bij de ICT-mailbox staat het aantal nu in Outlook-blauw, iets groter en over de hoek van het icoon.', 'De icoontjes Kolommen en Export staan precies in het midden van hun rondje.', 'De rand van het menu is natuurlijker: helder waar het licht valt (linksboven), langs de zijkanten loopt hij geleidelijk weg en rechtsonder zie je alleen een vleugje tegenlicht.', 'Bij Team staat het aantal collega’s dat online is als groen cijfer, net als bij de mailbox.', 'To-do volgens hetzelfde principe als de andere pagina’s: lijst of tijdlijn kies je in de glazen werkbalk bovenin, naast zoeken en volledig scherm; de takenlijst begint op dezelfde hoogte als de andere lijsten.', 'To-do heeft dezelfde opbouw als de andere pagina’s: de titel als rustige tekst, je lijsten als glazen menu (zoals het hoofdmenu) en je taken in een witte kaart.']},
   {v: 'v9.38', d: '06-12-2026', p: ['Horizontaal (en verticaal) scrollen door een lijst verspringt niet meer als de lijst ververst of iemand meekijkt.', 'Kolommen zijn standaard automatisch passend, tenzij je zelf breedtes hebt ingesteld.', 'Het aantal achter de paginatitel is weg; dat staat al in het menu.', 'Dag- en nachtmodus zitten in één knop: klik om te wisselen.', 'De punaise is rood met een grijze naald.', 'Aandacht: staat bij Alle meer dan bij Mij, dan zie je een klein stipje bij Alle.', '"Geen open meldingen" staat netjes in het midden van de balk.', 'Het rustscherm (als je even niets doet) toont nu ook je eigen achtergrond, vervaagd zoals op het Overzicht.']},
   {v: 'v9.37', d: '06-12-2026', p: ['Rapportage: een blok aanklikken om het uit te lichten werkt weer goed; het blok komt scherp naar voren in plaats van vervaagd achter de achtergrond.', 'Rapportage: het lijntje staat nu direct naast het cijfer, met eronder dat het de laatste 14 dagen laat zien. In een uitgelicht blok wordt de uitleg bij de grafiek niet meer afgesneden.', 'Lijsten: status en signalen worden niet meer afgekapt.']},
@@ -12426,6 +12430,18 @@ document.addEventListener('mouseover', e => { const p = $('#statpop'); if(!p || 
   const l = document.getElementById('lijst'); if(l) new MutationObserver(plan).observe(l, {childList: true, subtree: true});
   addEventListener('resize', plan); new MutationObserver(plan).observe(document.body, {attributes: true, attributeFilter: ['class']});
 })();
+
+/* eigen achtergrond op elke werkplek: een kleine versie (max ± 40 KB) gaat mee met je online instellingen; de volle versie blijft op deze pc */
+function agMini(f){
+  if(!f) return; const i = new Image();
+  i.onload = () => { const maak = (w, q) => { const c = document.createElement('canvas'), h = Math.round(w * 9 / 16); c.width = w; c.height = h;
+      const sc = Math.max(w / i.width, h / i.height), bw = i.width * sc, bh = i.height * sc; c.getContext('2d').drawImage(i, (w - bw) / 2, (h - bh) / 2, bw, bh); return c.toDataURL('image/jpeg', q); };
+    let u = maak(960, .6); if(u.length > 40000) u = maak(800, .55); if(u.length > 40000) u = maak(640, .5);
+    opslag.weg('mict-ag-foto-uit'); opslag.set('mict-ag-foto-mini', u); };
+  i.src = f;
+}
+// wie al een eigen foto had: de kleine versie alsnog maken
+setTimeout(() => { const f = opslag.get('mict-ag-foto'); if(f && !opslag.get('mict-ag-foto-mini')) agMini(f); }, 4000);
 </script>
 </body>
 </html>
