@@ -2073,16 +2073,21 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
    zelfde marge (12 px), zelfde buitenhoek (14 px, binnenhoeken 6 px), zelfde lichte glansrand en schaduw. Geen glas op glas, geen glas in de inhoud. */
 :root{--glas-a:50%;--glas-blur:26px;--glans:inset 1px 1px 0 color-mix(in srgb,#fff 45%,transparent);--zweef:0 10px 30px rgba(10,20,50,.12)}
 @media (min-width:1001px){
-  .rail{margin:12px 0 12px 12px;top:12px;height:calc(100vh - 24px);border-radius:14px 0 0 14px;clip-path:none;background:color-mix(in srgb,var(--inkt) 3%,color-mix(in srgb,var(--vlak) var(--glas-a),transparent));-webkit-backdrop-filter:blur(var(--glas-blur)) saturate(1.5);backdrop-filter:blur(var(--glas-blur)) saturate(1.5);box-shadow:var(--glans),-6px 10px 30px rgba(10,20,50,.12)}
-  .nav{margin:12px 12px 12px 0;top:12px;height:calc(100vh - 24px);border-radius:0 14px 14px 0;clip-path:none;background:color-mix(in srgb,var(--vlak) var(--glas-a),transparent);-webkit-backdrop-filter:blur(var(--glas-blur)) saturate(1.5);backdrop-filter:blur(var(--glas-blur)) saturate(1.5);box-shadow:inset 1px 0 0 var(--lijn),inset -1px 1px 0 color-mix(in srgb,#fff 45%,transparent),10px 10px 30px rgba(10,20,50,.12)}
+  .rail{margin:12px 0 0 12px;top:12px;height:calc(100vh - 12px - var(--voet-h,34px));border-radius:14px 0 0 14px;clip-path:none;background:color-mix(in srgb,var(--inkt) 3%,color-mix(in srgb,var(--vlak) var(--glas-a),transparent));-webkit-backdrop-filter:blur(var(--glas-blur)) saturate(1.5);backdrop-filter:blur(var(--glas-blur)) saturate(1.5);box-shadow:var(--glans),-6px 10px 30px rgba(10,20,50,.12)}
+  .nav{margin:12px 12px 0 0;top:12px;height:calc(100vh - 12px - var(--voet-h,34px));border-radius:0 14px 14px 0;clip-path:none;background:color-mix(in srgb,var(--vlak) var(--glas-a),transparent);-webkit-backdrop-filter:blur(var(--glas-blur)) saturate(1.5);backdrop-filter:blur(var(--glas-blur)) saturate(1.5);box-shadow:inset 1px 0 0 var(--lijn),inset -1px 1px 0 color-mix(in srgb,#fff 45%,transparent),10px 10px 30px rgba(10,20,50,.12)}
   body > #ikmenu{left:92px;bottom:16px}
   /* één glaslaag achter iconenbalk + menu samen: twee losse vervagingen naast elkaar gaven een lichte streep op de naad die bij elke muisbeweging opnieuw getekend werd */
   .rail,.nav{-webkit-backdrop-filter:none;backdrop-filter:none}
-  .app::before{content:'';position:fixed;left:12px;top:12px;width:318px;height:calc(100vh - 24px);border-radius:14px;-webkit-backdrop-filter:blur(var(--glas-blur)) saturate(1.5);backdrop-filter:blur(var(--glas-blur)) saturate(1.5);z-index:0;pointer-events:none;transform:translateZ(0)}
+  .app::before{content:'';position:fixed;left:12px;top:12px;width:318px;height:calc(100vh - 12px - var(--voet-h,34px));border-radius:14px;-webkit-backdrop-filter:blur(var(--glas-blur)) saturate(1.5);backdrop-filter:blur(var(--glas-blur)) saturate(1.5);z-index:0;pointer-events:none;transform:translateZ(0)}
   body.bw-open .app::before{width:62px}
-  /* scroll-randeffect zoals Apple: een zachte, vervaagde band achter de werkbalk, zodat titel en Live-regel leesbaar blijven op een scherpe of drukke foto */
-  body.kn-in-blok .werk::before{content:'';position:fixed;top:0;left:342px;right:0;height:84px;background:linear-gradient(color-mix(in srgb,var(--vlak) 62%,transparent),color-mix(in srgb,var(--vlak) 0%,transparent));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);pointer-events:none;z-index:0}
-  body.kn-in-blok .werk > main{position:relative;z-index:1}
+  /* Overzicht en Rapportage: alleen de smalle iconenbalk; het menu schuift weg en komt terug zodra je een andere pagina opent */
+  body #nav{transition:width .35s cubic-bezier(.2,.7,.2,1),padding .35s cubic-bezier(.2,.7,.2,1),opacity .25s ease}
+  .rail{transition:border-radius .35s ease}
+  .app::before{transition:width .35s cubic-bezier(.2,.7,.2,1)}
+  body.smal-menu .nav{width:0;padding-left:0;padding-right:0;opacity:0;overflow:hidden;pointer-events:none}
+  body.smal-menu .rail{border-radius:14px}
+  body.smal-menu .app::before{width:62px}
+  body.smal-menu .werk > main{padding-left:16px;padding-right:16px;transition:padding .35s cubic-bezier(.2,.7,.2,1)}
   /* zoeken + volledig scherm: in de kop van het blok; zonder blok (Overzicht) zweven ze rechtsboven */
   .werk{position:relative}
   .werk .bovenbalk{position:absolute;top:12px;right:12px;z-index:6;padding:0;width:auto;background:none}
@@ -2092,16 +2097,20 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
   body:not(.kn-in-blok) #v-todo{padding-top:44px}
   body.kn-in-blok .werk main .blok.hoofdblok{margin-top:12px!important;min-height:calc(100vh - 24px - var(--voet-h,36px))}
   /* werkbalk zoals macOS: titel + knoppen op de achtergrond, daaronder de kaart; de kaart scrolt zelf, de pagina niet */
-  body.kn-in-blok .werk main .blok.hoofdblok:has(> #lijst){background:none;box-shadow:none;overflow:visible;border-radius:0;display:flex;flex-direction:column;height:calc(100vh - 24px);min-height:0;padding-bottom:0}
+  body.kn-in-blok .werk main .blok.hoofdblok:has(> #lijst){background:none;box-shadow:none;overflow:visible;border-radius:0;display:flex;flex-direction:column;height:auto;max-height:calc(100vh - 12px - var(--voet-h,34px));min-height:0;padding-bottom:0}
   body.kn-in-blok.voet-boven .werk > .voet{display:none}
   .hoofdblok > header #lijst-sub{margin-left:0}
   .hoofdblok > header #lijst-kol,.blok.hoofdblok > header > .blokknoppen,.hoofdblok > header .ookknop{flex:none;white-space:nowrap}
   .hoofdblok > header .voet{min-width:0;overflow:hidden;flex:0 1 auto;display:inline-flex;padding:0;margin:0 auto 0 10px;font-size:12px;gap:8px;background:none;position:static;align-self:center;white-space:nowrap}
   .hoofdblok:has(> #lijst) > header{flex:none;padding:4px 6px 14px 8px;min-height:44px;align-items:center}
   .hoofdblok:has(> #lijst) > header h2{font-size:18px}
-  .hoofdblok > #lijst{flex:1;min-height:0;background:var(--vlak);border-radius:14px;box-shadow:var(--glans),var(--zweef);overflow:auto}
+  .hoofdblok > header > .titelkap{display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 16px 0 18px;border-radius:999px;background:color-mix(in srgb,var(--vlak) 55%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 40%,transparent),0 2px 10px rgba(10,20,50,.10);margin-right:auto;flex:none}
+  .hoofdblok > header > .titelkap h2{margin:0}
+  .hoofdblok > header > .titelkap #lijst-sub:empty{display:none}
+  .hoofdblok > #lijst{flex:0 1 auto;min-height:0;background:var(--vlak);border-radius:14px;box-shadow:var(--glans),var(--zweef);overflow:auto}
   .hoofdblok > #lijst:has(> .tw:only-child){display:flex;flex-direction:column;overflow:hidden}
-  .hoofdblok > #lijst > .tw:only-child{flex:1;min-height:0}
+  .hoofdblok > #lijst > .tw:only-child{flex:0 1 auto;min-height:0}
+  .hoofdblok > #lijst .tw-voet{bottom:0}
   /* T5: alle knoppen in één glazen balk; changes/projecten/to-do in ‘Toon ook’; iconen even groot en op één lijn */
   .hoofdblok > header #lijst-kol,.hoofdblok > header .blokknoppen{height:42px;box-sizing:border-box;background:color-mix(in srgb,var(--vlak) 55%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 40%,transparent),0 2px 10px rgba(10,20,50,.10)}
   .hoofdblok > header #lijst-kol{border-radius:999px 0 0 999px;padding:4px 6px;display:inline-flex;align-items:center;gap:2px}
@@ -2320,7 +2329,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.29', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.31', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -4451,7 +4460,7 @@ function tekenEcht(){
   if(tab === 'trajecten' || tab === 'ch:alle') tab = 'ch:mijn';
   if(tab === 'dichtalle') tab = 'mij';   // gesloten meldingen vind je via zoeken   // Alle changes vervallen: die staan al per afdeling
   $('#v-mij').hidden = tab !== 'mij' && tab !== 'connectoren'; $('#v-lijst').hidden = tab === 'mij' || tab === 'todo' || tab === 'connectoren'; $('#v-todo').hidden = tab !== 'todo';
-  $('#meld-knop').setAttribute('aria-pressed', isLijstTab(tab)); $('#rap-knop').setAttribute('aria-pressed', tab === 'rapport');
+  $('#meld-knop').setAttribute('aria-pressed', isLijstTab(tab)); $('#rap-knop').setAttribute('aria-pressed', tab === 'rapport'); document.body.classList.toggle('smal-menu', tab === 'mij' || tab === 'rapport');
   if(isLijstTab(tab) && meldPlek.tab !== tab){ meldPlek.tab = tab; meldPlek.scroll = 0; }   // onthouden in welke lijst je was (nooit het overzicht) 
   plaatsTdMenu();   // het menu blijft altijd staan; bij To-do klappen de lijsten eronder open
   if(tab === 'mij'){ $('#titel').textContent = ''; tekenMij(); } else if(tab === 'connectoren') tekenConnectoren(); else if(tab === 'todo') tdTeken(); else tekenLijst();
@@ -10759,6 +10768,8 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.31', d: '06-12-2026', p: ['Op het Overzicht en bij Rapportage zie je alleen de smalle iconenbalk: het menu schuift weg en schuift terug zodra je naar een andere pagina gaat. Het Overzicht en de Rapportage gebruiken die extra ruimte meteen over de volle breedte.']},
+  {v: 'v9.30', d: '06-12-2026', p: ['Het meldingenblok groeit nu mee met het aantal meldingen; pas bij een lange lijst loopt het door tot onderaan en scrolt het binnen het blok.', 'Versie en ‘Live · bijgewerkt’ staan weer rechtsonder. Het menu links is iets korter, zodat een lang meldingenblok precies op dezelfde hoogte eindigt.', 'De vervaagde band achter de werkbalk is weg; de titel staat nu in een eigen glazen capsule, net als de knoppen, zodat hij op elke achtergrond leesbaar is.']},
   {v: 'v9.29', d: '06-12-2026', p: ['Een eigen achtergrondfoto is nu alleen op het Overzicht vervaagd, omdat daar cijfers direct op de achtergrond staan. Op de andere pagina’s zie je je foto scherp; bij het wisselen zie je de vervaging snel aan- of uitgaan.', 'Achter de werkbalk zit een zachte, vervaagde band (zoals bij Apple), zodat de titel en de Live-regel ook op een drukke foto goed leesbaar blijven.']},
   {v: 'v9.28', d: '06-12-2026', p: ['De lichte streep in het menu die bij het bewegen van je muis verdween en terugkwam, is weg: iconenbalk en menu delen nu één glaslaag.']},
   {v: 'v9.27', d: '06-12-2026', p: ['Nieuwe hover en keuze (H1): als je over een knop of menu-item beweegt verschijnt een glazen pil met een lichte rand; wat je gekozen hebt staat als witte, iets opgetilde pil met blauwe tekst. Overal hetzelfde: menu, iconenbalk en werkbalk.']},
@@ -12002,7 +12013,11 @@ document.documentElement.classList.toggle('minder-glas', minderGlas());
     const blok = kop.closest('.blok'); document.querySelectorAll('.hoofdblok').forEach(b => { if(b !== blok) b.classList.remove('hoofdblok'); }); blok.classList.add('hoofdblok');
     if(!document.body.classList.contains('kn-in-blok')) document.body.classList.add('kn-in-blok'); ookBouw(kop);
     // de Live-regel (en de updateknop) naar de werkbalk, zodat de kaart net als het menu 12 px van de onderkant eindigt; in het AI-scherm blijft hij onderaan
-    if(voet){ if(document.body.classList.contains('bw-open')){ voetTerug(); } else { const na = kop.querySelector('#lijst-sub') || kop.querySelector('h2'); if(voet.parentNode !== kop || voet.previousElementSibling !== na) na.after(voet); if(!document.body.classList.contains('voet-boven')) document.body.classList.add('voet-boven'); } } };
+    voetTerug();
+    // titel, aantal en uitleg samen in één glazen capsule (zoals de knoppenbalk), zodat ze ook op een scherpe of drukke foto leesbaar zijn
+    const delenT = ['#lijst-titel', '#lijst-n', '#lijst-sub'].map(q => kop.querySelector(q)).filter(Boolean);
+    if(delenT.length){ let kap = kop.querySelector(':scope > .titelkap'); if(!kap){ kap = document.createElement('span'); kap.className = 'titelkap'; kop.insertBefore(kap, delenT[0]); }
+      delenT.forEach(e => { if(e.parentNode !== kap) kap.appendChild(e); }); } };
   new MutationObserver(() => { if(!wacht) wacht = requestAnimationFrame(plaats); }).observe(werk, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden']});
   new MutationObserver(() => { if(!wacht) wacht = requestAnimationFrame(plaats); }).observe(document.body, {attributes: true, attributeFilter: ['class']});
   mq.addEventListener('change', plaats); plaats();
