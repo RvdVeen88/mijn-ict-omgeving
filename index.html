@@ -712,7 +712,7 @@ body.slepend,body.slepend *{cursor:col-resize!important;user-select:none!importa
 .tabel tbody tr{cursor:default}
 .tabel tbody tr:nth-child(even) td{background:var(--zebra)}
 .tabel tbody tr:hover td{background:var(--lichtblauw-2)}
-.tabel td.nr{font-weight:600;color:var(--blauw);text-align:right;width:64px;box-shadow:inset 4px 0 0 transparent}
+.tabel td.nr{font-weight:600;color:var(--inkt);text-align:right;width:64px;text-overflow:clip;box-shadow:inset 4px 0 0 transparent}
 .tabel tr.rood td.nr{box-shadow:inset 4px 0 0 var(--rood)} .tabel tr.oranje td.nr{box-shadow:inset 4px 0 0 var(--goud)} .tabel tr.blauw td.nr{box-shadow:inset 4px 0 0 var(--blauw-2)}
 .tabel td.ond{color:var(--inkt);font-weight:500}
 .tabel td.zacht{color:var(--grijs)}
@@ -959,13 +959,14 @@ dialog#detail.groot .kaart2 select.afdkeuze,dialog#detail.groot .kaart2 input.da
 .focusknop.aan .pinkop,.fo-pin .pinkop,.fpin .pinkop,.vb-focus h3 .pinkop,#fv-kop .pinkop,.subkop .fpin .pinkop{fill:currentColor}
 .dlg-kop > .focusknop ~ .afasknop,.dlg-kop > .focusknop ~ .pmknop{margin-left:6px}.dlg-kop > .focusknop ~ .pmknop + .afasknop{margin-left:0}
 .fpin{display:inline-grid;place-items:center;color:var(--focus);margin-right:6px;vertical-align:-3px}.fpin svg{width:19px;height:19px}
-table.tabel tbody tr.focusrij > td{background:var(--lichtblauw-2)}tr.focusrij td.ond{font-weight:600}
-table.tabel tbody tr.focusrij.laatstefocus > td{border-bottom:2px solid color-mix(in srgb,var(--blauw-2) 40%,var(--lijn))}
-.tabel tbody tr:hover td{background:color-mix(in srgb,var(--inkt) 6%,transparent)}table.tabel tbody tr.focusrij:hover > td{background:color-mix(in srgb,var(--blauw-2) 26%,transparent)}   /* blauw = vastgezet; gewone regel licht grijs onder de muis */
-.subkop.focussub{color:var(--focus)}
+/* vastgezet (F3): eigen blok bovenaan, licht blauw met een gloed vanaf het nummer, open strook eronder */
+table.tabel tbody tr.focusrij > td{background:color-mix(in srgb,var(--blauw-2) 6%,var(--vlak));border-bottom:1px solid color-mix(in srgb,var(--blauw-2) 10%,transparent)}table.tabel tbody tr.focusrij > td:first-child{background:linear-gradient(90deg,color-mix(in srgb,var(--blauw-2) 24%,var(--vlak)),color-mix(in srgb,var(--blauw-2) 6%,var(--vlak)))}tr.focusrij td.ond{font-weight:600}
+table.tabel tbody tr.focusrij.laatstefocus > td{border-bottom:0}table.tabel tbody tr.focusrij.laatstefocus + tr > td{border-top:12px solid transparent}
+.tabel tbody tr:hover td{background:color-mix(in srgb,var(--inkt) 6%,transparent)}table.tabel tbody tr.focusrij:hover > td{background:color-mix(in srgb,var(--blauw-2) 14%,var(--vlak))}table.tabel tbody tr.focusrij:hover > td:first-child{background:linear-gradient(90deg,color-mix(in srgb,var(--blauw-2) 30%,var(--vlak)),color-mix(in srgb,var(--blauw-2) 14%,var(--vlak)))}   /* blauw = vastgezet; gewone regel licht grijs onder de muis */
+.subkop.focussub{color:var(--blauw-2)}
 .fpin.voor{float:left;margin:-2px 3px 0 -6px}
 .taak .focusknop{width:26px;height:26px;margin:0}.taak .focusknop svg{width:16px;height:16px}.taak .focusknop:not(.aan){opacity:0}.taak:hover .focusknop,.taak .focusknop:focus-visible{opacity:1}
-.taak.focusrij{background:var(--lichtblauw-2)}.taak.focusrij > .titel{font-weight:600}
+.taak.focusrij{background:linear-gradient(90deg,color-mix(in srgb,var(--blauw-2) 20%,transparent),color-mix(in srgb,var(--blauw-2) 5%,transparent))}.taak.focusrij > .titel{font-weight:600}
 /* Overzicht (v8.48): zacht en rustig, max. 1240 px breed; kop met cijfers, AI-zin, tijdlijn, twee gelijke kolommen */
 /* openklappen bij het binnenkomen op het Overzicht (en bij het rustscherm): kort na elkaar, van boven naar beneden */
 @media (prefers-reduced-motion: no-preference){
@@ -2557,7 +2558,7 @@ const INST = Object.assign({
   subKeuzes: [{afdeling: '^afas$', label: 'Categorie', veld: '^(sub.?afdeling.?afas|afas.?afdeling)$', data: 'module'}, {afdeling: '^emma\\b', label: 'Focusgebied', veld: '^(sub.?afdeling.?emma|focusgebied.?emma)$', data: 'emma'}],
   afdelingen: ['Radiologie','Maag Darm','Pijnzorg','Huid en Allergie','Infectieziekten','Algemeen','Emma','Emma [Changes]','AFAS','InPlanning','ICT','Projecten','Zorgadministratie','Power BI'],
   afdelingVeld: '',
-  afdErbij: {'Radiologie':['Pijnzorg','Gynaecologie'], 'Maag Darm':['Huid en Allergie','Dermatologie','Allergologie']},   // ster op de sleutel geeft ook deze afdelingen een ster          // leeg = automatisch bepalen
+  afdErbij: {},   // niet meer gebruikt: een ster geldt voor één afdeling
   connSla: 'PowerBI_ICT_SLA_Dashboard', connTickets: 'Helpdesk_PowerBI', connTaken: 'Profit_Subject_Tasks', connActies: 'Profit_Workflowactions',
   // SLA-regels: GELIJK aan het blok Algemeen in Config.js van de ICT-dashboards (wijzig je daar iets, pas het hier ook aan)
   st_nieuw: 'Open', st_opvolging: 'In behandeling ICT, ICT, Leidinggevende', st_melder: 'In afwachting melder', st_leverancier: 'In afwachting leverancier',
@@ -2600,7 +2601,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.42', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.44', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3492,7 +3493,9 @@ const zetZelf = (k, aan = true) => { if(k === null){ kolZelf = new Set(); } else
 // zo loopt de rand van een kolom exact met de muis mee. Zonder eigen breedtes vult de tabel de breedte zoals voorheen.
 const KOL_PX = {melder:150, wie:150, type:100, status:150, ond:300, 'p-naam':300, 'p-map':52};
 const eigenBreedtes = () => Object.keys(kolBreedte).length > 0;
-const breedteVan = c => kolBreedte[c.k] ? kolBreedte[c.k] + 'px' : eigenBreedtes() ? (/px$/.test(c.bw || '') ? c.bw : (KOL_PX[c.k] || 120) + 'px') : c.bw;
+const breedteVan0 = c => kolBreedte[c.k] ? kolBreedte[c.k] + 'px' : eigenBreedtes() ? (/px$/.test(c.bw || '') ? c.bw : (KOL_PX[c.k] || 120) + 'px') : c.bw;
+// het nummer is altijd helemaal te zien: de nummerkolom wordt nooit smaller dan het nummer (plus de punaise als er iets is vastgezet)
+const breedteVan = c => { const w = breedteVan0(c); if(!/(^|-)nr$/.test(c.k) || !/px$/.test(w || '')) return w; const min = 76; return Math.max(parseFloat(w), min) + 'px'; };
 /* Onderwerp mag nooit wegvallen: is er te weinig ruimte, dan verdwijnen eerst de minst belangrijke kolommen
    (zelfde volgorde als bij een smal scherm). Werkt bij standaard- én eigen breedtes. */
 const ONDERWERP_MIN = 220, WEG_VOLGORDE = ['reactie', 'gepland', 'loc', 'afd', 'in', 'type', 'sig', 'melder', 'wie', 'status'];
@@ -3804,7 +3807,7 @@ function tabel(id, l, opties = {}){
   if(fN) l = [...l].sort((a, b) => focusRang(fKey(a)) - focusRang(fKey(b)));   // vastgezet altijd bovenaan (stabiel: de rest houdt zijn volgorde)
   const max = opties.max && !blokOpen.has(id) ? opties.max : 400, zicht = l.slice(0, max);
   const fCls = (x, i) => { const k = fKey(x); return k && isFocus(k) ? ' focusrij' + (i === fN - 1 && fN < zicht.length ? ' laatstefocus' : '') : ''; };
-  const fTd = (c, x) => { const k = fKey(x); return k && isFocus(k) && c === kol[0] ? `<span class="fpin voor" title="Vastgezet">${PIN_ICO}</span>` : ''; };   // punaise vooraan de regel
+  const fTd = (c, x) => { const k = fKey(x); return ''; };   // vastgezet zie je aan het blauwe blok bovenaan; geen punaise meer in de regel
   tabelVolgorde[id] = l.map(x => String(x.nr)); tabelExport[id] = {kol, l};   // voor vorige/volgende in het ticket: de hele lijst in deze volgorde, ook wat (nog) niet getoond wordt
   const mfA = mfActief(id);
   return `<div class="tw"><table class="tabel" data-tabel="${id}"><thead><tr>${kol.map((c, i) => `<th data-sort="${c.k}" ${breedteVan(c) ? `style="width:${breedteVan(c)}"` : ''} class="${c.cls.replace(/(^|\s)(nr|ond|sig|zacht)(?=\s|$)/g, '$1').trim()}" ${s && s.k === c.k ? `aria-sort="${s.op > 0 ? 'ascending' : 'descending'}"` : ''}>${i === 0 ? `<button type="button" class="mfknop${actief.length ? ' aan' : ''}" data-mf="${esc(id)}" aria-haspopup="true" title="${esc(mfA ? 'Filter: ' + mfA.naam : actief.length ? 'Filters actief · filter opslaan of kiezen' : 'Filters: kies een opgeslagen filter of maak er een')}" aria-label="Filters">${ico('<path d="M3 5h18l-7 8v6l-4 2v-8z"/>')}</button>` : ''}${c.t}${s && s.k === c.k ? `<span class="pijl">${s.op > 0 ? '▲' : '▼'}</span>` : ''}<span class="kolgreep" data-greep="${c.k}" title="Sleep om de breedte aan te passen · dubbelklik = passend"></span></th>`).join('')}</tr>
@@ -3892,19 +3895,19 @@ function favorieten(){
   return profiel.favorieten;
 }
 function wisselFavoriet(a){
-  // posities vóór de wijziging onthouden, zodat de afdeling zichtbaar naar zijn nieuwe plek kan vliegen
+  // één afdeling aan/uit (geen automatisch meegekoppelde afdelingen meer); alles in het menu schuift rustig naar zijn nieuwe plek
   const rijVan = n => { const b = document.querySelector(`#nav [data-weergave="afd:${CSS.escape(n)}"]`); return b && b.closest('.afdrij'); };
-  const voorFav = new Set(favorieten().map(norm)), voorPos = {};
+  const voorPos = {}, voorKop = [...document.querySelectorAll('#nav h4')].map(h => h.getBoundingClientRect().top);
   afdelingen().forEach(([n]) => { const el = rijVan(n); if(el) voorPos[n] = {rect: el.getBoundingClientRect(), html: el.outerHTML}; });
   const f = favorieten(), i = f.findIndex(x => norm(x) === norm(a));
-  const bestaand = afdelingen().map(([x]) => x);
-  if(i >= 0) f.splice(i, 1);
-  else { f.push(a); (INST.afdErbij[a] || []).forEach(e => { const n = bestaand.find(x => norm(x) === norm(e)); if(n && !f.some(x => norm(x) === norm(n))) f.push(n); }); }
+  if(i >= 0) f.splice(i, 1); else f.push(a);
   opslag.set(profielSleutel(), profiel); teken();
-  const gewisseld = afdelingen().map(([n]) => n).filter(n => voorFav.has(norm(n)) !== f.some(x => norm(x) === norm(n)));
-  gewisseld.forEach((n, k) => { const van = voorPos[n]; if(!van) return;
-    const doelRij = rijVan(n), doel = doelRij || $('#k-overige'); if(!doel) return;
-    vliegRij(van, doel, !!doelRij, k * 90); });
+  const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches, schuif = (el, dy) => { if(!dy || rustig) return;
+    el.animate([{transform: `translateY(${dy}px)`}, {transform: 'none'}], {duration: Math.min(560, 260 + Math.abs(dy) * .5), easing: 'cubic-bezier(.32,.72,0,1)'}); };
+  afdelingen().forEach(([n]) => { const van = voorPos[n], el = rijVan(n);
+    if(van && el){ const dy = van.rect.top - el.getBoundingClientRect().top; schuif(el, dy); if(norm(n) === norm(a)) { el.style.zIndex = 2; el.style.position = 'relative'; setTimeout(() => { el.style.zIndex = el.style.position = ''; el.classList.add('aankomst'); setTimeout(() => el.classList.remove('aankomst'), 1200); }, 300); } }
+    else if(van && !el && norm(n) === norm(a)){ const doel = $('#k-overige'); if(doel) vliegRij(van, doel, false, 0); } });   // Andere afdelingen dichtgeklapt: rij schuift naar die kop
+  [...document.querySelectorAll('#nav h4')].forEach((h, k) => { if(voorKop[k] != null) schuif(h, voorKop[k] - h.getBoundingClientRect().top); });
 }
 function vliegRij(van, doelEl, echteRij, wacht){
   const naar = doelEl.getBoundingClientRect();
@@ -3914,7 +3917,7 @@ function vliegRij(van, doelEl, echteRij, wacht){
   document.body.appendChild(kloon);
   if(echteRij) doelEl.style.visibility = 'hidden';
   const dx = naar.left - van.rect.left, dy = naar.top - van.rect.top;
-  const anim = kloon.animate([{transform:'translate(0,0) scale(1)', offset:0}, {transform:`translate(${dx * .5 + 14}px, ${dy * .5}px) scale(1.04)`, offset:.5}, {transform:`translate(${dx}px, ${dy}px) scale(${echteRij ? 1 : .6})`, opacity: echteRij ? 1 : 0, offset:1}],
+  const anim = kloon.animate([{transform:'translate(0,0) scale(1)', offset:0}, {transform:`translate(${dx}px, ${dy}px) scale(${echteRij ? 1 : .6})`, opacity: echteRij ? 1 : 0, offset:1}],
     {duration: Math.min(900, 380 + Math.abs(dy) * .9), delay: wacht, easing:'cubic-bezier(.45,.05,.25,1)', fill:'forwards'});
   anim.onfinish = () => { kloon.remove(); doelEl.style.visibility = ''; doelEl.classList.add('aankomst'); setTimeout(() => doelEl.classList.remove('aankomst'), 1200); };
 }
@@ -4427,7 +4430,7 @@ const projRolGroep = x => { const k = projRolRang(x); return k === 0 ? 'Opdracht
 const projLaat = x => !!(x.projEind && +x.projEind < +vandaagBegin());
 const projStd = (a, b) => projRolRang(a) - projRolRang(b) || projLaat(b) - projLaat(a) || +(a.projEind || 9e15) - +(b.projEind || 9e15);
 const projTabel = (l, dicht) => l.length ? (() => { const g = new Map(); [...l].sort(projStd).forEach(x => { const k = !dicht && isFocus('p:' + x.code) ? 'Vastgezet' : projRolGroep(x); if(!g.has(k)) g.set(k, []); g.get(k).push(x); });
-    return [...g].sort(([a], [b]) => (b === 'Vastgezet') - (a === 'Vastgezet')).map(([k, v]) => `<h3 class="subkop${k === 'Vastgezet' ? ' focussub' : ''}">${k === 'Vastgezet' ? `<span class="fpin">${PIN_ICO}</span>` : ''}${esc(k)} <b>${k === 'Vastgezet' ? v.length + '/' + FOCUS_MAX : v.length}</b></h3>` + tabel('lijst:projecten', v, {proj: true})).join(''); })() : `<p class="leeg">${dicht ? 'Geen afgeronde projecten.' : 'Geen open projecten.'}${PRJ.diag && !dicht ? `<br><small>Gelezen uit AFAS: ${esc(PRJ.diag)}</small>` : ''}</p>`;
+    return [...g].sort(([a], [b]) => (b === 'Vastgezet') - (a === 'Vastgezet')).map(([k, v]) => `<h3 class="subkop${k === 'Vastgezet' ? ' focussub' : ''}">${esc(k)} <b>${k === 'Vastgezet' ? v.length + '/' + FOCUS_MAX : v.length}</b></h3>` + tabel('lijst:projecten', v, {proj: true})).join(''); })() : `<p class="leeg">${dicht ? 'Geen afgeronde projecten.' : 'Geen open projecten.'}${PRJ.diag && !dicht ? `<br><small>Gelezen uit AFAS: ${esc(PRJ.diag)}</small>` : ''}</p>`;
 const projSectie = (l, dicht) => `<h3 class="subkop">Mijn projecten <b>${l.length}</b></h3>` + (PRJ.fout ? `<p class="leeg">Projecten ophalen lukte niet (${esc(PRJ.fout)}); zie Connectoren &amp; velden.</p>` : projTabel(l, dicht));
 // Nieuwe meldingen en afdelingen: changes en verbeteracties eronder, zodat niets buiten beeld valt (tellen niet mee in het getal, net als op het SLA-dashboard)
 const chOnder = t => t === 'nieuw' ? open().filter(x => isChange(x) && !x.inuit && !String(x.verantw || '').trim())
@@ -11052,6 +11055,8 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.44', d: '06-12-2026', p: ['Vastgezette meldingen, changes en projecten staan bovenaan als een eigen blok: licht blauw, met een zachte gloed vanaf het nummer en een open strook eronder. In de regel staat geen punaise meer.', 'Het meldingnummer is nu wit (in licht: donker), net als de rest van de regel.']},
+  {v: 'v9.43', d: '06-12-2026', p: ['Een afdeling met een ster schuift nu rustig in één beweging naar Mijn afdelingen. Er gaat ook geen tweede afdeling meer automatisch mee.', 'Het meldingnummer is altijd helemaal te zien, ook met een punaise ervoor.']},
   {v: 'v9.42', d: '06-12-2026', p: ['Vastgezette regels zijn nu blauw. Een gewone regel kleurt onder de muis lichtgrijs, zodat blauw altijd ‘vastgezet’ betekent.', 'Nieuwe, grotere punaise: rode kop en grijze naald, overal hetzelfde.']},
   {v: 'v9.41', d: '06-12-2026', p: ['Nieuwe kleuren in de stijl van Apple. Licht: een iets grijzere achtergrond met witte lijsten en meldingen erop, en wat stevigere tekst en lijnen. Donker: neutraal grafiet in plaats van blauw, elke laag een tint lichter, met blauw alleen als accent.']},
   {v: 'v9.40', d: '06-12-2026', p: ['Eenmalige kennismaking met de vernieuwde SubmIT: de nieuwe uitstraling, eigen achtergrond en vooral Aandacht met AI.', 'Dag/nacht wisselen (en Team of de mailbox openen) sluit Aandacht met AI niet meer.', 'SubmIT opent nu op Mijn meldingen.', 'Status in lijsten: alleen gekleurde tekst, zonder vlak erachter.', 'Lijsten hebben onderaan altijd een rustige witte rand, ook zonder schuifbalk.', 'De laatste kolom van een lijst kun je niet meer aan de rechterkant verbreden.', 'Je eigen achtergrondfoto gaat nu mee naar andere werkplekken (als kleinere versie), net als je andere instellingen.', 'Alle glazen randen volgen nu één lichtbron (linksboven): werkbalk, lijst en geopende melding hebben dezelfde aflopende rand als het menu, steeds iets zachter naarmate ze verder van het licht staan.', 'Aandacht: de knop Met AI valt op met het AI-logo en een tip; klikken laat zien dat de AI start (of waarom niet). Het uitlegvenstertje in het menu verdwijnt weer als je de muis wegbeweegt.', 'Aandacht met AI kijkt nu ook mee op datalek, cyberincident en kritieke storing, net als bij het openen of aanmaken van een melding. Lijkt een melding daarop en is hij nog niet zo gemarkeerd, dan waarschuwt de AI en zet hij de markering met de stappen voor je klaar in de melding; jij controleert en slaat op.']},
