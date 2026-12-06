@@ -2196,7 +2196,6 @@ html.minder-glas #ookpop{background:var(--vlak)}
   dialog.lade.naast:is(#detail,#nieuw,#projdlg).groot{width:calc(100vw - var(--zij-b) - 12px)}
   body.naast #lijst :is(th,td):is(.k-afd,.k-in,.k-melder,.k-wie,.k-reactie,.k-type,.k-loc,.k-pstart,.k-peind,.k-gepland,.sig,[data-sort="sig"],[data-k="sig"]){display:none}
   body.naast #lijst .ond-sub{display:block}
-  .hoofdblok > #lijst{contain:layout}   /* meeschuiven: alleen de lijst zelf opnieuw opmaken, niet de hele pagina */
 }
 @keyframes naastIn{from{transform:translateX(calc(100% + 12px))}to{transform:none}}
 @media (prefers-reduced-motion:reduce){dialog.lade.naast:is(#detail,#nieuw,#projdlg)[open]{animation:none}.hoofdblok > #lijst,dialog.lade.naast:is(#detail,#nieuw,#projdlg){transition:none}}
@@ -2220,6 +2219,7 @@ html.met-ag:has(#v-mij[hidden]):has(.rap2) #ag-laag{filter:blur(var(--ag-blur,0p
 .rap2 .rap-kaart2 h3{font-size:13px;font-weight:500;color:var(--grijs)}.rap2 .rap-kaart2 h3 b,.rap2 .rap-kaart2 h3 strong{color:var(--inkt)}
 .rap2 .rap-sig:not(.rap-focus){border-left-width:2px;border-radius:0;padding:2px 0 2px 14px}
 .rap2 :is(.rap-tegel2,.rap-kaart2,.rap-sig,.rap-vk):not(.rap-focus):hover{box-shadow:none;background:color-mix(in srgb,var(--vlak) 30%,transparent)}
+.rap2 .rap-focus{box-sizing:border-box;padding:10px 12px!important;border-radius:14px!important}
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -2382,7 +2382,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.36', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.37', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -10826,6 +10826,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.37', d: '06-12-2026', p: ['Rapportage: een blok aanklikken om het uit te lichten werkt weer goed; het blok komt scherp naar voren in plaats van vervaagd achter de achtergrond.']},
   {v: 'v9.36', d: '06-12-2026', p: ['Rapportage is opgebouwd zoals het Overzicht: alles rustig op de achtergrond, zonder witte blokken.', 'De paginatitel is gewone, rustig grijze tekst in plaats van een knop.', 'Een melding opent nu op dezelfde hoogte als de lijst; titel en werkbalk blijven gewoon staan.', 'Menu: standaard zijn Voor mij en Team uitgeklapt en Mijn afdelingen en Overig ingeklapt. Wat je daarna open- of dichtklapt, onthoudt SubmIT.']},
   {v: 'v9.35', d: '06-12-2026', p: ['Klik naast een geopende melding op de achtergrond om hem te sluiten.', 'De lijst springt niet meer naar boven als hij ververst; scrollen blijft rustig staan.', 'Kolommen verbreden laat de knoppen bovenin niet meer bewegen.', 'Regels: Normaal is nu de compacte stand; kies Groter of Kleiner onder Kolommen.', 'Nieuwe melding en projecten openen nu ook naast de lijst, net als een melding. Op een kleiner scherm (onder 1600 pixels breed) schuiven ze zoals vroeger over de lijst heen.']},
   {v: 'v9.34', d: '06-12-2026', p: ['Een melding opent nu naast je lijst: de lijst schuift op en wordt smaller, zodat je meldingen kunt blijven aanklikken. Met volledig scherm in de melding zie je alleen de melding.', 'Wissel je van pagina, dan schuiven titel en werkbalk zichtbaar naar hun nieuwe plek.']},
