@@ -722,6 +722,7 @@ body.regels-ruim .tabel td{padding-top:13px;padding-bottom:13px}
 body.regels-extra .tabel td{padding-top:3px;padding-bottom:3px;font-size:12.5px}
 body.regels-extra .tabel td.sig{line-height:1.5;white-space:nowrap}
 body.regels-extra .tabel .cn-badge{padding-top:0;padding-bottom:0}
+body.regels-klein .tabel td{padding-top:1px;padding-bottom:1px;font-size:12px}body.regels-klein .tabel td.sig{line-height:1.35}body.regels-klein .tabel .chip{font-size:10.5px;padding-top:0;padding-bottom:0}body.regels-klein .tabel .st,body.regels-klein .tabel .cn-badge{font-size:10px}
 #kolkeuze .regelkeuze{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid var(--lijn)}
 #kolkeuze .regelkeuze .wkeuze{margin:0}
 .tabel .chip{font-size:11.5px;padding:1px 8px 1px 7px;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
@@ -2184,21 +2185,23 @@ html.minder-glas #ookpop{background:var(--vlak)}
 
 /* SV1/SV3: een melding opent naast de lijst (zoals Apple Mail); de lijst schuift op en wordt smaller. Volledig scherm in de melding = alleen de melding */
 .ond-sub{display:none;font-size:11.5px;font-weight:400;color:var(--grijs);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (min-width:1280px){
-  :root{--zij-b:342px;--det-b:clamp(520px,calc((100vw - var(--zij-b)) * .5),900px)}
+@media (min-width:1600px){
+  :root{--zij-b:342px;--det-b:clamp(720px,calc((100vw - var(--zij-b)) * .5),900px)}
+  body.naast .hoofdblok:has(> #lijst) > header{flex-wrap:wrap;row-gap:8px;justify-content:flex-end}   /* past de werkbalk niet naast de titel, dan eronder (rechts) */
   body.smal-menu{--zij-b:86px}
   body .werk > main{transition:padding .38s cubic-bezier(.2,.8,.2,1)}
   body.naast .werk > main{padding-right:calc(var(--det-b) + 24px)}
   .werk .bovenbalk{transition:right .38s cubic-bezier(.2,.8,.2,1)}
   body.naast .werk .bovenbalk{right:calc(var(--det-b) + 24px)}
-  dialog#detail.lade.naast{position:fixed;inset:12px 12px auto auto;margin:0;width:var(--det-b);max-width:none;height:calc(100vh - 12px - var(--voet-h,34px));max-height:none;z-index:50;border-radius:14px;box-shadow:var(--glans),var(--zweef);transition:width .38s cubic-bezier(.2,.8,.2,1)}
-  dialog#detail.lade.naast[open]{animation:naastIn .38s cubic-bezier(.2,.8,.2,1)}
-  dialog#detail.lade.naast.groot{width:calc(100vw - var(--zij-b) - 12px)}
+  dialog.lade.naast:is(#detail,#nieuw,#projdlg){position:fixed;inset:12px 12px auto auto;margin:0;width:var(--det-b);max-width:none;height:calc(100vh - 12px - var(--voet-h,34px));max-height:none;z-index:50;border-radius:14px;box-shadow:var(--glans),var(--zweef);transition:width .38s cubic-bezier(.2,.8,.2,1)}
+  dialog.lade.naast:is(#detail,#nieuw,#projdlg)[open]{animation:naastIn .38s cubic-bezier(.2,.8,.2,1)}
+  dialog.lade.naast:is(#detail,#nieuw,#projdlg).groot{width:calc(100vw - var(--zij-b) - 12px)}
   body.naast #lijst :is(th,td):is(.k-afd,.k-in,.k-melder,.k-wie,.k-reactie,.k-type,.k-loc,.k-pstart,.k-peind,.k-gepland,.sig,[data-sort="sig"],[data-k="sig"]){display:none}
   body.naast #lijst .ond-sub{display:block}
+  .hoofdblok > #lijst{contain:layout}   /* meeschuiven: alleen de lijst zelf opnieuw opmaken, niet de hele pagina */
 }
 @keyframes naastIn{from{transform:translateX(calc(100% + 12px))}to{transform:none}}
-@media (prefers-reduced-motion:reduce){dialog#detail.lade.naast[open]{animation:none}body .werk > main,dialog#detail.lade.naast{transition:none}}
+@media (prefers-reduced-motion:reduce){dialog.lade.naast:is(#detail,#nieuw,#projdlg)[open]{animation:none}body .werk > main,dialog.lade.naast:is(#detail,#nieuw,#projdlg){transition:none}}
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -2361,7 +2364,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.34', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.35', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3238,8 +3241,9 @@ function zetVolgorde(van, naar, voor){   // kolom 'van' vóór (voor=true) of na
   o.splice(o.indexOf(van), 1); o.splice(o.indexOf(naar) + (voor ? 0 : 1), 0, van);
   kolVolgorde = o; opslag.set('mict-kolvolgorde', o); teken();
 }
-let regels = opslag.get('mict-regels') || 'compact';
-const zetRegels = r => { regels = r; opslag.set('mict-regels', r); document.body.classList.remove('regels-ruim', 'regels-extra'); if(r !== 'compact') document.body.classList.add('regels-' + r); };
+// regelhoogte: Normaal (voorheen Extra compact) is de standaard; vanaf daar Groter of Kleiner
+let regels = opslag.get('mict-regels2') || 'normaal'; if(!['groter', 'normaal', 'kleiner'].includes(regels)) regels = 'normaal';
+const zetRegels = r => { regels = r; opslag.set('mict-regels2', r); document.body.classList.remove('regels-ruim', 'regels-extra', 'regels-klein'); if(r !== 'groter') document.body.classList.add('regels-extra'); if(r === 'kleiner') document.body.classList.add('regels-klein'); };
 zetRegels(regels);
 document.addEventListener('click', e => { const b = e.target.closest('[data-regels]'); if(!b) return; zetRegels(b.dataset.regels); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); pasTabelBreedtes(); });
 /* kolombreedte: zelf slepen aan de rand van de kolomkop, of automatisch passend maken (Onderwerp vult de rest op) */
@@ -3406,7 +3410,7 @@ function kolKeuze(knop){
   const el = $('#kolkeuze');
   if(!el.hidden && el._knop === knop){ el.hidden = true; return; }
   el._knop = knop;
-  el.innerHTML = `<div class="regelkeuze"><h4 style="margin:0">Regels</h4><span class="wkeuze tlsoort" role="group" aria-label="Regelhoogte">${[['ruim', 'Ruim'], ['compact', 'Compact'], ['extra', 'Extra compact']].map(([v, t]) => `<button type="button" data-regels="${v}" aria-pressed="${regels === v}">${t}</button>`).join('')}</span></div><h4>Kolommen tonen</h4>${kolSet(knop.dataset.kolset === 'proj').filter(c => VAST_KOL.has(c.k) && !c.ch).map(c => `<label class="vast" title="Altijd zichtbaar"><input type="checkbox" checked disabled> ${esc(c.t.replace(/\.$/, '') === 'Nr' ? 'Nummer' : c.t)} <small class="hint">altijd</small></label>`).join('')}${kolSet(knop.dataset.kolset === 'proj').filter(c => !VAST_KOL.has(c.k) && !c.ch).map(c => `<label><input type="checkbox" data-kol="${c.k}" ${verborgenKol.has(c.k) ? '' : 'checked'}> ${esc(c.t)}</label>`).join('')}
+  el.innerHTML = `<div class="regelkeuze"><h4 style="margin:0">Regels</h4><span class="wkeuze tlsoort" role="group" aria-label="Regelhoogte">${[['groter', 'Groter'], ['normaal', 'Normaal'], ['kleiner', 'Kleiner']].map(([v, t]) => `<button type="button" data-regels="${v}" aria-pressed="${regels === v}">${t}</button>`).join('')}</span></div><h4>Kolommen tonen</h4>${kolSet(knop.dataset.kolset === 'proj').filter(c => VAST_KOL.has(c.k) && !c.ch).map(c => `<label class="vast" title="Altijd zichtbaar"><input type="checkbox" checked disabled> ${esc(c.t.replace(/\.$/, '') === 'Nr' ? 'Nummer' : c.t)} <small class="hint">altijd</small></label>`).join('')}${kolSet(knop.dataset.kolset === 'proj').filter(c => !VAST_KOL.has(c.k) && !c.ch).map(c => `<label><input type="checkbox" data-kol="${c.k}" ${verborgenKol.has(c.k) ? '' : 'checked'}> ${esc(c.t)}</label>`).join('')}
     <div class="knoppenrij"><button type="button" class="linkknop" data-kolpassend>Alle kolommen automatisch passend maken</button>
     ${Object.keys(kolBreedte).length ? '<button type="button" class="linkknop" data-kolbreedstd>Standaardbreedtes terugzetten</button>' : ''}</div>
     <p>Breedte zelf aanpassen: sleep de rand van een kolomkop. Dubbelklik op de rand maakt die kolom passend.</p>
@@ -6050,7 +6054,7 @@ function openDetailEcht(nr){
     [...document.querySelectorAll('#detail .kaart2 > span')].filter(sp => wegLabels.has(sp.textContent.replace(/\*/g, '').trim())).forEach(sp => { const b = sp.nextElementSibling; if(b && b.tagName === 'B') b.remove(); sp.remove(); });
     const lbl = [...document.querySelectorAll('#detail .kaart2 > span')].find(sp => sp.textContent.trim() === 'Melder'); if(lbl) lbl.textContent = 'Instuurder';
     const mi = $('#d-melderinfo'); if(mi) mi.remove(); }
-  $('#detail').dataset.gewijzigd = ''; toonDetail($('#detail')); detailOpenT = Date.now(); if(!x.afgesloten) dlDetailInit(x);
+  $('#detail').dataset.gewijzigd = ''; toonLade($('#detail')); detailOpenT = Date.now(); if(!x.afgesloten) dlDetailInit(x);
   $('#detail-in').scrollTop = 0; zetNavPijlen(x); setTimeout(() => { tekenAanwezig(); seinAanwezig(); }, 50);
   $('#detail').oninput = e => { if(e.target.id === 'tekst') pasHoogteAan(e.target); if(e.target.id === 'tekst' && huidig && huidig.autoTekst != null && e.target.value !== huidig.autoTekst){ huidig.autoTekst = null; e.target.classList.remove('voorstel'); } mailVooraf(); };
   $('#detail').onchange = e => { if(/^d-(afd|verantw|status|gepland)$/.test(e.target.id)) autoReactie(); mailVooraf(); };
@@ -6874,7 +6878,7 @@ function keuze(f, naam, std){
 }
 async function nieuweMelding(opt = {}){
   const d = $('#nieuw'), kop = `<div class="dlg-kop"><div><h2>Nieuwe melding</h2></div>${grootKnop()}${fbKnop()}<button class="sluit" data-sluitnieuw aria-label="Sluiten">×</button></div>`;
-  $('#nieuw-in').innerHTML = kop + '<p class="leeg">Velden ophalen uit AFAS…</p>'; d.dataset.gewijzigd = ''; nieuwBijl = []; d.showModal();
+  $('#nieuw-in').innerHTML = kop + '<p class="leeg">Velden ophalen uit AFAS…</p>'; d.dataset.gewijzigd = ''; nieuwBijl = []; toonLade(d);
   let m;
   try{ m = await laadNieuwMeta(); }
   catch(e){ $('#nieuw-in').innerHTML = kop + `<p class="fout">De velden van een nieuwe melding kunnen niet worden gelezen (${esc(e.message)}). Staat UpdateConnector KnSubject in de app connector?</p>`; return; }
@@ -9075,7 +9079,7 @@ function openProject(code){
     <p class="fout" id="p-fout" role="alert"></p>
     <div class="toelblok"><h3>Update projectvoortgang</h3><textarea name="tekst" class="lang toelinvoer" rows="3" spellcheck="true" placeholder=""></textarea></div>
     <div class="tijdlijn" id="p-tijdlijn"><h3>Reacties</h3><p class="hint"><span class="spin" style="display:inline-block;vertical-align:-4px;margin-right:6px"></span>Reacties ophalen…</p></div></form>`;   // zelfde volgorde als een melding: knoppen, dan het tekstvak, dan de reacties
-  dlg.showModal();
+  toonLade(dlg);
   const f = $('#p-form');
   projMeta().then(m => {
     if(!dlg.open) return;
@@ -9143,7 +9147,7 @@ document.addEventListener('keydown', e => { if(e.key === 'Enter' && (tab === 'pr
 // Wat je instelt staat in de browser én online, per AFAS-gebruiker. Bij inloggen halen we het op en voegen we samen
 // (per instelling wint de nieuwste); wijzig je iets, dan gaat het 3 seconden later mee. Zonder verbinding werkt alles gewoon lokaal.
 const SYNC_VAST = ['mict-achtergrond', 'mict-wv-team', 'mict-mfilters', 'mict-tl-links', 'mict-thema', 'mict-soort', 'mict-kolommen-uit', 'mict-kolvolgorde', 'mict-kolbreedte', 'mict-chzoom', 'mict-chweergave', 'mict-werk-ons', 'mict-afd-ons',
-  'mict-venster-groot', 'mict-recente-melders', 'mict-tlsoort', 'mict-samen', 'mict-extra', 'mict-kolzelf', 'mict-regels', 'mict-tour-gezien', 'mict-gelezen', 'mict-interne-notities', 'mict-focus'];
+  'mict-venster-groot', 'mict-recente-melders', 'mict-tlsoort', 'mict-samen', 'mict-extra', 'mict-kolzelf', 'mict-regels', 'mict-regels2', 'mict-tour-gezien', 'mict-gelezen', 'mict-interne-notities', 'mict-focus'];
 const SYNC_META = 'mict-sync-tijden';
 const syncUrl = () => INST.instellingenUrl || String(INST.tokenFunctie || '').replace(/afas-token\/?$/, 'ict-instellingen');
 const syncNaam = k => k.startsWith('mict-profiel-') ? 'profiel' : SYNC_VAST.includes(k) ? k : null;   // profiel staat lokaal per AFAS-sub, online gewoon 'profiel'
@@ -10804,6 +10808,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.35', d: '06-12-2026', p: ['Klik naast een geopende melding op de achtergrond om hem te sluiten.', 'De lijst springt niet meer naar boven als hij ververst; scrollen blijft rustig staan.', 'Kolommen verbreden laat de knoppen bovenin niet meer bewegen.', 'Regels: Normaal is nu de compacte stand; kies Groter of Kleiner onder Kolommen.', 'Nieuwe melding en projecten openen nu ook naast de lijst, net als een melding. Op een kleiner scherm (onder 1600 pixels breed) schuiven ze zoals vroeger over de lijst heen.']},
   {v: 'v9.34', d: '06-12-2026', p: ['Een melding opent nu naast je lijst: de lijst schuift op en wordt smaller, zodat je meldingen kunt blijven aanklikken. Met volledig scherm in de melding zie je alleen de melding.', 'Wissel je van pagina, dan schuiven titel en werkbalk zichtbaar naar hun nieuwe plek.']},
   {v: 'v9.33', d: '06-12-2026', p: ['Zoeken en volledig scherm staan weer als losse capsule naast de werkbalk, zoals in het ontwerp.', 'Klik je op zoeken, dan schuift het zoekveld soepel uit.']},
   {v: 'v9.32', d: '06-12-2026', p: ['Zoeken in de werkbalk is weer een icoon zoals afgesproken; pas als je zoekt (klik of Ctrl K) opent het als zoekveld in de balk. Eerder bleef er soms een groot leeg vak staan.']},
@@ -12063,27 +12068,43 @@ document.documentElement.classList.toggle('minder-glas', minderGlas());
 })();
 
 /* SV1/SV3: melding naast de lijst. Op een breed scherm opent de melding zonder de lijst te blokkeren; klik je een andere melding aan, dan wisselt alleen de inhoud */
-const NAAST_MQ = matchMedia('(min-width:1280px)');
-function toonDetail(d){
-  if(NAAST_MQ.matches && !(d.open && d.matches(':modal'))){ d.classList.add('naast'); document.body.classList.add('naast'); if(!d.open) d.show(); }
+// geldt voor alle laden: melding, nieuwe melding en project (één systeem)
+const NAAST_MQ = matchMedia('(min-width:1600px)');
+const naastOpen = () => document.querySelector('dialog.lade.naast[open]');
+function toonLade(d){
+  if(NAAST_MQ.matches && !(d.open && d.matches(':modal'))){
+    document.querySelectorAll('dialog.lade[open]').forEach(o => { if(o !== d && !o.matches(':modal')) sluitDialoog(o); });
+    d.classList.add('naast'); document.body.classList.add('naast'); if(!d.open) d.show(); }
   else if(!d.open){ d.classList.remove('naast'); d.showModal(); }
 }
-$('#detail').addEventListener('close', () => setTimeout(() => { const d = $('#detail'); if(!d.open){ d.classList.remove('naast'); document.body.classList.remove('naast'); } }, 0));
-document.addEventListener('keydown', e => {   // Esc sluit de melding ook als die naast de lijst staat
-  if(e.key !== 'Escape' || e.defaultPrevented) return; const d = $('#detail');
-  if(!d.open || !d.classList.contains('naast') || document.querySelector('dialog[open]:modal')) return;
+['detail', 'nieuw', 'projdlg'].forEach(id => { const d = $('#' + id); if(d) d.addEventListener('close', () => setTimeout(() => {
+  if(!d.open) d.classList.remove('naast'); if(!naastOpen()) document.body.classList.remove('naast'); }, 0)); });
+document.addEventListener('keydown', e => {   // Esc sluit ook een lade die naast de lijst staat
+  if(e.key !== 'Escape' || e.defaultPrevented) return; const d = naastOpen();
+  if(!d || document.querySelector('dialog[open]:modal')) return;
   e.preventDefault(); sluitDialoog(d);
 });
+/* klik op de achtergrond (niet op een melding, knop of ander onderdeel) sluit de melding die naast de lijst staat */
+{ const VRIJ = 'dialog, .blok:not(:has(> #lijst)), #lijst, .rail, .nav, nav, button, a, input, select, textarea, label, [role="button"], [contenteditable], .ikmenu, #ookpop, #combo, #kolkeuze, .zoekres, .bovenbalk, .voet, .hoofdblok > header > *, [data-nr], [data-proj], .toast';
+  const leeg = t => t && t.closest && !t.closest(VRIJ);
+  let begon = false;
+  document.addEventListener('mousedown', e => { begon = e.button === 0 && leeg(e.target); }, true);
+  document.addEventListener('click', e => { const d = naastOpen(); if(!e.isTrusted || !begon || !d || !leeg(e.target) || document.querySelector('dialog[open]:modal')) return; begon = false; sluitDialoog(d); });
+}
 /* bij wisselen van pagina schuiven de kop-elementen (titel, werkbalk, zoeken) zichtbaar naar hun nieuwe plek */
 (function(){
   const SEL = ['.titelkap', '#lijst-kol', '.blokknoppen'];
   const zicht = s => [...document.querySelectorAll('.werk ' + s)].find(e => e.getClientRects().length);
   const org = teken;
   teken = function(...a){
+    // scrollpositie van de lijst bewaren: verversen (nieuwe gegevens, iemand kijkt mee, kolom verbreden) mag de lijst niet naar boven laten springen
+    const tab0 = tab, schuif = [...document.querySelectorAll('.werk .tw, .werk #lijst')].filter(e => e.scrollTop || e.scrollLeft).map(e => ({id: e.id || ((e.querySelector('table[data-tabel]') || {dataset: {}}).dataset.tabel), top: e.scrollTop, left: e.scrollLeft}));
+    // alleen bij wisselen van pagina laten schuiven, niet bij elke verversing
     const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const voor = rustig ? null : SEL.map(s => { const e = zicht(s); return e ? e.getBoundingClientRect() : null; });
+    const voor = rustig ? null : SEL.map(s => { const e = zicht(s); if(!e) return null; e.getAnimations().forEach(x => x.cancel()); return e.getBoundingClientRect(); });
     const uit = org.apply(this, a);
-    if(voor) requestAnimationFrame(() => SEL.forEach((s, i) => { const v = voor[i], e = zicht(s); if(!v || !e) return;
+    if(tab === tab0) schuif.forEach(o => { const e = o.id === 'lijst' ? $('#lijst') : (document.querySelector(`.werk table[data-tabel="${CSS.escape(o.id || '')}"]`) || {}).closest?.('.tw'); if(e){ e.scrollTop = o.top; e.scrollLeft = o.left; } });
+    if(voor && tab !== tab0) requestAnimationFrame(() => SEL.forEach((s, i) => { const v = voor[i], e = zicht(s); if(!v || !e) return;
       const r = e.getBoundingClientRect(), dx = v.left - r.left, dy = v.top - r.top; if(Math.abs(dx) < 2 && Math.abs(dy) < 2) return;
       e.animate([{transform: `translate(${dx}px,${dy}px)`}, {transform: 'none'}], {duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)'}); }));
     return uit;
