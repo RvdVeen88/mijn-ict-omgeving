@@ -2195,7 +2195,6 @@ html.minder-glas #ookpop{background:var(--vlak)}
   dialog.lade.naast:is(#detail,#nieuw,#projdlg)[open]{animation:naastIn .38s cubic-bezier(.2,.8,.2,1)}
   dialog.lade.naast:is(#detail,#nieuw,#projdlg).groot{width:calc(100vw - var(--zij-b) - 12px)}
   body.naast #lijst :is(th,td):is(.k-afd,.k-in,.k-melder,.k-wie,.k-reactie,.k-type,.k-loc,.k-pstart,.k-peind,.k-gepland,.sig,[data-sort="sig"],[data-k="sig"]){display:none}
-  body.naast #lijst .ond-sub{display:block}
 }
 @keyframes naastIn{from{transform:translateX(calc(100% + 12px))}to{transform:none}}
 @media (prefers-reduced-motion:reduce){dialog.lade.naast:is(#detail,#nieuw,#projdlg)[open]{animation:none}.hoofdblok > #lijst,dialog.lade.naast:is(#detail,#nieuw,#projdlg){transition:none}}
@@ -2257,6 +2256,54 @@ body.schikt .werk #lijst .tw{overflow-x:hidden!important}body.schikt .werk #lijs
 /* filterregel: geen 'Filter…' in elk vakje (rustiger); verschijnt pas als je erin klikt */
 .kolfilter input::placeholder{color:transparent}
 .kolfilter input:focus::placeholder{color:var(--grijs)}
+
+/* lijst naast een melding: rijen blijven even hoog; de laatste kolom (Status) heeft geen sleepgreep, rechts staat toch niets meer */
+body.naast #lijst th.k-status .kolgreep{display:none!important}
+
+/* ICT-mailbox in het menu: het aantal gewoon in Outlook-blauw, zonder bolletje eromheen */
+.rail #mb-knop .mb-tal:not(.let){background:none;box-shadow:none;border:0;color:#0F6CBD;font-weight:700}
+:root[data-thema="donker"] .rail #mb-knop .mb-tal:not(.let){color:#4DA3F0}
+@media (prefers-color-scheme:dark){:root:not([data-thema="licht"]) .rail #mb-knop .mb-tal:not(.let){color:#4DA3F0}}
+
+/* Team in het menu: aantal collega's online als groen cijfer rechtsonder, net als het aantal bij de mailbox */
+.rail #team-knop #team-aantal{top:auto;bottom:-2px;right:-3px;background:none;box-shadow:none;padding:0 4px;font-size:10px;font-weight:700;line-height:15px;color:var(--groen,#14B87A)}
+.rail #team-knop #team-stip{top:5px;right:5px;bottom:auto;width:7px;height:7px}   /* nieuwe activiteit: klein stipje rechtsboven, het cijfer staat rechtsonder */
+
+/* pagina's zonder werkbalk (To-do): zoeken + volledig scherm in dezelfde glazen capsule en op dezelfde plek als op de lijstpagina's */
+@media (min-width:1001px){
+  body:not(.kn-in-blok) .werk .bovenbalk{top:16px;right:34px;height:42px;box-sizing:border-box;padding:4px;gap:2px;display:flex;align-items:center;border-radius:999px;background:color-mix(in srgb,var(--vlak) 55%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 40%,transparent),0 2px 10px rgba(10,20,50,.10)}
+  body:not(.kn-in-blok) .werk .bovenbalk :is(.volknop,.globzoek:not(.open) .zoek){width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+  body:not(.kn-in-blok) .werk .bovenbalk .globzoek:not(.open){flex-basis:32px;min-width:32px;margin:0}
+  body:not(.kn-in-blok) .werk .bovenbalk :is(.volknop,.zoek) svg{width:17px;height:17px}
+}
+
+/* To-do in dezelfde stijl als de andere pagina's: titel als rustige tekst, de lijsten als glazen menu (zoals het hoofdmenu), de taken in een witte kaart */
+@media (min-width:1001px){
+  body:not(.kn-in-blok) #v-todo{padding-top:0!important}
+  #v-todo .todo-indeling.blok{margin-top:12px!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;overflow:visible;column-gap:12px;row-gap:0}
+  #v-todo .todo-indeling > .todo-blokkop{display:flex;align-items:center;min-height:44px;padding:4px 6px 14px 8px;margin:0;border:0;background:none}
+  #v-todo .todo-indeling > .todo-blokkop h2{font-size:18px;font-weight:600;color:color-mix(in srgb,var(--inkt) 62%,transparent);margin:0}
+  #v-todo .todo-indeling > .todo-blokkop #todo-n{display:none!important}
+  #v-todo .todo-indeling > .todo-kop{align-self:start;min-height:0;border-right:0;padding:10px 8px;gap:8px;border-radius:14px;background:color-mix(in srgb,var(--vlak) var(--glas-a,50%),transparent);-webkit-backdrop-filter:blur(var(--glas-blur,26px)) saturate(1.5);backdrop-filter:blur(var(--glas-blur,26px)) saturate(1.5);box-shadow:var(--glans),var(--zweef)}
+  #v-todo .todo-indeling > .todo-kop .tdlijst{padding:9px 12px;border-radius:6px;font-size:14px;gap:10px;color:var(--inkt);transition:background-color .15s,box-shadow .15s,color .15s}
+  #v-todo .todo-indeling > .todo-kop .tdlijst b{background:none!important;color:var(--grijs);font-weight:500;font-size:12.5px}
+  #v-todo .todo-indeling > .todo-kop .tdlijst:not([aria-pressed="true"]):hover{background:var(--hv-bg);box-shadow:inset 0 0 0 1px var(--hv-rand)}
+  #v-todo .todo-indeling > .todo-kop .tdlijst[aria-pressed="true"]{background:var(--vlak)!important;color:var(--blauw)!important;font-weight:600;box-shadow:0 1px 2px rgba(10,20,50,.10),0 4px 12px rgba(10,20,50,.10),inset 0 1px 0 var(--sel-glans)}
+  #v-todo .todo-indeling > .todo-kop .tdlijst[aria-pressed="true"] b{color:var(--blauw)}
+  #v-todo .todo-indeling > .todo-rechts{background:var(--vlak);border-radius:14px;box-shadow:var(--glans),var(--zweef);overflow:hidden;align-self:start}
+}
+
+/* To-do volgens hetzelfde principe als de andere pagina's: weergave-keuze (lijst/tijdlijn) als glazen capsule in de werkbalk bovenin, lijst begint op dezelfde hoogte */
+@media (min-width:1001px){
+  #v-todo .todo-indeling.blok{row-gap:9px}
+  #v-todo .todo-wk:not([hidden]){position:fixed;top:16px;right:116px;z-index:6;height:42px;box-sizing:border-box;padding:4px 6px;gap:2px;display:flex;align-items:center;border-radius:999px;background:color-mix(in srgb,var(--vlak) 55%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 40%,transparent),0 2px 10px rgba(10,20,50,.10)}
+  #v-todo .todo-wk .wkeuze{background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;gap:2px;display:inline-flex;align-items:center}
+  #v-todo .todo-wk .wkeuze + .wkeuze{border-left:1px solid var(--lijn);padding-left:4px!important;margin-left:2px!important}
+  #v-todo .todo-wk .wkeuze button{height:32px;min-width:32px;border-radius:999px;border:0;background:none;color:var(--grijs);display:inline-flex;align-items:center;justify-content:center;padding:0 8px;font:inherit;font-size:13px;font-weight:500;box-shadow:none}
+  #v-todo .todo-wk .wkeuze button svg{width:17px;height:17px}
+  #v-todo .todo-wk .wkeuze button[aria-pressed="true"]{background:var(--vlak);color:var(--blauw);font-weight:600;box-shadow:0 1px 4px rgba(10,20,50,.15)}
+  #v-todo .todo-wk .wkeuze button:not([aria-pressed="true"]):hover{background:var(--hv-bg);box-shadow:inset 0 0 0 1px var(--hv-rand)}
+}
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -3809,7 +3856,7 @@ function tekenNav(){
     ${(() => { const l = zichtbaar(nieuwM.id, nieuwM.f()), laat = l.filter(nieuwTeLaat).length;   // te laat opgepakt: subtiel rood randje om het getal
       return it(nieuwM.id, nieuwM.t, l.length, laat ? {...nieuwM, laat, titel: `${laat} van de ${l.length} te laat opgepakt`} : nieuwM); })()}
     ${it(aandacht.id, 'Aandacht', zichtbaar(aandacht.id, aandacht.f()).length, {...aandacht, mini: (() => { const k = keuze('data-wissel-werk', werkOns ? 'alle' : 'mij', 'Mij', 'Alle', 'Alleen jouw meldingen die aandacht nodig hebben', 'Alle meldingen die aandacht nodig hebben'); const nA = werkOns ? 0 : aandacht.f().length - zichtbaar(aandacht.id, aandacht.f()).length;   // subtiel stipje: bij Alle staat er nog meer
-      return nA > 0 ? k.replace(/(<span [^>]*data-wissel-werk="alle"[^>]*?)( title="[^"]*")/, `$1 class="ms-meer" title="Bij Alle staat er nog ${nA} bij collega's"`) : k; })()})}
+      return nA > 0 ? k.replace(/(<span [^>]*data-wissel-werk="alle"[^>]*?)( title="[^"]*")/, `$1 class="ms-meer" aria-label="Alle · nog ${nA} bij collega's"`) : k; })()})}
     ${INST.ictMailbox ? (mbRail(), '') : ''}
     <h4>Mijn afdelingen</h4>
     ${favL.map(rijA).join('') || '<p class="favhint"><b style="color:var(--inkt);font-weight:500">Geen afdeling geselecteerd</b><br>Zet een ★ bij een afdeling om hem hier te tonen.</p>'}
@@ -10866,7 +10913,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
-  {v: 'v9.39', d: '06-12-2026', p: ['Bij het openen van een pagina flitst er geen schuifbalk meer terwijl de kolommen passend worden gemaakt.', 'Vastgezet heeft nu dezelfde rode kleur als de punaise.', 'Signalen in lijsten staan weer op één regel (geen hoge rijen met grote vlakken meer); te lang = afgekort, volledige tekst bij de muis.', 'Automatisch passend houdt Signaal en Status leesbaar breed; past het echt niet, dan krijg je een schuifbalk.', 'De filterregel onder de kolomkoppen is rustiger: geen "Filter…" meer in elk vakje.']},
+  {v: 'v9.39', d: '06-12-2026', p: ['Bij het openen van een pagina flitst er geen schuifbalk meer terwijl de kolommen passend worden gemaakt.', 'Vastgezet heeft nu dezelfde rode kleur als de punaise.', 'Signalen in lijsten staan weer op één regel (geen hoge rijen met grote vlakken meer); te lang = afgekort, volledige tekst bij de muis.', 'Automatisch passend houdt Signaal en Status leesbaar breed; past het echt niet, dan krijg je een schuifbalk.', 'De filterregel onder de kolomkoppen is rustiger: geen "Filter…" meer in elk vakje.', 'Lijst naast een melding: de rijen blijven even hoog als daarvoor en Status (de laatste kolom) kun je daar niet meer verbreden.', 'Aandacht: met de muis op Alle (met stipje) zie je per collega hoeveel er bij hen staat, in dezelfde stijl als de andere menuknoppen.', 'Bij de ICT-mailbox staat het aantal nu gewoon in Outlook-blauw.', 'Bij Team staat het aantal collega’s dat online is als groen cijfer, net als bij de mailbox.', 'To-do volgens hetzelfde principe als de andere pagina’s: lijst of tijdlijn kies je in de glazen werkbalk bovenin, naast zoeken en volledig scherm; de takenlijst begint op dezelfde hoogte als de andere lijsten.', 'To-do heeft dezelfde opbouw als de andere pagina’s: de titel als rustige tekst, je lijsten als glazen menu (zoals het hoofdmenu) en je taken in een witte kaart.']},
   {v: 'v9.38', d: '06-12-2026', p: ['Horizontaal (en verticaal) scrollen door een lijst verspringt niet meer als de lijst ververst of iemand meekijkt.', 'Kolommen zijn standaard automatisch passend, tenzij je zelf breedtes hebt ingesteld.', 'Het aantal achter de paginatitel is weg; dat staat al in het menu.', 'Dag- en nachtmodus zitten in één knop: klik om te wisselen.', 'De punaise is rood met een grijze naald.', 'Aandacht: staat bij Alle meer dan bij Mij, dan zie je een klein stipje bij Alle.', '"Geen open meldingen" staat netjes in het midden van de balk.', 'Het rustscherm (als je even niets doet) toont nu ook je eigen achtergrond, vervaagd zoals op het Overzicht.']},
   {v: 'v9.37', d: '06-12-2026', p: ['Rapportage: een blok aanklikken om het uit te lichten werkt weer goed; het blok komt scherp naar voren in plaats van vervaagd achter de achtergrond.', 'Rapportage: het lijntje staat nu direct naast het cijfer, met eronder dat het de laatste 14 dagen laat zien. In een uitgelicht blok wordt de uitleg bij de grafiek niet meer afgesneden.', 'Lijsten: status en signalen worden niet meer afgekapt.']},
   {v: 'v9.36', d: '06-12-2026', p: ['Rapportage is opgebouwd zoals het Overzicht: alles rustig op de achtergrond, zonder witte blokken.', 'De paginatitel is gewone, rustig grijze tekst in plaats van een knop.', 'Een melding opent nu op dezelfde hoogte als de lijst; titel en werkbalk blijven gewoon staan.', 'Menu: standaard zijn Voor mij en Team uitgeklapt en Mijn afdelingen en Overig ingeklapt. Wat je daarna open- of dichtklapt, onthoudt SubmIT.']},
@@ -12232,6 +12279,21 @@ function schikken(ms = 650){ document.body.classList.add('schikt'); clearTimeout
     document.body.classList.remove('schikt'); try{ document.querySelectorAll('.tw').forEach(zorgScrollbalk); }catch(e){} };
   schikT = setTimeout(klaar, ms); }
 new MutationObserver(r => { if(r.some(m => (m.oldValue || '').includes('smal-menu') !== document.body.classList.contains('smal-menu') || (m.oldValue || '').split(' ').includes('naast') !== document.body.classList.contains('naast'))) schikken(); }).observe(document.body, {attributes: true, attributeFilter: ['class'], attributeOldValue: true});
+
+/* Mij | Alle: bij het stipje een nette uitleg zoals bij de andere menuknoppen (wie heeft welke meldingen die aandacht nodig hebben) */
+function allePop(el){
+  const v = VAST.find(w => w.id === 'norm'); if(!v || !v.f) return;
+  const l = v.f().filter(x => !isMijn(x)); if(!l.length) return;
+  const per = {}; l.forEach(x => { const k = x.verantw || 'Nog niemand'; per[k] = (per[k] || 0) + 1; });
+  const rijen = Object.entries(per).sort((a, b) => b[1] - a[1]), top = rijen.slice(0, 5), rest = rijen.slice(5).reduce((n, [, c]) => n + c, 0);
+  let p = $('#statpop'); if(!p){ document.body.insertAdjacentHTML('beforeend', '<div id="statpop" class="statpop" role="tooltip"></div>'); p = $('#statpop'); }
+  p.innerHTML = `<div class="statpop-kop"><b>Aandacht · Alle</b><span>${l.length} bij collega's</span></div>`
+    + `<div class="statpop-rijen">${top.map(([k, c]) => `<i class="statstip ${k === 'Nog niemand' ? 'o' : 'z'}"></i><span>${esc(k)}</span><b>${c}</b>`).join('')}${rest ? `<i class="statstip z"></i><span class="zacht">Overige collega's</span><b class="zacht">${rest}</b>` : ''}</div>`
+    + `<p class="statpop-voet">Klik op Alle om ze te bekijken.</p>`;
+  const r = el.getBoundingClientRect(); p.style.left = (r.right + 12) + 'px'; p.style.top = Math.max(8, Math.min(innerHeight - p.offsetHeight - 8, r.top + r.height / 2 - 40)) + 'px'; p.classList.add('aan');
+}
+document.addEventListener('mouseover', e => { const b = e.target.closest && e.target.closest('#nav .ms-meer'); if(b) allePop(b); });
+document.addEventListener('mouseout', e => { const b = e.target.closest && e.target.closest('#nav .ms-meer'); if(b && !b.contains(e.relatedTarget)){ const p = $('#statpop'); if(p) p.classList.remove('aan'); } });
 </script>
 </body>
 </html>
