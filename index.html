@@ -2120,10 +2120,15 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
   .hoofdblok > header .wkeuze.ook-bron{display:none}
   .hoofdblok > header .wkeuze button{border-radius:999px}
   .hoofdblok > header .wkeuze button[aria-pressed="true"]{background:var(--vlak);box-shadow:0 1px 4px rgba(10,20,50,.15)}
-  .hoofdblok > header .kolknop,.hoofdblok > header .blokknoppen .volknop,.hoofdblok > header .blokknoppen .zoek{background:none;box-shadow:none;font-size:0;width:32px;height:32px;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center;line-height:0;vertical-align:middle;border-radius:50%;color:var(--grijs);border:0}
-  .hoofdblok > header .kolknop svg,.hoofdblok > header .blokknoppen .volknop svg,.hoofdblok > header .blokknoppen .zoek svg{display:block;width:17px;height:17px;margin:0;position:static;transform:none}
-  .hoofdblok > header .kolknop:hover,.hoofdblok > header .blokknoppen .volknop:hover,.hoofdblok > header .blokknoppen .zoek:hover{background:color-mix(in srgb,var(--blauw) 9%,transparent);color:var(--blauw)}
+  .hoofdblok > header .kolknop,.hoofdblok > header .blokknoppen .volknop,.hoofdblok > header .blokknoppen .globzoek:not(.open) .zoek{background:none;box-shadow:none;font-size:0;width:32px;height:32px;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center;line-height:0;vertical-align:middle;border-radius:50%;color:var(--grijs);border:0}
+  .hoofdblok > header .kolknop svg,.hoofdblok > header .blokknoppen .volknop svg,.hoofdblok > header .blokknoppen .globzoek:not(.open) .zoek svg{display:block;width:17px;height:17px;margin:0;position:static;transform:none}
+  .hoofdblok > header .kolknop:hover,.hoofdblok > header .blokknoppen .volknop:hover,.hoofdblok > header .blokknoppen .globzoek:not(.open) .zoek:hover{background:color-mix(in srgb,var(--blauw) 9%,transparent);color:var(--blauw)}
   .hoofdblok > header #lijst-kol > .kolknop:first-of-type{margin-left:4px;border-left:1px solid var(--lijn);border-radius:0;width:40px;padding-left:8px}
+  /* zoeken in de werkbalk: dicht een icoon; open (Ctrl K of klikken) een zoekveld in de balk */
+  .hoofdblok > header .blokknoppen .globzoek{flex:none;min-width:0;margin:0}
+  .hoofdblok > header .blokknoppen .globzoek.open{flex-basis:auto}
+  .hoofdblok > header .blokknoppen .globzoek.open .zoek{width:280px;height:32px;padding:0 12px;gap:8px;border-radius:999px;background:var(--vlak);border:0;box-shadow:inset 0 0 0 1px var(--lijn);font-size:13px}
+  .hoofdblok > header .blokknoppen .globzoek.open .zoek:focus-within{box-shadow:inset 0 0 0 1px var(--blauw-2),0 0 0 3px rgba(46,95,176,.15)}
   .hoofdblok > header .ookknop{position:relative;border:0;background:none;font:inherit;font-size:13px;font-weight:500;color:var(--inkt);display:inline-flex;gap:6px;align-items:center;height:32px;padding:0 12px;margin-left:4px;border-left:1px solid var(--lijn);cursor:default}
   .hoofdblok > header .ookknop b{font-size:11px;background:var(--blauw);color:var(--rail-act-ink);border-radius:999px;padding:0 6px;line-height:16px}
   dialog.lade{margin:12px 12px 12px auto;height:calc(100vh - 24px);border-radius:14px;box-shadow:var(--glans),-18px 0 60px rgba(3,31,77,.22)}
@@ -2329,7 +2334,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.31', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.32', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -10768,6 +10773,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.32', d: '06-12-2026', p: ['Zoeken in de werkbalk is weer een icoon zoals afgesproken; pas als je zoekt (klik of Ctrl K) opent het als zoekveld in de balk. Eerder bleef er soms een groot leeg vak staan.']},
   {v: 'v9.31', d: '06-12-2026', p: ['Op het Overzicht en bij Rapportage zie je alleen de smalle iconenbalk: het menu schuift weg en schuift terug zodra je naar een andere pagina gaat. Het Overzicht en de Rapportage gebruiken die extra ruimte meteen over de volle breedte.']},
   {v: 'v9.30', d: '06-12-2026', p: ['Het meldingenblok groeit nu mee met het aantal meldingen; pas bij een lange lijst loopt het door tot onderaan en scrolt het binnen het blok.', 'Versie en ‘Live · bijgewerkt’ staan weer rechtsonder. Het menu links is iets korter, zodat een lang meldingenblok precies op dezelfde hoogte eindigt.', 'De vervaagde band achter de werkbalk is weg; de titel staat nu in een eigen glazen capsule, net als de knoppen, zodat hij op elke achtergrond leesbaar is.']},
   {v: 'v9.29', d: '06-12-2026', p: ['Een eigen achtergrondfoto is nu alleen op het Overzicht vervaagd, omdat daar cijfers direct op de achtergrond staan. Op de andere pagina’s zie je je foto scherp; bij het wisselen zie je de vervaging snel aan- of uitgaan.', 'Achter de werkbalk zit een zachte, vervaagde band (zoals bij Apple), zodat de titel en de Live-regel ook op een drukke foto goed leesbaar blijven.']},
