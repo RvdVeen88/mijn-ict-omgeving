@@ -2187,13 +2187,11 @@ html.minder-glas #ookpop{background:var(--vlak)}
 .ond-sub{display:none;font-size:11.5px;font-weight:400;color:var(--grijs);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (min-width:1600px){
   :root{--zij-b:342px;--det-b:clamp(720px,calc((100vw - var(--zij-b)) * .5),900px)}
-  body.naast .hoofdblok:has(> #lijst) > header{flex-wrap:wrap;row-gap:8px;justify-content:flex-end}   /* past de werkbalk niet naast de titel, dan eronder (rechts) */
   body.smal-menu{--zij-b:86px}
-  body .werk > main{transition:padding .38s cubic-bezier(.2,.8,.2,1)}
-  body.naast .werk > main{padding-right:calc(var(--det-b) + 24px)}
-  .werk .bovenbalk{transition:right .38s cubic-bezier(.2,.8,.2,1)}
-  body.naast .werk .bovenbalk{right:calc(var(--det-b) + 24px)}
-  dialog.lade.naast:is(#detail,#nieuw,#projdlg){position:fixed;inset:12px 12px auto auto;margin:0;width:var(--det-b);max-width:none;height:calc(100vh - 12px - var(--voet-h,34px));max-height:none;z-index:50;border-radius:14px;box-shadow:var(--glans),var(--zweef);transition:width .38s cubic-bezier(.2,.8,.2,1)}
+  /* de kop (titel en werkbalk) blijft staan; alleen de lijst maakt plaats en de lade opent op dezelfde hoogte als de lijst */
+  .hoofdblok > #lijst{transition:margin-right .38s cubic-bezier(.2,.8,.2,1)}
+  body.naast .hoofdblok > #lijst{margin-right:calc(var(--det-b) + 12px)}
+  dialog.lade.naast:is(#detail,#nieuw,#projdlg){position:fixed;inset:var(--lade-top,12px) 12px auto auto;margin:0;width:var(--det-b);max-width:none;height:calc(100vh - var(--lade-top,12px) - var(--voet-h,34px));max-height:none;z-index:50;border-radius:14px;box-shadow:var(--glans),var(--zweef);transition:width .38s cubic-bezier(.2,.8,.2,1)}
   dialog.lade.naast:is(#detail,#nieuw,#projdlg)[open]{animation:naastIn .38s cubic-bezier(.2,.8,.2,1)}
   dialog.lade.naast:is(#detail,#nieuw,#projdlg).groot{width:calc(100vw - var(--zij-b) - 12px)}
   body.naast #lijst :is(th,td):is(.k-afd,.k-in,.k-melder,.k-wie,.k-reactie,.k-type,.k-loc,.k-pstart,.k-peind,.k-gepland,.sig,[data-sort="sig"],[data-k="sig"]){display:none}
@@ -2201,7 +2199,27 @@ html.minder-glas #ookpop{background:var(--vlak)}
   .hoofdblok > #lijst{contain:layout}   /* meeschuiven: alleen de lijst zelf opnieuw opmaken, niet de hele pagina */
 }
 @keyframes naastIn{from{transform:translateX(calc(100% + 12px))}to{transform:none}}
-@media (prefers-reduced-motion:reduce){dialog.lade.naast:is(#detail,#nieuw,#projdlg)[open]{animation:none}body .werk > main,dialog.lade.naast:is(#detail,#nieuw,#projdlg){transition:none}}
+@media (prefers-reduced-motion:reduce){dialog.lade.naast:is(#detail,#nieuw,#projdlg)[open]{animation:none}.hoofdblok > #lijst,dialog.lade.naast:is(#detail,#nieuw,#projdlg){transition:none}}
+
+/* paginatitel: gewone tekst, rustig grijs (geen knop) */
+.hoofdblok > header > .titelkap{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;padding:0 0 0 8px!important}
+.hoofdblok > header > .titelkap h2{color:color-mix(in srgb,var(--inkt) 62%,transparent);font-weight:600}
+/* Rapportage: zelfde opbouw als het Overzicht: alles direct op de (vervaagde) achtergrond, geen witte blokken */
+html.met-ag:has(#v-mij[hidden]):has(.rap2) #ag-laag{filter:blur(var(--ag-blur,0px))}
+.hoofdblok > #lijst:has(> .rap2){background:none!important;box-shadow:none!important;border-radius:0!important}
+.rap2{padding:8px 26px 28px;gap:44px}
+.rap2 .rap-kop2{gap:10px 16px}
+.rap2 .rap-seg{background:color-mix(in srgb,var(--vlak) 55%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 40%,transparent),0 2px 10px rgba(10,20,50,.10);border-radius:999px;padding:4px}
+.rap2 .rap-seg button{border-radius:999px}
+.rap2 :is(.rap-tegel2,.rap-kaart2,.rap-sig,.rap-vk):not(.rap-focus){background:none;border-top:0;border-right:0;border-bottom:0;box-shadow:none;border-radius:4px}
+.rap2 :is(.rap-tegel2,.rap-kaart2,.rap-vk):not(.rap-focus){border-left:0}
+.rap2 .rap-tegel2{padding:0}
+.rap2 .rap-tw b{font-size:44px;font-weight:200;color:var(--inkt)}
+.rap2 .rap-tl{font-size:12.5px}
+.rap2 .rap-kaart2{padding:0}
+.rap2 .rap-kaart2 h3{font-size:13px;font-weight:500;color:var(--grijs)}.rap2 .rap-kaart2 h3 b,.rap2 .rap-kaart2 h3 strong{color:var(--inkt)}
+.rap2 .rap-sig:not(.rap-focus){border-left-width:2px;border-radius:0;padding:2px 0 2px 14px}
+.rap2 :is(.rap-tegel2,.rap-kaart2,.rap-sig,.rap-vk):not(.rap-focus):hover{box-shadow:none;background:color-mix(in srgb,var(--vlak) 30%,transparent)}
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -2364,7 +2382,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.35', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.36', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -9147,7 +9165,7 @@ document.addEventListener('keydown', e => { if(e.key === 'Enter' && (tab === 'pr
 // Wat je instelt staat in de browser én online, per AFAS-gebruiker. Bij inloggen halen we het op en voegen we samen
 // (per instelling wint de nieuwste); wijzig je iets, dan gaat het 3 seconden later mee. Zonder verbinding werkt alles gewoon lokaal.
 const SYNC_VAST = ['mict-achtergrond', 'mict-wv-team', 'mict-mfilters', 'mict-tl-links', 'mict-thema', 'mict-soort', 'mict-kolommen-uit', 'mict-kolvolgorde', 'mict-kolbreedte', 'mict-chzoom', 'mict-chweergave', 'mict-werk-ons', 'mict-afd-ons',
-  'mict-venster-groot', 'mict-recente-melders', 'mict-tlsoort', 'mict-samen', 'mict-extra', 'mict-kolzelf', 'mict-regels', 'mict-regels2', 'mict-tour-gezien', 'mict-gelezen', 'mict-interne-notities', 'mict-focus'];
+  'mict-venster-groot', 'mict-recente-melders', 'mict-tlsoort', 'mict-samen', 'mict-extra', 'mict-kolzelf', 'mict-regels', 'mict-regels2', 'mict-nav-dicht2', 'mict-tour-gezien', 'mict-gelezen', 'mict-interne-notities', 'mict-focus'];
 const SYNC_META = 'mict-sync-tijden';
 const syncUrl = () => INST.instellingenUrl || String(INST.tokenFunctie || '').replace(/afas-token\/?$/, 'ict-instellingen');
 const syncNaam = k => k.startsWith('mict-profiel-') ? 'profiel' : SYNC_VAST.includes(k) ? k : null;   // profiel staat lokaal per AFAS-sub, online gewoon 'profiel'
@@ -10808,6 +10826,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.36', d: '06-12-2026', p: ['Rapportage is opgebouwd zoals het Overzicht: alles rustig op de achtergrond, zonder witte blokken.', 'De paginatitel is gewone, rustig grijze tekst in plaats van een knop.', 'Een melding opent nu op dezelfde hoogte als de lijst; titel en werkbalk blijven gewoon staan.', 'Menu: standaard zijn Voor mij en Team uitgeklapt en Mijn afdelingen en Overig ingeklapt. Wat je daarna open- of dichtklapt, onthoudt SubmIT.']},
   {v: 'v9.35', d: '06-12-2026', p: ['Klik naast een geopende melding op de achtergrond om hem te sluiten.', 'De lijst springt niet meer naar boven als hij ververst; scrollen blijft rustig staan.', 'Kolommen verbreden laat de knoppen bovenin niet meer bewegen.', 'Regels: Normaal is nu de compacte stand; kies Groter of Kleiner onder Kolommen.', 'Nieuwe melding en projecten openen nu ook naast de lijst, net als een melding. Op een kleiner scherm (onder 1600 pixels breed) schuiven ze zoals vroeger over de lijst heen.']},
   {v: 'v9.34', d: '06-12-2026', p: ['Een melding opent nu naast je lijst: de lijst schuift op en wordt smaller, zodat je meldingen kunt blijven aanklikken. Met volledig scherm in de melding zie je alleen de melding.', 'Wissel je van pagina, dan schuiven titel en werkbalk zichtbaar naar hun nieuwe plek.']},
   {v: 'v9.33', d: '06-12-2026', p: ['Zoeken en volledig scherm staan weer als losse capsule naast de werkbalk, zoals in het ontwerp.', 'Klik je op zoeken, dan schuift het zoekveld soepel uit.']},
@@ -11983,12 +12002,13 @@ window.robotBlij = () => lvSpeel('blij');
 /* K6: groepen in het menu in-/uitklappen (onthouden), licht/donker-knoppen en je avatar onderaan de zijbalk */
 (function(){
   const nav = document.getElementById('nav'); if(!nav) return;
-  let dicht = opslag.get('mict-nav-dicht') || [];
+  // standaard: Voor mij en Team open, Mijn afdelingen en Overig dicht; daarna onthoudt SubmIT wat de gebruiker zelf open- of dichtklapt
+  let dicht = opslag.get('mict-nav-dicht2') || ['Mijn afdelingen', 'Overig'];
   const kop = h => h.textContent.trim().replace(/\s*[−+]$/, '');
   const pas = () => { nav.querySelectorAll('h4').forEach(h => { if(h.querySelector('button')) return; h.classList.add('nv-kop'); h.tabIndex = 0; h.setAttribute('role', 'button');
       const d = dicht.includes(kop(h)); h.classList.toggle('dicht', d); h.setAttribute('aria-expanded', String(!d));
       let x = h.nextElementSibling; while(x && !(x.tagName === 'H4' && !x.querySelector('button'))){ x.classList.toggle('nv-weg', d); x = x.nextElementSibling; } }); };
-  const wissel = h => { const k = kop(h); dicht = dicht.includes(k) ? dicht.filter(x => x !== k) : [...dicht, k]; opslag.set('mict-nav-dicht', dicht); pas(); };
+  const wissel = h => { const k = kop(h); dicht = dicht.includes(k) ? dicht.filter(x => x !== k) : [...dicht, k]; opslag.set('mict-nav-dicht2', dicht); pas(); };
   nav.addEventListener('click', e => { const h = e.target.closest('h4.nv-kop'); if(h) wissel(h); });
   nav.addEventListener('keydown', e => { const h = e.target.closest('h4.nv-kop'); if(h && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); wissel(h); } });
   new MutationObserver(pas).observe(nav, {childList: true, subtree: true}); pas();
@@ -12071,8 +12091,13 @@ document.documentElement.classList.toggle('minder-glas', minderGlas());
 // geldt voor alle laden: melding, nieuwe melding en project (één systeem)
 const NAAST_MQ = matchMedia('(min-width:1600px)');
 const naastOpen = () => document.querySelector('dialog.lade.naast[open]');
+function ladeTop(){   // de lade begint op dezelfde hoogte als de lijst
+  const l = [...document.querySelectorAll('.werk .hoofdblok > #lijst')].find(e => e.getClientRects().length);
+  document.documentElement.style.setProperty('--lade-top', (l ? Math.max(12, Math.round(l.getBoundingClientRect().top)) : 12) + 'px');
+}
+addEventListener('resize', () => { if(naastOpen()) ladeTop(); });
 function toonLade(d){
-  if(NAAST_MQ.matches && !(d.open && d.matches(':modal'))){
+  if(NAAST_MQ.matches && !(d.open && d.matches(':modal'))){ ladeTop();
     document.querySelectorAll('dialog.lade[open]').forEach(o => { if(o !== d && !o.matches(':modal')) sluitDialoog(o); });
     d.classList.add('naast'); document.body.classList.add('naast'); if(!d.open) d.show(); }
   else if(!d.open){ d.classList.remove('naast'); d.showModal(); }
