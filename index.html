@@ -2359,6 +2359,29 @@ dialog.introdlg[open]{animation:introIn .38s cubic-bezier(.2,.8,.2,1)}@keyframes
 .hoofdblok > #lijst:has(.tw):not(:has(.tw-voet)){padding-bottom:26px;box-sizing:border-box}
 
 .tabel thead th.laatste-kol .kolgreep{display:none!important}
+
+/* ===== één lichtbron voor alle glazen randen (zoals de menurand): het licht komt van linksboven.
+   Elke rand is het helderst aan de kant naar het licht toe en loopt daarna weg; rechtsonder alleen een vleugje tegenlicht.
+   Hoe verder een element van het licht af staat (rechts, lager), hoe zachter zijn rand (--rim, gezet door SubmIT). ===== */
+:root{--rim-l:.95}
+:root[data-thema="donker"]{--rim-l:.6}
+@media (prefers-color-scheme:dark){:root:not([data-thema="licht"]){--rim-l:.6}}
+@media (min-width:1001px){
+  .hoofdblok > header #lijst-kol,.blok.hoofdblok > header > .blokknoppen,#v-todo .todo-indeling > .todo-kop{position:relative}
+  .hoofdblok > header #lijst-kol,.blok.hoofdblok > header > .blokknoppen,body:not(.kn-in-blok) .werk .bovenbalk,#v-todo .todo-wk:not([hidden]){box-shadow:0 2px 10px rgba(10,20,50,.10)!important}
+  #v-todo .todo-indeling > .todo-kop{box-shadow:var(--zweef)!important}
+  :is(.hoofdblok > header #lijst-kol,.blok.hoofdblok > header > .blokknoppen,body:not(.kn-in-blok) .werk .bovenbalk,#v-todo .todo-wk:not([hidden]),#v-todo .todo-indeling > .todo-kop,dialog.lade)::after{
+    content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:7;box-sizing:border-box;
+    background:radial-gradient(140% 170% at 0% 0%,rgb(255 255 255 / calc(var(--rim-l) * var(--rim,1))) 0%,rgb(255 255 255 / calc(var(--rim-l) * var(--rim,1) * .32)) 38%,rgb(255 255 255 / calc(var(--rim-l) * var(--rim,1) * .06)) 70%,transparent 100%),
+               radial-gradient(70% 90% at 100% 100%,rgb(255 255 255 / calc(var(--rim-l) * .14)),transparent 75%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+  /* de lijst scrolt zelf; daarom de rand als achtergrondlaag in de rand (die scrolt niet mee) */
+  .hoofdblok > #lijst:not(:has(> .rap2)){border:1px solid transparent;box-shadow:var(--zweef)!important;
+    background:linear-gradient(var(--vlak),var(--vlak)) padding-box,
+               radial-gradient(140% 170% at 0% 0%,rgb(255 255 255 / calc(var(--rim-l) * var(--rim,1))) 0%,rgb(255 255 255 / calc(var(--rim-l) * var(--rim,1) * .3)) 30%,rgb(255 255 255 / calc(var(--rim-l) * var(--rim,1) * .05)) 65%,transparent 100%) border-box,
+               radial-gradient(60% 80% at 100% 100%,rgb(255 255 255 / calc(var(--rim-l) * .12)),transparent 75%) border-box!important}
+  dialog.lade{box-shadow:-18px 0 60px rgba(3,31,77,.22)!important}
+}
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -10972,7 +10995,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
-  {v: 'v9.40', d: '06-12-2026', p: ['Eenmalige kennismaking met de vernieuwde SubmIT: de nieuwe uitstraling, eigen achtergrond en vooral Aandacht met AI.', 'Dag/nacht wisselen (en Team of de mailbox openen) sluit Aandacht met AI niet meer.', 'SubmIT opent nu op Mijn meldingen.', 'Status in lijsten: alleen gekleurde tekst, zonder vlak erachter.', 'Lijsten hebben onderaan altijd een rustige witte rand, ook zonder schuifbalk.', 'De laatste kolom van een lijst kun je niet meer aan de rechterkant verbreden.', 'Je eigen achtergrondfoto gaat nu mee naar andere werkplekken (als kleinere versie), net als je andere instellingen.', 'Aandacht: de knop Met AI valt op met het AI-logo en een tip; klikken laat zien dat de AI start (of waarom niet). Het uitlegvenstertje in het menu verdwijnt weer als je de muis wegbeweegt.', 'Aandacht met AI kijkt nu ook mee op datalek, cyberincident en kritieke storing, net als bij het openen of aanmaken van een melding. Lijkt een melding daarop en is hij nog niet zo gemarkeerd, dan waarschuwt de AI en zet hij de markering met de stappen voor je klaar in de melding; jij controleert en slaat op.']},
+  {v: 'v9.40', d: '06-12-2026', p: ['Eenmalige kennismaking met de vernieuwde SubmIT: de nieuwe uitstraling, eigen achtergrond en vooral Aandacht met AI.', 'Dag/nacht wisselen (en Team of de mailbox openen) sluit Aandacht met AI niet meer.', 'SubmIT opent nu op Mijn meldingen.', 'Status in lijsten: alleen gekleurde tekst, zonder vlak erachter.', 'Lijsten hebben onderaan altijd een rustige witte rand, ook zonder schuifbalk.', 'De laatste kolom van een lijst kun je niet meer aan de rechterkant verbreden.', 'Je eigen achtergrondfoto gaat nu mee naar andere werkplekken (als kleinere versie), net als je andere instellingen.', 'Alle glazen randen volgen nu één lichtbron (linksboven): werkbalk, lijst en geopende melding hebben dezelfde aflopende rand als het menu, steeds iets zachter naarmate ze verder van het licht staan.', 'Aandacht: de knop Met AI valt op met het AI-logo en een tip; klikken laat zien dat de AI start (of waarom niet). Het uitlegvenstertje in het menu verdwijnt weer als je de muis wegbeweegt.', 'Aandacht met AI kijkt nu ook mee op datalek, cyberincident en kritieke storing, net als bij het openen of aanmaken van een melding. Lijkt een melding daarop en is hij nog niet zo gemarkeerd, dan waarschuwt de AI en zet hij de markering met de stappen voor je klaar in de melding; jij controleert en slaat op.']},
   {v: 'v9.39', d: '06-12-2026', p: ['Bij het openen van een pagina flitst er geen schuifbalk meer terwijl de kolommen passend worden gemaakt.', 'Vastgezet heeft nu dezelfde rode kleur als de punaise.', 'Signalen in lijsten staan weer op één regel (geen hoge rijen met grote vlakken meer); te lang = afgekort, volledige tekst bij de muis.', 'Automatisch passend houdt Signaal en Status leesbaar breed; past het echt niet, dan krijg je een schuifbalk.', 'De filterregel onder de kolomkoppen is rustiger: geen "Filter…" meer in elk vakje.', 'Lijst naast een melding: de rijen blijven even hoog als daarvoor en Status (de laatste kolom) kun je daar niet meer verbreden.', 'Aandacht: met de muis op Alle (met stipje) zie je per collega hoeveel er bij hen staat, in dezelfde stijl als de andere menuknoppen.', 'Bij de ICT-mailbox staat het aantal nu in Outlook-blauw, iets groter en over de hoek van het icoon.', 'De icoontjes Kolommen en Export staan precies in het midden van hun rondje.', 'De rand van het menu is natuurlijker: helder waar het licht valt (linksboven), langs de zijkanten loopt hij geleidelijk weg en rechtsonder zie je alleen een vleugje tegenlicht.', 'Bij Team staat het aantal collega’s dat online is als groen cijfer, net als bij de mailbox.', 'To-do volgens hetzelfde principe als de andere pagina’s: lijst of tijdlijn kies je in de glazen werkbalk bovenin, naast zoeken en volledig scherm; de takenlijst begint op dezelfde hoogte als de andere lijsten.', 'To-do heeft dezelfde opbouw als de andere pagina’s: de titel als rustige tekst, je lijsten als glazen menu (zoals het hoofdmenu) en je taken in een witte kaart.']},
   {v: 'v9.38', d: '06-12-2026', p: ['Horizontaal (en verticaal) scrollen door een lijst verspringt niet meer als de lijst ververst of iemand meekijkt.', 'Kolommen zijn standaard automatisch passend, tenzij je zelf breedtes hebt ingesteld.', 'Het aantal achter de paginatitel is weg; dat staat al in het menu.', 'Dag- en nachtmodus zitten in één knop: klik om te wisselen.', 'De punaise is rood met een grijze naald.', 'Aandacht: staat bij Alle meer dan bij Mij, dan zie je een klein stipje bij Alle.', '"Geen open meldingen" staat netjes in het midden van de balk.', 'Het rustscherm (als je even niets doet) toont nu ook je eigen achtergrond, vervaagd zoals op het Overzicht.']},
   {v: 'v9.37', d: '06-12-2026', p: ['Rapportage: een blok aanklikken om het uit te lichten werkt weer goed; het blok komt scherp naar voren in plaats van vervaagd achter de achtergrond.', 'Rapportage: het lijntje staat nu direct naast het cijfer, met eronder dat het de laatste 14 dagen laat zien. In een uitgelicht blok wordt de uitleg bij de grafiek niet meer afgesneden.', 'Lijsten: status en signalen worden niet meer afgekapt.']},
@@ -12442,6 +12465,18 @@ function agMini(f){
 }
 // wie al een eigen foto had: de kleine versie alsnog maken
 setTimeout(() => { const f = opslag.get('mict-ag-foto'); if(f && !opslag.get('mict-ag-foto-mini')) agMini(f); }, 4000);
+
+/* hoe ver staat elk glazen element van het licht (linksboven)? Verder weg = zachtere rand */
+(function(){
+  const SEL = '.hoofdblok > header #lijst-kol, .blok.hoofdblok > header > .blokknoppen, .werk .bovenbalk, #v-todo .todo-wk, #v-todo .todo-indeling > .todo-kop, dialog.lade[open], .hoofdblok > #lijst';
+  const zet = () => document.querySelectorAll(SEL).forEach(e => { const r = e.getBoundingClientRect(); if(!r.width) return;
+    const x = Math.min(1, Math.max(0, r.left / innerWidth)), y = Math.min(1, Math.max(0, r.top / innerHeight));
+    e.style.setProperty('--rim', (1 - .42 * x - .22 * y).toFixed(2)); });
+  let w = 0; const plan = () => { clearTimeout(w); w = setTimeout(zet, 120); };
+  addEventListener('resize', plan); new MutationObserver(plan).observe(document.body, {attributes: true, attributeFilter: ['class']});
+  const l = document.getElementById('lijst'); if(l) new MutationObserver(plan).observe(l, {childList: true});
+  document.addEventListener('transitionend', plan); setTimeout(zet, 1500);
+})();
 </script>
 </body>
 </html>
