@@ -2219,7 +2219,19 @@ html.met-ag:has(#v-mij[hidden]):has(.rap2) #ag-laag{filter:blur(var(--ag-blur,0p
 .rap2 .rap-kaart2 h3{font-size:13px;font-weight:500;color:var(--grijs)}.rap2 .rap-kaart2 h3 b,.rap2 .rap-kaart2 h3 strong{color:var(--inkt)}
 .rap2 .rap-sig:not(.rap-focus){border-left-width:2px;border-radius:0;padding:2px 0 2px 14px}
 .rap2 :is(.rap-tegel2,.rap-kaart2,.rap-sig,.rap-vk):not(.rap-focus):hover{box-shadow:none;background:color-mix(in srgb,var(--vlak) 30%,transparent)}
-.rap2 .rap-focus{box-sizing:border-box;padding:10px 12px!important;border-radius:14px!important}
+.rap2 .rap-focus{border-radius:6px!important;box-shadow:0 0 0 14px var(--vlak),0 30px 80px rgba(5,20,50,.35)!important}   /* witte rand zonder de inhoud te verschuiven */
+.rap2 .rap-focus{overflow:visible!important}   /* uitgelicht: tooltip en aslabels niet afsnijden */
+
+/* Rapportage: het lijntje staat direct naast het cijfer, met wat het laat zien */
+.rap2 .rap-tw{justify-content:flex-start;align-items:center;gap:18px}
+.rap2 .rap-sp{display:inline-flex;flex-direction:column;gap:2px;max-width:none}.rap2 .rap-sp small{font-size:10.5px;color:var(--grijs)}
+.rap2 .rap-sp .rap-spark{width:96px;height:28px;max-width:none}
+/* niets afsnijden: status en signalen passen in hun kolom; signalen mogen onder elkaar */
+.tabel td.k-status .loz{max-width:none}
+body.regels-extra .tabel td.sig{white-space:normal}
+body.naast #lijst .tabel th.k-status{width:205px!important}
+.tabel td.sig .chip{white-space:normal;max-width:none;text-overflow:clip;line-height:1.35}
+.rap2 :is(.rap-kaart2,.rap-tegel2,.rap-vk).rap-focus{border:0!important}
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -3209,12 +3221,12 @@ const KOLOMMEN = [
   {k:'wie', bw:'150px', t:'Verantwoordelijke', w:x => norm(x.verantw), html:x => esc(x.verantw || ''), cls:'zacht k-wie'},
   {k:'reactie', bw:'108px', t:'Laatste reactie', w:x => +x.reactieDatum || 0, html:x => x.reactieDatum ? kortDatum(x.reactieDatum) : '', cls:'zacht k-reactie'},
   {k:'type', bw:'100px', t:'Type', w:x => norm(x.type), html:x => esc(x.type || ''), cls:'zacht k-type'},
-  {k:'status', bw:'150px', t:'Status', w:x => norm(x.status), html:x => esc(toonStatus(x.status) || ''), cls:''},
+  {k:'status', bw:'210px', t:'Status', w:x => norm(x.status), html:x => esc(toonStatus(x.status) || ''), cls:''},
   {k:'loc', bw:'110px', t:'Locatie', w:x => norm(locVan(x)), html:x => esc(locVan(x)), cls:'zacht k-loc'},
   {k:'pstart', bw:'104px', t:'Startdatum', ch:true, w:x => +x.projStart || 0, html:x => x.projStart ? kortDatum(x.projStart) : '', cls:'zacht k-pstart'},
   {k:'peind', bw:'104px', t:'Deadline', ch:true, w:x => +x.projEind || 0, html:x => x.projEind ? `<span${!x.afgesloten && +x.projEind < +beginDag(new Date()) ? ' style="color:var(--rood);font-weight:600"' : ''}>${kortDatum(x.projEind)}</span>` : '', cls:'k-peind'},
   {k:'gepland', bw:'104px', t:'Gepland', w:x => +x.gepland || 0, html:x => x.gepland ? kortDatum(x.gepland) : '', cls:'zacht k-gepland'},
-  {k:'sig', bw:'196px', t:'Signaal', w:x => sigGewicht(x), html:x => (x._sg || []).filter(s => s.ernst >= 1).slice(0, 2).map(chip).join(' '), cls:'sig'}
+  {k:'sig', bw:'260px', t:'Signaal', w:x => sigGewicht(x), html:x => (x._sg || []).filter(s => s.ernst >= 1).slice(0, 2).map(chip).join(' '), cls:'sig'}
 ];
 // Mijn projecten: zelfde tabel (sorteren, breedte, Filter, Kolommen) met eigen kolommen
 const projChip = (t, kl) => t ? `<span class="cn-badge ${kl}">${esc(t)}</span>` : '';
@@ -9801,7 +9813,7 @@ function rapTegel(titel, waarde, nu, vo, b, kleur, reeks, sub, hogerIsBeter){
   let chip = '';
   if(vo != null && b.volledig && nu != null){ const d = nu - vo, pct = vo ? Math.round(d / vo * 100) : null, beter = d === 0 ? null : (d > 0) === !!hogerIsBeter;
     chip = `<span class="rap-chip ${beter == null ? 'neutraal' : beter ? 'goed' : 'slecht'}">${d > 0 ? '▲' : d < 0 ? '▼' : ''} ${pct == null ? (d > 0 ? '+' + d : d) : (pct > 0 ? '+' : '') + pct + '%'}</span>`; }
-  return `<div class="rap-tegel2"><span class="rap-tl">${titel}</span><div class="rap-tw"><b>${waarde ?? '–'}</b>${rapSpark(reeks, kleur)}</div><div class="rap-td">${chip}<small>${sub}</small></div></div>`;
+  return `<div class="rap-tegel2"><span class="rap-tl">${titel}</span><div class="rap-tw"><b>${waarde ?? '–'}</b>${reeks && reeks.length > 1 ? `<span class="rap-sp" title="Verloop per dag, laatste 14 dagen">${rapSpark(reeks, kleur)}<small>laatste 14 dagen</small></span>` : ''}</div><div class="rap-td">${chip}<small>${sub}</small></div></div>`;
 }
 function rapBalken(rijen){
   if(!rijen.length) return '<p class="hint">Geen meldingen.</p>';
@@ -10826,7 +10838,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
-  {v: 'v9.37', d: '06-12-2026', p: ['Rapportage: een blok aanklikken om het uit te lichten werkt weer goed; het blok komt scherp naar voren in plaats van vervaagd achter de achtergrond.']},
+  {v: 'v9.37', d: '06-12-2026', p: ['Rapportage: een blok aanklikken om het uit te lichten werkt weer goed; het blok komt scherp naar voren in plaats van vervaagd achter de achtergrond.', 'Rapportage: het lijntje staat nu direct naast het cijfer, met eronder dat het de laatste 14 dagen laat zien. In een uitgelicht blok wordt de uitleg bij de grafiek niet meer afgesneden.', 'Lijsten: status en signalen worden niet meer afgekapt.']},
   {v: 'v9.36', d: '06-12-2026', p: ['Rapportage is opgebouwd zoals het Overzicht: alles rustig op de achtergrond, zonder witte blokken.', 'De paginatitel is gewone, rustig grijze tekst in plaats van een knop.', 'Een melding opent nu op dezelfde hoogte als de lijst; titel en werkbalk blijven gewoon staan.', 'Menu: standaard zijn Voor mij en Team uitgeklapt en Mijn afdelingen en Overig ingeklapt. Wat je daarna open- of dichtklapt, onthoudt SubmIT.']},
   {v: 'v9.35', d: '06-12-2026', p: ['Klik naast een geopende melding op de achtergrond om hem te sluiten.', 'De lijst springt niet meer naar boven als hij ververst; scrollen blijft rustig staan.', 'Kolommen verbreden laat de knoppen bovenin niet meer bewegen.', 'Regels: Normaal is nu de compacte stand; kies Groter of Kleiner onder Kolommen.', 'Nieuwe melding en projecten openen nu ook naast de lijst, net als een melding. Op een kleiner scherm (onder 1600 pixels breed) schuiven ze zoals vroeger over de lijst heen.']},
   {v: 'v9.34', d: '06-12-2026', p: ['Een melding opent nu naast je lijst: de lijst schuift op en wordt smaller, zodat je meldingen kunt blijven aanklikken. Met volledig scherm in de melding zie je alleen de melding.', 'Wissel je van pagina, dan schuiven titel en werkbalk zichtbaar naar hun nieuwe plek.']},
