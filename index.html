@@ -2129,6 +2129,15 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
   .hoofdblok > header .blokknoppen .globzoek.open{flex-basis:auto}
   .hoofdblok > header .blokknoppen .globzoek.open .zoek{width:280px;height:32px;padding:0 12px;gap:8px;border-radius:999px;background:var(--vlak);border:0;box-shadow:inset 0 0 0 1px var(--lijn);font-size:13px}
   .hoofdblok > header .blokknoppen .globzoek.open .zoek:focus-within{box-shadow:inset 0 0 0 1px var(--blauw-2),0 0 0 3px rgba(46,95,176,.15)}
+  /* T3: zoeken + volledig scherm als losse capsule naast de balk */
+  .hoofdblok > header #lijst-kol{border-radius:999px;padding:4px 8px 4px 6px}
+  .blok.hoofdblok > header > .blokknoppen{border-radius:999px;margin-left:8px;padding:4px;gap:2px;border-left:0}
+  /* zoeken schuift uit: het icoon blijft op zijn plek, het veld groeit naar links */
+  .hoofdblok > header .blokknoppen .globzoek .zoek,.hoofdblok > header .blokknoppen .globzoek:not(.open) .zoek{justify-content:flex-start;padding:0 0 0 7.5px;gap:8px;overflow:hidden;transition:width .38s cubic-bezier(.2,.8,.2,1),background-color .25s,box-shadow .25s}
+  .hoofdblok > header .blokknoppen .globzoek.open .zoek{padding:0 12px 0 7.5px}
+  .hoofdblok > header .blokknoppen .globzoek .zoek input{flex:1;min-width:0;transition:opacity .2s ease .12s}
+  .hoofdblok > header .blokknoppen .globzoek:not(.open) .zoek input{transition:none}
+  .hoofdblok > header .blokknoppen .globzoek kbd{display:none}
   .hoofdblok > header .ookknop{position:relative;border:0;background:none;font:inherit;font-size:13px;font-weight:500;color:var(--inkt);display:inline-flex;gap:6px;align-items:center;height:32px;padding:0 12px;margin-left:4px;border-left:1px solid var(--lijn);cursor:default}
   .hoofdblok > header .ookknop b{font-size:11px;background:var(--blauw);color:var(--rail-act-ink);border-radius:999px;padding:0 6px;line-height:16px}
   dialog.lade{margin:12px 12px 12px auto;height:calc(100vh - 24px);border-radius:14px;box-shadow:var(--glans),-18px 0 60px rgba(3,31,77,.22)}
@@ -2172,6 +2181,24 @@ html.minder-glas #ookpop{background:var(--vlak)}
 #nav .it[aria-pressed="true"],.tdnav .tdlijst[aria-pressed="true"],.rail .r[aria-pressed="true"],.hoofdblok > header .wkeuze button[aria-pressed="true"]{background:var(--vlak);color:var(--blauw);font-weight:600;box-shadow:0 1px 2px rgba(10,20,50,.10),0 4px 12px rgba(10,20,50,.10),inset 0 1px 0 var(--sel-glans)}
 #nav .it[aria-pressed="true"] b,#nav .it[aria-pressed="true"] span,#nav .it[aria-pressed="true"] svg{color:var(--blauw)}
 #nav .it.kritstoring[aria-pressed="true"] span,#nav .it.kritstoring[aria-pressed="true"] svg{color:var(--rood)}
+
+/* SV1/SV3: een melding opent naast de lijst (zoals Apple Mail); de lijst schuift op en wordt smaller. Volledig scherm in de melding = alleen de melding */
+.ond-sub{display:none;font-size:11.5px;font-weight:400;color:var(--grijs);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:1280px){
+  :root{--zij-b:342px;--det-b:clamp(520px,calc((100vw - var(--zij-b)) * .5),900px)}
+  body.smal-menu{--zij-b:86px}
+  body .werk > main{transition:padding .38s cubic-bezier(.2,.8,.2,1)}
+  body.naast .werk > main{padding-right:calc(var(--det-b) + 24px)}
+  .werk .bovenbalk{transition:right .38s cubic-bezier(.2,.8,.2,1)}
+  body.naast .werk .bovenbalk{right:calc(var(--det-b) + 24px)}
+  dialog#detail.lade.naast{position:fixed;inset:12px 12px auto auto;margin:0;width:var(--det-b);max-width:none;height:calc(100vh - 12px - var(--voet-h,34px));max-height:none;z-index:50;border-radius:14px;box-shadow:var(--glans),var(--zweef);transition:width .38s cubic-bezier(.2,.8,.2,1)}
+  dialog#detail.lade.naast[open]{animation:naastIn .38s cubic-bezier(.2,.8,.2,1)}
+  dialog#detail.lade.naast.groot{width:calc(100vw - var(--zij-b) - 12px)}
+  body.naast #lijst :is(th,td):is(.k-afd,.k-in,.k-melder,.k-wie,.k-reactie,.k-type,.k-loc,.k-pstart,.k-peind,.k-gepland,.sig,[data-sort="sig"],[data-k="sig"]){display:none}
+  body.naast #lijst .ond-sub{display:block}
+}
+@keyframes naastIn{from{transform:translateX(calc(100% + 12px))}to{transform:none}}
+@media (prefers-reduced-motion:reduce){dialog#detail.lade.naast[open]{animation:none}body .werk > main,dialog#detail.lade.naast{transition:none}}
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -2334,7 +2361,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.32', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.34', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3157,7 +3184,7 @@ const KOLOMMEN = [
   {k:'afd', bw:'118px', t:'Afdeling', w:x => norm(x.afdeling), html:x => esc(x.afdeling || ''), cls:'zacht k-afd'},
   {k:'in', bw:'142px', t:'Ingestuurd', w:x => +x.aangemaakt || 0, html:x => x.aangemaakt ? kortDatum(x.aangemaakt) + ' ' + fmtTijd(x.aangemaakt) : '', cls:'zacht k-in'},
   {k:'melder', bw:'150px', t:'Melder', w:x => norm(x.melder), html:x => esc(x.melder || ''), cls:'k-melder'},
-  {k:'ond', t:'Onderwerp', w:x => norm(x.onderwerp), html:x => esc(x.onderwerp), cls:'ond'},
+  {k:'ond', t:'Onderwerp', w:x => norm(x.onderwerp), html:x => esc(x.onderwerp) + `<small class="ond-sub">${esc([x.afdeling, x.melder].filter(Boolean).join(' · '))}</small>`, cls:'ond'},
   {k:'wie', bw:'150px', t:'Verantwoordelijke', w:x => norm(x.verantw), html:x => esc(x.verantw || ''), cls:'zacht k-wie'},
   {k:'reactie', bw:'108px', t:'Laatste reactie', w:x => +x.reactieDatum || 0, html:x => x.reactieDatum ? kortDatum(x.reactieDatum) : '', cls:'zacht k-reactie'},
   {k:'type', bw:'100px', t:'Type', w:x => norm(x.type), html:x => esc(x.type || ''), cls:'zacht k-type'},
@@ -3450,7 +3477,7 @@ const keuzeOpties = {};   // per tabel en kolom: de waarden voor de filterlijst
 const LEEG = '(Leeg)';
 const keuzeWaarde = (c, x) => { const v = kolTekst(c, x).trim(); return v && v !== '–' ? v : LEEG; };
 const kfActief = v => Array.isArray(v) ? v.length > 0 : !!(v && v.trim()) && (['leeg', 'nietleeg'].includes(kfParse(v).op) || !!kfParse(v).term);
-const kolTekst = (c, x) => c.k === 'sig' ? (x._sg || []).map(s => s.tekst).join(' ') : String(c.html(x)).replace(/<title>[^<]*<\/title>/g, '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+const kolTekst = (c, x) => c.k === 'sig' ? (x._sg || []).map(s => s.tekst).join(' ') : String(c.html(x)).replace(/<small class="ond-sub">[^<]*<\/small>/g, '').replace(/<title>[^<]*<\/title>/g, '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
 const kfLabel = (uit, opt) => { if(!Array.isArray(uit) || !uit.length) return 'Alle'; const aan = opt.filter(v => !uit.includes(v)); return !aan.length ? 'Niets' : aan.length === 1 ? aan[0] : `${aan.length} van ${opt.length}`; };
 /* ================= eigen filters (zoals in AFAS): trechter vóór de eerste kolomkop =================
    Een filter = waarden per kolom (zelfde notatie als de filterregel: ; = of, = gelijk aan, ! niet, =[] leeg, !=[] niet leeg).
@@ -3540,7 +3567,7 @@ function tabel(id, l, opties = {}){
   tabelVolgorde[id] = l.map(x => String(x.nr)); tabelExport[id] = {kol, l};   // voor vorige/volgende in het ticket: de hele lijst in deze volgorde, ook wat (nog) niet getoond wordt
   const mfA = mfActief(id);
   return `<div class="tw"><table class="tabel" data-tabel="${id}"><thead><tr>${kol.map((c, i) => `<th data-sort="${c.k}" ${breedteVan(c) ? `style="width:${breedteVan(c)}"` : ''} class="${c.cls.replace(/(^|\s)(nr|ond|sig|zacht)(?=\s|$)/g, '$1').trim()}" ${s && s.k === c.k ? `aria-sort="${s.op > 0 ? 'ascending' : 'descending'}"` : ''}>${i === 0 ? `<button type="button" class="mfknop${actief.length ? ' aan' : ''}" data-mf="${esc(id)}" aria-haspopup="true" title="${esc(mfA ? 'Filter: ' + mfA.naam : actief.length ? 'Filters actief · filter opslaan of kiezen' : 'Filters: kies een opgeslagen filter of maak er een')}" aria-label="Filters">${ico('<path d="M3 5h18l-7 8v6l-4 2v-8z"/>')}</button>` : ''}${c.t}${s && s.k === c.k ? `<span class="pijl">${s.op > 0 ? '▲' : '▼'}</span>` : ''}<span class="kolgreep" data-greep="${c.k}" title="Sleep om de breedte aan te passen · dubbelklik = passend"></span></th>`).join('')}</tr>
-    <tr class="kolfilter${kfOpen && kfOpen.id === id ? ' open' : ''}">${kol.map(c => `<th class="${c.cls.replace(/(^|\s)(nr|ond|sig|zacht)(?=\s|$)/g, '$1').trim()}">${c.geenFilter ? '' : KEUZE.has(c.k) ? `<button type="button" class="kfknop${kfActief(kf[c.k]) ? ' aan' : ''}" data-kf="${c.k}" data-keuze aria-haspopup="true" aria-label="Filter op ${c.t}">${esc(kfLabel(kf[c.k], opties_[c.k] || []))}</button>` : (() => { const v = typeof kf[c.k] === 'string' ? kf[c.k] : '', o = KF_OPS.find(o => o.op === kfParse(v).op);
+    <tr class="kolfilter${kfOpen && kfOpen.id === id ? ' open' : ''}">${kol.map(c => `<th data-k="${c.k}" class="${c.cls.replace(/(^|\s)(nr|ond|sig|zacht)(?=\s|$)/g, '$1').trim()}">${c.geenFilter ? '' : KEUZE.has(c.k) ? `<button type="button" class="kfknop${kfActief(kf[c.k]) ? ' aan' : ''}" data-kf="${c.k}" data-keuze aria-haspopup="true" aria-label="Filter op ${c.t}">${esc(kfLabel(kf[c.k], opties_[c.k] || []))}</button>` : (() => { const v = typeof kf[c.k] === 'string' ? kf[c.k] : '', o = KF_OPS.find(o => o.op === kfParse(v).op);
       return `<span class="kfveld"><button type="button" class="kfop${o.op !== 'bevat' ? ' aan' : ''}" data-kfop="${c.k}" title="Filteroptie: ${o.t}" aria-label="Filteroptie voor ${esc(c.t || 'kolom')}: ${o.t}">${ico(o.ico)}</button><input size="3" data-kf="${c.k}" value="${esc(v)}" placeholder="Filter…" aria-label="Filter op ${c.t}" class="${kfActief(v) ? 'aan' : ''}"></span>`; })()}</th>`).join('')}</tr></thead>
     <tbody>${!zicht.length ? `<tr class="geenrij"><td colspan="${kol.length}">Geen ${opties.proj ? 'projecten' : 'meldingen'} met deze filters. <button type="button" class="linkknop" data-wisfilter="${esc(id)}">Filters wissen</button></td></tr>` : ''}${zicht.map((x, fi) => opties.set ? `<tr class="${x._dicht || (opties.klik && x.afgesloten) ? 'dicht' : ''}"${x.nr && (x._x || opties.klik) ? ` data-nr="${esc(x.nr)}"` : ''}>${kol.map(c => `<td class="${c.cls}" title="${esc(kolTekst(c, x))}">${c.html(x)}</td>`).join('')}</tr>` : opties.proj ? `<tr class="${x.afgesloten ? 'dicht' : ''}${fCls(x, fi)}" data-proj="${esc(x.code)}" tabindex="0">${kol.map(c => `<td class="${c.cls}" title="${esc(kolTekst(c, x))}">${fTd(c, x)}${c.html(x)}</td>`).join('')}</tr>` : `<tr draggable="${x.afgesloten ? 'false' : 'true'}" class="${KLEUR[ernst(x)]}${kritiekActief(x) ? ' kritiekrij' : ''}${x.afgesloten ? ' dicht' : ''}${(x._sg || []).some(s => s.code === 'ongelezen') ? ' ongelezen' : ''}${fCls(x, fi)}" data-nr="${esc(x.nr)}">${kol.map(c => `<td class="${c.cls}"${c.k === 'sig' ? '' : ` title="${esc(kolTekst(c, x))}"`}>${fTd(c, x)}${c.html(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     ${actief.length ? `<p class="filterinfo">${mfA ? `<b>Filter: ${esc(mfA.naam)}</b> · ` : ''}${l.length} van ${totaal} na filteren · <button type="button" class="linkknop" data-wisfilter="${esc(id)}">Filters wissen</button></p>` : ''}
@@ -5914,6 +5941,10 @@ function haalMelding(nr){
 }
 let laatsteOpen = {nr: '', t: 0}, detailOpenT = 0;   // voor het vangnet hieronder: kwam de klik wel bij openDetail aan?
 function openDetail(nr){
+  { const dd = $('#detail');   // naast de lijst: andere melding aanklikken met niet-opgeslagen wijzigingen = eerst vragen
+    if(dd.open && dd.classList.contains('naast') && onopgeslagen(dd) && huidig && huidig.x && String(huidig.x.nr) !== String(nr)){
+      vraag('Wijzigingen niet opgeslagen', 'Je hebt iets ingevuld of gewijzigd dat nog niet is opgeslagen. Wil je een andere melding openen zonder op te slaan?', 'Openen zonder opslaan', 'Terug', true).then(ok => { if(ok){ dd.dataset.gewijzigd = ''; openDetail(nr); } });
+      return; } }
   laatsteOpen = {nr: String(nr), t: Date.now()};
   if(items.some(y => String(y.nr) === String(nr))){
     try{ return openDetailEcht(nr); }
@@ -6019,7 +6050,7 @@ function openDetailEcht(nr){
     [...document.querySelectorAll('#detail .kaart2 > span')].filter(sp => wegLabels.has(sp.textContent.replace(/\*/g, '').trim())).forEach(sp => { const b = sp.nextElementSibling; if(b && b.tagName === 'B') b.remove(); sp.remove(); });
     const lbl = [...document.querySelectorAll('#detail .kaart2 > span')].find(sp => sp.textContent.trim() === 'Melder'); if(lbl) lbl.textContent = 'Instuurder';
     const mi = $('#d-melderinfo'); if(mi) mi.remove(); }
-  $('#detail').dataset.gewijzigd = ''; if(!$('#detail').open) $('#detail').showModal(); detailOpenT = Date.now(); if(!x.afgesloten) dlDetailInit(x);
+  $('#detail').dataset.gewijzigd = ''; toonDetail($('#detail')); detailOpenT = Date.now(); if(!x.afgesloten) dlDetailInit(x);
   $('#detail-in').scrollTop = 0; zetNavPijlen(x); setTimeout(() => { tekenAanwezig(); seinAanwezig(); }, 50);
   $('#detail').oninput = e => { if(e.target.id === 'tekst') pasHoogteAan(e.target); if(e.target.id === 'tekst' && huidig && huidig.autoTekst != null && e.target.value !== huidig.autoTekst){ huidig.autoTekst = null; e.target.classList.remove('voorstel'); } mailVooraf(); };
   $('#detail').onchange = e => { if(/^d-(afd|verantw|status|gepland)$/.test(e.target.id)) autoReactie(); mailVooraf(); };
@@ -10773,6 +10804,8 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.34', d: '06-12-2026', p: ['Een melding opent nu naast je lijst: de lijst schuift op en wordt smaller, zodat je meldingen kunt blijven aanklikken. Met volledig scherm in de melding zie je alleen de melding.', 'Wissel je van pagina, dan schuiven titel en werkbalk zichtbaar naar hun nieuwe plek.']},
+  {v: 'v9.33', d: '06-12-2026', p: ['Zoeken en volledig scherm staan weer als losse capsule naast de werkbalk, zoals in het ontwerp.', 'Klik je op zoeken, dan schuift het zoekveld soepel uit.']},
   {v: 'v9.32', d: '06-12-2026', p: ['Zoeken in de werkbalk is weer een icoon zoals afgesproken; pas als je zoekt (klik of Ctrl K) opent het als zoekveld in de balk. Eerder bleef er soms een groot leeg vak staan.']},
   {v: 'v9.31', d: '06-12-2026', p: ['Op het Overzicht en bij Rapportage zie je alleen de smalle iconenbalk: het menu schuift weg en schuift terug zodra je naar een andere pagina gaat. Het Overzicht en de Rapportage gebruiken die extra ruimte meteen over de volle breedte.']},
   {v: 'v9.30', d: '06-12-2026', p: ['Het meldingenblok groeit nu mee met het aantal meldingen; pas bij een lange lijst loopt het door tot onderaan en scrolt het binnen het blok.', 'Versie en ‘Live · bijgewerkt’ staan weer rechtsonder. Het menu links is iets korter, zodat een lang meldingenblok precies op dezelfde hoogte eindigt.', 'De vervaagde band achter de werkbalk is weg; de titel staat nu in een eigen glazen capsule, net als de knoppen, zodat hij op elke achtergrond leesbaar is.']},
@@ -12027,6 +12060,34 @@ document.documentElement.classList.toggle('minder-glas', minderGlas());
   new MutationObserver(() => { if(!wacht) wacht = requestAnimationFrame(plaats); }).observe(werk, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden']});
   new MutationObserver(() => { if(!wacht) wacht = requestAnimationFrame(plaats); }).observe(document.body, {attributes: true, attributeFilter: ['class']});
   mq.addEventListener('change', plaats); plaats();
+})();
+
+/* SV1/SV3: melding naast de lijst. Op een breed scherm opent de melding zonder de lijst te blokkeren; klik je een andere melding aan, dan wisselt alleen de inhoud */
+const NAAST_MQ = matchMedia('(min-width:1280px)');
+function toonDetail(d){
+  if(NAAST_MQ.matches && !(d.open && d.matches(':modal'))){ d.classList.add('naast'); document.body.classList.add('naast'); if(!d.open) d.show(); }
+  else if(!d.open){ d.classList.remove('naast'); d.showModal(); }
+}
+$('#detail').addEventListener('close', () => setTimeout(() => { const d = $('#detail'); if(!d.open){ d.classList.remove('naast'); document.body.classList.remove('naast'); } }, 0));
+document.addEventListener('keydown', e => {   // Esc sluit de melding ook als die naast de lijst staat
+  if(e.key !== 'Escape' || e.defaultPrevented) return; const d = $('#detail');
+  if(!d.open || !d.classList.contains('naast') || document.querySelector('dialog[open]:modal')) return;
+  e.preventDefault(); sluitDialoog(d);
+});
+/* bij wisselen van pagina schuiven de kop-elementen (titel, werkbalk, zoeken) zichtbaar naar hun nieuwe plek */
+(function(){
+  const SEL = ['.titelkap', '#lijst-kol', '.blokknoppen'];
+  const zicht = s => [...document.querySelectorAll('.werk ' + s)].find(e => e.getClientRects().length);
+  const org = teken;
+  teken = function(...a){
+    const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const voor = rustig ? null : SEL.map(s => { const e = zicht(s); return e ? e.getBoundingClientRect() : null; });
+    const uit = org.apply(this, a);
+    if(voor) requestAnimationFrame(() => SEL.forEach((s, i) => { const v = voor[i], e = zicht(s); if(!v || !e) return;
+      const r = e.getBoundingClientRect(), dx = v.left - r.left, dy = v.top - r.top; if(Math.abs(dx) < 2 && Math.abs(dy) < 2) return;
+      e.animate([{transform: `translate(${dx}px,${dy}px)`}, {transform: 'none'}], {duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)'}); }));
+    return uit;
+  };
 })();
 </script>
 </body>
