@@ -2232,6 +2232,27 @@ body.regels-extra .tabel td.sig{white-space:normal}
 body.naast #lijst .tabel th.k-status{width:205px!important}
 .tabel td.sig .chip{white-space:normal;max-width:none;text-overflow:clip;line-height:1.35}
 .rap2 :is(.rap-kaart2,.rap-tegel2,.rap-vk).rap-focus{border:0!important}
+
+/* aantal achter de paginatitel: staat al in het menu */
+.hoofdblok > header #lijst-n{display:none!important}
+
+/* dag/nacht: één knop met het icoon van de huidige stand */
+.rail .r.thema:not(.aan){display:none!important}
+.rail .r.thema.aan{background:none;border:0;box-shadow:none;color:var(--grijs);width:38px;height:38px}
+
+/* punaise: rode kop, donkergrijze naald */
+svg .pinkop{fill:#E5484D;stroke:#C93A40}svg .pinnaald{stroke:#4A5263}
+:root[data-thema="donker"] svg .pinnaald{stroke:#A3ABBA}
+@media (prefers-color-scheme:dark){:root:not([data-thema="licht"]) svg .pinnaald{stroke:#A3ABBA}}
+/* Mij | Alle: subtiel stipje bij Alle als daar meer staat dan bij jou */
+.minischak span.meer[aria-pressed="false"]::after{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--oranje,#E0761F);margin-left:4px;vertical-align:1px;opacity:.75}
+/* lege lijst: tekst netjes in het midden van de balk */
+.hoofdblok > #lijst > .leeg{padding:18px 24px;margin:0}
+
+/* rustscherm: met een eigen achtergrond die achtergrond, vervaagd zoals op het Overzicht */
+html.met-ag #rustscherm{background:none;animation:none;isolation:isolate}
+html.met-ag #rustscherm::before{content:'';position:absolute;inset:calc(var(--ag-blur,0px) * -4);z-index:-2;pointer-events:none;background:var(--ag) center/cover no-repeat;filter:blur(var(--ag-blur,0px))}
+html.met-ag #rustscherm::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--ag-gloed),var(--ag-waas)}
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -2394,7 +2415,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.37', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.38', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -2427,7 +2448,7 @@ function toast(t, fout){ if(!fout && /afgehandeld|doorgevoerd|opgeslagen|geplaat
 // Persoonlijk, per AFAS-gebruiker (gaat mee met de online instellingen). Vastgezet = altijd bovenaan elke lijst en uitgeschreven op het Overzicht.
 // Sleutels: m:<meldingnr> (meldingen en changes), p:<projectcode>, t:<to-do-id>. Afgesloten of afgevinkt = vanzelf weer los.
 const FOCUS_MAX = 5;
-const PIN_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="pinkop" d="M9 4h6l-1 5 3 3v2H7v-2l3-3z"/><path d="M12 14v6"/></svg>';
+const PIN_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="pinnaald" d="M12 14v6"/><path class="pinkop" d="M9 4h6l-1 5 3 3v2H7v-2l3-3z"/></svg>';
 let FOCUS = (opslag.get('mict-focus') || []).filter(f => f && typeof f.k === 'string');
 let fHover = null;
 const isFocus = k => FOCUS.some(f => f.k === k);
@@ -3386,9 +3407,9 @@ function besteBreedtes(alleen = null){
   if(!alleen){
     // alles passend op het scherm: per tabel de zichtbare kolommen optellen; is het te breed, dan eerst Onderwerp (tot 200px) en daarna de rest naar verhouding smaller
     let teBreed = 1;
-    document.querySelectorAll('.tw').forEach(tw => { const ths = [...tw.querySelectorAll('thead tr:first-child th')].filter(t => t.offsetParent !== null);
+    [...document.querySelectorAll('.tw')].filter(t => t.clientWidth > 0).forEach(tw => { const ths = [...tw.querySelectorAll('thead tr:first-child th')].filter(t => t.offsetParent !== null);
       const som = ths.reduce((t, th) => t + (b[th.dataset.sort] || th.offsetWidth), 0); if(som > tw.clientWidth) teBreed = Math.max(teBreed, som / tw.clientWidth); });
-    if(teBreed > 1){ const tw = [...document.querySelectorAll('.tw')].sort((p, q) => q.querySelectorAll('thead tr:first-child th').length - p.querySelectorAll('thead tr:first-child th').length)[0];
+    if(teBreed > 1){ const tw = [...document.querySelectorAll('.tw')].filter(t => t.clientWidth > 0).sort((p, q) => q.querySelectorAll('thead tr:first-child th').length - p.querySelectorAll('thead tr:first-child th').length)[0];
       const ths = [...tw.querySelectorAll('thead tr:first-child th')].filter(t => t.offsetParent !== null).map(t => t.dataset.sort);
       let over = ths.reduce((t, k) => t + (b[k] || 0), 0) - tw.clientWidth + 2;
       const ondMin = 200; if(b.ond && over > 0){ const af = Math.min(over, b.ond - ondMin); b.ond -= af; over -= af; }
@@ -3431,7 +3452,7 @@ document.addEventListener('mousedown', e => {
   const beweeg = ev => { const w = nieuw(ev); th.style.width = w + 'px'; tab.style.width = (som0 - w0 + w) + 'px'; };
   const los = ev => { document.removeEventListener('mousemove', beweeg); document.removeEventListener('mouseup', los); document.body.classList.remove('slepend');
     window._negeerKlik = Date.now();
-    if(Math.abs(ev.clientX - start) > 2){ const basis = {}; kop.forEach(t => { if(t.dataset.basis) basis[t.dataset.sort] = Math.round(+t.dataset.basis); }); zetZelf(k); zetBreedtes({...vast, ...basis, ...kolBreedte, [k]: nieuw(ev)}); } else teken(); };
+    if(Math.abs(ev.clientX - start) > 2){ opslag.set('mict-kolauto', false); const basis = {}; kop.forEach(t => { if(t.dataset.basis) basis[t.dataset.sort] = Math.round(+t.dataset.basis); }); zetZelf(k); zetBreedtes({...vast, ...basis, ...kolBreedte, [k]: nieuw(ev)}); } else teken(); };
   document.addEventListener('mousemove', beweeg); document.addEventListener('mouseup', los);
 });
 // dubbelklik op de rand: deze kolom passend maken
@@ -3749,7 +3770,8 @@ document.addEventListener('mouseover', e => { const b = e.target.closest && e.ta
 document.addEventListener('mouseout', e => { const b = e.target.closest && e.target.closest('#nav b[data-stat]'); if(b && !b.contains(e.relatedTarget)){ const p = $('#statpop'); if(p) p.classList.remove('aan'); } });
 function tekenNav(){
   { const zij = $('#tdnav'); if(zij && $('#nav').contains(zij)) $('#nav').after(zij); }   // de to-do-lijsten bewaren: ze staan (bij To-do) in het menu
-  const mini = id => `<span class="minischak" role="group" aria-label="Mij of alles">${['mij','alles'].map(v => `<span role="button" tabindex="0" data-mijalles="${id}" data-v="${v}" aria-pressed="${(v === 'mij') === schuifAan(id)}" title="${v === 'mij' ? 'Alleen mijn meldingen en wat bij niemand ligt' : 'Alle meldingen'}">${v === 'mij' ? 'Mij' : 'Alle'}</span>`).join('')}</span>`;
+  const bijAnderen = id => { try{ const v = VAST.find(w => w.id === id); return v && v.f && schuifAan(id) ? v.f().filter(x => !isMijn(x)).length : 0; }catch(e){ return 0; } };   // staat er bij Alle meer dan bij Mij?
+  const mini = id => { const nA = bijAnderen(id); return `<span class="minischak" role="group" aria-label="Mij of alles">${['mij','alles'].map(v => `<span role="button" tabindex="0" data-mijalles="${id}" data-v="${v}"${v === 'alles' && nA ? ` class="meer" data-meer="${nA}"` : ''} aria-pressed="${(v === 'mij') === schuifAan(id)}" title="${v === 'alles' && nA ? `Bij Alle staat er nog ${nA} bij collega's` : v === 'mij' ? 'Alleen mijn meldingen en wat bij niemand ligt' : 'Alle meldingen'}">${v === 'mij' ? 'Mij' : 'Alle'}</span>`).join('')}</span>` };
   const it = (id, t, n, o = {}) => { const ongL = o.ongLijst || (o.ongelezen ? open() : []), ong = ongL.filter(x => (x._sg || []).some(s => s.code === 'ongelezen')).length;   // bolletje alleen voor wat in deze weergave staat
     return `<button type="button"${o.sleep ? ` draggable="true" data-sleep="${o.sleep}"` : ''} class="it${o.cls ? ' ' + o.cls : ''}${o.rood && n ? ' rinkel' : ''}${(o.stuiter && n && profiel && profiel.rol === 'servicedesk') || ong ? ' stuiter' : ''}" data-weergave="${esc(id)}" aria-pressed="${tab === id || (id === 'beheer' && ['controle', 'beoordelingen', 'connectoren', 'werkverdeling'].includes(tab))}" ${o.titel && !o.stat ? `title="${esc(o.titel)}" ` : ''}${o.stat && o.titel ? `data-stattip="${esc(o.titel)}" ` : ''}${ong && !o.stat ? `title="${ong} melding${ong === 1 ? '' : 's'} met iets nieuws voor jou"` : ''}>${o.ico ? ico(o.ico) : ''}<span>${esc(t)}</span>${o.mini || ''}${n == null ? (ong ? '<b class="stip leeg"></b>' : '') : `<b class="${o.rood && n ? 'rood' : ''}${ong ? ' stip' : ''}${o.laat ? ' laat' : ''}"${o.stat ? ` data-stat="${o.stat}"` : ''}>${o.stat ? navStatStip(o.stat) : ''}${n}</b>`}</button>`; };
   const fav = favorieten(), isFav = a => fav.some(x => norm(x) === norm(a));
@@ -3781,7 +3803,8 @@ function tekenNav(){
     <h4>Team</h4>
     ${(() => { const l = zichtbaar(nieuwM.id, nieuwM.f()), laat = l.filter(nieuwTeLaat).length;   // te laat opgepakt: subtiel rood randje om het getal
       return it(nieuwM.id, nieuwM.t, l.length, laat ? {...nieuwM, laat, titel: `${laat} van de ${l.length} te laat opgepakt`} : nieuwM); })()}
-    ${it(aandacht.id, 'Aandacht', zichtbaar(aandacht.id, aandacht.f()).length, {...aandacht, mini: keuze('data-wissel-werk', werkOns ? 'alle' : 'mij', 'Mij', 'Alle', 'Alleen jouw meldingen die aandacht nodig hebben', 'Alle meldingen die aandacht nodig hebben')})}
+    ${it(aandacht.id, 'Aandacht', zichtbaar(aandacht.id, aandacht.f()).length, {...aandacht, mini: (() => { const k = keuze('data-wissel-werk', werkOns ? 'alle' : 'mij', 'Mij', 'Alle', 'Alleen jouw meldingen die aandacht nodig hebben', 'Alle meldingen die aandacht nodig hebben'); const nA = werkOns ? 0 : aandacht.f().length - zichtbaar(aandacht.id, aandacht.f()).length;   // subtiel stipje: bij Alle staat er nog meer
+      return nA > 0 ? k.replace(/(<span [^>]*data-wissel-werk="alle"[^>]*?)( title="[^"]*")/, `$1 class="meer" title="Bij Alle staat er nog ${nA} bij collega's"`) : k; })()})}
     ${INST.ictMailbox ? (mbRail(), '') : ''}
     <h4>Mijn afdelingen</h4>
     ${favL.map(rijA).join('') || '<p class="favhint"><b style="color:var(--inkt);font-weight:500">Geen afdeling geselecteerd</b><br>Zet een ★ bij een afdeling om hem hier te tonen.</p>'}
@@ -10838,6 +10861,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.38', d: '06-12-2026', p: ['Horizontaal (en verticaal) scrollen door een lijst verspringt niet meer als de lijst ververst of iemand meekijkt.', 'Kolommen zijn standaard automatisch passend, tenzij je zelf breedtes hebt ingesteld.', 'Het aantal achter de paginatitel is weg; dat staat al in het menu.', 'Dag- en nachtmodus zitten in één knop: klik om te wisselen.', 'De punaise is rood met een grijze naald.', 'Aandacht: staat bij Alle meer dan bij Mij, dan zie je een klein stipje bij Alle.', '"Geen open meldingen" staat netjes in het midden van de balk.', 'Het rustscherm (als je even niets doet) toont nu ook je eigen achtergrond, vervaagd zoals op het Overzicht.']},
   {v: 'v9.37', d: '06-12-2026', p: ['Rapportage: een blok aanklikken om het uit te lichten werkt weer goed; het blok komt scherp naar voren in plaats van vervaagd achter de achtergrond.', 'Rapportage: het lijntje staat nu direct naast het cijfer, met eronder dat het de laatste 14 dagen laat zien. In een uitgelicht blok wordt de uitleg bij de grafiek niet meer afgesneden.', 'Lijsten: status en signalen worden niet meer afgekapt.']},
   {v: 'v9.36', d: '06-12-2026', p: ['Rapportage is opgebouwd zoals het Overzicht: alles rustig op de achtergrond, zonder witte blokken.', 'De paginatitel is gewone, rustig grijze tekst in plaats van een knop.', 'Een melding opent nu op dezelfde hoogte als de lijst; titel en werkbalk blijven gewoon staan.', 'Menu: standaard zijn Voor mij en Team uitgeklapt en Mijn afdelingen en Overig ingeklapt. Wat je daarna open- of dichtklapt, onthoudt SubmIT.']},
   {v: 'v9.35', d: '06-12-2026', p: ['Klik naast een geopende melding op de achtergrond om hem te sluiten.', 'De lijst springt niet meer naar boven als hij ververst; scrollen blijft rustig staan.', 'Kolommen verbreden laat de knoppen bovenin niet meer bewegen.', 'Regels: Normaal is nu de compacte stand; kies Groter of Kleiner onder Kolommen.', 'Nieuwe melding en projecten openen nu ook naast de lijst, net als een melding. Op een kleiner scherm (onder 1600 pixels breed) schuiven ze zoals vroeger over de lijst heen.']},
@@ -12027,8 +12051,8 @@ window.robotBlij = () => lvSpeel('blij');
   new MutationObserver(pas).observe(nav, {childList: true, subtree: true}); pas();
   // licht/donker
   const onder = document.getElementById('rail-onder');
-  const toon = () => onder && onder.querySelectorAll('.thema').forEach(b => { const a = (b.dataset.thema === 'donker') === isDonker(); b.classList.toggle('aan', a); b.setAttribute('aria-pressed', String(a)); });
-  onder && onder.addEventListener('click', e => { const b = e.target.closest('.thema'); if(b && (b.dataset.thema === 'donker') !== isDonker()) wisselThema(e); });
+  const toon = () => onder && onder.querySelectorAll('.thema').forEach(b => { const a = (b.dataset.thema === 'donker') === isDonker(); b.classList.toggle('aan', a); b.removeAttribute('aria-pressed'); const t = isDonker() ? 'Nachtmodus staat aan · klik voor dagmodus' : 'Dagmodus staat aan · klik voor nachtmodus'; b.title = t; b.setAttribute('aria-label', t); });
+  onder && onder.addEventListener('click', e => { const b = e.target.closest('.thema'); if(b) wisselThema(e); });   // één knop: dag of nacht
   new MutationObserver(toon).observe(document.documentElement, {attributes: true, attributeFilter: ['data-thema']}); toon();
   // avatar: op een groot scherm onderaan de zijbalk, op de telefoon gewoon rechtsboven; het menu zweeft los in de pagina
   const ik = document.getElementById('ik'), thuis = ik && ik.parentNode, na = ik && ik.nextSibling, mq = matchMedia('(min-width:1001px)');
@@ -12147,6 +12171,51 @@ document.addEventListener('keydown', e => {   // Esc sluit ook een lade die naas
       e.animate([{transform: `translate(${dx}px,${dy}px)`}, {transform: 'none'}], {duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)'}); }));
     return uit;
   };
+})();
+
+/* scrollpositie van lijsten bewaken: alleen de gebruiker zelf verschuift een lijst. Verandert de inhoud (wie kijkt mee, verversen,
+   breedtes bijwerken) en verspringt de lijst daardoor, dan zet SubmIT hem direct terug op de plek waar je was */
+(function(){
+  const POS = new Map(); let sleept = false, laatste = 0;
+  const actief = () => sleept || performance.now() - laatste < 350;
+  const id = tw => (tw.querySelector('table[data-tabel]') || {dataset: {}}).dataset.tabel || '';
+  ['wheel', 'keydown', 'touchmove'].forEach(t => addEventListener(t, () => { laatste = performance.now(); }, {capture: true, passive: true}));
+  addEventListener('pointerdown', () => { sleept = true; laatste = performance.now(); }, true);
+  addEventListener('pointerup', () => { sleept = false; laatste = performance.now(); }, true);
+  document.addEventListener('scroll', e => { const tw = e.target; if(!tw.classList || !tw.classList.contains('tw')) return;
+    const k = tab + '|' + id(tw), o = POS.get(k);
+    if(actief() || !o){ POS.set(k, {l: tw.scrollLeft, t: tw.scrollTop}); return; }
+    if(Math.abs(tw.scrollLeft - o.l) > 1 || Math.abs(tw.scrollTop - o.t) > 1){ tw.scrollLeft = o.l; tw.scrollTop = o.t; } }, true);
+  const terug = () => document.querySelectorAll('.werk .tw').forEach(tw => { const o = POS.get(tab + '|' + id(tw)); if(!o || actief()) return;
+    if(Math.abs(tw.scrollLeft - o.l) > 1) tw.scrollLeft = o.l; if(Math.abs(tw.scrollTop - o.t) > 1) tw.scrollTop = o.t; });
+  let gepland = false; const plan = () => { if(gepland) return; gepland = true; requestAnimationFrame(() => { gepland = false; terug(); setTimeout(terug, 120); setTimeout(terug, 400); }); };   // nog eens na het bijwerken van de kolombreedtes
+  const l = document.getElementById('lijst'); if(l) new MutationObserver(plan).observe(l, {childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class']});
+  addEventListener('resize', plan);
+  document.addEventListener('click', e => { if(e.target.closest('[data-opendicht], [data-sort], [data-wisfilter], [data-extra], .ook-rij, [data-ookk]')) [...POS.keys()].filter(k => k.startsWith(tab + '|')).forEach(k => POS.delete(k)); }, true);   // andere selectie: lijst mag weer bovenaan beginnen
+})();
+/* kolommen standaard automatisch passend: per pagina opnieuw passend gemaakt, tot de gebruiker zelf breedtes kiest (slepen, dubbelklikken of standaardbreedtes) */
+(function(){
+  const auto = () => { const v = opslag.get('mict-kolauto'); return v === true || (v == null && !Object.keys(opslag.get(KOLBREED) || {}).length); };
+  let voor = '';
+  const pas = () => { if(!auto()) return;
+    const rijen = document.querySelectorAll('.werk #lijst table.tabel[data-tabel] tbody tr[data-nr]'); if(rijen.length < 2) return;
+    const tw = document.querySelector('.werk #lijst .tw'); if(!tw || !tw.clientWidth) return;
+    const sleutel = tab + '|' + [...document.querySelectorAll('.werk #lijst table.tabel[data-tabel] thead tr:first-child th')].map(t => t.dataset.sort).join(',');   // geen breedte of zichtbaarheid: dat zou een lus geven
+    if(sleutel === voor) return; voor = sleutel;
+    if(opslag.get('mict-kolauto') == null) opslag.set('mict-kolauto', true);
+    zetBreedtes(besteBreedtes());
+    // nog een keer als de tabel toch breder uitvalt (de rijen waren nog niet allemaal getekend); hooguit twee keer, nooit een lus
+    let n = 0; const controle = () => { const t = document.querySelector('.werk #lijst .tw'); if(!t || n++ >= 2 || t.scrollWidth <= t.clientWidth + 2 || !auto()) return; zetBreedtes(besteBreedtes()); setTimeout(controle, 160); };
+    setTimeout(controle, 160); };
+  // pas meten als het menu en de lijst klaar zijn met schuiven (anders past het op een tussenstand)
+  let wacht = 0; const plan = () => { clearTimeout(wacht); wacht = setTimeout(pas, 60); };
+  const l = document.getElementById('lijst'); if(l){ new MutationObserver(plan).observe(l, {childList: true, subtree: true});
+    // wordt de lijst breder of smaller (menu in- of uitgeschoven, melding ernaast, venster), dan de kolommen opnieuw verdelen
+    let rw = 0, bw = 0; if(window.ResizeObserver) new ResizeObserver(() => { const w = l.clientWidth; if(Math.abs(w - bw) < 2) return; bw = w; clearTimeout(rw); rw = setTimeout(() => { if(auto()) voor = ''; pas(); pasTabelBreedtes(); }, 220); }).observe(l); }
+  document.addEventListener('click', e => {
+    if(e.target.closest('[data-kolbreedstd], [data-kolstd]')) opslag.set('mict-kolauto', false);
+    if(e.target.closest('[data-kolpassend]')){ opslag.set('mict-kolauto', true); voor = ''; } }, true);
+  document.addEventListener('dblclick', e => { if(e.target.closest('.kolgreep')) opslag.set('mict-kolauto', false); }, true);
 })();
 </script>
 </body>
