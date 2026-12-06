@@ -2441,6 +2441,91 @@ body.bw-sleept{cursor:col-resize;user-select:none}
 
 :root[data-thema="donker"] dialog.lade{--achtergrond:#272A31}
 
+
+/* ===== telefoon (v9.48): menu dekkend, kop van een melding netjes ===== */
+@media (max-width:1000px){html:root[data-thema] body .nav{background:var(--vlak)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (max-width:700px){
+  dialog#detail .dlg-kop{flex-wrap:wrap;row-gap:6px}
+  dialog#detail .dlg-kop > div:first-child{flex:1 1 auto;min-width:0}
+  dialog#detail .dlg-kop > .aanwezig{order:10;flex-basis:100%;justify-content:flex-start}
+}
+
+/* ===== telefoon als app (v9.49): onderbalk met 4 tabs, lijst zoals Mail met vegen, melding als eigen scherm, panelen van onderen ===== */
+#tabbar,#meerblad,#d-mbar{display:none}
+@media (max-width:700px){
+  body{--onder:58px}
+  body .rail{display:none!important}
+  #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:72;height:calc(var(--onder) + env(safe-area-inset-bottom));padding:7px 4px env(safe-area-inset-bottom);background:color-mix(in srgb,var(--vlak) 84%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border-top:1px solid var(--lijn);justify-content:space-around;align-items:flex-start}
+  #tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--grijs);font:500 10.5px/1.2 var(--font);position:relative;padding:0;-webkit-tap-highlight-color:transparent}
+  #tabbar svg,#meerblad svg,#d-mbar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #tabbar button.aan{color:var(--blauw)}
+  #tabbar i{position:absolute;top:-4px;left:calc(50% + 5px);font-style:normal;background:#E5484D;color:#fff;font-size:10.5px;font-weight:700;border-radius:9px;padding:0 5px;min-width:17px;line-height:17px;text-align:center}
+  #tabbar i:empty{display:none}
+  /* kop: tekstknop "Lijsten" en een grote titel */
+  .menuknop{border:0!important;background:none!important;width:auto!important;color:var(--blauw)!important;font:500 15px var(--font);padding:0 4px!important;height:34px}
+  .menuknop svg{display:none}.menuknop::after{content:'Lijsten'}
+  .hoofdblok > header > .titelkap{background:none!important;box-shadow:none!important;padding:0!important;height:auto!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .hoofdblok > header > .titelkap::after{display:none!important}
+  .hoofdblok > header > .titelkap h2{font-size:30px!important;font-weight:700!important;letter-spacing:-.01em;color:var(--inkt)!important}
+  /* lijst zoals Mail: nummer · melder, onderwerp, status · signaal; gekleurd stipje links */
+  .werk #lijst .tabel tbody tr[data-nr]{position:relative;overflow:hidden;display:flex!important;flex-wrap:wrap;column-gap:6px;row-gap:2px;padding:10px 14px 11px 26px;background:transparent!important;align-items:baseline;touch-action:pan-y}
+  .werk #lijst .tabel tbody tr[data-nr]::before{content:'';position:absolute;left:11px;top:16px;width:8px;height:8px;border-radius:50%}
+  .werk #lijst .tabel tbody tr.rood::before,.werk #lijst .tabel tbody tr.kritiekrij::before{background:var(--rood)}
+  .werk #lijst .tabel tbody tr.oranje::before{background:var(--goud)}
+  .werk #lijst .tabel tbody tr.blauw::before{background:var(--blauw-2)}
+  .werk #lijst .tabel tbody tr[data-nr] > td{transform:translateX(var(--veeg,0px));transition:transform .2s ease}
+  .werk #lijst .tabel tbody tr.veegt > td{transition:none}
+  .werk #lijst .tabel td.nr{flex:none;padding:0!important;box-shadow:none!important;font-size:12.5px;color:var(--inkt)}
+  .werk #lijst .tabel td.k-melder{display:block;flex:1 1 0;min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .werk #lijst .tabel td.k-melder::before{content:'· '}
+  .werk #lijst .tabel td.ond{flex:0 0 100%;font-size:15.5px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .werk #lijst .tabel td.k-status{flex:none;max-width:none;font-size:11px}
+  .werk #lijst .tabel td.sig{flex:1 1 0;min-width:0;line-height:1.5}
+  .werk #lijst .tabel td.k-peind{display:none}
+  .tabel tbody tr.kopvast,.tabel tbody tr.vastschaduw{display:block!important;padding:0!important}
+  .tabel tbody tr.kopvast > td,.tabel tbody tr.vastschaduw > td{display:block!important}
+  .tabel tbody tr.kopvast > td{padding:10px 14px 4px 26px!important}
+  .tabel tbody tr.focusrij{background:linear-gradient(90deg,color-mix(in srgb,var(--blauw-2) 24%,var(--vlak)),color-mix(in srgb,var(--blauw-2) 6%,var(--vlak)) 140px)!important}
+  /* vegen: knoppen schuiven rechts in beeld */
+  .veegacties{position:absolute;top:0;right:0;bottom:0;display:flex;width:calc(-1 * var(--veeg,0px));max-width:180px;overflow:hidden;transition:width .2s ease;z-index:2}
+  tr.veegt .veegacties{transition:none}
+  .veegacties button{flex:1 0 78px;border:0;color:#fff;font:600 12px var(--font);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+  .veegacties svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .veegacties [data-veegpin]{background:var(--blauw-2)}.veegacties [data-veegaf]{background:#2FA36B}
+  /* melding als eigen scherm */
+  dialog#detail .dlg-kop{flex-wrap:wrap;row-gap:4px;align-items:center}
+  dialog#detail .dlg-kop .sluit{order:-2;margin-right:auto;width:auto!important;height:34px;border:0!important;background:none!important;font-size:0!important;color:var(--blauw)!important;display:flex;align-items:center;padding:0 6px 0 0}
+  dialog#detail .dlg-kop .sluit::before{content:'‹ Terug';font:500 16px var(--font)}
+  dialog#detail .dlg-kop .afasknop{display:none!important}
+  dialog#detail .dlg-kop > div:first-child{order:5;flex-basis:100%}
+  dialog#detail .dlg-kop h2{font-size:13px!important;font-weight:500;color:var(--grijs)}
+  dialog#detail .dlg-in{display:flex;flex-direction:column;padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+  dialog#detail .dlg-in > .dlg-kop{order:0}dialog#detail .dlg-in > .stappen,dialog#detail .dlg-in > .dl-tip{order:1}
+  dialog#detail .dlg-in > .toelblok{order:2}dialog#detail .dlg-in > #d-bijl,dialog#detail .dlg-in > #bijl-voorbeeld{order:3}
+  dialog#detail .dlg-in > .tijdlijn{order:4}dialog#detail .dlg-in > .composer{order:5}dialog#detail .dlg-in > #d-fout{order:6}
+  dialog#detail .dlg-in > .onderbalk{order:7}dialog#detail .dlg-in > .kaarten{order:8;margin-top:14px}
+  dialog#detail .toelblok > h3:first-child{display:none}
+  dialog#detail input#d-ond{font-size:19px!important;font-weight:700;border:0;padding:2px 0;background:transparent}
+  dialog#detail .composer .linkveld,dialog#detail .composer textarea#tekst{min-height:96px!important}
+  #d-mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;height:calc(62px + env(safe-area-inset-bottom));padding:8px 6px env(safe-area-inset-bottom);background:color-mix(in srgb,var(--vlak) 85%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border-top:1px solid var(--lijn);justify-content:space-around;align-items:flex-start}
+  #d-mbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--blauw);font:500 10.5px var(--font);padding:0}
+  #d-mbar button.opslaan span.rond{width:25px;height:25px;border-radius:50%;background:var(--blauw-2);color:#fff;display:grid;place-items:center}
+  #d-mbar button.opslaan span.rond svg{width:16px;height:16px;stroke-width:2.4}
+  #d-mbar .aiico{width:25px;height:25px;display:grid;place-items:center}#d-mbar .aiico svg{width:23px;height:23px;stroke:none}
+  /* panelen van onderen */
+  #herinnerbox{left:0!important;right:0!important;bottom:0!important;width:auto!important;z-index:95}
+  #herinnerbox .herinnerkaart{border-radius:16px 16px 0 0!important;margin:0;padding:22px 20px calc(16px + env(safe-area-inset-bottom))!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.45),0 -10px 40px rgba(0,0,0,.35)!important;position:relative;transition:transform .2s ease}
+  #herinnerbox .herinnerkaart::before,.teampaneel::before,#meerblad .mb-in::before{content:'';position:absolute;top:7px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--lijn)}
+  #herinnerbox .kk-knoppen{display:flex;gap:10px}#herinnerbox .kk-knoppen .knop{flex:1;justify-content:center;height:46px;border-radius:13px}
+  .teampaneel{left:0!important;right:0!important;bottom:0!important;border-radius:16px 16px 0 0!important;padding-top:22px!important;padding-bottom:calc(16px + env(safe-area-inset-bottom))!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.45),0 -10px 40px rgba(0,0,0,.35)!important}
+  #meerblad{display:block;position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.45)}
+  #meerblad[hidden]{display:none}
+  #meerblad .mb-in{position:absolute;left:0;right:0;bottom:0;background:var(--vlak);border-radius:16px 16px 0 0;padding:24px 12px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.35);transition:transform .2s ease}
+  #meerblad button{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;color:var(--inkt);font:500 16px var(--font);padding:12px 10px;border-radius:12px;text-align:left}
+  #meerblad button:active{background:var(--zebra)}
+  #meerblad button svg{width:22px;height:22px;color:var(--blauw)}
+  #meerblad hr{border:0;border-top:1px solid var(--lijn);margin:6px 10px}
+}
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -2603,7 +2688,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.47', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.49', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -11063,6 +11148,8 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.49', d: '06-12-2026', groot: true, p: ['Op je telefoon werkt SubmIT nu als een app. Onderin staan vier tabs: Meldingen, Team, To-do en Meer. Onder Meer vind je o.a. Nieuwe melding, Kennisbank en Rapportage.', 'Meldingen staan in een rustige lijst zoals Mail: nummer en melder, het onderwerp, dan status en signaal, met een gekleurd stipje. Veeg een melding naar links om hem vast te zetten of af te handelen.', 'Een melding opent als eigen scherm met ‹ Terug: eerst onderwerp en gesprek, de velden daaronder. Onderin een vaste balk met Status, Toewijzen, AI-hulp en Opslaan.', 'Meldingen over verlopen meldingen, Meer en Team komen als paneel van onderen; veeg naar beneden om het te sluiten.']},
+  {v: 'v9.48', d: '06-12-2026', p: ['Telefoon: het menu is niet meer doorzichtig, en in de kop van een melding staat de titel weer goed (de punaise stond eroverheen).']},
   {v: 'v9.47', d: '06-12-2026', p: ['Het vastgezette blok werpt nu een zachte schaduw op de rest van de lijst, zodat je de scheiding direct ziet. Dat geldt overal: Meldingen, Changes, afdelingen, Projecten en To-do.']},
   {v: 'v9.46', d: '06-12-2026', p: ['To-do toont vastgezette taken nu net als de andere lijsten: een kopje “Vastgezet”, hetzelfde blauwe blok en een open strook eronder. De punaise zie je alleen nog als je met de muis op de taak staat.']},
   {v: 'v9.45', d: '06-12-2026', p: ['Boven het vastgezette blok staat een klein kopje “Vastgezet” met het aantal op die lijst. Zit je aan het maximum van 5, dan staat erbij hoeveel je er in totaal hebt; met de muis erop zie je welke.']},
@@ -12606,6 +12693,78 @@ setTimeout(() => { const n = $('#team-aantal'); if(n && !n.textContent.trim()) n
       b._volg = c; });
     kn.forEach(b => { if(!b._volg) return; const eigen = b.querySelector('svg.li'); if(eigen) eigen.classList.add('thema-nu'); b.appendChild(b._volg); b._volg = null; }); };
   bouw(); setTimeout(bouw, 1500);
+})();
+
+/* ================= telefoon als app (v9.49) ================= */
+(() => {
+  const TEL = matchMedia('(max-width:700px)'), I = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const P = {meld: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>', team: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.8.7 3 2.4 3.5 5.2"/>',
+    todo: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>', meer: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+    pin: '<path d="M12 15v6M9 3h6l-1 6 3 3v3H7v-3l3-3z"/>', vink: '<path d="M5 12l5 5 9-10"/>', status: '<path d="M4 12h12M12 6l6 6-6 6"/>', toew: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M18 8v6M15 11h6"/>',
+    nieuw: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>', ovz: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+    kb: '<path d="M3 5.5A2.5 2.5 0 015.5 3H11v17H5.5A2.5 2.5 0 013 17.5z"/><path d="M21 5.5A2.5 2.5 0 0018.5 3H13v17h5.5a2.5 2.5 0 002.5-2.5z"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6 8.5-6"/>',
+    rap: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', lijst: '<path d="M4 6h16M4 12h16M4 18h10"/>', thema: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'};
+  document.body.insertAdjacentHTML('beforeend', `<nav id="tabbar" aria-label="Onderdelen">
+    <button type="button" data-weergave="toegewezen" data-tb="toegewezen">${I(P.meld)}Meldingen<i></i></button>
+    <button type="button" data-weergave="nieuw" data-tb="nieuw">${I(P.team)}Team<i></i></button>
+    <button type="button" data-weergave="todo" data-tb="todo">${I(P.todo)}To-do<i></i></button>
+    <button type="button" data-tbmeer>${I(P.meer)}Meer</button></nav>
+    <div id="meerblad" hidden><div class="mb-in" role="menu">
+    <button type="button" data-mb="nieuw">${I(P.nieuw)}Nieuwe melding</button>
+    <button type="button" data-mb="mij">${I(P.ovz)}Overzicht</button>
+    <button type="button" data-mb="lijsten">${I(P.lijst)}Lijsten en afdelingen</button>
+    <hr><button type="button" data-mb="kb">${I(P.kb)}Kennisbank</button>
+    <button type="button" data-mb="mail">${I(P.mail)}ICT-mailbox</button>
+    <button type="button" data-mb="rap">${I(P.rap)}Rapportage</button>
+    <hr><button type="button" data-mb="thema">${I(P.thema)}Licht of donker</button></div></div>`);
+  const tbBij = () => { const t = navTellingen();
+    document.querySelectorAll('#tabbar [data-tb]').forEach(b => { b.classList.toggle('aan', tab === b.dataset.tb); const n = t.get(b.dataset.tb); b.querySelector('i').textContent = b.dataset.tb === 'todo' || !n ? '' : n > 99 ? '99+' : n; }); };
+  new MutationObserver(tbBij).observe($('#nav'), {childList: true});
+  const meer = open => { const m = $('#meerblad'); m.hidden = !open; if(open){ const mb = $('#mb-knop'); m.querySelector('[data-mb="mail"]').hidden = !mb || mb.hidden; } };
+  document.addEventListener('click', e => {
+    if(e.target.closest('[data-tbmeer]')){ meer(true); return; }
+    if(e.target.id === 'meerblad'){ meer(false); return; }
+    const b = e.target.closest('[data-mb]'); if(!b) return; meer(false);
+    const w = b.dataset.mb, klik = sel => { const k = document.querySelector(sel); if(k) k.click(); };
+    if(w === 'nieuw') klik('#nieuw-knop'); else if(w === 'kb') klik('#kb-knop'); else if(w === 'mail') klik('#mb-knop'); else if(w === 'rap') klik('#rap-knop');
+    else if(w === 'thema') klik('.rail .thema.aan, .rail .thema'); else if(w === 'lijsten') document.body.classList.add('navopen');
+    else { const d = document.createElement('button'); d.dataset.weergave = w; d.hidden = true; document.body.appendChild(d); d.click(); d.remove(); }
+  });
+  // panelen van onderen: naar beneden vegen sluit (verlopen meldingen = Later, Meer = dicht)
+  let blad = null;
+  document.addEventListener('touchstart', e => { if(!TEL.matches) return; const k = e.target.closest('#herinnerbox .herinnerkaart, #meerblad .mb-in'); blad = k ? {k, y: e.touches[0].clientY, dy: 0} : null; }, {passive: true});
+  document.addEventListener('touchmove', e => { if(!blad) return; blad.dy = Math.max(0, e.touches[0].clientY - blad.y); blad.k.style.transition = 'none'; blad.k.style.transform = `translateY(${blad.dy}px)`; }, {passive: true});
+  document.addEventListener('touchend', () => { if(!blad) return; const {k, dy} = blad; blad = null; k.style.transition = ''; k.style.transform = '';
+    if(dy > 80){ if(k.closest('#meerblad')) meer(false); else { const l = k.querySelector('[data-hklater]'); if(l) l.click(); } } });
+  // lijst: veeg een melding naar links voor Vastzetten of Afhandelen
+  let v = null; const BREED = 156;
+  const dicht = tr => { tr.style.removeProperty('--veeg'); tr.classList.remove('veegopen'); };
+  document.addEventListener('touchstart', e => { if(!TEL.matches) return; const tr = e.target.closest('.werk #lijst tbody tr[data-nr]');
+    document.querySelectorAll('tr.veegopen').forEach(x => { if(x !== tr) dicht(x); });
+    if(!tr || e.target.closest('.veegacties')) { v = null; return; } const t = e.touches[0]; v = {tr, x: t.clientX, y: t.clientY, dx: 0, aan: false, start: tr.classList.contains('veegopen') ? -BREED : 0}; }, {passive: true});
+  document.addEventListener('touchmove', e => { if(!v) return; const t = e.touches[0], dx = t.clientX - v.x, dy = t.clientY - v.y;
+    if(!v.aan){ if(Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)){ v = null; return; } if(Math.abs(dx) < 10) return; v.aan = true; v.tr.classList.add('veegt');
+      if(!v.tr.querySelector('.veegacties')){ const k = 'm:' + v.tr.dataset.nr, vast = isFocus(k);
+        v.tr.insertAdjacentHTML('beforeend', `<div class="veegacties"><button type="button" data-veegpin>${I(P.pin)}${vast ? 'Losmaken' : 'Vastzetten'}</button><button type="button" data-veegaf>${I(P.vink)}Afhandelen</button></div>`); } }
+    v.dx = Math.min(0, Math.max(-BREED - 30, v.start + dx)); v.tr.style.setProperty('--veeg', v.dx + 'px'); }, {passive: true});
+  document.addEventListener('touchend', () => { if(!v) return; const {tr, dx, aan} = v; v = null; if(!aan) return; tr.classList.remove('veegt');
+    if(dx < -70){ tr.style.setProperty('--veeg', -BREED + 'px'); tr.classList.add('veegopen'); tr.dataset.veegtijd = Date.now(); } else dicht(tr); });
+  document.addEventListener('click', e => {
+    const a = e.target.closest('.veegacties button'); if(a){ e.preventDefault(); e.stopPropagation(); const tr = a.closest('tr[data-nr]'), nr = tr.dataset.nr; dicht(tr);
+      if(a.hasAttribute('data-veegpin')) focusZet('m:' + nr);
+      else { openDetail(nr); setTimeout(() => { const k = $('#k-afhandel'); if(!k) return; k.scrollIntoView({block: 'center', behavior: 'smooth'}); k.classList.add('dl-aandacht'); setTimeout(() => k.classList.remove('dl-aandacht'), 2600); }, 700); }
+      return; }
+    const tr = e.target.closest('tr.veegopen'); if(tr){ e.preventDefault(); e.stopPropagation(); dicht(tr); }
+  }, true);
+  // melding: vaste balk onderin met Status, Toewijzen, AI-hulp en Opslaan
+  const mbar = () => { const d = $('#detail'); if(!d || d.querySelector('#d-mbar')) return; const ai = typeof AI_ICO === 'function' ? AI_ICO(23) : I(P.vink);
+    d.insertAdjacentHTML('beforeend', `<div id="d-mbar"><button type="button" data-mbar="status">${I(P.status)}Status</button><button type="button" data-mbar="toew">${I(P.toew)}Toewijzen</button><button type="button" data-mbar="ai"><span class="aiico">${ai}</span>AI-hulp</button><button type="button" class="opslaan" data-mbar="opslaan"><span class="rond">${I(P.vink)}</span>Opslaan</button></div>`); };
+  mbar();
+  document.addEventListener('click', e => { const b = e.target.closest('[data-mbar]'); if(!b) return; const w = b.dataset.mbar;
+    const kies = id => { const s = $(id); if(!s) return; s.scrollIntoView({block: 'center', behavior: 'smooth'}); setTimeout(() => { s.focus(); try { s.showPicker && s.showPicker(); } catch(_){} }, 350); };
+    if(w === 'status') kies('#d-status'); else if(w === 'toew') kies('#d-verantw');
+    else if(w === 'ai'){ const k = $('#k-aimeer'); if(k){ k.scrollIntoView({block: 'center', behavior: 'smooth'}); setTimeout(() => k.click(), 350); } }
+    else { const k = $('#k-opslaan'); if(k) k.click(); } });
 })();
 </script>
 </body>
