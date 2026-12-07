@@ -2559,6 +2559,8 @@ body.bw-sleept{cursor:col-resize;user-select:none}
 
 /* overal de gewone muispijl op knoppen en menu's, zoals op de Mac; alleen echte links in tekst houden het handje (v9.57) */
 button,[role=button],[role=tab],[role=menuitem],label,summary,select,[data-weergave],[data-uitleg],tr[data-nr],.it{cursor:default}
+
+#ik-online .onl.zelf{cursor:default}#ik-online .onl.zelf em{font-style:normal;color:var(--grijs);font-weight:500}
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -2721,7 +2723,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.61', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.62', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -9733,7 +9735,12 @@ function tekenOnline(){
   if(AANW.uit && !DEMO){ el.innerHTML = '<p class="onl-leeg">Wie er online is, is nu niet op te halen.</p>'; return; }
   const ander = AANW.lijst.filter(a => a.code !== AANW.ik && !benIk(a.naam)).sort((a, b) => (b.zicht !== false) - (a.zicht !== false) || String(a.naam).localeCompare(b.naam, 'nl'));
   const wat = a => (a.stil ? 'niet storen · ' : '') + (a.nr ? `${a.bezig ? 'bewerkt' : 'bekijkt'} melding ${esc(kaalNr(a.nr))}` : a.zicht === false ? 'op een ander tabblad' : 'in SubmIT');
-  el.innerHTML = `<h5>Nu online <b>${ander.length + 1}</b></h5>` + (ander.length ? ander.map(a => `<button type="button" role="menuitem" class="onl${a.zicht === false ? ' weg' : ''}" ${a.nr ? `data-onlnr="${esc(a.nr)}" title="Melding ${esc(kaalNr(a.nr))} openen"` : 'tabindex="-1"'}>${avatar(a.naam, '', a.code)}<span>${esc(a.naam)}<small>${wat(a)}</small></span></button>`).join('') : '<p class="onl-leeg">Alleen jij bent nu online.</p>');
+  // jijzelf bovenaan, zodat het aantal klopt met wat je ziet
+  const zelf = AANW.lijst.find(a => a.code === AANW.ik || benIk(a.naam)) || {}, dNr = $('#detail') && $('#detail').open && huidig && huidig.x ? huidig.x.nr : '';
+  const ikNaam = (profiel && profiel.naam) || zelf.naam || 'Jij', ikStil = typeof nietStoren !== 'undefined' && !!nietStoren;
+  const ikWat = (ikStil ? 'niet storen · ' : '') + (dNr ? `bekijkt melding ${esc(kaalNr(dNr))}` : 'in SubmIT');
+  const ikRij = `<button type="button" role="menuitem" class="onl zelf" tabindex="-1">${avatar(ikNaam, '', AANW.ik || zelf.code)}<span>${esc(ikNaam)}<small>Jij · ${ikWat}</small></span></button>`;
+  el.innerHTML = `<h5>Nu online <b>${ander.length + 1}</b></h5>` + ikRij + (ander.length ? ander.map(a => `<button type="button" role="menuitem" class="onl${a.zicht === false ? ' weg' : ''}" ${a.nr ? `data-onlnr="${esc(a.nr)}" title="Melding ${esc(kaalNr(a.nr))} openen"` : 'tabindex="-1"'}>${avatar(a.naam, '', a.code)}<span>${esc(a.naam)}<small>${wat(a)}</small></span></button>`).join('') : '');
 }
 
 /* ================= samen slimmer: context, storing herkennen ================= */
@@ -11248,6 +11255,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.62', d: '07-12-2026', p: ['In “Nu online” sta je nu zelf ook in het rijtje, bovenaan, met “Jij” eronder.']},
   {v: 'v9.61', d: '07-12-2026', p: ['Met een eigen achtergrond loopt die nu ook door onder de onderste regel (Live · bijgewerkt, Nieuwe versie), zonder vervaagde strook.']},
   {v: 'v9.60', d: '07-12-2026', p: ['Veiligheid: de hulpbestanden voor de Excel-export en de schermafbeelding komen nu uit SubmIT zelf in plaats van van een externe site (cdnjs). SubmIT laadt geen scripts meer van buiten.']},
   {v: 'v9.59', d: '07-12-2026', p: ['Kolom verslepen: de lijst blijft altijd netjes de volle breedte van het vlak. Maak je een kolom smaller, dan groeit de laatste kolom mee; maak je hem breder, dan levert eerst de laatste kolom en dan Onderwerp in. Een schuifbalk komt alleen als er echt gegevens buiten beeld vallen.']},
