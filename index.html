@@ -1167,7 +1167,9 @@ html.met-ag:has(#v-mij[hidden]) #ag-laag{filter:none}
 html.met-ag #ag-sluier{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--ag-gloed),var(--ag-waas)}
 #ag-sluier{display:none}
 html.met-ag body{background:none}
-html.met-ag .voet,html.met-ag .tw-voet.vast{background:transparent;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}   /* matglas: wat eronder doorschuift zie je zacht vervaagd */
+html.met-ag .tw-voet.vast{background:transparent;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html.met-ag .werk > .voet{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:0 1px 3px rgba(0,0,0,.55)}   /* je eigen achtergrond loopt door tot onderin; schaduw houdt de tekst leesbaar */
+:root[data-thema="licht"] html.met-ag .werk > .voet,html.met-ag:root[data-thema="licht"] .werk > .voet{text-shadow:0 1px 3px rgba(255,255,255,.7)}   /* matglas: wat eronder doorschuift zie je zacht vervaagd */
  /* op een eigen achtergrond: lijnen en nullen als doorzichtige inkt (altijd net donkerder of lichter dan wat eronder ligt); bij een drukke foto een iets sterker waas */
 html.met-ag{--lijn:var(--ag-lijn)}
 html.met-ag .ov-kl.nul b{color:var(--ag-nul)}
@@ -2719,7 +2721,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.60', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.61', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -11246,6 +11248,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.61', d: '07-12-2026', p: ['Met een eigen achtergrond loopt die nu ook door onder de onderste regel (Live · bijgewerkt, Nieuwe versie), zonder vervaagde strook.']},
   {v: 'v9.60', d: '07-12-2026', p: ['Veiligheid: de hulpbestanden voor de Excel-export en de schermafbeelding komen nu uit SubmIT zelf in plaats van van een externe site (cdnjs). SubmIT laadt geen scripts meer van buiten.']},
   {v: 'v9.59', d: '07-12-2026', p: ['Kolom verslepen: de lijst blijft altijd netjes de volle breedte van het vlak. Maak je een kolom smaller, dan groeit de laatste kolom mee; maak je hem breder, dan levert eerst de laatste kolom en dan Onderwerp in. Een schuifbalk komt alleen als er echt gegevens buiten beeld vallen.']},
   {v: 'v9.58', d: '07-12-2026', p: ['Sleep je een kolom breder, dan levert eerst Signaal en daarna Onderwerp ruimte in. Pas als die op hun kleinst zijn verschijnt een schuifbalk, dus niet meer zomaar door een lege Signaal-kolom.']},
