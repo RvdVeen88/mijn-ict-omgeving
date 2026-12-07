@@ -8,7 +8,7 @@ if(b){r.classList.add('met-ag');r.style.setProperty('--ag',b);var m=JSON.parse(l
 <meta charset="utf-8">
 <!-- Beveiliging (vangnet): SubmIT mag alleen verbinding maken met AFAS, Microsoft (login, Graph, SharePoint) en de eigen Azure-functies.
      Verandert de AFAS-omgeving of de Function App van adres, pas dan connect-src hieronder aan. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.sharepoint.com https://graph.microsoft.com; connect-src 'self' https://88406.rest.afas.online https://func-dck-helpdesk-b8cpg3gmd6d5hsgp.westeurope-01.azurewebsites.net https://func-dck-kennis-bjdmb7b5aqb9bpdf.westeurope-01.azurewebsites.net https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com; worker-src 'self'; manifest-src 'self'; object-src 'self' blob:; frame-src 'self' blob: https://login.microsoftonline.com; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.sharepoint.com https://graph.microsoft.com; connect-src 'self' https://88406.rest.afas.online https://func-dck-helpdesk-b8cpg3gmd6d5hsgp.westeurope-01.azurewebsites.net https://func-dck-kennis-bjdmb7b5aqb9bpdf.westeurope-01.azurewebsites.net https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com; worker-src 'self'; manifest-src 'self'; object-src 'self' blob:; frame-src 'self' blob: https://login.microsoftonline.com; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#053787">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -2719,7 +2719,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.58', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.60', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3805,7 +3805,15 @@ document.addEventListener('mousedown', e => {
   tab.style.width = som0 + 'px';
   document.body.classList.add('slepend');
   const nieuw = ev => Math.max(50, Math.round(w0 + ev.clientX - start));
-  const beweeg = ev => { const w = nieuw(ev); th.style.width = w + 'px'; tab.style.width = (som0 - w0 + w) + 'px'; };
+  // de tabel blijft altijd precies de breedte van het vlak: de laatste kolom (meestal Signaal) vangt het verschil op, daarna Onderwerp; pas op hun kleinst komt een schuifbalk
+  const ruimte = (tab.parentElement && tab.parentElement.clientWidth) || som0, vul = kop[kop.length - 1] !== th ? kop[kop.length - 1] : null;
+  const ond = kop.find(t => ['ond', 'p-naam'].includes(t.dataset.sort) && t !== th && t !== vul), vulW0 = vul ? vast[vul.dataset.sort] : 0, ondW0 = ond ? vast[ond.dataset.sort] : 0;
+  const vulMin = vul && vul.dataset.sort === 'sig' && !tab.querySelector('tbody td.sig .sgi') ? 78 : 96;
+  const beweeg = ev => { const w = nieuw(ev); th.style.width = w + 'px'; let tekort = (som0 - w0 + w) - ruimte, vw = vulW0, ow = ondW0;
+    if(vul){ if(tekort < 0){ vw = vulW0 - tekort; tekort = 0; } else { const a1 = Math.min(tekort, Math.max(0, vulW0 - vulMin)); vw = vulW0 - a1; tekort -= a1;
+      if(ond && tekort > 0){ const a2 = Math.min(tekort, Math.max(0, ondW0 - 240)); ow = ondW0 - a2; tekort -= a2; } }
+      vul.style.width = vw + 'px'; if(ond) ond.style.width = ow + 'px'; }
+    tab.style.width = Math.max(ruimte, ruimte + tekort) + 'px'; };
   const los = ev => { document.removeEventListener('mousemove', beweeg); document.removeEventListener('mouseup', los); document.body.classList.remove('slepend');
     window._negeerKlik = Date.now();
     if(Math.abs(ev.clientX - start) > 2){ opslag.set('mict-kolauto', false); const basis = {}; kop.forEach(t => { if(t.dataset.basis) basis[t.dataset.sort] = Math.round(+t.dataset.basis); }); zetZelf(k); zetBreedtes({...vast, ...basis, ...kolBreedte, [k]: nieuw(ev)}); } else teken(); };
@@ -3833,7 +3841,7 @@ const kolKnop_ = (proj = false) => kolKnopAlleen(proj);
 async function exporteerExcel(){
   const tabellen = [...document.querySelectorAll('#lijst table[data-tabel]')].map(t => ({id: t.dataset.tabel, t})).filter(o => tabelExport[o.id]);
   if(!tabellen.length){ toast('Er is hier geen tabel om te exporteren.', true); return; }
-  try{ await laadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'); }catch(e){ toast('Excel-export laden lukte niet: ' + e.message, true); return; }
+  try{ await laadScript('lib/xlsx-0.18.5.full.min.js'); }catch(e){ toast('Excel-export laden lukte niet: ' + e.message, true); return; }
   const wb = XLSX.utils.book_new(), namen = new Set();
   const naarCel = v => { const m = /^(\d{2})-(\d{2})-(\d{4})(?: (\d{2}):(\d{2}))?$/.exec(v); if(m) return {t: 'd', v: new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)), z: m[4] ? 'dd-mm-yyyy hh:mm' : 'dd-mm-yyyy'};
     return /^\d{1,9}$/.test(v) ? {t: 'n', v: +v} : {t: 's', v}; };
@@ -6790,7 +6798,7 @@ async function feedback(){
   const waar = $('#detail').open && huidig ? `melding ${nrT(huidig.x)}` : $('#projdlg').open ? 'projectvenster' : $('#nieuw').open ? 'nieuwe melding' : `lijst "${(document.querySelector('#nav [aria-pressed="true"] > span') || {}).textContent || tab}"`.replace(/\s+/g, ' ').trim();
   let shot = null;
   toast('Schermafdruk maken…');
-  try{ await laadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  try{ await laadScript('lib/html2canvas-1.4.1.min.js');
     // html2canvas kent de kleurnotatie color(srgb …) niet (die maakt de browser van color-mix in de stijl): in de kopie omzetten naar rgba, anders mislukt de schermafdruk
     const rgba = v => String(v).replace(/color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:\s*\/\s*([\d.e-]+%?))?\)/g, (m, r, g, b, a) => `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${a == null ? 1 : /%$/.test(a) ? parseFloat(a) / 100 : +a})`);
     const KLEUR_PROPS = ['color', 'backgroundColor', 'backgroundImage', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'outlineColor', 'boxShadow', 'textDecorationColor', 'fill', 'stroke', 'caretColor'];
@@ -11238,6 +11246,8 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.60', d: '07-12-2026', p: ['Veiligheid: de hulpbestanden voor de Excel-export en de schermafbeelding komen nu uit SubmIT zelf in plaats van van een externe site (cdnjs). SubmIT laadt geen scripts meer van buiten.']},
+  {v: 'v9.59', d: '07-12-2026', p: ['Kolom verslepen: de lijst blijft altijd netjes de volle breedte van het vlak. Maak je een kolom smaller, dan groeit de laatste kolom mee; maak je hem breder, dan levert eerst de laatste kolom en dan Onderwerp in. Een schuifbalk komt alleen als er echt gegevens buiten beeld vallen.']},
   {v: 'v9.58', d: '07-12-2026', p: ['Sleep je een kolom breder, dan levert eerst Signaal en daarna Onderwerp ruimte in. Pas als die op hun kleinst zijn verschijnt een schuifbalk, dus niet meer zomaar door een lege Signaal-kolom.']},
   {v: 'v9.57', d: '07-12-2026', p: ['Overal de gewone muispijl, ook op menu-items en knoppen, in plaats van het handje. Dat lost ook op dat het handje bij sommige gebruikers wit en dus onzichtbaar was. Alleen links in tekst tonen nog een handje.']},
   {v: 'v9.56', d: '07-12-2026', p: ['Enters in een reactie of toelichting blijven nu bewaard, in SubmIT én in AFAS.', 'Zit je in een melding en klik je in het menu op de pagina waar je al bent (bijv. Meldingen), dan sluit de melding en zie je weer het overzicht.']},
