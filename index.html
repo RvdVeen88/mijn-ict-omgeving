@@ -2526,6 +2526,23 @@ body.bw-sleept{cursor:col-resize;user-select:none}
   #meerblad button svg{width:22px;height:22px;color:var(--blauw)}
   #meerblad hr{border:0;border-top:1px solid var(--lijn);margin:6px 10px}
 }
+
+/* telefoon (v9.50): geen extra schuifbalk door 100vh op iPhone; 'Live · bijgewerkt' altijd zichtbaar boven de onderbalk, zoals Mail */
+@media (max-width:700px){
+  body,.app,.scherm{min-height:100dvh!important}
+  .werk{min-height:0!important;padding-bottom:calc(var(--onder) + 26px + env(safe-area-inset-bottom))!important}
+  .werk > .voet{position:fixed!important;left:0;right:0;bottom:calc(var(--onder) + env(safe-area-inset-bottom));z-index:71;justify-content:center!important;padding:4px 12px!important;font-size:11px!important;background:color-mix(in srgb,var(--vlak) 84%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);min-height:0;height:auto}
+}
+
+/* signalen als icoontjes (v9.52) */
+.sgi{display:inline-flex;align-items:center;gap:3px;margin-right:9px;font-weight:700;font-size:12px;line-height:1;vertical-align:middle;white-space:nowrap;cursor:help}
+.sgi:last-child{margin-right:0}
+.sgi svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sgi.rood{color:var(--rood)}.sgi.oranje{color:var(--goud)}.sgi.ongelezen,.sgi.info{color:var(--blauw)}.sgi.kritiekwas{color:var(--grijs)}
+.sgi.mt{gap:6px;font-weight:600;font-size:12.5px;padding:4px 10px 4px 8px;border-radius:999px;background:color-mix(in srgb,currentColor 11%,transparent);margin:0 6px 4px 0}
+.sgi.mt svg{width:16px;height:16px}
+.chipknop .sgi{cursor:pointer}
+.tabel td.sig{overflow:hidden;text-overflow:clip}
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -2688,7 +2705,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.49', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.52', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3499,6 +3516,34 @@ const actie = x => !isChange(x) && (x._sg || []).some(s => s.ernst >= 3 && SLA_C
 const KLEUR = {3:'rood', 2:'oranje', 1:'blauw', 0:''};
 const chipKleur = s => s.code === 'kritiekwas' ? 'kritiekwas' : s.ernst >= 3 ? 'rood' : s.ernst === 2 || s.code === 'onvolledig' ? 'oranje' : s.code === 'ongelezen' ? 'ongelezen' : 'info';
 const chip = s => `<span class="chip ${chipKleur(s)}"${s.uitleg ? ` data-uitleg="${esc(s.uitleg)}"` : ''}>${esc(s.tekst)}</span>`;
+// signalen als icoontje met (waar zinnig) een cijfer; met de muis erop de volledige tekst en uitleg
+const SG_ICO = {
+  klok: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/>',
+  melder: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5 1.3 0 2.5.3 3.5.9"/><circle cx="18" cy="17" r="4"/><path d="M18 15.3V17l1.2.8"/>',
+  lev: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
+  planx: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M10 13.5l4 4M14 13.5l-4 4"/>',
+  plan: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.3" fill="currentColor"/>',
+  planq: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M10.6 13.6a1.5 1.5 0 1 1 1.9 1.5c-.4.2-.5.4-.5.8M12 18h.01"/>',
+  nieuw: '<path d="M4 13l2.5-7h11L20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 13h4.5l1 2h5l1-2H20"/>',
+  ongel: '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>',
+  mist: '<path d="M9 5h10M9 12h10M9 19h10"/><path d="M4 4.5l1.2 1.2L7 3.8"/><circle cx="5.2" cy="12" r="1.3"/><circle cx="5.2" cy="19" r="1.3"/>',
+  afd: '<path d="M4 20V8l8-4 8 4v12M9 20v-5h6v5"/><path d="M11 10.2a1.5 1.5 0 1 1 1.8 1.5c-.5.2-.8.5-.8 1"/>',
+  krit: '<path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/>',
+  slot: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',
+  schild: '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M12 8v4M12 15.5h.01"/>',
+  storing: '<path d="M2 12h4l2.5-6 4 12 2.5-6H22"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'};
+function sgIcoon(s){ const c = s.code, t = s.tekst || '';
+  if(c === 'opvolging') return 'klok'; if(c === 'melder') return 'melder'; if(c === 'leverancier') return 'lev';
+  if(c === 'planning') return /ontbreekt/i.test(t) ? 'planq' : 'planx'; if(c === 'binnenkort') return 'plan';
+  if(c === 'nieuw') return /te laat/i.test(t) ? 'nieuw' : 'klok'; if(c === 'ongelezen') return 'ongel'; if(c === 'onvolledig') return 'mist';
+  if(c === 'afdeling') return 'afd'; if(c === 'kritiek' || c === 'kritiekwas') return 'krit'; if(c === 'datalek') return 'slot'; if(c === 'cyber') return 'schild';
+  if(c === 'storing') return 'storing'; return 'info'; }
+function sgCijfer(s){ const c = s.code, t = s.tekst || '';
+  if(['opvolging', 'melder', 'leverancier', 'storing'].includes(c)){ const m = t.match(/\d+/); return m ? m[0] : ''; }
+  if(c === 'onvolledig') return String(t.replace(/^Mist:\s*/, '').split('·').filter(x => x.trim()).length);
+  return ''; }
+const sgIco = (s, metTekst) => `<span class="sgi ${chipKleur(s)}${metTekst ? ' mt' : ''}" data-uitleg="${esc(metTekst ? (s.uitleg || s.tekst) : s.tekst + (s.uitleg ? '. ' + s.uitleg : ''))}" aria-label="${esc(s.tekst)}"><svg viewBox="0 0 24 24" aria-hidden="true">${SG_ICO[sgIcoon(s)]}</svg>${metTekst ? `<span>${esc(s.tekst)}</span>` : sgCijfer(s) ? `<b>${sgCijfer(s)}</b>` : ''}</span>`;
 const blokOpen = new Set();
 const sorteer = (a, b) => ernst(b) - ernst(a) || (a.gepland || a.aangemaakt || 0) - (b.gepland || b.aangemaakt || 0);
 const datTijd = d => d ? `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}` : '';
@@ -3520,7 +3565,7 @@ const KOLOMMEN = [
   {k:'pstart', bw:'104px', t:'Startdatum', ch:true, w:x => +x.projStart || 0, html:x => x.projStart ? kortDatum(x.projStart) : '', cls:'zacht k-pstart'},
   {k:'peind', bw:'104px', t:'Deadline', ch:true, w:x => +x.projEind || 0, html:x => x.projEind ? `<span${!x.afgesloten && +x.projEind < +beginDag(new Date()) ? ' style="color:var(--rood);font-weight:600"' : ''}>${kortDatum(x.projEind)}</span>` : '', cls:'k-peind'},
   {k:'gepland', bw:'104px', t:'Gepland', w:x => +x.gepland || 0, html:x => x.gepland ? kortDatum(x.gepland) : '', cls:'zacht k-gepland'},
-  {k:'sig', bw:'260px', t:'Signaal', w:x => sigGewicht(x), html:x => (x._sg || []).filter(s => s.ernst >= 1).slice(0, 2).map(chip).join(' '), cls:'sig'}
+  {k:'sig', bw:'130px', t:'Signaal', w:x => sigGewicht(x), html:x => (x._sg || []).filter(s => s.ernst >= 1).slice(0, 4).map(s => sgIco(s)).join(''), cls:'sig'}
 ];
 // Mijn projecten: zelfde tabel (sorteren, breedte, Filter, Kolommen) met eigen kolommen
 const projChip = (t, kl) => t ? `<span class="cn-badge ${kl}">${esc(t)}</span>` : '';
@@ -3689,7 +3734,7 @@ function besteBreedtes(alleen = null){
       let over = ths.reduce((t, k) => t + (b[k] || 0), 0) - tw.clientWidth + 2;
       const ondMin = 200; if(b.ond && over > 0){ const af = Math.min(over, b.ond - ondMin); b.ond -= af; over -= af; }
       if(over > 0){ const rest = ths.filter(k => k !== 'ond' && k !== 'nr'), tot = rest.reduce((t, k) => t + b[k], 0);
-        const MIN = {sig: 190, status: 150};   // signaal en status blijven leesbaar
+        const MIN = {sig: 70, status: 150};   // signaal en status blijven leesbaar
         rest.forEach(k => b[k] = Math.max(Math.min(MIN[k] || 70, b[k]), Math.round(b[k] - over * b[k] / tot))); } }
   }
   return b;
@@ -6345,7 +6390,7 @@ function openDetailEcht(nr){
   const link = INST.ticketUrl && x.sbid ? INST.ticketUrl.replace('{sbid}', encodeURIComponent(x.sbid)).replace('{nr}', encodeURIComponent(x.nr)) : '';
   $('#detail-in').innerHTML = `
     <div class="dlg-kop"><div><h2 id="d-kop">${esc(x.inuit ? 'In-/uitdienst' : (x.type || 'Melding'))} ${esc(nrT(x))}</h2></div><span class="aanwezig" id="d-aanwezig" hidden></span>${x.afgesloten ? '' : focusKnop('m:' + x.nr)}<button type="button" class="afasknop" id="d-afas" title="Melding openen in AFAS InSite (nieuw tabblad)" aria-label="Melding openen in AFAS">${ICO_AFAS}</button><button type="button" class="todoknop" data-todovan="${esc(x.nr)}" title="To-do maken bij deze melding" aria-label="To-do maken bij deze melding">${TD_VINK_PLUS}</button><button type="button" class="grootknop" data-groot aria-label="Venster groter of kleiner" title="${$('#detail').classList.contains('groot') ? 'Kleiner venster' : 'Venster vergroten'}">${$('#detail').classList.contains('groot') ? ICO_KLEIN : ICO_GROOT}</button>${fbKnop()}<button class="sluit" data-sluit aria-label="Sluiten">×</button></div>
-    ${(() => { const sg = x._sg.filter(s => s.code !== 'onvolledig').sort((a, b) => (b.code === 'kritiekwas') - (a.code === 'kritiekwas')); return sg.length ? `<div class="stappen"><span class="chips">${sg.map(c => SJABLOON_SIG[c.code] && !x.afgesloten ? `<button type="button" class="chipknop" data-sjabloon="sig:${c.code}" title="Klik voor een voorsteltekst aan de melder">${chip(c)}</button>` : chip(c)).join('')}</span></div>` : ''; })()}
+    ${(() => { const sg = x._sg.filter(s => s.code !== 'onvolledig').sort((a, b) => (b.code === 'kritiekwas') - (a.code === 'kritiekwas')); return sg.length ? `<div class="stappen"><span class="chips">${sg.map(c => SJABLOON_SIG[c.code] && !x.afgesloten ? `<button type="button" class="chipknop" data-sjabloon="sig:${c.code}" title="Klik voor een voorsteltekst aan de melder">${sgIco(c, true)}</button>` : sgIco(c, true)).join('')}</span></div>` : ''; })()}
     ${!x.afgesloten && isNieuw(x) ? `<div class="checklist" id="d-check">${checklist(x)}</div>` : ''}
     <div id="dl-tip" class="dl-tip" hidden></div>
     <div class="kaarten">
@@ -8175,7 +8220,7 @@ const TOUR = [
   {el: '#nav .favknop', titel: 'Afdelingen', tekst: 'Zet een ★ bij de afdelingen die je volgt; die staan dan onder Mijn afdelingen. De rest vind je onder Andere afdelingen.'},
   {el: '#globzoek', titel: 'Zoeken in alles', tekst: 'Typ een nummer, onderwerp of naam. Je ziet direct treffers, ook gesloten meldingen; Enter opent. Sneltoets: Ctrl+K of /.'},
   {el: 'table.tabel thead', titel: 'Sorteren, filteren, kolommen', tekst: 'Klik op een kolomkop om te sorteren. Onder elke kop staat een filtervakje; bij keuzekolommen zet je waarden aan of uit met vinkjes. Sleep een kolomrand om hem breder te maken; dubbelklik maakt hem passend. Via Kolommen kies je wat je ziet.'},
-  {el: 'table.tabel tbody td.sig .chip, table.tabel tbody td.sig', titel: 'Signalen', tekst: 'Waarom een melding aandacht vraagt. Ga er met de muis op staan voor de uitleg. Sorteren op Signaal zet het ernstigste en langst lopende bovenaan.'},
+  {el: 'table.tabel tbody td.sig .sgi, table.tabel tbody td.sig', titel: 'Signalen', tekst: 'Waarom een melding aandacht vraagt. Ga er met de muis op staan voor de uitleg. Sorteren op Signaal zet het ernstigste en langst lopende bovenaan.'},
   {el: '[data-chw="tijdlijn"]', titel: 'Tijdlijn', tekst: 'Bij Changes zie je ook een tijdlijn, met bovenaan de drukte per week. Met + Projecten (of bij Mijn projecten + Changes) zie je alles samen en dus wanneer het druk wordt.', voor: async () => { sluitDetailStil(); await naarTab('ch:mijn'); await wacht(250); }},
   {el: '#detail .dlg-kop', titel: 'Een melding', tekst: 'Een melding opent in dit venster. Rechtsboven: openen in AFAS, er een to-do van maken, groter maken. Het oogje laat zien wie de melding ook open heeft.', voor: async () => { soortKeuze.toegewezen = 'alle'; await naarTab('toegewezen'); return tourOpenMelding(); }},
   {el: '#d-melderinfo', titel: 'Melder en instuurder', tekst: 'De melder is de persoon met het probleem; de instuurder heeft de melding aangemaakt. Via ⓘ zie je locatie en organisatorische eenheid van de melder.', alleenMetDetail: true},
@@ -9508,6 +9553,7 @@ async function syncStuur(){
   try{ const stuur = async () => fetch(syncUrl(), {method:'PUT', headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + await geldigToken()}, body: JSON.stringify({data: syncPakket()})});
     let r = await stuur();
     // lukt het niet met de foto erbij (te groot voor de online opslag), dan zonder foto: de andere instellingen gaan altijd mee
+    if(!r.ok && r.status !== 401 && opslag.get('mict-ag-foto-mini') && !opslag.get('mict-ag-foto-uit') && window._agKlein && (opslag.get('mict-ag-foto-mini') || '').length > 60000){ syncStil = true; opslag.set('mict-ag-foto-mini', window._agKlein()); syncStil = false; r = await stuur(); }   // te groot voor online: kleine kopie
     if(!r.ok && r.status !== 401 && opslag.get('mict-ag-foto-mini') && !opslag.get('mict-ag-foto-uit')){ syncStil = true; opslag.set('mict-ag-foto-uit', true); syncStil = false; r = await stuur(); }
     syncStatus = r.ok ? 'ok' : 'fout ' + r.status; }
   catch(e){ syncStatus = 'fout: ' + e.message; }
@@ -11148,6 +11194,9 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.52', d: '07-12-2026', p: ['Signalen zijn nu icoontjes met waar nodig een cijfer: een klokje met het aantal werkdagen zonder reactie, een persoon voor een stille melder, een vrachtwagentje voor de leverancier, een kalender voor de planning, een tekstwolkje voor een ongelezen reactie, enz. Met de muis erop zie je de volledige tekst en uitleg. De kolom Signaal is daardoor veel smaller.', 'In een geopende melding staan de signalen als icoon met tekst.']},
+  {v: 'v9.51', d: '07-12-2026', p: ['Open je een melding vanaf Aandacht (bijv. Activiteit), Overzicht, Rapportage of To-do, dan komt hij netjes midden in beeld in plaats van half over de pagina heen.', 'Je eigen achtergrond gaat nu scherp mee naar je andere werkplekken (Full HD in plaats van een kleine kopie). Open SubmIT één keer op de werkplek waar je de foto hebt ingesteld; daarna is hij overal scherp.']},
+  {v: 'v9.50', d: '06-12-2026', p: ['Telefoon: geen onnodige schuifbalk meer, en ‘Live · bijgewerkt’ staat altijd zichtbaar net boven de onderbalk.']},
   {v: 'v9.49', d: '06-12-2026', groot: true, p: ['Op je telefoon werkt SubmIT nu als een app. Onderin staan vier tabs: Meldingen, Team, To-do en Meer. Onder Meer vind je o.a. Nieuwe melding, Kennisbank en Rapportage.', 'Meldingen staan in een rustige lijst zoals Mail: nummer en melder, het onderwerp, dan status en signaal, met een gekleurd stipje. Veeg een melding naar links om hem vast te zetten of af te handelen.', 'Een melding opent als eigen scherm met ‹ Terug: eerst onderwerp en gesprek, de velden daaronder. Onderin een vaste balk met Status, Toewijzen, AI-hulp en Opslaan.', 'Meldingen over verlopen meldingen, Meer en Team komen als paneel van onderen; veeg naar beneden om het te sluiten.']},
   {v: 'v9.48', d: '06-12-2026', p: ['Telefoon: het menu is niet meer doorzichtig, en in de kop van een melding staat de titel weer goed (de punaise stond eroverheen).']},
   {v: 'v9.47', d: '06-12-2026', p: ['Het vastgezette blok werpt nu een zachte schaduw op de rest van de lijst, zodat je de scheiding direct ziet. Dat geldt overal: Meldingen, Changes, afdelingen, Projecten en To-do.']},
@@ -12449,13 +12498,19 @@ document.documentElement.classList.toggle('minder-glas', minderGlas());
 // geldt voor alle laden: melding, nieuwe melding en project (één systeem)
 const NAAST_MQ = matchMedia('(min-width:1600px)');
 const naastOpen = () => document.querySelector('dialog.lade.naast[open]');
+{ const _teken = teken; teken = function(){ const r = _teken.apply(this, arguments); const o = naastOpen(); if(o && !naastKan()) setTimeout(() => { const n = naastOpen(); if(n && !naastKan()) naarMidden(n); }, 0); return r; }; }
 function ladeTop(){   // de lade begint op dezelfde hoogte als de lijst
   const l = [...document.querySelectorAll('.werk .hoofdblok > #lijst')].find(e => e.getClientRects().length);
   document.documentElement.style.setProperty('--lade-top', (l ? Math.max(12, Math.round(l.getBoundingClientRect().top)) : 12) + 'px');
 }
 addEventListener('resize', () => { if(naastOpen()) ladeTop(); });
+// naast elkaar alleen op pagina's met een meldingenlijst; op Aandacht, Overzicht, Rapportage en To-do opent het venster gewoon midden in beeld
+const LIJSTLOOS = ['norm', 'mij', 'rapport', 'todo'];
+const naastKan = () => NAAST_MQ.matches && !LIJSTLOOS.includes(tab) && !document.querySelector('.bw-paneel.open, #bw.open') && !!document.querySelector('.werk #lijst table.tabel');
+function naarMidden(d){ d.close(); d.classList.remove('naast'); document.body.classList.remove('naast', 'naast-uit'); d.showModal(); }
 function toonLade(d){
-  if(NAAST_MQ.matches && !(d.open && d.matches(':modal'))){ ladeTop();
+  if(d.open && d.classList.contains('naast') && !naastKan()) return naarMidden(d);
+  if(naastKan() && !(d.open && d.matches(':modal'))){ ladeTop();
     document.querySelectorAll('dialog.lade[open]').forEach(o => { if(o !== d && !o.matches(':modal')) sluitDialoog(o); });
     d.classList.add('naast'); document.body.classList.add('naast'); if(!d.open) d.show(); }
   else if(!d.open){ d.classList.remove('naast'); d.showModal(); }
@@ -12627,12 +12682,14 @@ function agMini(f){
   if(!f) return; const i = new Image();
   i.onload = () => { const maak = (w, q) => { const c = document.createElement('canvas'), h = Math.round(w * 9 / 16); c.width = w; c.height = h;
       const sc = Math.max(w / i.width, h / i.height), bw = i.width * sc, bh = i.height * sc; c.getContext('2d').drawImage(i, (w - bw) / 2, (h - bh) / 2, bw, bh); return c.toDataURL('image/jpeg', q); };
-    let u = maak(960, .6); if(u.length > 40000) u = maak(800, .55); if(u.length > 40000) u = maak(640, .5);
-    opslag.weg('mict-ag-foto-uit'); opslag.set('mict-ag-foto-mini', u); };
+    // scherpe kopie (Full HD) voor je andere werkplekken; lukt het opslaan online niet, dan valt de sync terug op een kleine kopie
+    let u = maak(1920, .78); if(u.length > 420000) u = maak(1920, .66); if(u.length > 420000) u = maak(1600, .62);
+    const klein = () => { let k = maak(960, .6); if(k.length > 40000) k = maak(800, .55); if(k.length > 40000) k = maak(640, .5); return k; };
+    window._agKlein = klein; opslag.weg('mict-ag-foto-uit'); opslag.set('mict-ag-foto-mini', u); opslag.set('mict-ag-foto-mini-v', 2); };
   i.src = f;
 }
 // wie al een eigen foto had: de kleine versie alsnog maken
-setTimeout(() => { const f = opslag.get('mict-ag-foto'); if(f && !opslag.get('mict-ag-foto-mini')) agMini(f); }, 4000);
+setTimeout(() => { const f = opslag.get('mict-ag-foto'); if(f && (!opslag.get('mict-ag-foto-mini') || opslag.get('mict-ag-foto-mini-v') !== 2)) agMini(f); }, 4000);   // ook de oude, kleine kopie vervangen door een scherpe
 
 /* hoe ver staat elk glazen element van het licht (linksboven)? Verder weg = zachtere rand */
 (function(){
