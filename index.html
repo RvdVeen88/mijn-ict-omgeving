@@ -2543,6 +2543,17 @@ body.bw-sleept{cursor:col-resize;user-select:none}
 .sgi.mt svg{width:16px;height:16px}
 .chipknop .sgi{cursor:pointer}
 .tabel td.sig{overflow:hidden;text-overflow:clip}
+
+/* ===== één ronding-systeem (v9.55): vlakken 14 · binnenvlakken en velden 10 · regels in menu's 8 · knoppen capsule · iconknoppen rond ===== */
+:root{--r-vlak:14px;--r-binnen:10px;--r-rij:8px}
+:is(.blok,dialog:not(#rustscherm):not(#tour):not(.lade):not(#meerblad),.bekijkdlg,.kaart2,.kritiekkaart,.vb-kritiek,.vb-storing,.vb-focus,.mbpop,.statpop,.zoekres,.ikmenu,.mfmenu,#kolkeuze,#combo,#kfpop,#ookpop,.linkmenu,.kbpaneel,.vermeldlijst,.ai-menu,.focusvol,.fotodlg,.tour-kaart,#uitleg,#tip,.bw-wpop,.bw-waarom,.todo-verbind,.tdlijst,.awtip,.rap-tegel,.rap-kaart,.rap-tegel2,.rap-kaart2,.bh-tegel,.pb-tegel,.mbballon){border-radius:var(--r-vlak)!important}
+:is(.kaart,.velden,.dl-aandacht,.dl-advies,.dl-blok,.checklist,.mail-voorbeeld,.composer,.bijlagen,.bijlbalk,.kbkeuze,.mb-c,.ctrl-bundel,.ov-sd,.sj-kaart,.sj-auto,.bw-kaart,.bw-ak,.bw-cp,.bw-mu,.bw-re.nieuw,.ai-samen,.pbres,.pb-tijdlijn,.pb-leeg,.wv-tabel-wrap,.rap-sig,.rap-vk,.kbg-rij,.aik,.mail-draad,.tdregel,.audit-taken,.ai-tips-lijst,.rap-seg,.nform .ntoel,html.met-ag .blok .blok,.blok .blok){border-radius:var(--r-binnen)!important}
+:is(textarea,select,input[type=text],input[type=search],input[type=email],input[type=number],input[type=date],input[type=time],input:not([type]),.linkveld,.toelinvoer):not(.tabel input):not([type=checkbox]):not([type=radio]){border-radius:var(--r-binnen)}
+:is(.ikmenu button,.mfmenu button,#combo button,.linkmenu button,.kbkeuze button,.vermeldlijst button,.ai-menu button,#kfpop .kfops button,#kfpop label,#ookpop label,.fv-lijst button,.vbk-rij,.fo-rij,.kbrij,#nav .it,.statpop .it){border-radius:var(--r-rij)!important}
+:is(.knop,.grootknop,.opslaanknop,.voorstelknop,.volknop,.updateknop,.chipknop,.bw-chips button,.bw-inv button,.rap-seg button,.kk-knoppen .knop,#herinnerbox .kk-knoppen .knop){border-radius:999px!important}
+:is(.todoknop,.afasknop,.kolknop,.pmknop,.menuknop,.focusknop,.dlg-kop .sluit,dialog#detail .navpijl,.ov-aiico){border-radius:50%!important}
+.rail .r{border-radius:50%!important}
+@media (max-width:700px){dialog#detail,dialog#nieuw,dialog#projdlg{border-radius:0!important}.menuknop{border-radius:0!important}}
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -2705,7 +2716,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.53', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.56', VERSIE_DATUM = '05-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -7184,7 +7195,7 @@ async function voerUit(actieIdx, nieuweAfd = ''){
   if(!a && !tekst){ $('#d-fout').textContent = 'Schrijf eerst een reactie.'; return; }
   // interne notitie: alleen plaatsen als we de zichtbaarheid zeker op intern kunnen zetten
   if(notitie && tekst && !zichtVeld){ $('#d-fout').textContent = `Interne notitie kan niet worden geplaatst: de pagina weet niet hoe AFAS "intern" wil hebben (${zichtDiag}). Stuur deze melding door.`; return; }
-  const velden = {SbId: isNaN(+x.sbid) ? x.sbid : +x.sbid, ...(a ? {WfNm:a.wf, TkNm:a.tk, AcNm:a.ac} : {}), ...(tekst ? {Tx:tekst} : {})};
+  const velden = {SbId: isNaN(+x.sbid) ? x.sbid : +x.sbid, ...(a ? {WfNm:a.wf, TkNm:a.tk, AcNm:a.ac} : {}), ...(tekst ? {Tx:afasTekst(tekst)} : {})};
   const zv = zichtVeld;
   if(zv && tekst) velden[zv.code] = zv.soort === 'lijst' ? (notitie ? zv.intern : zv.extern) : (zv.omgekeerd ? notitie : !notitie);
   document.querySelectorAll('#detail button, #detail select').forEach(b => b.disabled = true); $('#d-fout').textContent = '';
@@ -7208,7 +7219,7 @@ async function voerUit(actieIdx, nieuweAfd = ''){
         const m = await laadSubjMeta(), woorden = norm(a.naam).split(' ').filter(w => w.length > 3);
         const w = m.status && waardenVan(m.status.values).find(v => woorden.every(d => norm(v.naam).includes(d)));
         if(!w) throw e;
-        await zetVelden(x, {[veldCode(m.status)]: w.code}); if(tekst) await afas('/connectors/KnSubjectWorkflowReaction', {method:'POST', body:JSON.stringify({KnWorkflow:{Element:{Fields:{SbId:velden.SbId, Tx:tekst}}}})}).catch(() => {});
+        await zetVelden(x, {[veldCode(m.status)]: w.code}); if(tekst) await afas('/connectors/KnSubjectWorkflowReaction', {method:'POST', body:JSON.stringify({KnWorkflow:{Element:{Fields:{SbId:velden.SbId, Tx: afasTekst(tekst)}}}})}).catch(() => {});
       } else throw e;
     }
     const voor = (huidig && huidig.voorAlles) || {afd:x.afdeling, wie:x.verantw, dicht:x.afgesloten, mijn:isMijn(x), nr:x.nr, ond:x.onderwerp, rect:$('#detail').getBoundingClientRect()};
@@ -7322,7 +7333,7 @@ async function maakMelding(){
   const w = {StId: isNaN(+m.stId) ? m.stId : +m.stId, Ds: ond};
   const tel = f.tel ? f.tel.value.trim() : '';
   // geen apart veld in AFAS: dan bovenaan de toelichting
-  const tx = f.tx.value.trim(); if(tx || (tel && !m.tel)) w.SbTx = (!m.tel && tel ? `Bereikbaar op: ${tel}\n\n` : '') + tx;
+  const tx = f.tx.value.trim(); if(tx || (tel && !m.tel)) w.SbTx = afasTekst((!m.tel && tel ? `Bereikbaar op: ${tel}\n\n` : '') + tx);
   if(m.tel && tel) w[veldCode(m.tel)] = tel;
   const zet = (veld, v) => { if(veld && v !== '') w[veldCode(veld)] = veld.dataType === 'int' && !isNaN(+v) ? +v : v; };
   { const leeg = [m.afd && f.afd && !f.afd.value ? 'Afdeling' : '', m.loc && f.loc && !f.loc.value ? 'Locatie' : ''].filter(Boolean);
@@ -7633,7 +7644,7 @@ document.addEventListener('mousedown', e => { const b = e.target.closest('#combo
 /* ================= afdeling van een melding wijzigen (keuzelijst in de melding of slepen naar het menu) ================= */
 async function afdelingKeuzes(){ const m = await laadNieuwMeta(); if(!m.afd) throw new Error('Het veld Afdeling is niet gevonden in AFAS (KnSubject).'); return {veld: m.afd, waarden: waardenVan(m.afd.values)}; }
 async function plaatsReactie(x, tekst){
-  const zv = await zoekZichtVeld(), f = {SbId: isNaN(+x.sbid) ? x.sbid : +x.sbid, Tx: tekst};
+  const zv = await zoekZichtVeld(), f = {SbId: isNaN(+x.sbid) ? x.sbid : +x.sbid, Tx: afasTekst(tekst)};
   if(zv) f[zv.code] = zv.soort === 'lijst' ? zv.extern : (zv.omgekeerd ? false : true);
   await afas('/connectors/KnSubjectWorkflowReaction', {method:'POST', body: JSON.stringify({KnWorkflow:{Element:{Fields:f}}})});
 }
@@ -7677,10 +7688,10 @@ async function wfActie(x, kies, extra = {}, objecten = null, cache = null){
 // eigen melding: jij bent de melder en er staat niemand in CC. Een reactie gaat dan zonder AFAS-actie (dus zonder mail aan jezelf), wel zichtbaar.
 const eigenMelding = x => !!x && benIk(x.melder) && !String(x.cc || '').trim();
 async function reactieMetMail(x, tekst, notitie = false, objecten = null){
-  if(!notitie && eigenMelding(x)){ await zoekZichtVeld(); await afas('/connectors/KnSubjectWorkflowReaction', {method:'POST', body: JSON.stringify({KnWorkflow:{Element:{Fields:{SbId: isNaN(+x.sbid) ? x.sbid : +x.sbid, Tx: tekst, ...zichtVelden(false)}, ...(objecten ? {Objects: objecten} : {})}}})}); return 'eigen'; }
+  if(!notitie && eigenMelding(x)){ await zoekZichtVeld(); await afas('/connectors/KnSubjectWorkflowReaction', {method:'POST', body: JSON.stringify({KnWorkflow:{Element:{Fields:{SbId: isNaN(+x.sbid) ? x.sbid : +x.sbid, Tx: afasTekst(tekst), ...zichtVelden(false)}, ...(objecten ? {Objects: objecten} : {})}}})}); return 'eigen'; }
   await zoekZichtVeld();
-  const naam = await wfActie(x, notitie ? isNotitieActie : isReactieActie, {Tx: tekst, ...zichtVelden(notitie)}, objecten);
-  if(!naam) await afas('/connectors/KnSubjectWorkflowReaction', {method:'POST', body: JSON.stringify({KnWorkflow:{Element:{Fields:{SbId: isNaN(+x.sbid) ? x.sbid : +x.sbid, Tx: tekst, ...zichtVelden(notitie)}, ...(objecten ? {Objects: objecten} : {})}}})});
+  const naam = await wfActie(x, notitie ? isNotitieActie : isReactieActie, {Tx: afasTekst(tekst), ...zichtVelden(notitie)}, objecten);
+  if(!naam) await afas('/connectors/KnSubjectWorkflowReaction', {method:'POST', body: JSON.stringify({KnWorkflow:{Element:{Fields:{SbId: isNaN(+x.sbid) ? x.sbid : +x.sbid, Tx: afasTekst(tekst), ...zichtVelden(notitie)}, ...(objecten ? {Objects: objecten} : {})}}})});
   if(notitie) opslag.set(NOTITIES, [notitieSleutel(x.sbid, tekst), ...(opslag.get(NOTITIES) || [])].slice(0, 500));
   return naam;
 }
@@ -7829,11 +7840,11 @@ async function opslaanAlles(knopActie = null, sluiten = true){   // sluiten: tru
       const isRegel = m => /laatste persoon|laatste.*reactie/i.test(m) || (/reactie|tekst|\btx\b/i.test(m) && /verplicht|required|mandatory/i.test(m));
       const losseReactie = async () => {
         if(!tekst && !zichtVeld) throw new Error(`AFAS wil bij "${act.naam}" eerst een reactie van jou. Schrijf een reactie (of zet Interne notitie aan) en probeer opnieuw.`);
-        await afas('/connectors/KnSubjectWorkflowReaction', {method:'POST', body: JSON.stringify({KnWorkflow:{Element:{Fields:{SbId: isNaN(+x.sbid) ? x.sbid : +x.sbid, Tx: tekst || ZONDER, ...zichtVelden(tekst ? notitie : true)}, ...(tekst && reactieObj ? {Objects: reactieObj} : {})}}})});
+        await afas('/connectors/KnSubjectWorkflowReaction', {method:'POST', body: JSON.stringify({KnWorkflow:{Element:{Fields:{SbId: isNaN(+x.sbid) ? x.sbid : +x.sbid, Tx: afasTekst(tekst || ZONDER), ...zichtVelden(tekst ? notitie : true)}, ...(tekst && reactieObj ? {Objects: reactieObj} : {})}}})});
         if(!tekst) gedaan.push('interne notitie (AFAS eist een reactie van jou)'); };
       let n;
       if(eistReactie()){ await losseReactie(); n = await wfActie(x, kies, {}, null, !viaActie.length ? wfCache : null); }
-      else try{ n = await wfActie(x, kies, tekst ? {Tx: tekst, ...zichtVelden(notitie)} : {}, tekst ? reactieObj : null, !viaActie.length ? wfCache : null); }
+      else try{ n = await wfActie(x, kies, tekst ? {Tx: afasTekst(tekst), ...zichtVelden(notitie)} : {}, tekst ? reactieObj : null, !viaActie.length ? wfCache : null); }
       catch(e){
         if(!isRegel(e.message)) throw e;
         opslag.set(REGEL, [...new Set([...(opslag.get(REGEL) || []), norm(act.naam)])]);
@@ -8332,7 +8343,7 @@ document.addEventListener('click', e => {
     if(k === 'sjab'){ sjBeheer(); return; }
     if(k === 'ai'){ aiBeheer(); return; }
     if(k === 'kbgaten') return;
-    if(k === 'beheer'){ tab = 'beheer'; filt.zoek = ''; $('#f-zoek').value = ''; teken(); scrollTo(0, 0); return; }
+    if(k === 'beheer'){ ladesDicht(); tab = 'beheer'; filt.zoek = ''; $('#f-zoek').value = ''; teken(); scrollTo(0, 0); return; }
     if(k === 'rust'){ rustAan = !rustAan; opslag.set('mict-rustscherm', rustAan); rustReset(); toast(rustAan ? 'Rustscherm staat aan: na 2 minuten zonder muis zie je je overzicht' : 'Rustscherm staat uit'); return; }
     if(k === 'stil'){ nietStoren = !nietStoren; opslag.set('mict-nietstoren', nietStoren); zetIkAvatar(); seinAanwezig(); toast(nietStoren ? 'Niet storen staat aan: collega’s zien dat aan je foto; wat er gebeurt zie je in Team' : 'Niet storen staat uit'); return; }
     if(k === 'feedback'){ feedback(); return; }
@@ -8371,7 +8382,7 @@ document.addEventListener('click', e => {
   const r = e.target.closest('tr[data-nr]'); if(r){ const tid = r.closest('table').dataset.tabel; navLijst = (tid && tabelVolgorde[tid]) || [...r.closest('tbody').querySelectorAll('tr[data-nr]')].map(t => t.dataset.nr); openDetail(r.dataset.nr); return; }
   const m = e.target.closest('.meer'); if(m){ const id = m.dataset.blok; blokOpen.has(id) ? blokOpen.delete(id) : blokOpen.add(id); teken(); return; }
   if(e.target.closest('#meld-knop')){ if(isLijstTab(tab)) return; const y = meldPlek.scroll; tab = meldPlek.tab || 'toegewezen'; teken(); requestAnimationFrame(() => scrollTo(0, y)); return; }
-  const w = e.target.closest('[data-weergave]'); if(w){ const awNav = !!w.closest('#nav') && !e.target.closest('[data-wissel-werk]'); tab = w.dataset.weergave; filt.zoek = ''; $('#f-zoek').value = ''; teken(); scrollTo(0, 0);
+  const w = e.target.closest('[data-weergave]'); if(w){ ladesDicht(); const awNav = !!w.closest('#nav') && !e.target.closest('[data-wissel-werk]'); tab = w.dataset.weergave; filt.zoek = ''; $('#f-zoek').value = ''; teken(); scrollTo(0, 0);
     if(tab === 'norm' && awNav && typeof bwOpen === 'function') setTimeout(bwOpen, 0);   // D4: Aandacht opent direct Met AI; bovenin kun je naar Lijst
     return; }
   if(e.target.closest('[data-sluit]')){ sluitDialoog($('#detail')); return; }
@@ -8543,6 +8554,10 @@ async function naastLade(d, x, y){
     const rij = el.closest('[data-nr], [data-proj]'); if(rij) document.querySelectorAll('dialog.lade').forEach(l => { l.classList.add('snel'); setTimeout(() => { if(l.open) l.addEventListener('close', () => l.classList.remove('snel'), {once: true}); else l.classList.remove('snel'); }, 300); });   // wisselen zonder animatie; pas na sluiten weer inschuiven (eerder: na 600 ms, dan speelde de animatie opnieuw = knipperen)
     el.click(); });
 }
+// tekst naar AFAS: AFAS toont reacties en toelichtingen als HTML, dus enters worden <br> (en < > & veilig gemaakt)
+const afasTekst = t => String(t ?? '').replace(/\r\n?/g, '\n').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+// naar een andere pagina gaan = van onderwerp wisselen: een open melding, nieuwe melding of project gaat dicht (bij niet-opgeslagen wijzigingen eerst de vraag)
+function ladesDicht(){ document.querySelectorAll('dialog#detail[open], dialog#nieuw[open], dialog#projdlg[open]').forEach(d => sluitDialoog(d)); }
 async function sluitDialoog(d){
   if(!d.open) return;
   if(onopgeslagen(d) && !(await vraag('Wijzigingen niet opgeslagen', 'Je hebt iets ingevuld of gewijzigd dat nog niet is opgeslagen. Weet je zeker dat je het venster wilt sluiten?', 'Sluiten zonder opslaan', 'Terug', true))) return;
@@ -8616,7 +8631,7 @@ const isDonker = () => (document.documentElement.dataset.thema || (matchMedia('(
 // licht/donker wisselen met een overgang: de nieuwe stijl vloeit als een cirkel vanaf het knopje over het scherm (View Transitions; anders direct)
 function wisselThema(e){
   const zet = () => { document.documentElement.dataset.thema = isDonker() ? 'licht' : 'donker'; opslag.set('mict-thema', document.documentElement.dataset.thema); };
-  if(!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return zet();
+  if(!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('themawissel')) return zet();   // snel achter elkaar klikken: geen overgangen op elkaar stapelen
   const ik = $('#ik') && $('#ik').getBoundingClientRect();   // het menu is al dicht: start op de klikplek, met het toetsenbord vanaf je foto
   const x = (e && e.clientX) || (ik ? ik.left + ik.width / 2 : innerWidth - 40), y = (e && e.clientY) || (ik ? ik.top + ik.height / 2 : 40);
   const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
@@ -9508,7 +9523,7 @@ async function bewaarProject(p){
       let gelukt = false, laatste = null;
       for(const kt of kandidaten){
         const kenmerk = {}; kt.split(',').forEach(d => { const [a, b] = d.split('=').map(x => (x || '').trim()); if(a && b) kenmerk[a] = isNaN(+b) ? b : +b; });
-        try{ await afas('/connectors/KnSubject', {method: 'POST', body: JSON.stringify({KnSubject: {Element: {Fields: {StId: +INST.projUpdStId, Ds: 'Update projectvoortgang', SbTx: tekst, ...kenmerk},
+        try{ await afas('/connectors/KnSubject', {method: 'POST', body: JSON.stringify({KnSubject: {Element: {Fields: {StId: +INST.projUpdStId, Ds: 'Update projectvoortgang', SbTx: afasTekst(tekst), ...kenmerk},
           Objects: [{KnSubjectLink: {Element: {Fields: {PjId: p.code}}}}]}}})});
           if(kt) opslag.set('mict-projkenmerk', kt); gelukt = true; break; }
         catch(e){ laatste = e; if(!/kenmerk/i.test(e.message)) throw e; }
@@ -11216,6 +11231,9 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.56', d: '07-12-2026', p: ['Enters in een reactie of toelichting blijven nu bewaard, in SubmIT én in AFAS.', 'Zit je in een melding en klik je in het menu op de pagina waar je al bent (bijv. Meldingen), dan sluit de melding en zie je weer het overzicht.']},
+  {v: 'v9.55', d: '07-12-2026', p: ['Overal dezelfde rondingen: vlakken, vensters en menu’s hebben dezelfde ronde hoeken, vlakken daarbinnen en invoervelden iets kleinere, regels in een menu kleine. Knoppen met tekst zijn overal een capsule, knoppen met alleen een icoon zijn rond.', 'Snel achter elkaar wisselen tussen licht en donker kon de browser laten vastlopen; dat is opgelost.']},
+  {v: 'v9.54', d: '07-12-2026', p: ['Ga je naar een andere pagina (via het menu, de onderbalk of je avatar, bijv. Beheer), dan sluit een open melding of project vanzelf en maakt ruimte. Heb je iets ingevuld dat nog niet is opgeslagen, dan vraagt SubmIT eerst of je wilt sluiten.']},
   {v: 'v9.53', d: '07-12-2026', p: ['Je indeling wordt beter onthouden. De schuifjes (breedte van de melding naast de lijst, breedte bij Aandacht met AI) gelden nu per schermgrootte: je laptop en je grote scherm overschrijven elkaar niet meer.', 'Wijzigingen worden ook bewaard als je het tabblad direct sluit.', 'Is de opslag van je browser vol (bijv. door een grote eigen achtergrond), dan maakt SubmIT eerst zelf ruimte; lukt dat niet, dan krijg je een melding in plaats van dat instellingen stilletjes verloren gaan.']},
   {v: 'v9.52', d: '07-12-2026', p: ['Signalen zijn nu icoontjes met waar nodig een cijfer: een klokje met het aantal werkdagen zonder reactie, een persoon voor een stille melder, een vrachtwagentje voor de leverancier, een kalender voor de planning, een tekstwolkje voor een ongelezen reactie, enz. Met de muis erop zie je de volledige tekst en uitleg. De kolom Signaal is daardoor veel smaller.', 'In een geopende melding staan de signalen als icoon met tekst.']},
   {v: 'v9.51', d: '07-12-2026', p: ['Open je een melding vanaf Aandacht (bijv. Activiteit), Overzicht, Rapportage of To-do, dan komt hij netjes midden in beeld in plaats van half over de pagina heen.', 'Je eigen achtergrond gaat nu scherp mee naar je andere werkplekken (Full HD in plaats van een kleine kopie). Open SubmIT één keer op de werkplek waar je de foto hebt ingesteld; daarna is hij overal scherp.']},
