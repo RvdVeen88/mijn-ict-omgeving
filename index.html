@@ -2726,7 +2726,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.63', VERSIE_DATUM = '05-12-2026';
+const VERSIE = 'v9.64', VERSIE_DATUM = '08-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -11258,6 +11258,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.64', d: '08-12-2026', p: ['Aandacht (lijst): een melding opent nu ook hier naast de lijst, met het schuifje ertussen om de melding breder of smaller te maken — net als op alle andere pagina\'s met meldingen.']},
   {v: 'v9.63', d: '07-12-2026', p: ['De cijfers in het menu zijn net wat groter en beter leesbaar.']},
   {v: 'v9.62', d: '07-12-2026', p: ['In “Nu online” sta je nu zelf ook in het rijtje, bovenaan, met “Jij” eronder.']},
   {v: 'v9.61', d: '07-12-2026', p: ['Met een eigen achtergrond loopt die nu ook door onder de onderste regel (Live · bijgewerkt, Nieuwe versie), zonder vervaagde strook.']},
@@ -12579,8 +12580,9 @@ function ladeTop(){   // de lade begint op dezelfde hoogte als de lijst
   document.documentElement.style.setProperty('--lade-top', (l ? Math.max(12, Math.round(l.getBoundingClientRect().top)) : 12) + 'px');
 }
 addEventListener('resize', () => { if(naastOpen()) ladeTop(); });
-// naast elkaar alleen op pagina's met een meldingenlijst; op Aandacht, Overzicht, Rapportage en To-do opent het venster gewoon midden in beeld
-const LIJSTLOOS = ['norm', 'mij', 'rapport', 'todo'];
+// standaard: overal waar een meldingenlijst staat (ook Aandacht) opent de melding naast de lijst, met het schuifje ertussen.
+// Alleen pagina's zonder lijst (Overzicht, Rapportage, To-do) en Aandacht met AI openen het venster midden in beeld
+const LIJSTLOOS = ['mij', 'rapport', 'todo'];
 const naastKan = () => NAAST_MQ.matches && !LIJSTLOOS.includes(tab) && !document.querySelector('.bw-paneel.open, #bw.open') && !!document.querySelector('.werk #lijst table.tabel');
 function naarMidden(d){ d.close(); d.classList.remove('naast'); document.body.classList.remove('naast', 'naast-uit'); d.showModal(); }
 function toonLade(d){
