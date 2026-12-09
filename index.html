@@ -474,7 +474,7 @@ main{flex:1;padding:6px 28px 20px;display:flex;flex-direction:column;gap:18px;mi
 .knop{border:1.5px solid var(--lijn);background:var(--vlak);border-radius:999px;padding:7px 18px 7px 14px;color:var(--blauw);font-weight:500}
 .knop.vol{background:var(--blauw);border-color:var(--blauw);color:var(--opaccent)}
 .knop.rood{color:var(--rood)}
-.knop:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
+.knop:disabled{opacity:.45;cursor:default;filter:grayscale(.6)}
 /* nog niet opgeslagen: goudkleurig gemarkeerd, met een label bij de veldnaam */
 .kaart2 select.nieuw,.kaart2 input.nieuw{color:var(--grijs)!important}   /* nog niet opgeslagen = grijs; opgeslagen = zwart */
 .kaart2 label.nieuw{color:var(--grijs)}
@@ -2747,7 +2747,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.75', VERSIE_DATUM = '09-12-2026';
+const VERSIE = 'v9.76', VERSIE_DATUM = '09-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -11422,6 +11422,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.76', d: '09-12-2026', p: ['Uitgeschakelde knoppen (zoals Heropenen bij een gesloten melding) tonen de gewone muisaanwijzer in plaats van een rood kruisje. De knop blijft grijs; de uitleg staat in de tooltip.']},
   {v: 'v9.75', d: '09-12-2026', p: ['Privacy en beveiliging: een datalek is in AFAS ja/nee, zonder ernst. Het signaal “datalek zonder ernst” is weg; onder Datalekken staat nu hoeveel er nog open zijn. De 72 uur voor een eventuele AP-melding staat bij elk open datalek (P&IB beoordeelt of het meldplichtig is). Alleen een cyberincident heeft regulier of ernstig.', 'Signaal Opvolging: datalekken die langer dan 7 dagen openstaan en ernstige cyberincidenten langer dan 3 dagen.']},
   {v: 'v9.74', d: '09-12-2026', p: ['Privacy en beveiliging: datalekken en cyberincidenten verdwenen soms uit de grafieken en lijsten (zonder datum, met als onderwerp het type melding). Dat gebeurde als ze werden opgehaald voordat alle meldingen geladen waren, bijvoorbeeld net na het bijwerken van SubmIT. SubmIT koppelt ze nu opnieuw zodra er meer meldingen geladen zijn, en gebruikt anders de instuurdatum en het onderwerp uit AFAS zelf.']},
   {v: 'v9.73', d: '09-12-2026', p: ['Rapportage: met de muis over een blok licht alleen dat blok op, niet meer de hele rij eromheen (bijv. bij Verloop en Wat valt op).']},
