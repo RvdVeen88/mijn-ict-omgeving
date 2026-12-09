@@ -2235,7 +2235,7 @@ html.met-ag:has(#v-mij[hidden]):has(.rap2) #ag-laag{filter:blur(var(--ag-blur,0p
 :is(.rap2,#rapdlg) :is(.pb-rij,.dl-regel,.rap-lr){border-radius:6px;transition:background .12s}
 :is(.rap2,#rapdlg) :is(.pb-rij,.dl-regel,.rap-lr):hover{background:color-mix(in srgb,var(--blauw) 16%,transparent)}
 :is(.rap2,#rapdlg) :is(.pb-rij,.dl-regel,.rap-lr):hover b{color:var(--blauw)}
-.pb-crij{border-radius:6px;transition:background .12s}.pb-crij:hover{background:color-mix(in srgb,var(--blauw) 16%,transparent)}.pb-crij:hover .pb-rij{background:none}.pb-crij:hover .pb-rij b{color:var(--blauw)}   /* alleen het blok onder de muis oplichten, niet de hele rij eromheen */
+.pb-crij{border-radius:6px;transition:background .12s}.pb-crij:hover{background:color-mix(in srgb,var(--blauw) 16%,transparent)}.pb-crij:hover .pb-rij,.pb-crij .pb-rij:hover{background:none!important}   /* één kleur over de hele regel (tekst én Klopt zo) */.pb-crij:hover .pb-rij b{color:var(--blauw)}   /* alleen het blok onder de muis oplichten, niet de hele rij eromheen */
 .rap2 .rap-focus{border-radius:6px!important;box-shadow:0 0 0 14px var(--vlak),0 30px 80px rgba(5,20,50,.35)!important}   /* witte rand zonder de inhoud te verschuiven */
 .rap2 .rap-focus{overflow:visible!important}   /* uitgelicht: tooltip en aslabels niet afsnijden */
 
@@ -2771,7 +2771,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.82', VERSIE_DATUM = '09-12-2026';
+const VERSIE = 'v9.83', VERSIE_DATUM = '09-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -11567,6 +11567,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.83', d: '09-12-2026', p: ['Mogelijk niet goed gemarkeerd: bij aanwijzen heeft de hele regel (tekst én Klopt zo) dezelfde kleur.']},
   {v: 'v9.82', d: '09-12-2026', p: ['AI-beoordeling datalek en cyberincident leest nu ook de reacties mee (daar staat bij een storing vaak het echte verloop) en haalt bij gesloten meldingen eerst de toelichting op.', 'Uitval van netwerk, internet, telefonie of een kernsysteem op een hele locatie of afdeling is volgens de beslisboom een cyberincident (ernstig bij meer dan 4 uur); één pc of één gebruiker niet. Herkent SubmIT een storing maar zegt AI nee, dan wordt het niet meer als “geen aanwijzing” getoond.', 'Eerdere AI-uitkomsten worden opnieuw beoordeeld.']},
   {v: 'v9.81', d: '09-12-2026', p: ['Privacy en beveiliging: Uitval per systeem is nu het blok Kritieke storingen: aantal en uren uitval in de periode, en elke kritieke storing op een eigen regel met datum, wanneer hij is opgelost en hoe lang hij duurde (of dat hij nog loopt). Ook zo in het rapport voor de IB-commissie.']},
   {v: 'v9.80', d: '09-12-2026', groot: true, p: ['Privacy en beveiliging: nieuw blok Uitdienst: hoeveel uitdiensten op tijd zijn afgerond (uiterlijk op de uitdienstdatum), hoeveel te laat, en welke na de uitdienstdatum nog openstaan (toegang mogelijk nog actief, ook als signaal).', 'Nieuw blok Uitval per systeem: uren uitval door kritieke storingen per systeem, van aanmaken tot Storing opgelost, met het verschil met de vorige periode.', 'Nieuwe knop Rapport IB-commissie (Word): alles van dit tabblad over de gekozen periode in één document (kerncijfers, wat open staat, signalen, uitdienst, uitval, per locatie, controle op markeringen en de AI-actiepunten als die er zijn). Kies Laatste 90 dagen voor een kwartaal.']},
