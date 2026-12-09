@@ -2224,7 +2224,18 @@ html.met-ag:has(#v-mij[hidden]):has(.rap2) #ag-laag{filter:blur(var(--ag-blur,0p
 .rap2 .rap-kaart2 h3{font-size:13px;font-weight:500;color:var(--grijs)}.rap2 .rap-kaart2 h3 b,.rap2 .rap-kaart2 h3 strong{color:var(--inkt)}
 .rap2 .rap-sig:not(.rap-focus){border-left-width:2px;border-radius:0;padding:2px 0 2px 14px}
 .rap2 :is(.rap-tegel2,.rap-kaart2,.rap-sig,.rap-vk):not(.rap-focus):hover{box-shadow:none;background:color-mix(in srgb,var(--vlak) 30%,transparent)}
-.rap2 .rap-kaart2:not(.rap-focus):has(:is(.rap-vk,.rap-sig,.rap-tegel2):hover){background:none}   /* alleen het blok onder de muis oplichten, niet de hele rij eromheen */
+.rap2 .rap-kaart2:not(.rap-focus):has(:is(.rap-vk,.rap-sig,.rap-tegel2):hover){background:none}
+.rap2 :is(.rap-tegel2,.rap-kaart2,.rap-sig,.rap-vk):not(.rap-focus):hover{background:none}   /* een blok zelf is niet klikbaar; vergroten gaat met de knop */
+.rap2 :is(.rap-tegel2,.rap-kaart2){position:relative}
+.rap2 .rap-kaart2 > h3{padding-right:30px}   /* ruimte voor de vergrootknop naast knoppen in de kop */
+.rap-vergroot{position:absolute;top:-4px;right:-4px;z-index:2;width:26px;height:26px;border-radius:7px;border:0;background:color-mix(in srgb,var(--vlak) 70%,transparent);color:var(--grijs);display:inline-flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;cursor:default;padding:0}
+.rap-vergroot svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rap2 :is(.rap-tegel2,.rap-kaart2):hover > .rap-vergroot,.rap-vergroot:focus-visible,.rap-focus > .rap-vergroot{opacity:1}.rap-vergroot:hover{color:var(--blauw);background:var(--vlak)}
+/* regels in lijsten: de hele regel licht op en de tekst wordt blauw, zodat je ziet welke melding je opent */
+:is(.rap2,#rapdlg) :is(.pb-rij,.dl-regel,.rap-lr){border-radius:6px;transition:background .12s}
+:is(.rap2,#rapdlg) :is(.pb-rij,.dl-regel,.rap-lr):hover{background:color-mix(in srgb,var(--blauw) 16%,transparent)}
+:is(.rap2,#rapdlg) :is(.pb-rij,.dl-regel,.rap-lr):hover b{color:var(--blauw)}
+.pb-crij{border-radius:6px;transition:background .12s}.pb-crij:hover{background:color-mix(in srgb,var(--blauw) 16%,transparent)}.pb-crij:hover .pb-rij{background:none}.pb-crij:hover .pb-rij b{color:var(--blauw)}   /* alleen het blok onder de muis oplichten, niet de hele rij eromheen */
 .rap2 .rap-focus{border-radius:6px!important;box-shadow:0 0 0 14px var(--vlak),0 30px 80px rgba(5,20,50,.35)!important}   /* witte rand zonder de inhoud te verschuiven */
 .rap2 .rap-focus{overflow:visible!important}   /* uitgelicht: tooltip en aslabels niet afsnijden */
 
@@ -2755,7 +2766,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.78', VERSIE_DATUM = '09-12-2026';
+const VERSIE = 'v9.79', VERSIE_DATUM = '09-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -10538,7 +10549,7 @@ function tekenRapport(){
       <button type="button" class="knop vol rap-aiknop" data-rapai ${RAP.aiBezig ? 'disabled' : ''}>${AI_ICO(15)} ${RAP.aiBezig ? 'Bezig…' : ai ? 'Opnieuw analyseren' : 'Actiepunten met AI'}</button></div>`;
   const aiBlok = ai ? `<div class="rap-acties"><h4>${AI_ICO(14)} Actiepunten voor het overleg <small>door AI · lees na voor je het deelt</small><span style="flex:1"></span><button type="button" class="linkknop" data-rapkopie>Kopiëren</button><button type="button" class="linkknop" data-rapword>Word</button></h4>
         ${ai.samenvatting ? `<p class="rap-samenv">${esc(ai.samenvatting)}</p>` : ''}${(ai.acties || []).length ? `<ol class="rap-actielijst">${ai.acties.map(a => `<li><b>${esc(a.titel)}</b><span>${esc(a.waarom || '')}</span><span class="rap-actie"><i>Actie</i>${esc(a.actie || '')}</span>${a.eigenaar ? `<small class="rap-eig">${esc(a.eigenaar)}</small>` : ''}</li>`).join('')}</ol>` : ai.tekst ? `<div class="rap-md">${mdHtml(ai.tekst)}</div>` : ''}</div>` : '';
-  if(RAP.dash === 'pb'){ $('#lijst').innerHTML = `<div class="rap2">${kop}${tekenPrivacy(b, aiBlok)}</div>`; return; }
+  if(RAP.dash === 'pb'){ $('#lijst').innerHTML = `<div class="rap2">${kop}${tekenPrivacy(b, aiBlok)}</div>`; rapVergrootKnoppen(); return; }
   const c = rapCijfers(b), alle = items.filter(x => !x.inuit), pl = b.label.toLowerCase();
   RAP.signalen = rapSignalen(b);
   const binR = rapReeks(14, (v, z) => alle.filter(x => rapInR(x.aangemaakt, v, z)).length), afR = rapReeks(14, (v, z) => alle.filter(x => x.afgesloten && rapInR(x.statusDatum, v, z)).length);
@@ -10558,7 +10569,7 @@ function tekenRapport(){
     <div class="rap-rij3"><section class="rap-kaart2"><h3>Per type</h3>${rapBalken(c.perType, ' · ' + pl)}</section><section class="rap-kaart2"><h3>Per locatie</h3>${rapBalken(c.perLoc, ' · ' + pl)}</section><section class="rap-kaart2"><h3>Per afdeling</h3>${rapBalken(c.perAfd, ' · ' + pl)}</section></div>
     ${rapVeilig(b)}
   </div>`;
-  rapMaat();
+  rapMaat(); rapVergrootKnoppen();
 }
 const mdHtml = md => { let uit = '', lijst = false; String(md || '').split('\n').forEach(r => { const t = r.trim(); const inl = s => mdOpmaak(esc(s));
   if(/^[-*•]\s+/.test(t) || /^\d+[.)]\s+/.test(t)){ if(!lijst){ uit += '<ul>'; lijst = true; } uit += `<li>${inl(t.replace(/^([-*•]|\d+[.)])\s+/, ''))}</li>`; return; }
@@ -10612,10 +10623,12 @@ function rapTerug(){
 document.addEventListener('click', e => {
   if(tab !== 'rapport') return;
   if(e.target.closest('.rap-dim')){ rapTerug(); return; }
-  const blok = e.target.closest(RAP_BLOK); if(!blok || !blok.closest('.rap2')) return;
-  if(e.target.closest('button, a, input, select, [data-raplst], .rap-chart')) return;   // knoppen, links en klikbare onderdelen (balk, maand, grafiek) blijven gewoon werken
-  rapFocus(RAP.focus ? RAP.focus.el : blok);   // het kleinste blok onder de muis (een signaal binnen "Wat valt op") komt naar voren
+  const vk = e.target.closest('[data-rapvergroot]'); if(!vk) return;   // vergroten (presenteren) alleen met de knop rechtsboven in een blok
+  e.stopPropagation(); rapFocus(RAP.focus ? RAP.focus.el : vk.closest('.rap-tegel2, .rap-kaart2'));
 }, true);
+// knop "vergroten" in elk hoofdblok (tegel of kaart), zichtbaar als je het blok aanwijst
+const RAP_VK = `<button type="button" class="rap-vergroot" data-rapvergroot title="Vergroten om te presenteren (Esc zet terug)" aria-label="Vergroten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>`;
+function rapVergrootKnoppen(){ document.querySelectorAll('.rap2 > :is(.rap-tegels2) > .rap-tegel2, .rap2 .rap-kaart2:not(.rap-kaart2 .rap-kaart2)').forEach(el => { if(!el.querySelector(':scope > .rap-vergroot')) el.insertAdjacentHTML('afterbegin', RAP_VK); }); }
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && RAP.focus){ e.stopPropagation(); rapTerug(); } }, true);
 const rapAiTekst = a => [a.samenvatting, ...(a.acties || []).map((x, i) => `${i + 1}. ${x.titel}\n   Waarom: ${x.waarom || ''}\n   Actie: ${x.actie || ''}${x.eigenaar ? `\n   Eigenaar: ${x.eigenaar}` : ''}`), a.tekst ? a.tekst.replace(/\*\*/g, '') : ''].filter(Boolean).join('\n\n');
 document.addEventListener('click', async e => {
@@ -11468,6 +11481,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.79', d: '09-12-2026', p: ['Rapportage: wijs je een melding in een lijst aan, dan licht de hele regel op en wordt de tekst blauw, zodat je ziet welke melding je opent.', 'Een blok vergroten (presenteren) gebeurt niet meer bij een klik ergens in het blok, maar alleen met het knopje rechtsboven dat verschijnt als je het blok aanwijst. Esc of ernaast klikken zet het terug.']},
   {v: 'v9.78', d: '09-12-2026', p: ['Datalek-herkenning nauwkeuriger: “meerdere patiënten” telt alleen nog als er ook gegevens zijn gedeeld, gelekt, ingezien of kwijt (een probleem dat meerdere patiënten raakt is geen datalek). Een verzoek om iets te verwijderen telt niet meer; alleen onbedoeld verlies (per ongeluk verwijderd, kwijt, niet terug te halen).']},
   {v: 'v9.77', d: '09-12-2026', p: ['Privacy en beveiliging: nieuw blok Mogelijk niet goed gemarkeerd. SubmIT toetst alle meldingen van de laatste 90 dagen (open en gesloten) aan de werkinstructie en toont wat waarschijnlijk een datalek of cyberincident is maar niet is aangevinkt, en wat wel is aangevinkt zonder aanwijzing. Klik om de melding te openen, of kies Klopt zo. Met Laat AI controleren beoordeelt AI de twijfelgevallen inhoudelijk.', 'Per locatie is nu één blok: de gekozen periode met het verschil, en per locatie het aantal over de laatste 12 maanden. “Alle locaties” staat onderaan met de uitleg dat het voor alle locaties geldt.']},
   {v: 'v9.76', d: '09-12-2026', p: ['Uitgeschakelde knoppen (zoals Heropenen bij een gesloten melding) tonen de gewone muisaanwijzer in plaats van een rood kruisje. De knop blijft grijs; de uitleg staat in de tooltip.']},
