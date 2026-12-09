@@ -2236,6 +2236,14 @@ button.rap-br{font-family:inherit;color:inherit;background:none;border:0;width:1
 button.rap-br:hover{background:color-mix(in srgb,var(--vlak) 35%,transparent)}button.rap-br:hover .rap-bl{color:var(--blauw)}
 .rap-hit{fill:transparent}.rap-maand:hover .rap-hit{fill:color-mix(in srgb,var(--inkt) 7%,transparent)}.rap-maand:hover rect:not(.rap-hit){filter:brightness(1.08)}
 .rap-tip small{display:block;margin-top:4px;color:var(--grijs);font-size:11px}
+/* Privacy en beveiliging: controle op markeringen */
+.pb-ctwee{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}@media (max-width:1100px){.pb-ctwee{grid-template-columns:1fr}}
+.pb-ck{font-size:12.5px;font-weight:500;color:var(--grijs);margin:0 0 4px;display:flex;gap:8px;align-items:center}.pb-ck b{color:var(--inkt)}
+.pb-crij{display:flex;align-items:center;gap:8px}.pb-crij .pb-rij{flex:1;min-width:0;grid-template-columns:auto minmax(0,1fr);row-gap:2px}
+.pb-crij .pb-waarom{grid-column:2;color:var(--grijs);font-size:12px;white-space:normal}
+.rap-kaart2 h3 .knop.klein{font-size:12px}
+.rap-bl small{color:var(--grijs);font-size:11px;font-weight:400;margin-left:4px}
+.pb-rij2{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
 /* Rapportage: tabbladen per dashboard (Servicedesk, Privacy en beveiliging) */
 .rap-tabs{display:flex;gap:26px;border-bottom:1px solid var(--lijn);margin-bottom:-24px}
 .rap-tabs button{font:inherit;font-size:14px;font-weight:500;color:var(--grijs);background:none;border:0;padding:4px 0 11px;margin-bottom:-1px;border-bottom:2px solid transparent;cursor:default}
@@ -2747,7 +2755,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.76', VERSIE_DATUM = '09-12-2026';
+const VERSIE = 'v9.77', VERSIE_DATUM = '09-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -10279,7 +10287,7 @@ function rapTegel(titel, waarde, nu, vo, b, kleur, reeks, sub, hogerIsBeter, li)
 function rapBalken(rijen, suf = ''){
   if(!rijen.length) return '<p class="hint">Geen meldingen.</p>';
   const mx = Math.max(1, ...rijen.map(r => r[1]));
-  return `<div class="rap-balken">${rijen.map(([k, n, vo]) => { const d = n - vo; const nrs = rijen.find(r => r[0] === k)[3], li = Array.isArray(nrs) && nrs.length ? rapL(k + suf, nrs) : null; return `<${li != null ? `button type="button" data-raplst="${li}"` : 'div'} class="rap-br" title="${esc(k)}: ${n} (vorige periode ${vo})${li != null ? ' · klik voor de meldingen' : ''}"><span class="rap-bl">${esc(k)}</span><span class="rap-bb"><i style="width:${Math.max(3, n / mx * 100)}%"></i></span><b>${n}</b><span class="rap-bd ${d > 0 ? 'op' : d < 0 ? 'af' : ''}">${d > 0 ? '+' + d : d < 0 ? d : '='}</span></${li != null ? 'button' : 'div'}>`; }).join('')}</div>`;
+  return `<div class="rap-balken">${rijen.map(([k, n, vo]) => { const d = n - vo; const rij = rijen.find(r => r[0] === k), nrs = rij[3], extra = rij[4], li = Array.isArray(nrs) && nrs.length ? rapL(k + suf, nrs) : null; return `<${li != null ? `button type="button" data-raplst="${li}"` : 'div'} class="rap-br" title="${esc(k)}: ${n} (vorige periode ${vo})${li != null ? ' · klik voor de meldingen' : ''}"><span class="rap-bl">${esc(k)}${extra ? ` <small>${esc(extra)}</small>` : ''}</span><span class="rap-bb"><i style="width:${Math.max(3, n / mx * 100)}%"></i></span><b>${n}</b><span class="rap-bd ${d > 0 ? 'op' : d < 0 ? 'af' : ''}">${d > 0 ? '+' + d : d < 0 ? d : '='}</span></${li != null ? 'button' : 'div'}>`; }).join('')}</div>`;
 }
 // verloop: per dag (tot 31 dagen; korter dan 14 dagen = de laatste 30 dagen met de periode gemarkeerd) of per week (90 dagen)
 function rapVerloop(b, Wecht){
@@ -10398,7 +10406,7 @@ function rapVeilig(b, modus = 'sd'){
       const hit = li != null ? `<rect x="${i * bw}" y="0" width="${bw}" height="${H}" class="rap-hit"><title>${mn}: ${a + c}${c ? ` (${c} ${s.ernLabel || 'ernstig'})` : ''} · klik voor de meldingen</title></rect>` : '';
       return `<g${li != null ? ` class="rap-maand" data-raplst="${li}"` : ''}>${a ? `<rect x="${i * bw + 3}" y="${y(a)}" width="${bw - 6}" height="${y(0) - y(a)}" rx="3" class="${s.k1}"/>` : ''}${c ? `<rect x="${i * bw + 3}" y="${y(a + c)}" width="${bw - 6}" height="${y(a) - y(a + c) - (a ? 2 : 0)}" rx="3" class="${s.k2}"/>` : ''}<text x="${i * bw + bw / 2}" y="${H - 3}" class="rap-at" text-anchor="middle">${MND[maanden[i].v.getMonth()]}</text>${hit}</g>`; }).join('');
     return `<div class="rap-vk"><div class="rap-vkop"><span>${s.t}</span>${b.volledig ? `<span class="rap-chip ${d > 0 ? 'slecht' : d < 0 ? 'goed' : 'neutraal'}">${d > 0 ? '▲ +' + d : d < 0 ? '▼ ' + d : '='} t.o.v. vorige periode</span>` : ''}</div>
-      <div class="rap-vg">${inP.length ? `<button type="button" class="rap-num" data-raplst="${rapL(`${s.t} · ${b.label.toLowerCase()}`, inP.map(o => o.nr))}" title="Bekijk de meldingen"><b>${inP.length}</b></button>` : `<b>0</b>`}<span>${esc(b.label.toLowerCase())} · <em style="color:${s.ek}">${s.geenErn ? (s.ernLabel || '') : inP.filter(s.ern).length + ' ' + (s.ernLabel || 'ernstig')}</em></span></div><svg viewBox="0 0 ${W} ${H}" class="rap-svg2" role="img" aria-label="${s.t} per maand">${bars}</svg></div>`; };
+      <div class="rap-vg">${inP.length ? `<button type="button" class="rap-num" data-raplst="${rapL(`${s.t} · ${b.label.toLowerCase()}`, inP.map(o => o.nr))}" title="Bekijk de meldingen"><b>${inP.length}</b></button>` : `<b>0</b>`}<span>${esc(b.label.toLowerCase())}${s.geenErn && !s.ernLabel ? '' : ' · '}<em style="color:${s.ek}">${s.geenErn ? (s.ernLabel || '') : inP.filter(s.ern).length + ' ' + (s.ernLabel || 'ernstig')}</em></span></div><svg viewBox="0 0 ${W} ${H}" class="rap-svg2" role="img" aria-label="${s.t} per maand">${bars}</svg></div>`; };
   const laatste = [...(modus === 'pb' ? dl : []).map(o => ({nr: o.nr, datum: o.datum, onderwerp: o.onderwerp, lab: [o.datalek ? 'Datalek' + (/ernst/i.test(o.ernst) ? ' ernstig' : /regul/i.test(o.ernst) ? ' regulier' : '') : '', o.cyber ? 'Cyber ' + o.cyber : ''].filter(Boolean).join(' · '), k: /ernst/i.test(o.ernst) || o.cyber === 'ernstig' ? 'rood' : o.cyber && !o.datalek ? 'paars' : 'oranje'})),
     ...(modus === 'pb' ? [] : kr).map(o => ({nr: o.nr, datum: o.datum, onderwerp: o.onderwerp, lab: 'Kritiek' + (o.ernstig ? ' · >4 uur' : ''), k: 'rood'}))].sort((a, c) => (+c.datum || 0) - (+a.datum || 0)).filter((o, i, a) => a.findIndex(q => q.nr === o.nr) === i).slice(0, 5);
   if(modus !== 'pb') return `<section class="rap-kaart2 rap-veilig"><h3>Continuïteit <small>kritieke storingen · laatste 12 maanden</small></h3>
@@ -10448,6 +10456,38 @@ function pbSignalen(b, d){
     advies: 'Kijk of het om wachtwoorden en MFA of om rechten gaat. Bij veel rechtenvragen helpt een vaste autorisatie per functie; bij wachtwoorden zelf resetten via Microsoft.', nrs: tgNu.map(o => o.nr)});
   return sig.sort((a, c) => c.ernst - a.ernst);
 }
+/* ---- Controle: meldingen van de laatste 90 dagen die mogelijk niet goed zijn gemarkeerd als datalek of cyberincident ----
+   Zelfde regels als het advies in de melding (werkinstructie); is een melding al door AI beoordeeld, dan telt die uitkomst. "Klopt zo" onthoudt SubmIT. */
+const PBC = {aiBezig: false};
+const pbOk = () => new Set(opslag.get('mict-pb-ok') || []);
+function pbControle(){
+  const v90 = Date.now() - 90 * DAG, ok = pbOk(), ai = dlOnthoud(), gem = new Map((DLR.rijen || []).map(o => [String(o.nr), o]));
+  const mist = [], teVeel = [];
+  items.filter(x => !x.inuit && x.aangemaakt && +x.aangemaakt >= v90 && !isChange(x) && !ok.has(String(x.nr))).forEach(x => {
+    const nr = String(x.nr), tekst = x.toelichting || toelCache.get(nr) || '', a = (ai[nr] || {}).b, r = a || dlRegels(x.onderwerp || '', tekst, x), g = gem.get(nr) || {};
+    const isDl = !!(x.datalek || g.datalek), isCy = !!(x.cyber || g.cyber);
+    const redenen = [r.dl !== 'nee' && !isDl ? `datalek${r.dl === 'ernstig' ? ' (ernstig volgens de werkinstructie)' : ''}: ${r.dlReden || 'zie melding'}` : '', r.cyber !== 'nee' && !isCy ? `cyberincident: ${r.cyberReden || 'zie melding'}` : ''].filter(Boolean);
+    if(redenen.length) mist.push({x, waarom: redenen.join(' · '), ai: !!a, ernstig: r.dl === 'ernstig' || r.cyber === 'ernstig'});
+    else if((isDl && r.dl === 'nee') || (isCy && r.cyber === 'nee' && !x.kritiek)) teVeel.push({x, waarom: `aangevinkt als ${[isDl && r.dl === 'nee' ? 'datalek' : '', isCy && r.cyber === 'nee' ? 'cyberincident' : ''].filter(Boolean).join(' en ')}, maar ${a ? 'AI ziet' : 'de tekst geeft'} er geen aanwijzing voor`, ai: !!a});
+  });
+  mist.sort((a, c) => (c.ernstig - a.ernstig) || (+c.x.aangemaakt - +a.x.aangemaakt)); teVeel.sort((a, c) => +c.x.aangemaakt - +a.x.aangemaakt);
+  return {mist, teVeel};
+}
+async function pbAiControle(){
+  if(PBC.aiBezig) return; const {mist, teVeel} = pbControle(), l = [...mist, ...teVeel].filter(k => !k.ai).slice(0, 30); if(!l.length){ toast('Alles in deze lijst is al door AI beoordeeld'); return; }
+  PBC.aiBezig = true; if(tab === 'rapport') tekenRapport();
+  try{ for(let i = 0; i < l.length; i += 4) await Promise.all(l.slice(i, i + 4).map(k => { const x = k.x, nr = String(x.nr); return dlBeoordeel(nr, x.onderwerp || '', x.toelichting || toelCache.get(nr) || '', x).catch(() => null); })); toast(`${l.length} meldingen door AI beoordeeld`); }
+  finally{ PBC.aiBezig = false; if(tab === 'rapport') tekenRapport(); }
+}
+function pbControleBlok(){
+  if(!DLR.rijen) return '';
+  const {mist, teVeel} = pbControle(), rij = (k, soort) => `<div class="pb-crij"><button type="button" class="pb-rij" data-raplijst="${esc(k.x.nr)}"><span>${fmtDatum(k.x.aangemaakt).slice(0, 5)}</span><b>${esc(kaalNr(k.x.nr))} · ${esc(k.x.onderwerp || '')}</b><small class="pb-waarom">${esc(k.waarom)}${k.ai ? ' · AI' : ''}</small></button><button type="button" class="linkknop" data-pbok="${esc(k.x.nr)}" title="Deze melding is goed gemarkeerd; niet meer tonen">Klopt zo</button></div>`;
+  const lijst = (l, leeg) => l.length ? `<div class="pb-aandacht">${l.slice(0, 8).map(rij).join('')}</div>${l.length > 8 ? `<button type="button" class="linkknop" data-raplst="${rapL('Mogelijk niet goed gemarkeerd', l.map(k => k.x.nr))}">Alle ${l.length} bekijken</button>` : ''}` : `<p class="hint">${leeg}</p>`;
+  const nAi = [...mist, ...teVeel].filter(k => !k.ai).length;
+  return `<section class="rap-kaart2"><h3>Mogelijk niet goed gemarkeerd <small>meldingen van de laatste 90 dagen (open en gesloten), getoetst aan de werkinstructie · klik om de melding te openen en het vinkje aan te passen</small><span style="flex:1"></span>${nAi ? `<button type="button" class="knop klein" data-pbai ${PBC.aiBezig ? 'disabled' : ''}>${AI_ICO(13)} ${PBC.aiBezig ? 'AI controleert…' : `Laat AI controleren (${Math.min(30, nAi)})`}</button>` : ''}</h3>
+    <div class="pb-ctwee"><div><h4 class="pb-ck">Waarschijnlijk datalek of cyberincident, niet aangevinkt <b>${mist.length}</b></h4>${lijst(mist, 'Niets gevonden: alles wat op een datalek of cyberincident lijkt, is aangevinkt.')}</div>
+    <div><h4 class="pb-ck">Aangevinkt, maar geen aanwijzing gevonden <b>${teVeel.length}</b></h4>${lijst(teVeel, 'Niets gevonden.')}</div></div></section>`;
+}
 function tekenPrivacy(b, aiBlok){
   if(!DLR.rijen) setTimeout(dlrLaad); dlrVerrijk();
   const d = pbData(b), n = l => d.inP(l).length, v = l => d.vP(l).length;
@@ -10471,12 +10511,15 @@ function tekenPrivacy(b, aiBlok){
   // per locatie: deze periode en de laatste 12 maanden (met de 12 maanden daarvoor)
   const beide = d.dl.filter(o => o.datalek || o.cyber), grp = (l, vo) => { const m = new Map(), w = new Map(), r = new Map(); l.forEach(o => { const k = o.loc || 'Onbekend'; m.set(k, (m.get(k) || 0) + 1); r.set(k, [...(r.get(k) || []), o.nr]); }); vo.forEach(o => { const k = o.loc || 'Onbekend'; w.set(k, (w.get(k) || 0) + 1); }); return [...m].sort((a, c) => c[1] - a[1]).slice(0, 8).map(([k, x]) => [k, x, w.get(k) || 0, r.get(k)]); };
   const j1 = Date.now() - 365 * DAG, j2 = j1 - 365 * DAG;
-  const perP = grp(d.inP(beide), d.vP(beide)), perJ = grp(beide.filter(o => o.datum && +o.datum >= j1), beide.filter(o => o.datum && +o.datum >= j2 && +o.datum < j1));
+  const l12 = beide.filter(o => o.datum && +o.datum >= j1), nuP = d.inP(beide), voP = d.vP(beide), cnt = (l, k) => l.filter(o => (o.loc || 'Onbekend') === k);
+  const alleLoc = /^alle(\s|$)/i, locs = [...new Set([...nuP, ...l12].map(o => o.loc || 'Onbekend'))];
+  const perLoc = locs.map(k => { const p = cnt(nuP, k), j = cnt(l12, k); return [k, p.length, cnt(voP, k).length, (p.length ? p : j).map(o => o.nr), `${alleLoc.test(k) ? 'geldt voor alle locaties · ' : ''}12 mnd: ${j.length}`, j.length]; })
+    .sort((a, c) => (alleLoc.test(a[0]) - alleLoc.test(c[0])) || (c[1] - a[1]) || (c[5] - a[5])).slice(0, 10);
   const soort = [['Datalek', n(d.lek), v(d.lek), nrs(d.lek)], ['Cyberincident', n(d.cy), v(d.cy), nrs(d.cy)], ['Phishing en verdachte mail', n(d.ph), v(d.ph), nrs(d.ph)], ['Toegang en accounts', n(d.tg), v(d.tg), nrs(d.tg)]].filter(r => r[1] || r[2]);
   return `<div class="rap-tegels2">${tegels}</div>
     ${b.volledig ? '' : '<p class="hint">De vergelijking met de vorige periode is niet compleet voor phishing en toegang: SubmIT haalt gesloten meldingen van de laatste 90 dagen op.</p>'}
-    ${aandacht}${sigBlok}
-    <div class="rap-rij3"><section class="rap-kaart2"><h3>Per soort <small>in deze periode</small></h3>${rapBalken(soort, ' · ' + pl)}</section><section class="rap-kaart2"><h3>Per locatie <small>datalekken en cyberincidenten in deze periode</small></h3>${rapBalken(perP, ' · datalekken en cyberincidenten, ' + pl)}</section><section class="rap-kaart2"><h3>Per locatie <small>laatste 12 maanden, verschil met het jaar ervoor</small></h3>${rapBalken(perJ, ' · datalekken en cyberincidenten, laatste 12 maanden')}</section></div>
+    ${aandacht}${pbControleBlok()}${sigBlok}
+    <div class="rap-rij2 pb-rij2"><section class="rap-kaart2"><h3>Per locatie <small>datalekken en cyberincidenten ${esc(pl)}, verschil met de vorige periode · met het aantal over de laatste 12 maanden</small></h3>${perLoc.length ? rapBalken(perLoc, ' · datalekken en cyberincidenten') : '<p class="hint">Geen datalekken of cyberincidenten in de laatste 12 maanden.</p>'}</section><section class="rap-kaart2"><h3>Per soort <small>${esc(pl)}</small></h3>${rapBalken(soort, ' · ' + pl)}</section></div>
     ${rapVeilig(b, 'pb')}`;
 }
 function rapMaat(){ const el = document.querySelector('.rap2 .rap-chart'); if(!el) return; const w = el.parentElement.clientWidth - 2; if(Math.abs(w - +el.dataset.w) < 8) return; el.outerHTML = rapVerloop(rapBereik(RAP.periode), w); }
@@ -10581,6 +10624,8 @@ document.addEventListener('click', async e => {
     const q = p.reduce((a, c) => Math.abs(c[0] - sx) < Math.abs(a[0] - sx) ? c : a), v = q[6], z = q[6] + q[7], alle = items.filter(x => !x.inuit);
     const l = alle.filter(x => rapInR(x.aangemaakt, v, z) || (x.afgesloten && rapInR(x.statusDatum, v, z)));
     if(l.length) rapLijst(`Binnengekomen en afgehandeld · ${q[3]}`, l.sort((a, c) => (+a.aangemaakt || 0) - (+c.aangemaakt || 0)).map(x => x.nr)); return; }
+  if(e.target.closest('[data-pbai]')){ pbAiControle(); return; }
+  const pok = e.target.closest('[data-pbok]'); if(pok){ const ok = pbOk(); ok.add(pok.dataset.pbok); opslag.set('mict-pb-ok', [...ok].slice(-500)); toast('Onthouden: deze melding klopt'); tekenRapport(); return; }
   const db = e.target.closest('[data-rapdash]'); if(db){ RAP.dash = db.dataset.rapdash; opslag.set('mict-rap-dash', RAP.dash); tekenRapport(); return; }
   const p = e.target.closest('[data-rapper]'); if(p){ RAP.periode = p.dataset.rapper; opslag.set('mict-rap-periode', RAP.periode); tekenRapport(); return; }
   if(e.target.closest('[data-rapai]')){ rapAnalyse(); return; }
@@ -11422,6 +11467,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.77', d: '09-12-2026', p: ['Privacy en beveiliging: nieuw blok Mogelijk niet goed gemarkeerd. SubmIT toetst alle meldingen van de laatste 90 dagen (open en gesloten) aan de werkinstructie en toont wat waarschijnlijk een datalek of cyberincident is maar niet is aangevinkt, en wat wel is aangevinkt zonder aanwijzing. Klik om de melding te openen, of kies Klopt zo. Met Laat AI controleren beoordeelt AI de twijfelgevallen inhoudelijk.', 'Per locatie is nu één blok: de gekozen periode met het verschil, en per locatie het aantal over de laatste 12 maanden. “Alle locaties” staat onderaan met de uitleg dat het voor alle locaties geldt.']},
   {v: 'v9.76', d: '09-12-2026', p: ['Uitgeschakelde knoppen (zoals Heropenen bij een gesloten melding) tonen de gewone muisaanwijzer in plaats van een rood kruisje. De knop blijft grijs; de uitleg staat in de tooltip.']},
   {v: 'v9.75', d: '09-12-2026', p: ['Privacy en beveiliging: een datalek is in AFAS ja/nee, zonder ernst. Het signaal “datalek zonder ernst” is weg; onder Datalekken staat nu hoeveel er nog open zijn. De 72 uur voor een eventuele AP-melding staat bij elk open datalek (P&IB beoordeelt of het meldplichtig is). Alleen een cyberincident heeft regulier of ernstig.', 'Signaal Opvolging: datalekken die langer dan 7 dagen openstaan en ernstige cyberincidenten langer dan 3 dagen.']},
   {v: 'v9.74', d: '09-12-2026', p: ['Privacy en beveiliging: datalekken en cyberincidenten verdwenen soms uit de grafieken en lijsten (zonder datum, met als onderwerp het type melding). Dat gebeurde als ze werden opgehaald voordat alle meldingen geladen waren, bijvoorbeeld net na het bijwerken van SubmIT. SubmIT koppelt ze nu opnieuw zodra er meer meldingen geladen zijn, en gebruikt anders de instuurdatum en het onderwerp uit AFAS zelf.']},
