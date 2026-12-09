@@ -2747,7 +2747,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.73', VERSIE_DATUM = '09-12-2026';
+const VERSIE = 'v9.74', VERSIE_DATUM = '09-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -4260,6 +4260,7 @@ const DGN = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'], DGL = ['zondag', 'maanda
 const ovDagWoord = t => { const d = Math.round((+vandaagBegin() - +beginDag(t)) / DAG); return d <= 0 ? 'Vandaag' : d === 1 ? 'Gisteren' : DGL[new Date(t).getDay()].replace(/^./, c => c.toUpperCase()); };
 const ovKomma = n => String(Math.round(n * 10) / 10).replace('.', ',');
 function weekGebeurtenissen(){
+  dlrVerrijk();
   if(WK.ev && Date.now() - WK.t < 60e3 && WK.n === items.length + (DLR.rijen ? DLR.rijen.length * 1e6 : 0) + STORINGEN.length * 1e9) return WK.ev;
   const v = +vandaagBegin() - 6 * DAG, alle = items.filter(x => !x.inuit), ev = [];
   try{
@@ -10382,7 +10383,7 @@ function rapLijst(titel, nrs){
 }
 // veiligheid en continuïteit: datalekken, cyberincidenten en kritieke storingen (12 maanden)
 function rapVeilig(b, modus = 'sd'){
-  if(!DLR.rijen) setTimeout(dlrLaad); else if(Date.now() - DLR.t > 10 * 60e3) setTimeout(dlrLaad);
+  if(!DLR.rijen) setTimeout(dlrLaad); else if(Date.now() - DLR.t > 10 * 60e3) setTimeout(dlrLaad); dlrVerrijk();
   const MND = ['j', 'f', 'm', 'a', 'm', 'j', 'j', 'a', 's', 'o', 'n', 'd'], nu = new Date(), maanden = Array.from({length: 12}, (_, i) => ({v: new Date(nu.getFullYear(), nu.getMonth() - 11 + i, 1), t: new Date(nu.getFullYear(), nu.getMonth() - 10 + i, 1)}));
   const dl = DLR.rijen || [], ph = modus === 'pb' ? pbLijst('phish') : [], kr = items.filter(x => !x.inuit && x.kritiek && x.aangemaakt).map(x => ({nr: x.nr, datum: x.aangemaakt, onderwerp: x.onderwerp, kritiek: true, ernstig: !!(x.opgelost && (+x.opgelost - +x.aangemaakt) > 4 * 36e5)}));
   const soorten = [
@@ -10452,7 +10453,7 @@ function pbSignalen(b, d){
   return sig.sort((a, c) => c.ernst - a.ernst);
 }
 function tekenPrivacy(b, aiBlok){
-  if(!DLR.rijen) setTimeout(dlrLaad);
+  if(!DLR.rijen) setTimeout(dlrLaad); dlrVerrijk();
   const d = pbData(b), n = l => d.inP(l).length, v = l => d.vP(l).length;
   RAP.signalen = DLR.rijen ? pbSignalen(b, d) : [];
   const pl = b.label.toLowerCase(), nrs = l => d.inP(l).map(o => o.nr), ernKnop = (l, f) => { const e = d.inP(l).filter(f); return e.length ? `<button type="button" class="rap-sublink" data-raplst="${rapL(`Ernstig · ${pl}`, e.map(o => o.nr))}">${e.length} ernstig</button>` : '0 ernstig'; };
@@ -10833,13 +10834,23 @@ function dlNieuwInit(){
 /* ---- Dashboard: datalekken en cyberincidenten per maand (12 maanden), per locatie en de laatste meldingen ----
    Bron: de connector met de vrije velden (Helpdesk_PowerBI): Datalek = ja, en Cyberincident J1 (Ja - regulier) of J2 (Ja - ernstig). */
 const DLR = {rijen: null, t: 0, bezig: false, fout: '', cyberFout: ''};
+// koppel de datalekken aan de geladen meldingen (datum, onderwerp, locatie, open). Opnieuw zodra er meer meldingen geladen zijn,
+// anders blijven rijen die eerder nog niet in de lijst stonden zonder datum (en vallen ze weg uit de grafieken).
+function dlrVerrijk(){
+  if(!DLR.rijen || DLR.n === items.length) return; DLR.n = items.length;
+  const per = new Map(items.filter(y => !y.inuit).map(y => [String(y.nr), y]));
+  DLR.rijen.forEach(o => { const x = per.get(String(o.nr));
+    Object.assign(o, {datum: (x && x.aangemaakt) || o._datum || null, onderwerp: (x && x.onderwerp) || o._ond || '', loc: x ? locVan(x) : (o.loc || ''), open: x ? !x.afgesloten : !!o._open}); });
+}
 async function dlrLaad(){
   if(DLR.bezig || (DLR.rijen && Date.now() - DLR.t < 10 * 60e3)) return; DLR.bezig = true;
   const per = new Map();
   const voeg = r => { const nr = String(r.Nummer ?? ''); if(!nr) return; const ev = extraVelden(r) || {}, o = per.get(nr) || {nr};
     Object.assign(o, {datalek: !!ev.datalek || !!o.datalek, ernst: ev.dlErnst || o.ernst || '', cyber: ev.cyberErnst || o.cyber || ''});
-    const d = Object.keys(r).find(k => /^(begindatum|datum_?aangemaakt|aangemaakt|invoerdatum)$/i.test(k)); if(d && !o.datum) o.datum = datum(r[d]);
-    const ok = Object.keys(r).find(k => /^(omschrijving|onderwerp)$/i.test(k)); if(ok && !o.onderwerp) o.onderwerp = String(r[ok] ?? '');
+    // datum en onderwerp uit AFAS zelf (Instuurdatum, Onderwerp; Omschrijving is het type melding), voor meldingen die niet in de geladen lijst staan
+    const d = ['Instuurdatum', ...Object.keys(r).filter(k => /^(begindatum|datum_?aangemaakt|aangemaakt|invoerdatum)$/i.test(k))].find(k => r[k]); if(d && !o._datum) o._datum = datum(r[d]);
+    const ok = ['Onderwerp', ...Object.keys(r).filter(k => /^onderwerp$/i.test(k))].find(k => r[k]); if(ok && !o._ond) o._ond = String(r[ok] ?? '');
+    if(r.Instuurdatum === undefined && !o._datum){ const d2 = Object.keys(r).find(k => /datum/i.test(k) && datum(r[k])); if(d2) o._datum = datum(r[d2]); }
     per.set(nr, o); };
   try{
     if(DEMO){ items.filter(x => x.datalek || x.cyber).forEach(x => per.set(String(x.nr), {nr: String(x.nr), datalek: !!x.datalek, cyber: x.cyberErnst || '', ernst: x.dlErnst || ''})); }
@@ -10852,13 +10863,13 @@ async function dlrLaad(){
       else if(nk){ (await haal(nk, ['Ja - regulier', 'Ja - ernstig'])).forEach(voeg); DLR.cyberFout = ''; }
       else DLR.cyberFout = 'Het veld Cyberincident staat (nog) niet in de connector ' + INST.connTickets + '.';
     }
-    DLR.rijen = [...per.values()].map(o => { const x = items.find(y => String(y.nr) === o.nr && !y.inuit);
-      return Object.assign(o, {datum: (x && x.aangemaakt) || o.datum || null, onderwerp: (x && x.onderwerp) || o.onderwerp || '', loc: x ? locVan(x) : '', open: x ? !x.afgesloten : false}); });
+    DLR.rijen = [...per.values()]; DLR.n = -1; dlrVerrijk();
     DLR.fout = '';
   }catch(e){ DLR.fout = e.message; if(!DLR.rijen) DLR.rijen = []; }
   DLR.t = Date.now(); DLR.bezig = false; WK.ev = null; if(tab === 'rapport') tekenRapport(); else if(tab === 'mij' && $('.ov-pg')) tekenMij();
 }
 function dlrKaart(b){
+  dlrVerrijk();
   if(!DLR.rijen){ setTimeout(dlrLaad); return `<div class="rap-kaart rap-breed"><h3>Datalekken en cyberincidenten</h3><p class="hint">Ophalen uit AFAS…</p></div>`; }
   if(Date.now() - DLR.t > 10 * 60e3) setTimeout(dlrLaad);
   const inR = (t, a, z) => t && +t >= +a && +t < +z, l = DLR.rijen, nu = l.filter(o => inR(o.datum, b.van, b.tot)), vo = l.filter(o => inR(o.datum, b.vVan, b.vTot));
@@ -11415,6 +11426,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.74', d: '09-12-2026', p: ['Privacy en beveiliging: datalekken en cyberincidenten verdwenen soms uit de grafieken en lijsten (zonder datum, met als onderwerp het type melding). Dat gebeurde als ze werden opgehaald voordat alle meldingen geladen waren, bijvoorbeeld net na het bijwerken van SubmIT. SubmIT koppelt ze nu opnieuw zodra er meer meldingen geladen zijn, en gebruikt anders de instuurdatum en het onderwerp uit AFAS zelf.']},
   {v: 'v9.73', d: '09-12-2026', p: ['Rapportage: met de muis over een blok licht alleen dat blok op, niet meer de hele rij eromheen (bijv. bij Verloop en Wat valt op).']},
   {v: 'v9.72', d: '09-12-2026', p: ['Overal de gewone muisaanwijzer in plaats van een vergrootglas: bij de blokken in de Rapportage, een uitgelicht blok en bij afbeeldingen en pdf’s in een melding.']},
   {v: 'v9.71', d: '09-12-2026', p: ['Rapportage (Servicedesk en Privacy en beveiliging): alles is klikbaar en toont de meldingen erachter. Klik op een cijfer, een maand in het 12-maandenverloop, een regel bij Per type, Per locatie, Per afdeling of Per soort, of op een dag in het verloop. Ook “x ernstig” onder datalekken en cyberincidenten.', 'Oudere datalekken en cyberincidenten die niet in je lijst staan, verschijnen ook in het overzicht en worden bij openen uit AFAS opgehaald.']},
