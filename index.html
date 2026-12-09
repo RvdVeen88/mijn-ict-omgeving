@@ -2277,7 +2277,22 @@ button.rap-br:hover{background:color-mix(in srgb,var(--vlak) 35%,transparent)}bu
 .sd-kr-l .pb-rij{grid-template-columns:auto minmax(0,1fr) auto}
 .sd-chw{flex:1;min-height:0;position:relative}.sd-chw .rap-chart{position:absolute;inset:0}
 .pb-k .rap-leg2{margin-left:auto}
-.tr-scherm{grid-template-rows:minmax(0,.8fr) minmax(0,1.2fr)}.tr-r1{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.tr-scherm{grid-template-rows:minmax(0,1fr)}.tr-r1{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.tr-rechts{display:grid;grid-template-rows:minmax(0,1.2fr) minmax(0,1fr);gap:16px;min-height:0}
+.tr-st{font-size:12px;color:var(--grijs);display:inline-flex;gap:6px;align-items:center;margin-left:auto}.tr-st.fout{color:var(--rood)}
+.tr-an{font-size:12.5px;display:inline-flex;align-items:center;gap:5px}
+.tr-lijst{display:flex;flex-direction:column;gap:6px;min-height:0}
+.tr-th{border-radius:8px;padding:8px 10px;background:color-mix(in srgb,var(--vlak) 22%,transparent)}
+.tr-th-k{display:grid;grid-template-columns:44px minmax(0,1fr) auto 72px;gap:12px;align-items:center;width:100%;font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:default}
+.tr-th-k:hover b{color:var(--blauw)}
+.tr-n{font-size:26px;font-weight:300;color:var(--inkt);text-align:right}
+.tr-t b{display:block;font-weight:600;font-size:13.5px}.tr-t small{display:block;color:var(--grijs);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-sp polyline{fill:none;stroke:var(--blauw);stroke-width:1.6;stroke-linejoin:round}
+.tr-tr{font-size:12px;color:var(--grijs);text-align:right}.tr-tr.stijgt{color:var(--rood);font-weight:600}.tr-tr.daalt{color:#4CC38A}
+.tr-th-a{display:flex;gap:10px;align-items:baseline;margin:6px 0 0 56px;font-size:12.5px}.tr-th-a .rap-badge{flex:none}.tr-adv{color:var(--inkt)}
+.tr-th-m{display:flex;gap:12px;align-items:baseline;margin:4px 0 0 56px;font-size:11.5px;color:var(--grijs)}.tr-th-m .linkknop{margin-left:auto;font-size:12px}
+.rap-badge.blauw{background:color-mix(in srgb,var(--blauw) 22%,transparent);color:var(--blauw)}.rap-badge.groen{background:color-mix(in srgb,#2E9E6B 22%,transparent);color:#4CC38A}
+.tr-snel{display:flex;flex-direction:column;gap:4px}
 .tr-sig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
 .pb-b.sd-v-in{background:var(--rap-a)}.pb-b.sd-v-af{background:var(--rap-b)}.pb-b.sd-v-dl{background:var(--rap-c)}.pb-leg i.sd-v-in{background:var(--rap-a)}.pb-leg i.sd-v-af{background:var(--rap-b)}.pb-leg i.sd-v-dl{background:var(--rap-c)}
 .pb-k .rap-wolk{overflow:hidden}
@@ -2832,7 +2847,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.88', VERSIE_DATUM = '09-12-2026';
+const VERSIE = 'v9.89', VERSIE_DATUM = '09-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -9950,6 +9965,11 @@ async function aiInstLaad(){
 }
 // demo: voorbeeldantwoorden, zodat alles zonder Azure te bekijken en te testen is
 const AI_DEMO = {
+  trends: b => { const l = b.meldingen || [], pak = re => l.filter(m => re.test(m.o + ' ' + m.a)).map(m => m.i);
+    return {themas: [{titel: 'Wifi valt weg op locaties', wat: 'Medewerkers verliezen steeds de wifi-verbinding, vooral op drukke momenten.', aanpak: 'leverancier', advies: 'Laat de netwerkleverancier de access points op de genoemde locaties doormeten en maak een afspraak over capaciteit.', ids: pak(/wifi|netwerk|internet/i)},
+      {titel: 'Wachtwoord resetten', wat: 'Steeds dezelfde vraag om een wachtwoord te resetten.', aanpak: 'kennis', advies: 'Maak een korte instructie voor zelf resetten via Microsoft en stuur die mee bij elke reset.', ids: pak(/wachtwoord|resetten|inlog/i)},
+      {titel: 'Scanner leest niet', wat: 'Scanners op de poli lezen labels niet goed.', aanpak: 'probleem', advies: 'Zoek uit of het aan de scanners of de labels ligt en vervang structureel.', ids: pak(/scanner|scan/i)},
+      {titel: 'Emma inrichting', wat: 'Terugkerende verzoeken om inrichting in Emma aan te passen.', aanpak: 'systeem', advies: 'Bundel de verzoeken in één change en richt het standaard in.', ids: pak(/emma/i)}].filter(t => t.ids.length >= 3)}; },
   briefing: b => ({zinnen: [...(b.gebeurtenissen || []).slice(0, 4).map(e => `${e.wanneer.charAt(0).toUpperCase() + e.wanneer.slice(1)}: [[${e.id}|${e.titel.charAt(0).toLowerCase() + e.titel.slice(1)}]]${e.detail ? ' (' + e.detail + ')' : ''}.`), `De afgelopen 7 dagen kwamen er ${(b.cijfers || {}).binnengekomen || 0} meldingen binnen.`]}),
   acties: b => ({samenvatting: 'Er kwam deze periode meer binnen dan er werd afgehandeld; printerproblemen in Voorschoten springen eruit en een paar meldingen komen steeds terug.', acties: [{titel: 'Printerproblemen Voorschoten structureel oplossen', waarom: 'Printer komt veel vaker voor dan normaal, vooral op één locatie.', actie: 'Laat KroonCo de printers in Voorschoten nalopen en plan een vervanging als het hetzelfde model is.', eigenaar: 'ICT Service'}, {titel: 'Opruimmoment voor oude meldingen', waarom: 'De stapel open meldingen groeit.', actie: 'Plan vrijdag een uur om meldingen ouder dan 30 dagen langs te lopen.', eigenaar: 'ICT Service'}, {titel: 'Instructie voor terugkerende vragen', waarom: 'Enkele onderwerpen komen steeds terug.', actie: 'Maak een korte instructie voor de top 3 en zet die in de kennisbank.', eigenaar: 'Kernsystemen'}]}),
   mail: b => ({onderwerp: (b.mail || {}).onderwerp || 'Melding', toelichting: 'Vraag / probleem:\nDe hostingpartij wordt vervangen; ICT moet de overgang voorbereiden.\n\nDetails:\n- Betreft: hosting van de website\n- Leverancier: nieuwe hostingpartij\n\nGevraagde actie:\nPlanning voor de overgang maken en de DNS-wijziging inplannen.'}),
@@ -10779,28 +10799,67 @@ function rapStaven(labels, reeks, fmt = v => String(v)){
   const kol = labels.map((lab, i) => `<div class="pb-m"><div class="pb-bs">${reeks.map(r => { const c = r.cel[i] || {}; return `<span class="pb-bw">${c.v ? `<button type="button" class="pb-b ${r.kl}" style="height:${c.v / top * 100}%" ${c.nrs && c.nrs.length ? `data-raplst="${rapL(c.tip || r.naam, c.nrs)}"` : ''} title="${esc((c.tip || r.naam) + ': ' + fmt(c.v))}${c.nrs && c.nrs.length ? ' · klik voor de meldingen' : ''}"><i>${fmt(c.v)}</i></button>` : ''}</span>`; }).join('')}</div><span class="pb-ml">${esc(lab)}</span></div>`).join('');
   return `<div class="pb-leg">${reeks.map(r => `<span><i class="${r.kl}"></i>${esc(r.naam)}</span>`).join('')}</div><div class="pb-ch"><div class="pb-ya">${ticks.map(t => `<span>${t}</span>`).join('')}</div><div class="pb-pl"><div class="pb-gl">${ticks.map(() => '<i></i>').join('')}</div><div class="pb-ms" style="grid-template-columns:repeat(${labels.length},minmax(0,1fr))">${kol}</div></div></div>`;
 }
-// Trends: wat stijgt of terugkomt, wat veel gemeld wordt en hoe in- en uitstroom, doorlooptijd en types zich over 13 weken ontwikkelen
+/* ---- Trends: probleembeheer. AI groepeert de meldingen van 90 dagen in thema's met dezelfde oorzaak en kiest per thema de aanpak;
+   SubmIT rekent zelf het aantal, de trend per week, de locaties, de doorlooptijd en herhaling bij dezelfde melder, en rangschikt op impact.
+   De analyse wordt één keer per dag (of met Analyseren) gedaan en onthouden. ---- */
+const TRD = {bezig: false, fout: ''};
+const TR_AANPAK = {systeem: ['Verbeteren in het systeem', 'blauw'], probleem: ['Als probleem oppakken', 'rood'], leverancier: ['Leverancier aanspreken', 'paars'], kennis: ['Kennisartikel of instructie', 'groen'], training: ['Training of werkafspraak', 'oranje']};
+const trOpslag = () => { const o = opslag.get('mict-trends'); return o && Array.isArray(o.themas) ? o : null; };
+async function trAnalyse(auto){
+  if(TRD.bezig) return; const v90 = Date.now() - 90 * DAG;
+  const l = items.filter(x => !x.inuit && !isChange(x) && x.aangemaakt && +x.aangemaakt >= v90 && !/^\s*test\b/i.test(x.onderwerp || '')).sort((a, z) => +z.aangemaakt - +a.aangemaakt).slice(0, 1500);
+  if(l.length < 20){ if(!auto) toast('Te weinig meldingen om trends in te zien.', true); return; }
+  TRD.bezig = true; TRD.fout = ''; if(tab === 'rapport' && RAP.dash === 'tr') tekenRapport();
+  try{ const j = await aiApi({soort: 'trends', meldingen: l.map((x, i) => ({i, o: mailAnoniem(x.onderwerp || '').slice(0, 100), t: x.type || '', a: x.afdeling || '', l: locVan(x) || ''}))});
+    const themas = (j.themas || []).map(t => ({titel: t.titel, wat: t.wat, aanpak: t.aanpak, advies: t.advies, nrs: (t.ids || []).map(i => l[i] && String(l[i].nr)).filter(Boolean)})).filter(t => t.nrs.length);
+    opslag.set('mict-trends', {t: Date.now(), n: l.length, themas}); }
+  catch(e){ TRD.fout = /onbekende soort/i.test(e.message) ? 'De AI-functie kent Trends nog niet (wordt bijgewerkt). Probeer het over een paar minuten opnieuw.' : 'Analyse lukte niet: ' + e.message; }
+  finally{ TRD.bezig = false; if(tab === 'rapport' && RAP.dash === 'tr') tekenRapport(); }
+}
+// per thema de cijfers uit de meldingen zelf
+function trThema(t){
+  const l = t.nrs.map(n => items.find(x => String(x.nr) === n)).filter(Boolean), d0 = rapDag(Date.now()), ma = new Date(+d0 - ((d0.getDay() + 6) % 7) * DAG);
+  const weken = Array.from({length: 13}, (_, i) => { const v = new Date(+ma - (12 - i) * 7 * DAG); return l.filter(x => rapInR(x.aangemaakt, v, new Date(+v + 7 * DAG))).length; });
+  const r4 = weken.slice(9).reduce((a, b) => a + b, 0), v9 = weken.slice(0, 9).reduce((a, b) => a + b, 0) * 4 / 9;
+  const trend = r4 >= Math.max(3, v9 * 1.4) ? 'stijgt' : r4 <= v9 * 0.6 && v9 >= 2 ? 'daalt' : 'stabiel';
+  const top = f => { const m = new Map(); l.forEach(x => { const k = f(x); if(k) m.set(k, (m.get(k) || 0) + 1); }); return [...m].sort((a, z) => z[1] - a[1]); };
+  const dagen = l.map(x => ((x.afgesloten && x.statusDatum ? +x.statusDatum : Date.now()) - +x.aangemaakt) / DAG).filter(v => v >= 0), gem = dagen.length ? dagen.reduce((a, b) => a + b, 0) / dagen.length : 0;
+  const melders = top(x => x.melder), herhaal = melders.filter(([, n]) => n >= 2).reduce((a, [, n]) => a + n, 0), open = l.filter(x => !x.afgesloten).length;
+  const impact = l.length * Math.sqrt(1 + gem) * (trend === 'stijgt' ? 1.5 : trend === 'daalt' ? 0.8 : 1);
+  return Object.assign({}, t, {l, weken, trend, locs: top(x => locVan(x)), afds: top(x => x.afdeling), gem, herhaal, open, impact});
+}
+const trSpark = w => { const mx = Math.max(1, ...w), W = 78, H = 22; return `<svg class="tr-sp" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><polyline points="${w.map((v, i) => `${(i * W / (w.length - 1)).toFixed(1)},${(H - 2 - v / mx * (H - 4)).toFixed(1)}`).join(' ')}"/></svg>`; };
+// een change of probleem klaarzetten vanuit een thema: het gewone formulier Nieuwe melding, ingevuld; jij controleert en maakt aan
+async function trMaakChange(t){
+  await nieuweMelding(); let f = null; for(let i = 0; i < 50; i++){ f = $('#n-form'); if(f && f.type && f.type.options.length > 1) break; await new Promise(r => setTimeout(r, 200)); }
+  if(!f) return; const o = [...f.type.options].find(o => /request for change|\brfc\b/i.test(o.textContent)) || [...f.type.options].find(o => /change/i.test(o.textContent));
+  if(o){ f.type.value = o.value; f.type.dispatchEvent(new Event('change', {bubbles: true})); }
+  f.ond.value = kort(t.titel, 80); f.tx.value = `${t.wat}\n\nAanpak: ${(TR_AANPAK[t.aanpak] || [''])[0]}. ${t.advies}\n\nGebaseerd op ${t.nrs.length} meldingen van de afgelopen 90 dagen: ${t.nrs.slice(0, 40).map(kaalNr).join(', ')}${t.nrs.length > 40 ? ' …' : ''}`;
+  f.tx.dispatchEvent(new Event('input', {bubbles: true})); toast('Staat klaar als nieuwe melding: controleer het en klik op Aanmaken.');
+}
 function tekenTrends(b, c, aiBlok, sigKort, kolKop, check){
-  const alle = items.filter(x => !x.inuit), pl = b.label.toLowerCase(), M = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
-  RAP.signalen = RAP.signalen.filter(g => ['Stijger', 'Terugkerend', 'Piekmoment', 'Kennisbank'].includes(g.soort));
-  const d0 = rapDag(Date.now()), ma = new Date(+d0 - ((d0.getDay() + 6) % 7) * DAG), weken = Array.from({length: 13}, (_, i) => { const v = new Date(+ma - (12 - i) * 7 * DAG); return {v, t: new Date(+v + 7 * DAG)}; });
-  const wl = w => `${w.v.getDate()} ${M[w.v.getMonth()]}`;
-  const inW = weken.map(w => alle.filter(x => rapInR(x.aangemaakt, w.v, w.t))), afW = weken.map(w => alle.filter(x => x.afgesloten && rapInR(x.statusDatum, w.v, w.t))), krW = weken.map(w => alle.filter(x => x.kritiek && rapInR(x.aangemaakt, w.v, w.t)));
-  const stroom = rapStaven(weken.map(wl), [{naam: 'Binnengekomen', kl: 'sd-v-in', cel: inW.map((l, i) => ({v: l.length, nrs: l.map(x => x.nr), tip: `Binnengekomen · week van ${wl(weken[i])}`}))},
-    {naam: 'Afgehandeld', kl: 'sd-v-af', cel: afW.map((l, i) => ({v: l.length, nrs: l.map(x => x.nr), tip: `Afgehandeld · week van ${wl(weken[i])}`}))},
-    {naam: 'Kritiek', kl: 'pb-v-dl', cel: krW.map((l, i) => ({v: l.length, nrs: l.map(x => x.nr), tip: `Kritieke storingen · week van ${wl(weken[i])}`}))}]);
-  const door = rapStaven(weken.map(wl), [{naam: 'Doorlooptijd (mediaan, dagen)', kl: 'sd-v-dl', cel: afW.map((l, i) => { const m = rapMed(l.filter(x => x.aangemaakt).map(x => (+x.statusDatum - +x.aangemaakt) / DAG)); return {v: m ? Math.round(m * 10) / 10 : 0, nrs: [...l].sort((a, z) => (+z.statusDatum - +z.aangemaakt) - (+a.statusDatum - +a.aangemaakt)).map(x => x.nr), tip: `Afgehandeld · week van ${wl(weken[i])} (langste eerst)`}; })}], v => String(v).replace('.', ','));
-  // types: laatste 4 weken tegenover het gemiddelde van 4 weken in de 9 weken daarvoor
-  const g4 = new Date(+weken[9].v), l4 = alle.filter(x => x.aangemaakt && +x.aangemaakt >= +g4), l9 = alle.filter(x => x.aangemaakt && +x.aangemaakt >= +weken[0].v && +x.aangemaakt < +g4), typ = x => String(x.type || x.soort || 'Onbekend').trim() || 'Onbekend';
-  const types = [...new Set(l4.map(typ))].map(k => { const nu = l4.filter(x => typ(x) === k), voor = l9.filter(x => typ(x) === k).length * 4 / 9; return [k, nu.length, Math.round(voor), nu.map(x => x.nr), `gem. ${pbU(Math.round(voor * 10) / 10)} per 4 wk`, nu.length - voor]; }).sort((a, z) => z[5] - a[5]).slice(0, 6);
-  const [sKop, sAi] = kolKop('Stijgers en terugkerende problemen', RAP.signalen.length, 'Onderwerpen die vaker voorkomen dan normaal (de 90 dagen ervoor), problemen die terugkomen bij dezelfde melder, piekmomenten en kansen voor de kennisbank');
-  return `<div class="pb-scherm tr-scherm">
-    <div class="pb-r tr-r1"><section class="rap-kaart2 pb-k">${sKop}${sAi ? aiBlok : RAP.signalen.length ? `<div class="pb-sigl tr-sig">${sigKort(RAP.signalen, 6)}</div>` : check(alleGeladen ? 'Niets bijzonders: geen stijgers, terugkerende problemen of piekmomenten' : 'Wordt berekend zodra de gesloten meldingen geladen zijn…')}</section>
-      <section class="rap-kaart2 pb-k"><h3>Veel gemeld <small>${esc(pl)}</small></h3>${c.woorden.length ? `<div class="rap-wolk">${c.woorden.map(([w, n], i) => `<button type="button" class="rap-wc" style="font-size:${i < 2 ? 15 : i < 6 ? 13.5 : 12.5}px" data-rapwoord="${esc(w)}">${esc(w)}<b>${n}</b></button>`).join('')}</div>` : '<p class="hint">Nog geen onderwerpen.</p>'}</section></div>
-    <div class="pb-r"><section class="rap-kaart2 pb-k"><h3 title="Per week (maandag), de laatste 13 weken · klik op een staaf voor de meldingen">Instroom en uitstroom <small>per week · 13 weken</small></h3>${stroom}</section>
-      <section class="rap-kaart2 pb-k"><h3 title="Mediaan van aanmaken tot afhandelen, per week">Doorlooptijd <small>mediaan per week</small></h3>${door}</section>
-      <section class="rap-kaart2 pb-k"><h3 title="Aantal in de laatste 4 weken; het verschil is met het gemiddelde per 4 weken in de 9 weken daarvoor">Types in beweging <small>laatste 4 weken</small></h3>${types.length ? rapBalken(types, ' · laatste 4 weken') : '<p class="hint">Nog geen meldingen.</p>'}</section></div>
-  </div>`;
+  const pl = b.label.toLowerCase(), res = trOpslag();
+  if(!TRD.bezig && alleGeladen && (!res || Date.now() - res.t > 20 * 3600e3) && !TRD.autoGedaan){ TRD.autoGedaan = true; setTimeout(() => trAnalyse(true), 50); }
+  // zonder AI-analyse: de bestaande signalen, zonder ruis
+  RAP.signalen = RAP.signalen.filter(g => ['Stijger', 'Terugkerend', 'Piekmoment', 'Kennisbank'].includes(g.soort) && !/"test"/i.test(g.titel));
+  const th = res ? res.themas.map(trThema).filter(t => t.l.length >= 3).sort((a, z) => z.impact - a.impact) : [];
+  const max = innerHeight < 1000 ? 5 : 7, groot = th.filter(t => t.aanpak !== 'kennis'), snel = th.filter(t => t.aanpak === 'kennis');
+  const rij = t => { const [lab, kl] = TR_AANPAK[t.aanpak] || TR_AANPAK.probleem, i = th.indexOf(t);
+    return `<div class="tr-th"><button type="button" class="tr-th-k" data-raplst="${rapL(t.titel, t.l.map(x => x.nr))}" title="Bekijk de ${t.l.length} meldingen"><span class="tr-n">${t.l.length}</span><span class="tr-t"><b>${esc(t.titel)}</b><small>${esc(t.wat)}</small></span>${trSpark(t.weken)}<span class="tr-tr ${t.trend}">${t.trend === 'stijgt' ? '↗ stijgt' : t.trend === 'daalt' ? '↘ daalt' : '→ stabiel'}</span></button>
+      <div class="tr-th-a"><span class="rap-badge ${kl}">${lab}</span><span class="tr-adv">${esc(t.advies)}</span></div>
+      <div class="tr-th-m">${[t.locs[0] ? t.locs.slice(0, 2).map(([k, n]) => `${esc(k)} ${n}`).join(' · ') : '', `gem. ${pbU(Math.round(t.gem * 10) / 10)} d doorlooptijd`, t.open ? `${t.open} open` : '', t.herhaal ? `${t.herhaal}× bij dezelfde melder` : ''].filter(Boolean).join(' · ')}${['systeem', 'probleem', 'leverancier'].includes(t.aanpak) ? `<button type="button" class="linkknop" data-trchange="${i}">Maak er een change van</button>` : ''}</div></div>`; };
+  const status = TRD.bezig ? `<span class="tr-st">${AI_ICO(13)} AI analyseert ${res ? 'opnieuw' : 'de meldingen van 90 dagen'}…</span>` : TRD.fout ? `<span class="tr-st fout">${esc(TRD.fout)}</span>` : res ? `<span class="tr-st">AI-analyse van ${fmtDatum(new Date(res.t))} ${fmtTijd(new Date(res.t))} · ${res.n} meldingen</span>` : '';
+  const ai = /rap-acties/.test(aiBlok || ''), toonAi = ai && RAP.pbKol === 'ai';
+  const links = `<section class="rap-kaart2 pb-k"><h3 title="Thema's met dezelfde oorzaak uit de meldingen van de afgelopen 90 dagen, gerangschikt op impact: aantal × doorlooptijd, extra gewicht als het stijgt. Klik op een thema voor de meldingen.">${ai ? `<span class="pb-kseg"><button type="button" data-pbkol="sig" aria-pressed="${!toonAi}">Waar sturen</button><button type="button" data-pbkol="ai" aria-pressed="${toonAi}">${AI_ICO(12)} Actiepunten</button></span>` : 'Waar sturen <small>grootste impact eerst · laatste 90 dagen</small>'}${status}<button type="button" class="linkknop tr-an" data-tranalyse ${TRD.bezig ? 'disabled' : ''}>${AI_ICO(13)} ${res ? 'Opnieuw analyseren' : 'Analyseren'}</button></h3>
+    ${toonAi ? aiBlok : th.length ? `<div class="tr-lijst">${groot.slice(0, max).map(rij).join('')}</div>${groot.length > max ? `<p class="hint">+ ${groot.length - max} thema's meer in Actiepunten met AI</p>` : ''}`
+      : TRD.bezig ? '<p class="hint">AI leest de onderwerpen van de meldingen van de afgelopen 90 dagen en zoekt naar terugkerende oorzaken. Dit duurt ongeveer een minuut.</p>'
+      : `${RAP.signalen.length ? `<p class="pb-sub">Signalen (zonder AI)</p><div class="pb-sigl tr-sig">${sigKort(RAP.signalen, 6)}</div>` : ''}<p class="hint">${alleGeladen ? 'Klik op Analyseren: AI groepeert de meldingen in thema’s met dezelfde oorzaak en zegt per thema wat de beste aanpak is.' : 'Wacht tot de gesloten meldingen geladen zijn; daarna start de analyse vanzelf.'}</p>`}</section>`;
+  const snelBlok = `<section class="rap-kaart2 pb-k"><h3 title="Thema's die met een kennisartikel of korte instructie voor medewerkers verdwijnen">Snelle winst <small>kennisartikel of instructie</small></h3>${snel.length ? `<div class="tr-snel">${snel.slice(0, 4).map(t => `<button type="button" class="pb-sig e0" data-raplst="${rapL(t.titel, t.l.map(x => x.nr))}" title="${esc(t.wat)}"><span class="pb-sig-i">✎</span><span><b>${esc(t.titel)} · ${t.l.length}</b><small>${esc(t.advies)}</small></span></button>`).join('')}</div>` : `<p class="hint">${res ? 'Geen thema’s die met een instructie verdwijnen.' : 'Verschijnt na de analyse.'}</p>`}</section>`;
+  const alle = items.filter(x => !x.inuit), d0 = rapDag(Date.now()), g4 = new Date(+d0 - 28 * DAG), g13 = new Date(+d0 - 91 * DAG), typ = x => String(x.type || 'Onbekend').trim() || 'Onbekend';
+  const l4 = alle.filter(x => x.aangemaakt && +x.aangemaakt >= +g4), l9 = alle.filter(x => x.aangemaakt && +x.aangemaakt >= +g13 && +x.aangemaakt < +g4);
+  const types = [...new Set(l4.map(typ))].map(k => { const nu = l4.filter(x => typ(x) === k), voor = l9.filter(x => typ(x) === k).length * 4 / 9; return [k, nu.length, Math.round(voor), nu.map(x => x.nr), `gem. ${pbU(Math.round(voor * 10) / 10)}`, nu.length - voor]; }).sort((a, z) => z[5] - a[5]).slice(0, 5);
+  TRD.th = th;
+  return `<div class="pb-scherm tr-scherm"><div class="pb-r tr-r1">${links}<div class="tr-rechts">${snelBlok}<section class="rap-kaart2 pb-k"><h3 title="Aantal in de laatste 4 weken; het verschil is met het gemiddelde per 4 weken in de 9 weken daarvoor">Types in beweging <small>laatste 4 weken</small></h3>${types.length ? rapBalken(types, ' · laatste 4 weken') : '<p class="hint">Nog geen meldingen.</p>'}</section></div></div></div>`;
 }
 // kritieke storingen (servicedesk én privacy en beveiliging): links hoeveel dagen geen kritieke storing, rechts de laatste storingen met hun duur
 function rapKritiekBlok(b){
@@ -10947,6 +11006,8 @@ document.addEventListener('click', async e => {
     if(l.length) rapLijst(`Binnengekomen en afgehandeld · ${q[3]}`, l.sort((a, c) => (+a.aangemaakt || 0) - (+c.aangemaakt || 0)).map(x => x.nr)); return; }
   if(e.target.closest('[data-pbai]')){ pbAiControle(); return; }
   if(e.target.closest('[data-pbbw]')){ pbBwOpen(); return; }
+  if(e.target.closest('[data-tranalyse]')){ trAnalyse(false); return; }
+  const tc = e.target.closest('[data-trchange]'); if(tc){ const t = (TRD.th || [])[+tc.dataset.trchange]; if(t) trMaakChange(t); return; }
   const kol = e.target.closest('[data-pbkol]'); if(kol){ RAP.pbKol = kol.dataset.pbkol; tekenRapport(); return; }
   const pok = e.target.closest('[data-pbok]'); if(pok){ const ok = pbOk(); ok.add(pok.dataset.pbok); opslag.set('mict-pb-ok', [...ok].slice(-500)); toast('Onthouden: deze melding klopt'); tekenRapport(); return; }
   const db = e.target.closest('[data-rapdash]'); if(db){ RAP.dash = db.dataset.rapdash; opslag.set('mict-rap-dash', RAP.dash); RAP.periode = opslag.get(RAP_PKEY(RAP.dash)) || RAP_PSTD[RAP.dash]; tekenRapport(); return; }
@@ -11809,6 +11870,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.89', d: '09-12-2026', groot: true, p: ['Trends is vernieuwd voor probleembeheer: AI groepeert de meldingen van de afgelopen 90 dagen in thema’s met dezelfde oorzaak (bijv. planlabels in Emma, autorisaties AFAS) en zegt per thema wat de beste aanpak is: verbeteren in het systeem, als probleem oppakken, leverancier aanspreken, kennisartikel of training.', 'Per thema: aantal meldingen, trend per week (stijgt, stabiel, daalt), locaties, gemiddelde doorlooptijd en hoe vaak het bij dezelfde melder terugkomt; gerangschikt op impact. Met Maak er een change van zet SubmIT een Request for change klaar.', 'Rechts: Snelle winst (thema’s die met een instructie verdwijnen) en Types in beweging. Instroom, uitstroom en doorlooptijd staan niet meer op dit tabblad.', 'De analyse draait één keer per dag vanzelf (of met Opnieuw analyseren) en wordt onthouden.']},
   {v: 'v9.88', d: '09-12-2026', p: ['Kritieke storingen (Servicedesk en Privacy en beveiliging): links in het groot hoeveel dagen er geen kritieke storing is geweest (of hoeveel er nu lopen), rechts de laatste kritieke storingen met hun duur, ook als ze buiten de gekozen periode vallen.']},
   {v: 'v9.87', d: '09-12-2026', groot: true, p: ['Servicedesk past nu ook op één scherm: vijf cijfers, daaronder Vraagt nu aandacht (achterstand, doorlooptijd en de meldingen die het langst open staan), Verloop en Per type, en onderaan Per locatie, Per afdeling en Kritieke storingen met hun duur.', 'Nieuw tabblad Trends voor probleembeheer: stijgers, terugkerende problemen, piekmomenten en kansen voor de kennisbank, Veel gemeld, instroom en uitstroom per week (13 weken), doorlooptijd per week en types in beweging. Ook hier Actiepunten met AI.']},
   {v: 'v9.86', d: '09-12-2026', p: ['Privacy en beveiliging: geen schuifbalk meer en de eerste letter van de koppen valt niet meer weg.', 'In het midden staat nu altijd In- en uitdienst: in dienst (klaar op tijd of later), uit dienst (op tijd, binnen 3 dagen of later), wat na de uitdienstdatum nog openstaat en wat de komende 14 dagen in of uit dienst gaat. Alle cijfers zijn klikbaar.', 'Vraagt nu aandacht en Wat valt op zijn één blok; is er niets, dan zie je een korte check met vinkjes.', 'Verloop is duidelijker: aantallen op de y-as, het aantal boven elke staaf en kleine maandnamen.', 'Rapportage: de knoppen rechtsboven (Actiepunten met AI, P&B met AI, Rapport) staan in één glazen balk met grijze tekst, net als de werkbalk bij Alle meldingen.']},
