@@ -2771,7 +2771,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.81', VERSIE_DATUM = '09-12-2026';
+const VERSIE = 'v9.82', VERSIE_DATUM = '09-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -10484,7 +10484,8 @@ function pbControle(){
   const v90 = Date.now() - 90 * DAG, ok = pbOk(), ai = dlOnthoud(), gem = new Map((DLR.rijen || []).map(o => [String(o.nr), o]));
   const mist = [], teVeel = [];
   items.filter(x => !x.inuit && x.aangemaakt && +x.aangemaakt >= v90 && !isChange(x) && !ok.has(String(x.nr))).forEach(x => {
-    const nr = String(x.nr), tekst = x.toelichting || toelCache.get(nr) || '', a = (ai[nr] || {}).b, r = a || dlRegels(x.onderwerp || '', tekst, x), g = gem.get(nr) || {};
+    const nr = String(x.nr), tekst = x.toelichting || toelCache.get(nr) || '', a0 = (ai[nr] || {}).b, a = a0 && a0.v === DL_AI_V ? a0 : null, rr = dlRegels(x.onderwerp || '', tekst, x), g = gem.get(nr) || {};
+    const r = a ? Object.assign({}, a, rr.cyber !== 'nee' && a.cyber === 'nee' ? {cyber: rr.cyber, cyberReden: rr.cyberReden} : {}) : rr;   // zegt AI 'geen cyberincident' maar herkennen de regels een storing: twijfel, dus niet weghalen
     const isDl = !!(x.datalek || g.datalek), isCy = !!(x.cyber || g.cyber);
     const redenen = [r.dl !== 'nee' && !isDl ? `datalek${r.dl === 'ernstig' ? ' (ernstig volgens de werkinstructie)' : ''}: ${r.dlReden || 'zie melding'}` : '', r.cyber !== 'nee' && !isCy ? `cyberincident: ${r.cyberReden || 'zie melding'}` : ''].filter(Boolean);
     if(redenen.length) mist.push({x, waarom: redenen.join(' · '), ai: !!a, ernstig: r.dl === 'ernstig' || r.cyber === 'ernstig'});
@@ -10496,7 +10497,7 @@ function pbControle(){
 async function pbAiControle(){
   if(PBC.aiBezig) return; const {mist, teVeel} = pbControle(), l = [...mist, ...teVeel].filter(k => !k.ai).slice(0, 30); if(!l.length){ toast('Alles in deze lijst is al door AI beoordeeld'); return; }
   PBC.aiBezig = true; if(tab === 'rapport') tekenRapport();
-  try{ for(let i = 0; i < l.length; i += 4) await Promise.all(l.slice(i, i + 4).map(k => { const x = k.x, nr = String(x.nr); return dlBeoordeel(nr, x.onderwerp || '', x.toelichting || toelCache.get(nr) || '', x).catch(() => null); })); toast(`${l.length} meldingen door AI beoordeeld`); }
+  try{ for(let i = 0; i < l.length; i += 4) await Promise.all(l.slice(i, i + 4).map(k => { const x = k.x, nr = String(x.nr); return dlTekst(x).then(t => dlBeoordeel(nr, x.onderwerp || '', t, x)).catch(() => null); })); toast(`${l.length} meldingen door AI beoordeeld`); }
   finally{ PBC.aiBezig = false; if(tab === 'rapport') tekenRapport(); }
 }
 /* ---- Uitdienst: is de toegang op tijd ingetrokken? (dossieritems ICT In- en uitdienst, met uitdienstdatum) ----
@@ -10790,6 +10791,12 @@ function dlRegels(onderwerp, tekst, x){
   const steun = /\b(afas|profit|insite|salaris|hrm?|financ\w*|boekhouding|declarat\w*)\b/.test(t) && !zorg;
   const kritiek = zorg && geenWa ? 'ja' : steun && x && x.kritiek ? 'nee' : '';
   let cr = raak(DL_REGELS.cyber);
+  // beslisboom stap 1: uitval of verstoring van netwerk, telefonie of een kernsysteem voor een locatie, afdeling of iedereen = cyberincident (ook zonder aanval)
+  const SYS = '(emma|epd|netwerk|internet|wifi|telefonie|telefoon(centrale)?|rdp|avd|remote|werkplekken|citrix|server(s)?|afas|insite|mail|outlook|exchange|teams|zorgdomein|pacs|rontgen|lab|printers?|vpn|sharepoint|onedrive)';
+  const breed = new RegExp(`\\b(alle|iedereen|hele|heel de|meerdere|niemand|locatie|afdeling|kliniek|vestiging|landelijk|overal)\\b[^.!?\\n]{0,60}\\b${SYS}\\b|\\b${SYS}\\b[^.!?\\n]{0,60}\\b(alle|iedereen|hele|meerdere|niemand|locatie|afdeling|kliniek|vestiging|overal)\\b`).test(t);
+  const uitval = new RegExp(`\\b${SYS}\\b[^.!?\\n]{0,50}\\b(storing|verstoring|plat|down|uitgevallen|uitval|niet beschikbaar|onbereikbaar|ligt eruit|werkt niet|doet het niet|geen verbinding)\\b|\\b(storing|verstoring|uitval|geen)\\b[^.!?\\n]{0,20}\\b${SYS}\\b`).test(t);
+  const sysOnd = new RegExp(`\\b(storing|verstoring|uitval)\\b`).test(dlPlat(onderwerp)) && new RegExp(`\\b${SYS}\\b`).test(dlPlat(onderwerp));   // "Emma storing", "storing telefonie"
+  if(!cr && ((uitval && breed) || sysOnd)) cr = 'uitval of verstoring van een systeem voor een locatie, afdeling of iedereen';
   // een kritieke storing is een aantasting van de beschikbaarheid; langer dan 4 uur = criterium 1
   const lang = (kritiek === 'ja' || (x && x.kritiek && !steun)) && x && ((x.opgelost && x.aangemaakt && (+x.opgelost - +x.aangemaakt) > 4 * 36e5) || (!x.opgelost && x.aangemaakt && Date.now() - +x.aangemaakt > 4 * 36e5));
   if(!cr && ((x && x.kritiek && !steun) || kritiek === 'ja')) cr = 'storing waardoor systemen of gegevens niet beschikbaar zijn';
@@ -10803,8 +10810,19 @@ const dlHash = s => { let h = 0; for(const c of String(s)) h = (h * 31 + c.charC
 const dlOnthoud = () => opslag.get('mict-dl-advies') || {};
 /* AI leest de melding inhoudelijk (elke open melding, één keer per inhoud; de uitkomst wordt per melding onthouden).
    Lukt AI niet, dan gelden de vaste regels als vangnet. */
+const DL_AI_V = 3;   // versie van de AI-beoordeling; oudere uitkomsten worden opnieuw beoordeeld
+// tekst voor de beoordeling: toelichting + de laatste reacties (daar staat bij een storing vaak het echte verloop)
+const dlReacCache = new Map();
+async function dlTekst(x, opHalen = true){
+  const nr = String(x.nr); let toel = x.toelichting || toelCache.get(nr) || '';
+  if(!toel && opHalen && !x.synth){ try{ toel = await haalToelichting(x) || ''; }catch(e){} }
+  let rc = huidig && huidig.x === x && huidig.reacties ? huidig.reacties : dlReacCache.get(nr);
+  if(!rc && opHalen && !DEMO){ try{ await zorgSbId(x); rc = await haalReacties(x); dlReacCache.set(nr, rc); }catch(e){ rc = []; } }
+  const rt = (rc || []).slice(-8).map(r => kaal(String(r.tekst || '')).trim()).filter(Boolean).join('\n---\n');
+  return (String(toel).slice(0, 1400) + (rt ? '\n\nReacties:\n' + rt : '')).slice(0, 3000);
+}
 async function dlBeoordeel(sleutel, onderwerp, tekst, x){
-  const r = dlRegels(onderwerp, tekst, x), h = dlHash(onderwerp + '\n' + tekst + (x && x.kritiek ? '|k' : ''));
+  const r = dlRegels(onderwerp, tekst, x), h = dlHash('v' + DL_AI_V + onderwerp + '\n' + tekst + (x && x.kritiek ? '|k' : ''));
   if(DEMO){ if(r.dl === 'nee' && r.cyber === 'nee' && !r.kritiek) return r; return Object.assign({}, r, {ai: true, stappen: DL_DEMO_STAPPEN(r), ontbreekt: r.dl !== 'nee' ? ['hoeveel personen', 'genomen maatregelen'] : []}); }
   if(!String(onderwerp + tekst).trim()) return r;
   const ken = sleutel !== 'nieuw' && dlOnthoud()[sleutel]; if(ken && ken.h === h) return ken.b;
@@ -10816,7 +10834,7 @@ async function dlBeoordeel(sleutel, onderwerp, tekst, x){
       const crit = Array.isArray(j.criteria) ? j.criteria.map((v, i) => /ja|onbekend/i.test(v) ? i + 1 : 0).filter(Boolean) : [];
       const alle = [...new Set([...crit, ...(cy !== 'nee' ? r.criteria : [])])].sort(); if(cy !== 'nee') cy = alle.length ? 'ernstig' : 'regulier';
       const b = {dl: ['nee', 'regulier', 'ernstig'].includes(dl) ? dl : r.dl, dlReden: j.datalekReden || r.dlReden, cyber: cy, cyberReden: j.cyberReden || r.cyberReden, criteria: alle,
-        kritiek: ['ja', 'nee'].includes(j.kritiek) ? j.kritiek : r.kritiek, kritiekReden: j.kritiekReden || r.kritiekReden, waarom: j.waarom || '', stappen: (Array.isArray(j.stappen) ? j.stappen : []).map(s => String(s).trim()).filter(Boolean).slice(0, 4), ontbreekt: (Array.isArray(j.ontbreekt) ? j.ontbreekt : []).map(s => String(s).trim()).filter(Boolean).slice(0, 7), ai: true};
+        kritiek: ['ja', 'nee'].includes(j.kritiek) ? j.kritiek : r.kritiek, kritiekReden: j.kritiekReden || r.kritiekReden, waarom: j.waarom || '', stappen: (Array.isArray(j.stappen) ? j.stappen : []).map(s => String(s).trim()).filter(Boolean).slice(0, 4), ontbreekt: (Array.isArray(j.ontbreekt) ? j.ontbreekt : []).map(s => String(s).trim()).filter(Boolean).slice(0, 7), ai: true, v: DL_AI_V};
       if(sleutel !== 'nieuw'){ const o = dlOnthoud(); o[sleutel] = {h, b, t: Date.now()}; const ks = Object.keys(o).sort((a, c) => o[c].t - o[a].t).slice(0, 400); opslag.set('mict-dl-advies', Object.fromEntries(ks.map(q => [q, o[q]]))); }
       return b; })
     .catch(() => r);   // AI niet beschikbaar (of soort nog niet gepubliceerd): de vaste regels gelden
@@ -10913,7 +10931,7 @@ async function dlDetailInit(x, opnieuw){
   const toonErnst = () => { if(sel && m.dlErnst) sel.hidden = !dd.checked; }; toonErnst(); dd && dd.addEventListener('change', toonErnst);
   if(DL.negeer().has(String(x.nr))) return;
   if(opnieuw){ const o = dlOnthoud(); delete o[String(x.nr)]; opslag.set('mict-dl-advies', o); DL.cache.clear(); }
-  const b = await dlBeoordeel(String(x.nr), x.onderwerp || '', (x.toelichting || toelCache.get(String(x.nr)) || ''), x);
+  const b = await dlBeoordeel(String(x.nr), x.onderwerp || '', await dlTekst(x), x);
   if(!huidig || huidig.x !== x || !$('#dl-tip')) return;
   const contacten = b.dl === 'ernstig' || b.cyber === 'ernstig' ? await dlContacten() : [];
   const gemaild = () => (opslag.get('mict-dl-gemaild') || []).includes(String(x.nr));
@@ -11549,6 +11567,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.82', d: '09-12-2026', p: ['AI-beoordeling datalek en cyberincident leest nu ook de reacties mee (daar staat bij een storing vaak het echte verloop) en haalt bij gesloten meldingen eerst de toelichting op.', 'Uitval van netwerk, internet, telefonie of een kernsysteem op een hele locatie of afdeling is volgens de beslisboom een cyberincident (ernstig bij meer dan 4 uur); één pc of één gebruiker niet. Herkent SubmIT een storing maar zegt AI nee, dan wordt het niet meer als “geen aanwijzing” getoond.', 'Eerdere AI-uitkomsten worden opnieuw beoordeeld.']},
   {v: 'v9.81', d: '09-12-2026', p: ['Privacy en beveiliging: Uitval per systeem is nu het blok Kritieke storingen: aantal en uren uitval in de periode, en elke kritieke storing op een eigen regel met datum, wanneer hij is opgelost en hoe lang hij duurde (of dat hij nog loopt). Ook zo in het rapport voor de IB-commissie.']},
   {v: 'v9.80', d: '09-12-2026', groot: true, p: ['Privacy en beveiliging: nieuw blok Uitdienst: hoeveel uitdiensten op tijd zijn afgerond (uiterlijk op de uitdienstdatum), hoeveel te laat, en welke na de uitdienstdatum nog openstaan (toegang mogelijk nog actief, ook als signaal).', 'Nieuw blok Uitval per systeem: uren uitval door kritieke storingen per systeem, van aanmaken tot Storing opgelost, met het verschil met de vorige periode.', 'Nieuwe knop Rapport IB-commissie (Word): alles van dit tabblad over de gekozen periode in één document (kerncijfers, wat open staat, signalen, uitdienst, uitval, per locatie, controle op markeringen en de AI-actiepunten als die er zijn). Kies Laatste 90 dagen voor een kwartaal.']},
   {v: 'v9.79', d: '09-12-2026', p: ['Rapportage: wijs je een melding in een lijst aan, dan licht de hele regel op en wordt de tekst blauw, zodat je ziet welke melding je opent.', 'Een blok vergroten (presenteren) gebeurt niet meer bij een klik ergens in het blok, maar alleen met het knopje rechtsboven dat verschijnt als je het blok aanwijst. Esc of ernaast klikken zet het terug.']},
