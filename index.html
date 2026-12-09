@@ -2271,6 +2271,10 @@ button.rap-br:hover{background:color-mix(in srgb,var(--vlak) 35%,transparent)}bu
 .rap2 .rap-seg.rap-akt{flex:none}.rap-akt button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.rap-akt button:disabled{opacity:.5}
 .rap-akt-n{background:var(--rood);color:#fff;border-radius:10px;padding:0 6px;font-size:11px;line-height:17px;font-weight:600}
 /* servicedesk en trends op één scherm */
+.sd-kr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;min-height:0}
+.sd-kr-t{display:flex;flex-direction:column;align-items:flex-start;min-width:96px;max-width:130px;font-size:12.5px;color:var(--grijs)}
+.sd-kr-n{font-size:44px;font-weight:200;line-height:1;color:#4CC38A}.sd-kr-n.rood{color:var(--rood)}.sd-kr-t small{font-size:11.5px;margin-top:4px}
+.sd-kr-l .pb-rij{grid-template-columns:auto minmax(0,1fr) auto}
 .sd-chw{flex:1;min-height:0;position:relative}.sd-chw .rap-chart{position:absolute;inset:0}
 .pb-k .rap-leg2{margin-left:auto}
 .tr-scherm{grid-template-rows:minmax(0,.8fr) minmax(0,1.2fr)}.tr-r1{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
@@ -2828,7 +2832,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.87', VERSIE_DATUM = '09-12-2026';
+const VERSIE = 'v9.88', VERSIE_DATUM = '09-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -10756,7 +10760,7 @@ function tekenPrivacy(b, aiBlok){
     <div class="pb-r">${aandacht}${sigBlok}<section class="rap-kaart2 pb-k"><h3 title="Datalekken, cyberincidenten en phishing per maand · klik op een staaf voor de meldingen">Verloop <small>laatste 12 maanden</small></h3>${verloop}</section></div>
     <div class="pb-r"><section class="rap-kaart2 pb-k"><h3 title="Datalekken en cyberincidenten in deze periode, verschil met de vorige periode; met het aantal over de laatste 12 maanden">Per locatie</h3>${perLoc.length ? rapBalken(perLoc, ' · datalekken en cyberincidenten') : '<p class="hint">Geen datalekken of cyberincidenten.</p>'}</section>
       <section class="rap-kaart2 pb-k"><h3>Per soort</h3>${soort.length ? rapBalken(soort, ' · ' + pl) : '<p class="hint">Niets in deze periode.</p>'}</section>
-      <section class="rap-kaart2 pb-k"><h3 title="Uitval van aanmaken tot Storing opgelost">Kritieke storingen <small>${uv.nu.length ? `${uv.nu.length} · ${pbU(uv.totaal)} u` : ''}</small></h3>${krRegels.length ? `<div class="pb-aandacht">${krRegels.slice(0, 5).map(r => r.html).join('')}</div>${meer(krRegels, 5, `Kritieke storingen · ${pl}`)}` : '<p class="hint">Geen kritieke storingen.</p>'}</section></div>
+      ${rapKritiekBlok(b)}</div>
   </div>`;
 }
 // het dashboard vult precies de ruimte tot onderaan het scherm (geen schuifbalk); onder de 560px mag het scrollen
@@ -10797,6 +10801,19 @@ function tekenTrends(b, c, aiBlok, sigKort, kolKop, check){
       <section class="rap-kaart2 pb-k"><h3 title="Mediaan van aanmaken tot afhandelen, per week">Doorlooptijd <small>mediaan per week</small></h3>${door}</section>
       <section class="rap-kaart2 pb-k"><h3 title="Aantal in de laatste 4 weken; het verschil is met het gemiddelde per 4 weken in de 9 weken daarvoor">Types in beweging <small>laatste 4 weken</small></h3>${types.length ? rapBalken(types, ' · laatste 4 weken') : '<p class="hint">Nog geen meldingen.</p>'}</section></div>
   </div>`;
+}
+// kritieke storingen (servicedesk én privacy en beveiliging): links hoeveel dagen geen kritieke storing, rechts de laatste storingen met hun duur
+function rapKritiekBlok(b){
+  const uv = pbUitval(b), pl = b.label.toLowerCase(), alle = items.filter(x => !x.inuit && x.kritiek && x.aangemaakt).sort((a, z) => +z.aangemaakt - +a.aangemaakt);
+  const loopt = x => !x.opgelost && !x.afgesloten, nu = alle.filter(loopt), laatste = alle[0];
+  const eind = x => x.opgelost || (x.afgesloten ? x.statusDatum : null) || x.aangemaakt;
+  const sinds = laatste ? Math.max(0, Math.floor((+rapDag(Date.now()) - +rapDag(eind(laatste))) / DAG)) : null;
+  const teller = nu.length ? `<b class="sd-kr-n rood">${nu.length}</b><span>${nu.length === 1 ? 'storing loopt nu' : 'storingen lopen nu'}</span>`
+    : laatste ? `<b class="sd-kr-n">${sinds}</b><span>${sinds === 1 ? 'dag' : 'dagen'} zonder kritieke storing</span><small>sinds ${fmtDatum(eind(laatste))}</small>`
+    : `<b class="sd-kr-n">90+</b><span>dagen zonder kritieke storing</span><small>SubmIT kijkt 90 dagen terug</small>`;
+  const rij = x => `<button type="button" class="pb-rij" data-raplijst="${esc(x.nr)}"><span>${fmtDatum(x.aangemaakt).slice(0, 5)}</span><b>${esc(kaalNr(x.nr))} · ${esc(x.onderwerp || '')}</b><span class="pb-klok ${loopt(x) ? 'rood' : 'grijs'}">${loopt(x) ? 'loopt · ' : ''}${pbU(Math.round(uv.uren(x) * 10) / 10)} u</span></button>`;
+  return `<section class="rap-kaart2 pb-k"><h3 title="Uitval van aanmaken tot Storing opgelost · de lijst toont de laatste kritieke storingen (laatste 90 dagen), ook buiten de gekozen periode">Kritieke storingen <small>${uv.nu.length ? `${esc(pl)}: ${uv.nu.length} · ${pbU(uv.totaal)} u` : `${esc(pl)}: geen`}</small></h3>
+    <div class="sd-kr"><div class="sd-kr-t">${teller}</div><div class="sd-kr-l">${alle.length ? `<div class="pb-aandacht">${alle.slice(0, 5).map(rij).join('')}</div>${alle.length > 5 ? `<button type="button" class="linkknop pb-meer" data-raplst="${rapL('Kritieke storingen · laatste 90 dagen', alle.map(x => x.nr))}">+ ${alle.length - 5} meer</button>` : ''}` : '<p class="hint">Geen kritieke storingen in de laatste 90 dagen.</p>'}</div></div></section>`;
 }
 function pbVerloop(d){
   const nu = new Date(), M = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
@@ -10856,7 +10873,7 @@ function tekenRapport(){
     <div class="rap-tegels2">${rapTegel('Binnengekomen', c.bin.length, c.bin.length, c.vBin.length, b, 'var(--rap-a)', binR, 'vs. vorige periode', false, rapL(`Binnengekomen · ${pl}`, c.bin.map(x => x.nr)))}${rapTegel('Afgehandeld', c.af.length, c.af.length, c.vAf.length, b, 'var(--rap-b)', afR, 'vs. vorige periode', true, rapL(`Afgehandeld · ${pl}`, c.af.map(x => x.nr)))}${rapTegel('Nu open', c.open, null, null, b, 'var(--rap-a)', openR, 'alle open meldingen', false, rapL('Nu open', alle.filter(x => !x.afgesloten).sort((a, z) => (+a.aangemaakt || 0) - (+z.aangemaakt || 0)).map(x => x.nr)))}${rapTegel('Doorlooptijd', c.doorloop == null ? null : String(c.doorloop).replace('.', ',') + ' d', c.doorloop, c.vDoorloop, b, 'var(--rap-c)', doorR, 'mediaan', false, rapL(`Afgehandeld · ${pl} (langste doorlooptijd eerst)`, [...c.af].sort((a, z) => (+z.statusDatum - +z.aangemaakt) - (+a.statusDatum - +a.aangemaakt)).map(x => x.nr)))}${rapTegel('Kritieke storingen', c.kritiek, c.kritiek, c.vKritiek, b, 'var(--rap-d)', krR, `${pbU(kr.totaal)} u uitval`, false, rapL(`Kritieke storingen · ${pl}`, c.bin.filter(x => x.kritiek).map(x => x.nr)))}</div>
     <div class="pb-r">${aandacht}${verloop}<section class="rap-kaart2 pb-k"><h3>Per type <small>${esc(pl)}</small></h3>${rapBalken(tabs(c.perType), ' · ' + pl)}</section></div>
     <div class="pb-r"><section class="rap-kaart2 pb-k"><h3>Per locatie <small>${esc(pl)}</small></h3>${rapBalken(tabs(c.perLoc), ' · ' + pl)}</section><section class="rap-kaart2 pb-k"><h3>Per afdeling <small>${esc(pl)}</small></h3>${rapBalken(tabs(c.perAfd), ' · ' + pl)}</section>
-      <section class="rap-kaart2 pb-k"><h3 title="Uitval van aanmaken tot Storing opgelost">Kritieke storingen <small>${krL.length ? `${krL.length} · ${pbU(kr.totaal)} u` : ''}</small></h3>${krL.length ? `<div class="pb-aandacht">${krL.slice(0, 5).map(x => `<button type="button" class="pb-rij" data-raplijst="${esc(x.nr)}"><span>${fmtDatum(x.aangemaakt).slice(0, 5)}</span><b>${esc(kaalNr(x.nr))} · ${esc(x.onderwerp || '')}</b><span></span><span class="pb-klok ${loopt(x) ? 'rood' : 'grijs'}">${loopt(x) ? 'loopt · ' : ''}${pbU(Math.round(kr.uren(x) * 10) / 10)} u</span></button>`).join('')}</div>${meer(krL.map(x => x.nr), 5, `Kritieke storingen · ${pl}`)}` : check('Geen kritieke storingen')}</section></div>
+      ${rapKritiekBlok(b)}</div>
     </div>
   </div>`;
   pbHoogte();
@@ -11792,6 +11809,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.88', d: '09-12-2026', p: ['Kritieke storingen (Servicedesk en Privacy en beveiliging): links in het groot hoeveel dagen er geen kritieke storing is geweest (of hoeveel er nu lopen), rechts de laatste kritieke storingen met hun duur, ook als ze buiten de gekozen periode vallen.']},
   {v: 'v9.87', d: '09-12-2026', groot: true, p: ['Servicedesk past nu ook op één scherm: vijf cijfers, daaronder Vraagt nu aandacht (achterstand, doorlooptijd en de meldingen die het langst open staan), Verloop en Per type, en onderaan Per locatie, Per afdeling en Kritieke storingen met hun duur.', 'Nieuw tabblad Trends voor probleembeheer: stijgers, terugkerende problemen, piekmomenten en kansen voor de kennisbank, Veel gemeld, instroom en uitstroom per week (13 weken), doorlooptijd per week en types in beweging. Ook hier Actiepunten met AI.']},
   {v: 'v9.86', d: '09-12-2026', p: ['Privacy en beveiliging: geen schuifbalk meer en de eerste letter van de koppen valt niet meer weg.', 'In het midden staat nu altijd In- en uitdienst: in dienst (klaar op tijd of later), uit dienst (op tijd, binnen 3 dagen of later), wat na de uitdienstdatum nog openstaat en wat de komende 14 dagen in of uit dienst gaat. Alle cijfers zijn klikbaar.', 'Vraagt nu aandacht en Wat valt op zijn één blok; is er niets, dan zie je een korte check met vinkjes.', 'Verloop is duidelijker: aantallen op de y-as, het aantal boven elke staaf en kleine maandnamen.', 'Rapportage: de knoppen rechtsboven (Actiepunten met AI, P&B met AI, Rapport) staan in één glazen balk met grijze tekst, net als de werkbalk bij Alle meldingen.']},
   {v: 'v9.85', d: '09-12-2026', groot: true, p: ['Privacy en beveiliging past nu op één scherm, zonder schuifbalk: zes cijfers (datalekken, cyberincidenten, phishing, toegang, uitval kritieke storingen, uitdienst op tijd), daaronder Vraagt nu aandacht, Wat valt op en Verloop (één grafiek voor 12 maanden), en onderaan Per locatie, Per soort en Kritieke storingen. Lange lijsten tonen “+ n meer”; uitleg staat in de tooltip van een kop.', 'Nieuwe knop P&B met AI: loop in het paneel van Aandacht met AI de meldingen door die mogelijk niet goed als datalek of cyberincident zijn gemarkeerd. AI leest de toelichting en reacties, legt uit wat hij ziet volgens de werkinstructie en beslisboom, en stelt de markering voor. Doorvoeren zet het direct in AFAS; Klopt zo onthoudt dat het goed is.', 'Actiepunten met AI verschijnen bij Privacy en beveiliging in het blok Wat valt op (schakel tussen Wat valt op en Actiepunten).']},
