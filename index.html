@@ -2771,7 +2771,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.80', VERSIE_DATUM = '09-12-2026';
+const VERSIE = 'v9.81', VERSIE_DATUM = '09-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -10529,10 +10529,12 @@ function pbUitdienstBlok(b){
     ${u.nogOpen.length ? `<div class="pb-aandacht">${u.nogOpen.slice(0, 5).map(rij).join('')}</div>` : '<p class="hint">Alle uitdiensten waarvan de datum is verstreken zijn afgerond.</p>'}`}</section>`;
 }
 function pbUitvalBlok(b){
-  const v = pbUitval(b), pl = b.label.toLowerCase(), d = Math.round(v.totaal - v.vTotaal);
-  return `<section class="rap-kaart2"><h3>Uitval per systeem <small>uren uitval door kritieke storingen ${esc(pl)} (aanmaken tot Storing opgelost), verschil met de vorige periode</small></h3>
-    <div class="pb-mini"><div><span>Uren uitval</span>${v.nu.length ? `<button type="button" class="rap-num" data-raplst="${rapL(`Kritieke storingen · ${pl}`, v.nu.map(x => x.nr))}"><b>${pbU(v.totaal)}</b></button>` : '<b>0</b>'}${b.volledig ? `<small class="${d > 0 ? 'op' : d < 0 ? 'af' : ''}">${d > 0 ? '+' + d : d < 0 ? d : '='} u t.o.v. vorige periode</small>` : ''}</div><div><span>Kritieke storingen</span><b>${v.nu.length}</b></div></div>
-    ${v.rijen.length ? rapBalken(v.rijen, ' · kritieke storingen ' + pl) : '<p class="hint">Geen kritieke storingen in deze periode.</p>'}</section>`;
+  const v = pbUitval(b), pl = b.label.toLowerCase(), d = Math.round(v.totaal - v.vTotaal), loopt = x => !x.opgelost && !x.afgesloten;
+  const l = [...v.nu].sort((a, c) => +c.aangemaakt - +a.aangemaakt);
+  const rij = x => `<button type="button" class="pb-rij" data-raplijst="${esc(x.nr)}"><span>${fmtDatum(x.aangemaakt).slice(0, 5)}</span><b>${esc(kaalNr(x.nr))} · ${esc(x.onderwerp || '')}</b><small class="pb-waarom">${loopt(x) ? 'loopt nog' : x.opgelost ? `opgelost ${fmtDatum(x.opgelost).slice(0, 5)} ${fmtTijd(x.opgelost)}` : 'afgehandeld (Storing opgelost niet ingevuld)'}</small><span class="pb-klok ${loopt(x) ? 'rood' : 'grijs'}">${pbU(Math.round(v.uren(x) * 10) / 10)} u</span></button>`;
+  return `<section class="rap-kaart2"><h3>Kritieke storingen <small>${esc(pl)} · uitval van aanmaken tot Storing opgelost</small></h3>
+    <div class="pb-mini"><div><span>Kritieke storingen</span>${l.length ? `<button type="button" class="rap-num" data-raplst="${rapL(`Kritieke storingen · ${pl}`, l.map(x => x.nr))}"><b>${l.length}</b></button>` : '<b>0</b>'}${b.volledig ? `<small>vorige periode ${v.vo.length}</small>` : ''}</div><div><span>Uren uitval</span><b>${pbU(v.totaal)}</b>${b.volledig ? `<small class="${d > 0 ? 'op' : d < 0 ? 'af' : ''}">${d > 0 ? '+' + d : d < 0 ? d : '='} u t.o.v. vorige periode</small>` : ''}</div></div>
+    ${l.length ? `<div class="pb-aandacht">${l.map(rij).join('')}</div>` : '<p class="hint">Geen kritieke storingen in deze periode.</p>'}</section>`;
 }
 function pbRapport(){
   const b = rapBereik(RAP.periode), d = pbData(b), per = `${fmtDatum(b.van)} t/m ${fmtDatum(new Date(+b.tot - 1))}`, pl = b.label.toLowerCase(), sig = DLR.rijen ? pbSignalen(b, d) : [];
@@ -10548,7 +10550,7 @@ function pbRapport(){
     + (sig.length ? h.kop2('Signalen') + h.tabel(['Signaal', 'Waarom', 'Advies'], sig.map(s => [s.titel, s.waarom, s.advies]), [1.5, 2, 2.5]) : '')
     + h.kop2('Uitdienst: toegang op tijd ingetrokken') + h.tabel(['Uit dienst', 'Op tijd afgerond', 'Te laat afgerond', 'Na uitdienstdatum nog open (nu)'], [[String(u.inP.length), `${u.opTijd.length}${u.pct != null ? ` (${u.pct}%)` : ''}`, `${u.teLaat.length}${u.medLaat ? ` (mediaan ${u.medLaat} d)` : ''}`, String(u.nogOpen.length)]], [1, 1.3, 1.3, 1.6])
     + (u.nogOpen.length ? h.tabel(['Uitdienstdatum', 'Melding', 'Status ICT'], u.nogOpen.map(x => [fmtDatum(x.uitDienst), `${kaalNr(x.afasNr ?? x.nr)} · ${x.onderwerp || ''}`, x.ictStatus || 'Open']), [1.1, 3.2, 1.2]) : '')
-    + h.kop2('Uitval per systeem (kritieke storingen)') + (uv.rijen.length ? h.tabel(['Systeem', 'Uren uitval', 'Toelichting'], uv.rijen.map(r => [r[0], pbU(r[5]), r[4]]), [1.6, 1, 2.6]) : h.tekst('Geen kritieke storingen in deze periode.'))
+    + h.kop2('Kritieke storingen') + (uv.nu.length ? h.tekst(`${uv.nu.length} kritieke storing${uv.nu.length > 1 ? 'en' : ''}, samen ${pbU(uv.totaal)} uur uitval${b.volledig ? ` (vorige periode ${uv.vo.length}, ${pbU(uv.vTotaal)} uur)` : ''}.`) + h.tabel(['Aangemaakt', 'Melding', 'Opgelost', 'Uitval'], [...uv.nu].sort((a, c) => +a.aangemaakt - +c.aangemaakt).map(x => [`${fmtDatum(x.aangemaakt)} ${fmtTijd(x.aangemaakt)}`, `${kaalNr(x.nr)} · ${x.onderwerp || ''}`, x.opgelost ? `${fmtDatum(x.opgelost)} ${fmtTijd(x.opgelost)}` : x.afgesloten ? 'afgehandeld' : 'loopt nog', pbU(Math.round(uv.uren(x) * 10) / 10) + ' u']), [1.3, 3, 1.3, 0.8]) : h.tekst('Geen kritieke storingen in deze periode.'))
     + h.kop2('Per locatie (datalekken en cyberincidenten)') + (perLoc.length ? h.tabel(['Locatie', 'Aantal'], perLoc.map(([k, x]) => [k, String(x)]), [3, 1]) : h.tekst('Geen.'))
     + h.kop2('Controle op markeringen (laatste 90 dagen)') + h.tekst(`${c.mist.length} meldingen lijken een datalek of cyberincident maar zijn niet aangevinkt; ${c.teVeel.length} zijn aangevinkt zonder aanwijzing in de tekst. Deze worden in SubmIT nagelopen.`)
   }), `Rapportage privacy en informatiebeveiliging ${b.label} ${fmtDatum(new Date())}.docx`);
@@ -11547,6 +11549,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.81', d: '09-12-2026', p: ['Privacy en beveiliging: Uitval per systeem is nu het blok Kritieke storingen: aantal en uren uitval in de periode, en elke kritieke storing op een eigen regel met datum, wanneer hij is opgelost en hoe lang hij duurde (of dat hij nog loopt). Ook zo in het rapport voor de IB-commissie.']},
   {v: 'v9.80', d: '09-12-2026', groot: true, p: ['Privacy en beveiliging: nieuw blok Uitdienst: hoeveel uitdiensten op tijd zijn afgerond (uiterlijk op de uitdienstdatum), hoeveel te laat, en welke na de uitdienstdatum nog openstaan (toegang mogelijk nog actief, ook als signaal).', 'Nieuw blok Uitval per systeem: uren uitval door kritieke storingen per systeem, van aanmaken tot Storing opgelost, met het verschil met de vorige periode.', 'Nieuwe knop Rapport IB-commissie (Word): alles van dit tabblad over de gekozen periode in één document (kerncijfers, wat open staat, signalen, uitdienst, uitval, per locatie, controle op markeringen en de AI-actiepunten als die er zijn). Kies Laatste 90 dagen voor een kwartaal.']},
   {v: 'v9.79', d: '09-12-2026', p: ['Rapportage: wijs je een melding in een lijst aan, dan licht de hele regel op en wordt de tekst blauw, zodat je ziet welke melding je opent.', 'Een blok vergroten (presenteren) gebeurt niet meer bij een klik ergens in het blok, maar alleen met het knopje rechtsboven dat verschijnt als je het blok aanwijst. Esc of ernaast klikken zet het terug.']},
   {v: 'v9.78', d: '09-12-2026', p: ['Datalek-herkenning nauwkeuriger: “meerdere patiënten” telt alleen nog als er ook gegevens zijn gedeeld, gelekt, ingezien of kwijt (een probleem dat meerdere patiënten raakt is geen datalek). Een verzoek om iets te verwijderen telt niet meer; alleen onbedoeld verlies (per ongeluk verwijderd, kwijt, niet terug te halen).']},
