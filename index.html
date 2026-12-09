@@ -2726,7 +2726,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.66', VERSIE_DATUM = '08-12-2026';
+const VERSIE = 'v9.67', VERSIE_DATUM = '09-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -8577,8 +8577,8 @@ async function naastLade(d, x, y){
     const rij = el.closest('[data-nr], [data-proj]'); if(rij) document.querySelectorAll('dialog.lade').forEach(l => { l.classList.add('snel'); setTimeout(() => { if(l.open) l.addEventListener('close', () => l.classList.remove('snel'), {once: true}); else l.classList.remove('snel'); }, 300); });   // wisselen zonder animatie; pas na sluiten weer inschuiven (eerder: na 600 ms, dan speelde de animatie opnieuw = knipperen)
     el.click(); });
 }
-// tekst naar AFAS: AFAS toont reacties en toelichtingen als HTML, dus enters worden <br> (en < > & veilig gemaakt)
-const afasTekst = t => String(t ?? '').replace(/\r\n?/g, '\n').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+// tekst naar AFAS: gewone tekst met echte enters (Windows-regeleinden). Geen <br> of &amp;: AFAS toont reacties en toelichtingen als platte tekst, dan zie je die codes letterlijk
+const afasTekst = t => String(t ?? '').replace(/\r\n?/g, '\n').replace(/\n/g, '\r\n');
 // naar een andere pagina gaan = van onderwerp wisselen: een open melding, nieuwe melding of project gaat dicht (bij niet-opgeslagen wijzigingen eerst de vraag)
 function ladesDicht(){ document.querySelectorAll('dialog#detail[open], dialog#nieuw[open], dialog#projdlg[open]').forEach(d => sluitDialoog(d)); }
 async function sluitDialoog(d){
@@ -11259,6 +11259,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.67', d: '09-12-2026', p: ['Reacties en toelichtingen komen in AFAS weer met gewone enters binnen: geen <br> meer in de tekst.']},
   {v: 'v9.66', d: '08-12-2026', p: ['De meldingenlijst schuift niet meer vanzelf heen en weer (gebeurde bij sommige Windows-schermen met vergroting).', 'Overal gewoon de muisaanwijzer, ook bij dingen die je kunt verslepen (menu, kolomkoppen, kaarten): geen handje meer.']},
   {v: 'v9.65', d: '08-12-2026', p: ['Aandacht: klik je op Met AI terwijl er een melding naast de lijst openstaat, dan sluit die melding eerst. Met AI komt er niet meer overheen. Heb je in de melding nog iets niet opgeslagen, dan vraagt SubmIT eerst of je wilt sluiten.']},
   {v: 'v9.64', d: '08-12-2026', p: ['Aandacht (lijst): een melding opent nu ook hier naast de lijst, met het schuifje ertussen om de melding breder of smaller te maken — net als op alle andere pagina\'s met meldingen.']},
