@@ -2227,6 +2227,18 @@ html.met-ag:has(#v-mij[hidden]):has(.rap2) #ag-laag{filter:blur(var(--ag-blur,0p
 .rap2 .rap-focus{border-radius:6px!important;box-shadow:0 0 0 14px var(--vlak),0 30px 80px rgba(5,20,50,.35)!important}   /* witte rand zonder de inhoud te verschuiven */
 .rap2 .rap-focus{overflow:visible!important}   /* uitgelicht: tooltip en aslabels niet afsnijden */
 
+/* Rapportage: tabbladen per dashboard (Servicedesk, Privacy en beveiliging) */
+.rap-tabs{display:flex;gap:26px;border-bottom:1px solid var(--lijn);margin-bottom:-24px}
+.rap-tabs button{font:inherit;font-size:14px;font-weight:500;color:var(--grijs);background:none;border:0;padding:4px 0 11px;margin-bottom:-1px;border-bottom:2px solid transparent;cursor:default}
+.rap-tabs button:hover{color:var(--inkt)}
+.rap-tabs button[aria-selected="true"]{color:var(--inkt);font-weight:600;border-bottom-color:var(--blauw)}
+.rap-vgrid.een{grid-template-columns:minmax(0,420px) minmax(0,1fr)}@media (max-width:1100px){.rap-vgrid.een{grid-template-columns:minmax(0,1fr)}}
+.pb-b-ph{fill:#E0A040}
+.pb-aandacht{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.pb-rij{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:9px 10px;border-radius:6px;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:default}
+.pb-rij:hover{background:color-mix(in srgb,var(--vlak) 30%,transparent)}
+.pb-rij b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pb-rij > span:first-child{color:var(--grijs);font-size:12.5px}
+.pb-klok{font-size:12px;font-weight:600;white-space:nowrap}.pb-klok.rood{color:var(--rood)}.pb-klok.oranje{color:#E0A040}.pb-klok.grijs{color:var(--grijs);font-weight:500}
 /* Rapportage: het lijntje staat direct naast het cijfer, met wat het laat zien */
 .rap2 .rap-tw{justify-content:flex-start;align-items:center;gap:18px}
 .rap2 .rap-sp{display:inline-flex;flex-direction:column;gap:2px;max-width:none}.rap2 .rap-sp small{font-size:10.5px;color:var(--grijs)}
@@ -2726,7 +2738,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.69', VERSIE_DATUM = '09-12-2026';
+const VERSIE = 'v9.70', VERSIE_DATUM = '09-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -5344,6 +5356,8 @@ const soortActie = a => /toewijzen aan mij/i.test(a.naam) ? 'mij' : /toewijzen a
 // Afhandelen: heeft de verantwoordelijke de afgelopen 15 minuten gereageerd? Zo niet: eerst vragen (met meteen een reactieveld)
 async function afhandelen(knop){
   const x = huidig.x, t = $('#tekst'), notitie = !!($('#notitie') && $('#notitie').checked);
+  if((x.datalek && /ernst|groot/i.test(x.dlErnst || '')) || x.cyberErnst === 'ernstig')
+    if(!await vraag('Ernstig incident afhandelen?', 'Sluit deze melding pas af als Privacy & Informatiebeveiliging heeft bevestigd dat de beoordeling (ook een eventuele melding bij de AP) en de vervolgstappen geregeld zijn.', 'P&IB heeft bevestigd, afhandelen', 'Nog niet')) return;
   if(!(t && t.value.trim() && !notitie)){
     const grens = Date.now() - 15 * 60e3, nr = String(x.nr), wie = r => benIk(r.wie) || (x.verantw && norm(r.wie) === norm(x.verantw));
     const recent = (huidig.reacties || []).some(r => r.t && +r.t >= grens && !r.intern && wie(r)) || (wachtReactie.get(nr) || []).some(w => +w.t >= grens && !w.intern);
@@ -10186,7 +10200,7 @@ document.addEventListener('click', e => {
 });
 
 /* ================= Rapportage: aantallen, trends en een AI-analyse ================= */
-const RAP = {periode: opslag.get('mict-rap-periode') || 'maand', ai: null, aiBezig: false};
+const RAP = {periode: opslag.get('mict-rap-periode') || 'maand', dash: opslag.get('mict-rap-dash') === 'pb' ? 'pb' : 'sd', ai: null, aiBezig: false};
 const RAP_PERIODES = [['week', 'Deze week'], ['vweek', 'Vorige week'], ['maand', 'Deze maand'], ['vmaand', 'Vorige maand'], ['d30', 'Laatste 30 dagen'], ['d90', 'Laatste 90 dagen']];
 function rapBereik(p){
   const nu = new Date(), d0 = new Date(nu); d0.setHours(0, 0, 0, 0);
@@ -10334,13 +10348,10 @@ function rapSignalen(b){
   { const kr = nu.filter(x => x.kritiek); if(kr.length) sig.push({ernst: 2, soort: 'Continuïteit', titel: `${kr.length} kritieke storing${kr.length > 1 ? 'en' : ''} in ${b.label.toLowerCase()}`,
       waarom: kr.map(x => `${x.onderwerp}${x.opgelost && x.aangemaakt ? ` (${Math.round((+x.opgelost - +x.aangemaakt) / 36e5 * 10) / 10} uur)` : ''}`).slice(0, 2).join('; ') + '.',
       advies: 'Evalueer met de leverancier wat er gebeurde en wat nodig is om herhaling te voorkomen; leg afspraken vast in het storingenoverleg.', nrs: kr.map(x => x.nr)});
-    if(DLR.rijen){ const dlNu = DLR.rijen.filter(o => o.datalek && rapInR(o.datum, b.van, b.tot)), dlB = DLR.rijen.filter(o => o.datalek && rapInR(o.datum, basisVan, b.van)).length / 90 * dP;
-      if(dlNu.length >= 2 && dlNu.length >= 2 * dlB + 1){ const perL = tel(dlNu, o => o.loc || 'Onbekend'), top = [...perL].sort((a, c) => c[1].length - a[1].length)[0];
-        sig.push({ernst: 2, soort: 'Privacy', titel: 'Meer datalekken dan normaal', waarom: `${dlNu.length} in ${b.label.toLowerCase()}, normaal ±${Math.round(dlB)}${top && top[1].length >= 2 ? `; ${top[1].length} daarvan bij ${top[0]}` : ''}.`,
-          advies: 'Bespreek het met Marleen en de locatiemanager: vaak helpt een korte werkinstructie (dubbel controleren van naam en geboortedatum bij brieven en uitslagen).', nrs: dlNu.map(o => o.nr)}); } } }
+  }   // datalekken en cyberincidenten: zie het dashboard Privacy en beveiliging (pbSignalen)
   return sig.sort((a, c) => c.ernst - a.ernst);
 }
-const RAP_SIG_ICO = {Stijger: '↗', Terugkerend: '↻', Achterstand: '≋', Doorlooptijd: '◷', Piekmoment: '▲', Kennisbank: '✎', Continuïteit: '⚡', Privacy: '🔒'};
+const RAP_SIG_ICO = {Stijger: '↗', Terugkerend: '↻', Achterstand: '≋', Doorlooptijd: '◷', Piekmoment: '▲', Kennisbank: '✎', Continuïteit: '⚡', Privacy: '🔒', Opvolging: '!', Herhaling: '↻', Phishing: '✉', Registratie: '✎', Toegang: '⚿'};
 function rapSignaalKaart(s, i){
   return `<div class="rap-sig e${s.ernst}"><div class="rap-sig-kop"><span class="rap-sig-ico">${RAP_SIG_ICO[s.soort] || '•'}</span><span class="rap-sig-soort">${esc(s.soort)}</span></div><b class="rap-sig-t">${esc(s.titel)}</b><p class="rap-sig-w">${esc(s.waarom)}</p><p class="rap-sig-a"><span>Advies</span>${esc(s.advies)}</p>
     <div class="rap-sig-kn">${s.nrs.length ? `<button type="button" class="linkknop" data-rapsig="${i}">${s.nrs.length === 1 ? 'Bekijk de melding' : `Bekijk ${s.nrs.length} meldingen`}</button>` : ''}${s.knop ? `<button type="button" class="linkknop" data-ikm="${s.knop[1]}">${esc(s.knop[0])}</button>` : ''}</div></div>`;
@@ -10356,25 +10367,103 @@ function rapLijst(titel, nrs){
   d.dataset.nrs = l.map(x => x.nr).join(','); if(!d.open) d.showModal();
 }
 // veiligheid en continuïteit: datalekken, cyberincidenten en kritieke storingen (12 maanden)
-function rapVeilig(b){
+function rapVeilig(b, modus = 'sd'){
   if(!DLR.rijen) setTimeout(dlrLaad); else if(Date.now() - DLR.t > 10 * 60e3) setTimeout(dlrLaad);
   const MND = ['j', 'f', 'm', 'a', 'm', 'j', 'j', 'a', 's', 'o', 'n', 'd'], nu = new Date(), maanden = Array.from({length: 12}, (_, i) => ({v: new Date(nu.getFullYear(), nu.getMonth() - 11 + i, 1), t: new Date(nu.getFullYear(), nu.getMonth() - 10 + i, 1)}));
-  const dl = DLR.rijen || [], kr = items.filter(x => !x.inuit && x.kritiek && x.aangemaakt).map(x => ({nr: x.nr, datum: x.aangemaakt, onderwerp: x.onderwerp, kritiek: true, ernstig: !!(x.opgelost && (+x.opgelost - +x.aangemaakt) > 4 * 36e5)}));
+  const dl = DLR.rijen || [], ph = modus === 'pb' ? pbLijst('phish') : [], kr = items.filter(x => !x.inuit && x.kritiek && x.aangemaakt).map(x => ({nr: x.nr, datum: x.aangemaakt, onderwerp: x.onderwerp, kritiek: true, ernstig: !!(x.opgelost && (+x.opgelost - +x.aangemaakt) > 4 * 36e5)}));
   const soorten = [
     {t: 'Datalekken', l: dl.filter(o => o.datalek), ern: o => /ernst|groot/i.test(o.ernst), k1: 'dl-b-reg', k2: 'dl-b-ern', ek: 'var(--rood)'},
     {t: 'Cyberincidenten', l: dl.filter(o => o.cyber), ern: o => o.cyber === 'ernstig', k1: 'dl-b-cy', k2: 'dl-b-cye', ek: '#7B5BE0'},
-    {t: 'Kritieke storingen', l: kr, ern: o => o.ernstig, k1: 'rap-b-kr', k2: 'dl-b-ern', ek: 'var(--rood)', ernLabel: 'langer dan 4 uur'}];
+    {t: 'Phishing en verdachte mail', l: ph, ern: () => false, geenErn: true, k1: 'pb-b-ph', k2: 'dl-b-ern', ek: 'var(--grijs)', ernLabel: 'indicatie op onderwerp'},
+    {t: 'Kritieke storingen', l: kr, ern: o => o.ernstig, k1: 'rap-b-kr', k2: 'dl-b-ern', ek: 'var(--rood)', ernLabel: 'langer dan 4 uur'}].filter(k => modus === 'pb' ? k.t !== 'Kritieke storingen' : k.t === 'Kritieke storingen');
   const kaart = s => { const inP = s.l.filter(o => rapInR(o.datum, b.van, b.tot)), vP = s.l.filter(o => rapInR(o.datum, b.vVan, b.vTot)), d = inP.length - vP.length;
     const per = maanden.map(m => { const x = s.l.filter(o => rapInR(o.datum, m.v, m.t)); return [x.filter(o => !s.ern(o)).length, x.filter(s.ern).length]; }), mx = Math.max(1, ...per.map(([a, c]) => a + c));
     const W = 300, H = 86, bw = W / 12, y = v => 6 + (H - 20) * (1 - v / mx);
     const bars = per.map(([a, c], i) => `${a ? `<rect x="${i * bw + 3}" y="${y(a)}" width="${bw - 6}" height="${y(0) - y(a)}" rx="3" class="${s.k1}"><title>${a}</title></rect>` : ''}${c ? `<rect x="${i * bw + 3}" y="${y(a + c)}" width="${bw - 6}" height="${y(a) - y(a + c) - (a ? 2 : 0)}" rx="3" class="${s.k2}"><title>${c} ernstig</title></rect>` : ''}<text x="${i * bw + bw / 2}" y="${H - 3}" class="rap-at" text-anchor="middle">${MND[maanden[i].v.getMonth()]}</text>`).join('');
     return `<div class="rap-vk"><div class="rap-vkop"><span>${s.t}</span>${b.volledig ? `<span class="rap-chip ${d > 0 ? 'slecht' : d < 0 ? 'goed' : 'neutraal'}">${d > 0 ? '▲ +' + d : d < 0 ? '▼ ' + d : '='} t.o.v. vorige periode</span>` : ''}</div>
-      <div class="rap-vg"><b>${inP.length}</b><span>${esc(b.label.toLowerCase())} · <em style="color:${s.ek}">${inP.filter(s.ern).length} ${s.ernLabel || 'ernstig'}</em></span></div><svg viewBox="0 0 ${W} ${H}" class="rap-svg2" role="img" aria-label="${s.t} per maand">${bars}</svg></div>`; };
-  const laatste = [...dl.map(o => ({nr: o.nr, datum: o.datum, onderwerp: o.onderwerp, lab: [o.datalek ? 'Datalek' + (/ernst/i.test(o.ernst) ? ' ernstig' : /regul/i.test(o.ernst) ? ' regulier' : '') : '', o.cyber ? 'Cyber ' + o.cyber : ''].filter(Boolean).join(' · '), k: /ernst/i.test(o.ernst) || o.cyber === 'ernstig' ? 'rood' : o.cyber && !o.datalek ? 'paars' : 'oranje'})),
-    ...kr.map(o => ({nr: o.nr, datum: o.datum, onderwerp: o.onderwerp, lab: 'Kritiek' + (o.ernstig ? ' · >4 uur' : ''), k: 'rood'}))].sort((a, c) => (+c.datum || 0) - (+a.datum || 0)).filter((o, i, a) => a.findIndex(q => q.nr === o.nr) === i).slice(0, 5);
-  return `<section class="rap-kaart2 rap-veilig"><h3>Veiligheid en continuïteit <small>datalekken, cyberincidenten en kritieke storingen · laatste 12 maanden</small></h3>
+      <div class="rap-vg"><b>${inP.length}</b><span>${esc(b.label.toLowerCase())} · <em style="color:${s.ek}">${s.geenErn ? s.ernLabel : inP.filter(s.ern).length + ' ' + (s.ernLabel || 'ernstig')}</em></span></div><svg viewBox="0 0 ${W} ${H}" class="rap-svg2" role="img" aria-label="${s.t} per maand">${bars}</svg></div>`; };
+  const laatste = [...(modus === 'pb' ? dl : []).map(o => ({nr: o.nr, datum: o.datum, onderwerp: o.onderwerp, lab: [o.datalek ? 'Datalek' + (/ernst/i.test(o.ernst) ? ' ernstig' : /regul/i.test(o.ernst) ? ' regulier' : '') : '', o.cyber ? 'Cyber ' + o.cyber : ''].filter(Boolean).join(' · '), k: /ernst/i.test(o.ernst) || o.cyber === 'ernstig' ? 'rood' : o.cyber && !o.datalek ? 'paars' : 'oranje'})),
+    ...(modus === 'pb' ? [] : kr).map(o => ({nr: o.nr, datum: o.datum, onderwerp: o.onderwerp, lab: 'Kritiek' + (o.ernstig ? ' · >4 uur' : ''), k: 'rood'}))].sort((a, c) => (+c.datum || 0) - (+a.datum || 0)).filter((o, i, a) => a.findIndex(q => q.nr === o.nr) === i).slice(0, 5);
+  if(modus !== 'pb') return `<section class="rap-kaart2 rap-veilig"><h3>Continuïteit <small>kritieke storingen · laatste 12 maanden</small></h3>
+    <div class="rap-vgrid een">${soorten.map(kaart).join('')}<div class="rap-vk"><div class="rap-vkop"><span>Laatste kritieke storingen</span></div><div class="dl-lijst">${laatste.map(o => `<button type="button" class="dl-regel rap-lr" data-raplijst="${esc(o.nr)}"><span>${o.datum ? fmtDatum(o.datum).slice(0, 5) : ''}</span><b>${esc(o.onderwerp || 'Melding ' + o.nr)}</b><small class="rap-badge ${o.k}">${esc(o.lab)}</small></button>`).join('') || '<p class="hint">Geen kritieke storingen.</p>'}</div></div></div></section>`;
+  return `<section class="rap-kaart2 rap-veilig"><h3>Verloop <small>datalekken, cyberincidenten en phishing · laatste 12 maanden</small></h3>
     ${DLR.fout ? `<p class="fout">Datalekken en cyberincidenten ophalen lukte niet: ${esc(DLR.fout)}</p>` : DLR.cyberFout ? `<p class="hint">${esc(DLR.cyberFout)}</p>` : !DLR.rijen ? '<p class="hint">Datalekken en cyberincidenten worden opgehaald uit AFAS…</p>' : ''}
     <div class="rap-vgrid">${soorten.map(kaart).join('')}<div class="rap-vk"><div class="rap-vkop"><span>Laatste meldingen</span></div><div class="dl-lijst">${laatste.map(o => `<button type="button" class="dl-regel rap-lr" data-raplijst="${esc(o.nr)}"><span>${o.datum ? fmtDatum(o.datum).slice(0, 5) : ''}</span><b>${esc(o.onderwerp || 'Melding ' + o.nr)}</b><small class="rap-badge ${o.k}">${esc(o.lab)}</small></button>`).join('') || '<p class="hint">Nog niets gemarkeerd.</p>'}</div></div></div></section>`;
+}
+/* ---- Dashboard Privacy en beveiliging: datalekken, cyberincidenten, phishing en toegang (werkinstructie afhandelen datalek) ----
+   Datalekken en cyberincidenten komen uit de AFAS-velden; phishing en toegang/accounts zijn een indicatie op het onderwerp. */
+const PB_PHISH = /\b(phishing|phising|spam|verdacht\w*|nep-?mail|nepmail|malware|virus|spoofing|ceo-?fraude|hack\w*|gehackt|gehacked|ransomware)\b/;
+const PB_TOEGANG = /\b(rechten|autorisatie\w*|toegang|account\w*|wachtwoord\w*|mfa|authenticator|inlog\w*|geblokkeerd|uit dienst|uitdienst)\b/;
+const pbSoort = x => { const t = dlPlat(x.onderwerp); return PB_PHISH.test(t) ? 'phish' : PB_TOEGANG.test(t) ? 'toegang' : ''; };
+const pbLijst = soort => items.filter(x => !x.inuit && x.aangemaakt && pbSoort(x) === soort).map(x => ({nr: String(x.nr), datum: x.aangemaakt, onderwerp: x.onderwerp, loc: locVan(x), open: !x.afgesloten}));
+const pbDlErn = o => /ernst|groot/i.test(o.ernst || ''), pbCyErn = o => o.cyber === 'ernstig';
+function pbData(b){
+  const dl = DLR.rijen || [], lek = dl.filter(o => o.datalek), cy = dl.filter(o => o.cyber), ph = pbLijst('phish'), tg = pbLijst('toegang');
+  const inP = l => l.filter(o => rapInR(o.datum, b.van, b.tot)), vP = l => l.filter(o => rapInR(o.datum, b.vVan, b.vTot));
+  const reeks = l => rapReeks(14, (v, z) => l.filter(o => rapInR(o.datum, v, z)).length);
+  return {dl, lek, cy, ph, tg, inP, vP, reeks};
+}
+function pbSignalen(b, d){
+  const sig = [], dP = Math.max(1, (+b.tot - +b.van) / DAG), basisVan = new Date(+b.van - 90 * DAG), normaal = l => l.filter(o => rapInR(o.datum, basisVan, b.van)).length / 90 * dP;
+  const tel = (l, f) => { const m = new Map(); l.forEach(o => { const k = f(o) || 'Onbekend'; if(!m.has(k)) m.set(k, []); m.get(k).push(o); }); return [...m].sort((a, c) => c[1].length - a[1].length); };
+  // ernstig en nog open: pas afsluiten na bevestiging van P&IB
+  const ernOpen = d.dl.filter(o => o.open && (pbDlErn(o) || pbCyErn(o)) && o.datum && Date.now() - +o.datum > 3 * DAG);
+  if(ernOpen.length) sig.push({ernst: 2, soort: 'Opvolging', titel: `${ernOpen.length} ernstig${ernOpen.length > 1 ? 'e incidenten staan' : ' incident staat'} langer dan 3 dagen open`,
+    waarom: `Het oudste is van ${fmtDatum(ernOpen.reduce((a, c) => +c.datum < +a.datum ? c : a).datum)}.`,
+    advies: 'Vraag P&IB of de beoordeling (ook een eventuele melding bij de AP) en de vervolgstappen rond zijn. Sluit pas af als P&IB dat heeft bevestigd.', nrs: ernOpen.map(o => o.nr)});
+  // meer datalekken dan normaal
+  const lekNu = d.inP(d.lek), lekB = normaal(d.lek);
+  if(lekNu.length >= 2 && lekNu.length >= 2 * lekB + 1){ const top = tel(lekNu, o => o.loc)[0];
+    sig.push({ernst: 2, soort: 'Privacy', titel: 'Meer datalekken dan normaal', waarom: `${lekNu.length} in ${b.label.toLowerCase()}, normaal ±${Math.round(lekB)}${top && top[1].length >= 2 ? `; ${top[1].length} daarvan bij ${top[0]}` : ''}.`,
+      advies: 'Bespreek het met P&IB en de manager kliniek: vaak helpt een korte werkafspraak (dubbel controleren van naam en geboortedatum bij brieven en uitslagen).', nrs: lekNu.map(o => o.nr)}); }
+  // herhaling op één locatie (laatste 90 dagen): bespreken in team en locatiegesprek
+  const l90 = d.lek.filter(o => o.datum && +o.datum >= Date.now() - 90 * DAG), herh = tel(l90, o => o.loc).filter(([k, l]) => k !== 'Onbekend' && l.length >= 3);
+  if(herh.length) sig.push({ernst: 1, soort: 'Herhaling', titel: `Datalekken herhalen zich bij ${herh[0][0]}`,
+    waarom: `${herh[0][1].length} datalekken in de laatste 90 dagen${herh[1] ? `; ook ${herh[1][0]} (${herh[1][1].length})` : ''}.`,
+    advies: 'Bespreek de terugkerende oorzaak in het team en in het locatiegesprek en leg een werkafspraak vast. Kwaliteit kan het meenemen in de trendanalyse.', nrs: herh.flatMap(([, l]) => l.map(o => o.nr))});
+  // phishing: duidelijk vaker dan normaal
+  const phNu = d.inP(d.ph), phB = normaal(d.ph);
+  if(phNu.length >= 3 && phNu.length >= 2 * phB + 1) sig.push({ernst: 2, soort: 'Phishing', titel: 'Meer phishing en verdachte mail dan normaal', waarom: `${phNu.length} in ${b.label.toLowerCase()}, normaal ±${Math.round(phB)}.`,
+    advies: 'Waarschuw de organisatie met een voorbeeld van de mail, ga na of iemand gegevens heeft ingevuld (dan account blokkeren, wachtwoord en MFA resetten) en laat de mailfilters aanscherpen.', nrs: phNu.map(o => o.nr)});
+  // datalek zonder ernst
+  const zonder = d.lek.filter(o => !o.ernst && o.datum && +o.datum >= Date.now() - 90 * DAG);
+  if(zonder.length) sig.push({ernst: 1, soort: 'Registratie', titel: `${zonder.length} datalek${zonder.length > 1 ? 'ken' : ''} zonder ernst`, waarom: 'Gemarkeerd als datalek, maar de ernst (regulier of ernstig) is niet ingevuld (laatste 90 dagen).',
+    advies: 'Vul de ernst in, zodat zichtbaar is wat P&IB direct moet weten. SubmIT geeft in de melding een advies volgens de werkinstructie.', nrs: zonder.map(o => o.nr)});
+  // toegang en accounts: duidelijk vaker dan normaal
+  const tgNu = d.inP(d.tg), tgB = normaal(d.tg);
+  if(tgNu.length >= 8 && tgNu.length >= 2 * tgB + 1) sig.push({ernst: 0, soort: 'Toegang', titel: 'Meer meldingen over toegang en accounts', waarom: `${tgNu.length} in ${b.label.toLowerCase()}, normaal ±${Math.round(tgB)}.`,
+    advies: 'Kijk of het om wachtwoorden en MFA of om rechten gaat. Bij veel rechtenvragen helpt een vaste autorisatie per functie; bij wachtwoorden zelf resetten via Microsoft.', nrs: tgNu.map(o => o.nr)});
+  return sig.sort((a, c) => c.ernst - a.ernst);
+}
+function tekenPrivacy(b, aiBlok){
+  if(!DLR.rijen) setTimeout(dlrLaad);
+  const d = pbData(b), n = l => d.inP(l).length, v = l => d.vP(l).length;
+  RAP.signalen = DLR.rijen ? pbSignalen(b, d) : [];
+  const tegels = rapTegel('Datalekken', n(d.lek), n(d.lek), v(d.lek), b, 'var(--rood)', d.reeks(d.lek), `${d.inP(d.lek).filter(pbDlErn).length} ernstig`, false)
+    + rapTegel('Cyberincidenten', n(d.cy), n(d.cy), v(d.cy), b, '#7B5BE0', d.reeks(d.cy), `${d.inP(d.cy).filter(pbCyErn).length} ernstig`, false)
+    + rapTegel('Phishing en verdachte mail', n(d.ph), n(d.ph), v(d.ph), b, '#E0A040', d.reeks(d.ph), 'indicatie op onderwerp', false)
+    + rapTegel('Toegang en accounts', n(d.tg), n(d.tg), v(d.tg), b, 'var(--rap-a)', d.reeks(d.tg), 'indicatie op onderwerp', false);
+  // vraagt nu aandacht: ernstig en open bovenaan, met de 72 uur voor een eventuele AP-melding (gerekend vanaf aanmaken)
+  const open = d.dl.filter(o => o.open).sort((a, c) => ((pbDlErn(c) || pbCyErn(c)) - (pbDlErn(a) || pbCyErn(a))) || (+a.datum || 0) - (+c.datum || 0)).slice(0, 8);
+  const klok = o => { const u = o.datum ? (Date.now() - +o.datum) / 36e5 : null;
+    if(pbDlErn(o) && u != null) return u < 72 ? `<span class="pb-klok ${u > 48 ? 'rood' : 'oranje'}">nog ${Math.max(1, Math.floor(72 - u))} uur van 72</span>` : '<span class="pb-klok rood">72 uur verstreken</span>';
+    return `<span class="pb-klok grijs">${u == null ? '' : u < 48 ? Math.round(u) + ' uur open' : Math.round(u / 24) + ' dagen open'}</span>`; };
+  const lab = o => [o.datalek ? 'Datalek' + (pbDlErn(o) ? ' ernstig' : /regul/i.test(o.ernst || '') ? ' regulier' : '') : '', o.cyber ? 'Cyber ' + o.cyber : ''].filter(Boolean).join(' · ');
+  const aandacht = `<section class="rap-kaart2"><h3>Vraagt nu aandacht <small>open datalekken en cyberincidenten · ernstig bovenaan · 72 uur gerekend vanaf aanmaken; of de AP is ingelicht staat niet in AFAS</small></h3>
+    ${!DLR.rijen ? '<p class="hint">Datalekken en cyberincidenten worden opgehaald uit AFAS…</p>' : open.length ? `<div class="pb-aandacht">${open.map(o => `<button type="button" class="pb-rij" data-raplijst="${esc(o.nr)}"><span>${o.datum ? fmtDatum(o.datum).slice(0, 5) : ''}</span><b>${esc(o.onderwerp || 'Melding ' + o.nr)}</b><small class="rap-badge ${pbDlErn(o) || pbCyErn(o) ? 'rood' : o.cyber && !o.datalek ? 'paars' : 'oranje'}">${esc(lab(o))}</small>${klok(o)}</button>`).join('')}</div>` : '<p class="hint">Er staan geen datalekken of cyberincidenten open.</p>'}</section>`;
+  const sigBlok = `<section class="rap-kaart2 rap-signalen"><h3>Wat valt op <small>signalen met advies volgens de werkinstructie afhandelen datalek · de afgelopen 90 dagen als normaal</small></h3>
+      ${RAP.signalen.length ? `<div class="rap-sigrij">${RAP.signalen.map(rapSignaalKaart).join('')}</div>` : `<p class="hint">${DLR.rijen ? 'Niets bijzonders: geen stijgers, herhaling op een locatie of ernstige incidenten die blijven liggen.' : 'Signalen worden berekend zodra de datalekken en cyberincidenten geladen zijn…'}</p>`}
+      ${aiBlok}</section>`;
+  // per locatie: deze periode en de laatste 12 maanden (met de 12 maanden daarvoor)
+  const beide = d.dl.filter(o => o.datalek || o.cyber), grp = (l, vo) => { const m = new Map(), w = new Map(); l.forEach(o => { const k = o.loc || 'Onbekend'; m.set(k, (m.get(k) || 0) + 1); }); vo.forEach(o => { const k = o.loc || 'Onbekend'; w.set(k, (w.get(k) || 0) + 1); }); return [...m].sort((a, c) => c[1] - a[1]).slice(0, 8).map(([k, x]) => [k, x, w.get(k) || 0]); };
+  const j1 = Date.now() - 365 * DAG, j2 = j1 - 365 * DAG;
+  const perP = grp(d.inP(beide), d.vP(beide)), perJ = grp(beide.filter(o => o.datum && +o.datum >= j1), beide.filter(o => o.datum && +o.datum >= j2 && +o.datum < j1));
+  const soort = [['Datalek', n(d.lek), v(d.lek)], ['Cyberincident', n(d.cy), v(d.cy)], ['Phishing en verdachte mail', n(d.ph), v(d.ph)], ['Toegang en accounts', n(d.tg), v(d.tg)]].filter(r => r[1] || r[2]);
+  return `<div class="rap-tegels2">${tegels}</div>
+    ${b.volledig ? '' : '<p class="hint">De vergelijking met de vorige periode is niet compleet voor phishing en toegang: SubmIT haalt gesloten meldingen van de laatste 90 dagen op.</p>'}
+    ${aandacht}${sigBlok}
+    <div class="rap-rij3"><section class="rap-kaart2"><h3>Per soort <small>in deze periode</small></h3>${rapBalken(soort)}</section><section class="rap-kaart2"><h3>Per locatie <small>datalekken en cyberincidenten in deze periode</small></h3>${rapBalken(perP)}</section><section class="rap-kaart2"><h3>Per locatie <small>laatste 12 maanden, verschil met het jaar ervoor</small></h3>${rapBalken(perJ)}</section></div>
+    ${rapVeilig(b, 'pb')}`;
 }
 function rapMaat(){ const el = document.querySelector('.rap2 .rap-chart'); if(!el) return; const w = el.parentElement.clientWidth - 2; if(Math.abs(w - +el.dataset.w) < 8) return; el.outerHTML = rapVerloop(rapBereik(RAP.periode), w); }
 addEventListener('resize', () => { clearTimeout(RAP.rsz); RAP.rsz = setTimeout(() => { if(tab === 'rapport' && !RAP.focus) rapMaat(); }, 200); });
@@ -10383,23 +10472,28 @@ function tekenRapport(){
   $('#lijst-titel').textContent = 'Rapportage'; $('#lijst-n').hidden = true; $('#titel').textContent = ''; $('#subtitel').textContent = ''; $('#lijst-sub').textContent = ''; $('#lijst-kol').innerHTML = '';
   ['#f-mijn', '#f-mijalles', '#f-soort', '#f-changes', '#f-weergave', '#f-zoom'].forEach(sel => { const e = $(sel); if(e) e.hidden = true; });
   if(!alleGeladen) laadRestOpAchtergrond();
-  const b = rapBereik(RAP.periode), c = rapCijfers(b), alle = items.filter(x => !x.inuit);
+  const b = rapBereik(RAP.periode);
+  const per = `${fmtDatum(b.van)} – ${fmtDatum(new Date(+b.tot - 1))}${b.volledig ? ` · vergeleken met ${fmtDatum(b.vVan)} – ${fmtDatum(new Date(+b.vTot - 1))}` : ''}`;
+  const ai = RAP.ai && RAP.ai.periode === RAP.periode && (RAP.ai.dash || 'sd') === RAP.dash ? RAP.ai : null;
+  const kop = `<div class="rap-tabs" role="tablist" aria-label="Dashboard">${[['sd', 'Servicedesk'], ['pb', 'Privacy en beveiliging']].map(([k, t]) => `<button type="button" role="tab" data-rapdash="${k}" aria-selected="${RAP.dash === k}">${t}</button>`).join('')}</div>
+    <div class="rap-kop2"><div class="rap-seg" role="group" aria-label="Periode">${RAP_PERIODES.map(([k, t]) => `<button type="button" data-rapper="${k}" aria-pressed="${RAP.periode === k}">${t}</button>`).join('')}</div><span class="hint">${per}${alleGeladen ? '' : ' · gesloten meldingen worden nog geladen'}</span><span style="flex:1"></span>
+      <button type="button" class="knop vol rap-aiknop" data-rapai ${RAP.aiBezig ? 'disabled' : ''}>${AI_ICO(15)} ${RAP.aiBezig ? 'Bezig…' : ai ? 'Opnieuw analyseren' : 'Actiepunten met AI'}</button></div>`;
+  const aiBlok = ai ? `<div class="rap-acties"><h4>${AI_ICO(14)} Actiepunten voor het overleg <small>door AI · lees na voor je het deelt</small><span style="flex:1"></span><button type="button" class="linkknop" data-rapkopie>Kopiëren</button><button type="button" class="linkknop" data-rapword>Word</button></h4>
+        ${ai.samenvatting ? `<p class="rap-samenv">${esc(ai.samenvatting)}</p>` : ''}${(ai.acties || []).length ? `<ol class="rap-actielijst">${ai.acties.map(a => `<li><b>${esc(a.titel)}</b><span>${esc(a.waarom || '')}</span><span class="rap-actie"><i>Actie</i>${esc(a.actie || '')}</span>${a.eigenaar ? `<small class="rap-eig">${esc(a.eigenaar)}</small>` : ''}</li>`).join('')}</ol>` : ai.tekst ? `<div class="rap-md">${mdHtml(ai.tekst)}</div>` : ''}</div>` : '';
+  if(RAP.dash === 'pb'){ $('#lijst').innerHTML = `<div class="rap2">${kop}${tekenPrivacy(b, aiBlok)}</div>`; return; }
+  const c = rapCijfers(b), alle = items.filter(x => !x.inuit);
   RAP.signalen = rapSignalen(b);
   const binR = rapReeks(14, (v, z) => alle.filter(x => rapInR(x.aangemaakt, v, z)).length), afR = rapReeks(14, (v, z) => alle.filter(x => x.afgesloten && rapInR(x.statusDatum, v, z)).length);
   const openR = rapReeks(14, (v, z) => alle.filter(x => x.aangemaakt && +x.aangemaakt < +z && (!x.afgesloten || !x.statusDatum || +x.statusDatum >= +z)).length);
   const doorR = Array.from({length: 8}, (_, i) => { const z = Date.now() - (7 - i) * 7 * DAG, v = z - 7 * DAG; return rapMed(alle.filter(x => x.afgesloten && rapInR(x.statusDatum, v, z) && x.aangemaakt).map(x => (+x.statusDatum - +x.aangemaakt) / DAG)) || 0; });
   const krR = rapReeks(14, (v, z) => alle.filter(x => x.kritiek && rapInR(x.aangemaakt, v, z)).length);
-  const per = `${fmtDatum(b.van)} – ${fmtDatum(new Date(+b.tot - 1))}${b.volledig ? ` · vergeleken met ${fmtDatum(b.vVan)} – ${fmtDatum(new Date(+b.vTot - 1))}` : ''}`;
-  const ai = RAP.ai && RAP.ai.periode === RAP.periode ? RAP.ai : null;
   $('#lijst').innerHTML = `<div class="rap2">
-    <div class="rap-kop2"><div class="rap-seg" role="group" aria-label="Periode">${RAP_PERIODES.map(([k, t]) => `<button type="button" data-rapper="${k}" aria-pressed="${RAP.periode === k}">${t}</button>`).join('')}</div><span class="hint">${per}${alleGeladen ? '' : ' · gesloten meldingen worden nog geladen'}</span><span style="flex:1"></span>
-      <button type="button" class="knop vol rap-aiknop" data-rapai ${RAP.aiBezig ? 'disabled' : ''}>${AI_ICO(15)} ${RAP.aiBezig ? 'Bezig…' : ai ? 'Opnieuw analyseren' : 'Actiepunten met AI'}</button></div>
+    ${kop}
     <div class="rap-tegels2">${rapTegel('Binnengekomen', c.bin.length, c.bin.length, c.vBin.length, b, 'var(--rap-a)', binR, 'vs. vorige periode', false)}${rapTegel('Afgehandeld', c.af.length, c.af.length, c.vAf.length, b, 'var(--rap-b)', afR, 'vs. vorige periode', true)}${rapTegel('Nu open', c.open, null, null, b, 'var(--rap-a)', openR, 'alle open meldingen')}${rapTegel('Doorlooptijd', c.doorloop == null ? null : String(c.doorloop).replace('.', ',') + ' d', c.doorloop, c.vDoorloop, b, 'var(--rap-c)', doorR, 'mediaan', false)}${rapTegel('Kritieke storingen', c.kritiek, c.kritiek, c.vKritiek, b, 'var(--rap-d)', krR, 'in deze periode', false)}</div>
     ${b.volledig ? '' : '<p class="hint">De vergelijking met de vorige periode is niet compleet: SubmIT haalt gesloten meldingen van de laatste 90 dagen op.</p>'}
     <section class="rap-kaart2 rap-signalen"><h3>Wat valt op <small>signalen met advies · berekend uit de meldingen, de afgelopen 90 dagen als normaal</small></h3>
       ${RAP.signalen.length ? `<div class="rap-sigrij">${RAP.signalen.map(rapSignaalKaart).join('')}</div>` : `<p class="hint">${alleGeladen ? 'Niets bijzonders: geen stijgers, terugkerende problemen of oplopende achterstand.' : 'Signalen worden berekend zodra de gesloten meldingen geladen zijn…'}</p>`}
-      ${ai ? `<div class="rap-acties"><h4>${AI_ICO(14)} Actiepunten voor het overleg <small>door AI · lees na voor je het deelt</small><span style="flex:1"></span><button type="button" class="linkknop" data-rapkopie>Kopiëren</button><button type="button" class="linkknop" data-rapword>Word</button></h4>
-        ${ai.samenvatting ? `<p class="rap-samenv">${esc(ai.samenvatting)}</p>` : ''}${(ai.acties || []).length ? `<ol class="rap-actielijst">${ai.acties.map(a => `<li><b>${esc(a.titel)}</b><span>${esc(a.waarom || '')}</span><span class="rap-actie"><i>Actie</i>${esc(a.actie || '')}</span>${a.eigenaar ? `<small class="rap-eig">${esc(a.eigenaar)}</small>` : ''}</li>`).join('')}</ol>` : ai.tekst ? `<div class="rap-md">${mdHtml(ai.tekst)}</div>` : ''}</div>` : ''}
+      ${aiBlok}
     </section>
     <div class="rap-rij2"><section class="rap-kaart2"><h3>Verloop <small>${Math.round((+b.tot - +b.van) / DAG) > 31 ? 'per week' : 'per dag'}${Math.round((+b.tot - +b.van) / DAG) < 30 ? ' · laatste 30 dagen, deze periode gemarkeerd' : ''}</small><span class="rap-leg2"><span><i class="k1"></i>Binnengekomen</span><span><i class="k2"></i>Afgehandeld</span></span></h3>${rapVerloop(b)}</section>
       <section class="rap-kaart2"><h3>Veel gemeld <small>onderwerpen in deze periode</small></h3>${c.woorden.length ? `<div class="rap-wolk">${c.woorden.map(([w, n], i) => `<button type="button" class="rap-wc" style="font-size:${i < 2 ? 15 : i < 6 ? 13.5 : 12.5}px" data-rapwoord="${esc(w)}">${esc(w)}<b>${n}</b></button>`).join('')}</div>` : '<p class="hint">–</p>'}</section></div>
@@ -10416,6 +10510,15 @@ const mdHtml = md => { let uit = '', lijst = false; String(md || '').split('\n')
 async function rapAnalyse(){
   const b = rapBereik(RAP.periode), c = rapCijfers(b); RAP.aiBezig = true; if(tab === 'rapport') tekenRapport();
   const periode = `${b.label.toLowerCase()} (${fmtDatum(b.van)} t/m ${fmtDatum(new Date(+b.tot - 1))})`;
+  if(RAP.dash === 'pb'){ const dash = 'pb', d = pbData(b), sig = RAP.signalen || [], tl = l => ({nu: d.inP(l).length, vorige: b.volledig ? d.vP(l).length : null});
+    const pb = {datalekken: Object.assign(tl(d.lek), {ernstig: d.inP(d.lek).filter(pbDlErn).length}), cyberincidenten: Object.assign(tl(d.cy), {ernstig: d.inP(d.cy).filter(pbCyErn).length}),
+      phishingIndicatie: tl(d.ph), toegangEnAccountsIndicatie: tl(d.tg), openErnstig: d.dl.filter(o => o.open && (pbDlErn(o) || pbCyErn(o))).length, openTotaal: d.dl.filter(o => o.open).length,
+      perLocatie: [...d.inP(d.dl).reduce((m, o) => m.set(o.loc || 'Onbekend', (m.get(o.loc || 'Onbekend') || 0) + 1), new Map())].map(([locatie, nu]) => ({locatie, nu}))};
+    try{ const j = await aiApi({soort: 'acties', onderwerp: 'privacy', periode, cijfers: pb, signalen: sig.map(s => ({soort: s.soort, titel: s.titel, waarom: s.waarom, aantal: s.nrs.length})), onderwerpen: []});
+      RAP.ai = {periode: RAP.periode, dash, samenvatting: j.samenvatting || '', acties: Array.isArray(j.acties) ? j.acties : [], tekst: '', label: b.label, van: b.van, tot: b.tot, pb}; }
+    catch(e){ toast('Actiepunten maken lukte niet: ' + e.message, true); }
+    finally{ RAP.aiBezig = false; if(tab === 'rapport') tekenRapport(); }
+    return; }
   const cijfers = {binnengekomen: {nu: c.bin.length, vorige: b.volledig ? c.vBin.length : null}, afgehandeld: {nu: c.af.length, vorige: b.volledig ? c.vAf.length : null}, open: c.open,
     doorlooptijdDagen: c.doorloop, vorigeDoorlooptijdDagen: c.vDoorloop, kritiekeStoringen: {nu: c.kritiek, vorige: c.vKritiek},
     perType: c.perType.map(([k, n, v]) => ({type: k, nu: n, vorige: v})), perLocatie: c.perLoc.map(([k, n, v]) => ({locatie: k, nu: n, vorige: v})), perAfdeling: c.perAfd.map(([k, n, v]) => ({afdeling: k, nu: n, vorige: v})),
@@ -10424,7 +10527,7 @@ async function rapAnalyse(){
   try{
     let j; try{ j = await aiApi({soort: 'acties', periode, cijfers, signalen, onderwerpen: c.woorden.map(([w, n]) => `${w} (${n}×)`)}); }
     catch(e){ if(!/onbekende soort|400/i.test(e.message)) throw e; j = await aiApi({soort: 'verslag', periode, cijfers, onderwerpen: c.woorden.map(([w, n]) => `${w} (${n}×)`)}); }
-    RAP.ai = {periode: RAP.periode, samenvatting: j.samenvatting || '', acties: Array.isArray(j.acties) ? j.acties : [], tekst: j.tekst || '', label: b.label, van: b.van, tot: b.tot, c}; }
+    RAP.ai = {periode: RAP.periode, dash: 'sd', samenvatting: j.samenvatting || '', acties: Array.isArray(j.acties) ? j.acties : [], tekst: j.tekst || '', label: b.label, van: b.van, tot: b.tot, c}; }
   catch(e){ toast('Actiepunten maken lukte niet: ' + e.message, true); }
   finally{ RAP.aiBezig = false; if(tab === 'rapport') tekenRapport(); }
 }
@@ -10458,6 +10561,7 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && RAP.focus){ e.stopPropagation(); rapTerug(); } }, true);
 const rapAiTekst = a => [a.samenvatting, ...(a.acties || []).map((x, i) => `${i + 1}. ${x.titel}\n   Waarom: ${x.waarom || ''}\n   Actie: ${x.actie || ''}${x.eigenaar ? `\n   Eigenaar: ${x.eigenaar}` : ''}`), a.tekst ? a.tekst.replace(/\*\*/g, '') : ''].filter(Boolean).join('\n\n');
 document.addEventListener('click', async e => {
+  const db = e.target.closest('[data-rapdash]'); if(db){ RAP.dash = db.dataset.rapdash; opslag.set('mict-rap-dash', RAP.dash); tekenRapport(); return; }
   const p = e.target.closest('[data-rapper]'); if(p){ RAP.periode = p.dataset.rapper; opslag.set('mict-rap-periode', RAP.periode); tekenRapport(); return; }
   if(e.target.closest('[data-rapai]')){ rapAnalyse(); return; }
   const sg = e.target.closest('[data-rapsig]'); if(sg){ const s = (RAP.signalen || [])[+sg.dataset.rapsig]; if(s) rapLijst(s.titel, s.nrs); return; }
@@ -10465,6 +10569,14 @@ document.addEventListener('click', async e => {
   const rl = e.target.closest('[data-raplijst]'); if(rl){ const d = $('#rapdlg'); if(d && d.open){ navLijst = (d.dataset.nrs || '').split(','); d.close(); } else navLijst = []; openDetail(rl.dataset.raplijst); return; }
   if(e.target.closest('[data-rapdicht]')){ $('#rapdlg').close(); return; }
   if(e.target.closest('[data-rapkopie]') && RAP.ai){ try{ await navigator.clipboard.writeText(rapAiTekst(RAP.ai)); toast('Actiepunten gekopieerd'); }catch(err){ toast('Kopiëren lukte niet', true); } return; }
+  if(e.target.closest('[data-rapword]') && RAP.ai && RAP.ai.dash === 'pb'){ const a = RAP.ai, k = a.pb, per = `${fmtDatum(a.van)} t/m ${fmtDatum(new Date(+a.tot - 1))}`, sig = RAP.signalen || [], vg = x => x.vorige == null ? '–' : String(x.vorige);
+    downloadBlob(dcDocx({kicker: 'Rapportage privacy en beveiliging', titel: `${a.label} (${per})`, bron: `Gemaakt met SubmIT · ${fmtDatum(new Date())} · ${profiel ? profiel.naam : ''} · actiepunten door AI, cijfers uit AFAS; phishing en toegang zijn een indicatie op het onderwerp`, inhoud: h =>
+      h.tabel(['Soort', 'Aantal', 'Waarvan ernstig', 'Vorige periode'], [['Datalekken', String(k.datalekken.nu), String(k.datalekken.ernstig), vg(k.datalekken)], ['Cyberincidenten', String(k.cyberincidenten.nu), String(k.cyberincidenten.ernstig), vg(k.cyberincidenten)], ['Phishing en verdachte mail', String(k.phishingIndicatie.nu), '–', vg(k.phishingIndicatie)], ['Toegang en accounts', String(k.toegangEnAccountsIndicatie.nu), '–', vg(k.toegangEnAccountsIndicatie)]], [2, 1, 1.2, 1.2])
+      + h.tekst(`Nu open: ${k.openTotaal} datalekken en cyberincidenten, waarvan ${k.openErnstig} ernstig.`)
+      + (a.samenvatting ? h.kop2('Samenvatting') + h.tekst(a.samenvatting) : '')
+      + ((a.acties || []).length ? h.kop2('Actiepunten') + h.tabel(['Actiepunt', 'Waarom', 'Actie', 'Eigenaar'], a.acties.map(x => [x.titel || '', x.waarom || '', x.actie || '', x.eigenaar || '']), [1.4, 2, 2, 1]) : '')
+      + (sig.length ? h.kop2('Signalen') + h.tabel(['Signaal', 'Waarom', 'Advies'], sig.map(s => [s.titel, s.waarom, s.advies]), [1.5, 2, 2.5]) : '')
+      + (k.perLocatie.length ? h.kop2('Per locatie') + h.tabel(['Locatie', 'Datalekken en cyberincidenten'], k.perLocatie.sort((x, y) => y.nu - x.nu).map(x => [x.locatie, String(x.nu)]), [3, 1.5]) : '')}), `Rapportage privacy en beveiliging ${a.label} ${fmtDatum(new Date())}.docx`); return; }
   if(e.target.closest('[data-rapword]') && RAP.ai){ const a = RAP.ai, c = a.c, per = `${fmtDatum(a.van)} t/m ${fmtDatum(new Date(+a.tot - 1))}`, sig = RAP.signalen || [];
     downloadBlob(dcDocx({kicker: 'Rapportage ICT-servicedesk', titel: `${a.label} (${per})`, bron: `Gemaakt met SubmIT · ${fmtDatum(new Date())} · ${profiel ? profiel.naam : ''} · actiepunten door AI, cijfers uit AFAS`, inhoud: h =>
       h.tabel(['Binnengekomen', 'Afgehandeld', 'Nu open', 'Doorlooptijd (mediaan)', 'Kritieke storingen'], [[String(c.bin.length), String(c.af.length), String(c.open), c.doorloop == null ? '–' : c.doorloop + ' dagen', String(c.kritiek)]], [1, 1, 1, 1.4, 1.2])
@@ -10495,6 +10607,11 @@ const DL_REGELS = {
     [/\b(alle|meerdere|veel|tientallen|honderden|groep|lijst (met|van)|bestand (met|van)|export (met|van)|overzicht (met|van))\b.{0,40}\b(patienten|clienten|medewerkers|adressen|persoonsgegevens|dossiers)\b/, 'gegevens van meerdere personen'],
     [/\b(openbaar|online gezet|op internet|social media|facebook|instagram|in de krant)\b.{0,40}\b(gegevens|dossier|patient|foto)/, 'gegevens mogelijk openbaar geworden'],
     [/\b(onbekende|derde partij|externe partij|onbevoegde|vreemde)\b.{0,30}\b(gegevens|dossier|patient|uitslag|toegang)/, 'gegevens bij een onbekende of onbevoegde'],
+    [/\b(zonder behandelrelatie|onbevoegd\w*|uit nieuwsgierigheid|nieuwsgierig\w*|meegekeken|ingekeken|gesnuffeld)\b.{0,40}\b(dossier|epd|emma|gegevens|mailbox|applicatie)|\b(dossier|epd|mailbox)\b.{0,40}\b(onbevoegd\w*|zonder reden|zonder behandelrelatie|ingezien door (een )?(collega|medewerker|onbekende))/, 'mogelijk onbevoegde toegang tot een dossier, mailbox of applicatie'],
+    [/\b(dossier|dossiers|map|papieren|documenten|brieven|uitdraai\w*|formulieren|post|tas)\b.{0,40}\b(kwijt|verloren|gestolen|vermist|zoekgeraakt|laten liggen)\b|\b(kwijt|verloren|gestolen|vermist|zoekgeraakt)\b.{0,40}\b(dossier|dossiers|map|documenten|papieren|uitdraai\w*)\b/, 'documenten of dossiers met persoonsgegevens kwijt of gestolen'],
+    [/\b(phishing|phising|nep-?mail|verdachte (mail|link))\b.{0,80}\b(ingevuld|ingelogd|geklikt|inloggegevens|gegevens (gedeeld|afgegeven))|\b(ingevuld|ingelogd|geklikt)\b.{0,60}\b(phishing|phising|nep|verdachte)/, 'phishing waarbij gegevens of een account geraakt kunnen zijn'],
+    [/\b(meerdere|alle) (locaties|klinieken|vestigingen)\b.{0,60}\b(gegevens|dossiers|patienten|persoonsgegevens)/, 'meerdere locaties geraakt'],
+    [/\b(journalist|pers|media-?aandacht|in het nieuws|reputatie\w*)\b/, 'mogelijk media-aandacht of reputatieschade'],
     [/\bbcc\b.{0,30}\b(niet|vergeten)|\b(aan|cc)\b.{0,20}\b(alle|meerdere) (patienten|clienten|ontvangers)/, 'mail met zichtbare adressen van meerdere ontvangers']],
   regulier: [
     [/\b(brief|brieven|uitslag|verslag|recept|verwijzing|document|formulier|ontslagbrief|correspondentie|bijlage|mail|e-mail|afspraakbevestiging|factuur)\b.{0,60}\b(verkeerde|andere|onjuiste|foute)\b.{0,20}\b(patient|client|persoon|zorgverlener|huisarts|specialist|adres|ontvanger|kliniek)/, 'document of bericht naar of bij de verkeerde persoon'],
@@ -10517,7 +10634,9 @@ function dlRegels(onderwerp, tekst, x){
   const t = dlPlat(onderwerp + ' \n ' + tekst), raak = l => (l.find(([re]) => re.test(t)) || [])[1] || '';
   const e = raak(DL_REGELS.ernstig), r = raak(DL_REGELS.regulier);
   const pg = /\b(patient|client|dossier|uitslag|brief|gegevens|bsn|adres|medewerker)/.test(t);   // gaat het over persoonsgegevens?
-  const dl = e && (pg || /hack|ransomware|laptop|telefoon|usb|stick/.test(t)) ? 'ernstig' : r ? 'regulier' : 'nee';
+  // verkeerde ontvanger: alleen regulier als de verwijdering aantoonbaar is (werkinstructie afhandelen datalek); anders direct P&IB
+  const nietWeg = r && /\bniet (verwijderd|vernietigd|teruggebracht|teruggestuurd|terug ontvangen)\b|\bgeen (reactie|bevestiging)\b|\breageert niet\b|\bweigert\b|\bonbekende ontvanger\b/.test(t);
+  const dl = e && (pg || /hack|ransomware|laptop|telefoon|usb|stick|phishing|phising|mailbox|account/.test(t)) ? 'ernstig' : nietWeg ? 'ernstig' : r ? 'regulier' : 'nee';
   // kritieke storing: blokkeert direct de patiëntenzorg én er is geen workaround; ondersteunende systemen (financiën, HR, salaris) = hoog, niet kritiek
   const zorg = /\b(emma|epd|patientendossier|telefonie|netwerk|internet|alle (pc|computers|werkplekken)|röntgen|rontgen|pacs|lab|zorgdomein)\b.{0,50}\b(plat|down|uitgevallen|niet beschikbaar|onbereikbaar|werkt niet|ligt eruit)\b/.test(t);
   const geenWa = /\bgeen (workaround|alternatief|uitwijk\w*|noodprocedure)\b|\b(patienten|spreekuur|zorg|ok|operaties?)\b.{0,30}\b(kunnen niet|ligt stil|stilgelegd|geblokkeerd|niet doorgaan)\b/.test(t);
@@ -10529,7 +10648,7 @@ function dlRegels(onderwerp, tekst, x){
   if(!cr && ((x && x.kritiek && !steun) || kritiek === 'ja')) cr = 'storing waardoor systemen of gegevens niet beschikbaar zijn';
   const crit = [...new Set(DL_REGELS.cyberErnstig.filter(([re]) => re.test(t)).map(([, n]) => n).concat(lang ? [1] : []).concat(dl === 'ernstig' && /bsn|medisch|patient|dossier/.test(t) && cr ? [3] : []))].sort();
   const cyber = cr ? (crit.length ? 'ernstig' : 'regulier') : 'nee';
-  return {dl, dlReden: dl === 'ernstig' ? e : r, cyber, cyberReden: cr, criteria: crit, kritiek, kritiekReden: kritiek === 'ja' ? 'patiëntenzorg direct geblokkeerd en geen workaround' : kritiek === 'nee' ? 'ondersteunend systeem: classificeer als hoog, niet als kritiek' : '',
+  return {dl, dlReden: dl === 'ernstig' ? (e || r + ' en verwijdering niet aantoonbaar') : r, cyber, cyberReden: cr, criteria: crit, kritiek, kritiekReden: kritiek === 'ja' ? 'patiëntenzorg direct geblokkeerd en geen workaround' : kritiek === 'nee' ? 'ondersteunend systeem: classificeer als hoog, niet als kritiek' : '',
     twijfel: !!(e || r || cr || kritiek) && !(dl === 'regulier' && !e && !cr)};
 }
 const DL = {cache: new Map(), negeer: () => new Set(opslag.get('mict-dl-negeer') || [])};
@@ -10539,7 +10658,7 @@ const dlOnthoud = () => opslag.get('mict-dl-advies') || {};
    Lukt AI niet, dan gelden de vaste regels als vangnet. */
 async function dlBeoordeel(sleutel, onderwerp, tekst, x){
   const r = dlRegels(onderwerp, tekst, x), h = dlHash(onderwerp + '\n' + tekst + (x && x.kritiek ? '|k' : ''));
-  if(DEMO){ if(r.dl === 'nee' && r.cyber === 'nee' && !r.kritiek) return r; return Object.assign({}, r, {ai: true, stappen: DL_DEMO_STAPPEN(r)}); }
+  if(DEMO){ if(r.dl === 'nee' && r.cyber === 'nee' && !r.kritiek) return r; return Object.assign({}, r, {ai: true, stappen: DL_DEMO_STAPPEN(r), ontbreekt: r.dl !== 'nee' ? ['hoeveel personen', 'genomen maatregelen'] : []}); }
   if(!String(onderwerp + tekst).trim()) return r;
   const ken = sleutel !== 'nieuw' && dlOnthoud()[sleutel]; if(ken && ken.h === h) return ken.b;
   const k = sleutel + '|' + h; if(DL.cache.has(k)) return DL.cache.get(k);
@@ -10550,7 +10669,7 @@ async function dlBeoordeel(sleutel, onderwerp, tekst, x){
       const crit = Array.isArray(j.criteria) ? j.criteria.map((v, i) => /ja|onbekend/i.test(v) ? i + 1 : 0).filter(Boolean) : [];
       const alle = [...new Set([...crit, ...(cy !== 'nee' ? r.criteria : [])])].sort(); if(cy !== 'nee') cy = alle.length ? 'ernstig' : 'regulier';
       const b = {dl: ['nee', 'regulier', 'ernstig'].includes(dl) ? dl : r.dl, dlReden: j.datalekReden || r.dlReden, cyber: cy, cyberReden: j.cyberReden || r.cyberReden, criteria: alle,
-        kritiek: ['ja', 'nee'].includes(j.kritiek) ? j.kritiek : r.kritiek, kritiekReden: j.kritiekReden || r.kritiekReden, waarom: j.waarom || '', stappen: (Array.isArray(j.stappen) ? j.stappen : []).map(s => String(s).trim()).filter(Boolean).slice(0, 4), ai: true};
+        kritiek: ['ja', 'nee'].includes(j.kritiek) ? j.kritiek : r.kritiek, kritiekReden: j.kritiekReden || r.kritiekReden, waarom: j.waarom || '', stappen: (Array.isArray(j.stappen) ? j.stappen : []).map(s => String(s).trim()).filter(Boolean).slice(0, 4), ontbreekt: (Array.isArray(j.ontbreekt) ? j.ontbreekt : []).map(s => String(s).trim()).filter(Boolean).slice(0, 7), ai: true};
       if(sleutel !== 'nieuw'){ const o = dlOnthoud(); o[sleutel] = {h, b, t: Date.now()}; const ks = Object.keys(o).sort((a, c) => o[c].t - o[a].t).slice(0, 400); opslag.set('mict-dl-advies', Object.fromEntries(ks.map(q => [q, o[q]]))); }
       return b; })
     .catch(() => r);   // AI niet beschikbaar (of soort nog niet gepubliceerd): de vaste regels gelden
@@ -10598,13 +10717,14 @@ function dlTipHtml(b, staat, x){
   const zet = [krAdv === 'aan' ? 'vink <i>Kritieke storing</i> aan' : krAdv === 'uit' ? 'zet <i>Kritieke storing</i> uit (dit is een storing met prioriteit hoog)' : '', !dlGoed ? `vink <i>Datalek</i> aan${staat.ernstVeld ? ` met ernst <i>${dlHoofd(b.dl)}</i>` : ''}` : '', !cyGoed ? `zet <i>Cyberincident</i> op <i>Ja – ${b.cyber}</i>` : ''].filter(Boolean).join(' en ');
   const stappen = [];
   if(zet) stappen.push([dlHoofd(zet) + '.', `<button type="button" class="knop klein vol" data-dlover>Overnemen</button>`]);
-  if(ernstig) stappen.push([`Informeer direct Marleen (privacy &amp; informatiebeveiliging); bij afwezigheid Robert of Arenda.${staat.gemaild ? ' <span class="hint">· gemaild</span>' : ''}`,
+  if(ernstig) stappen.push([`Bel direct de adviseur Privacy &amp; Informatiebeveiliging (toestel ${INST.pibToestel || '2992'}) en mail Marleen; bij afwezigheid Robert of Arenda (IB-commissie). Alleen een actie in het KMS is niet genoeg.${staat.gemaild ? ' <span class="hint">· gemaild</span>' : ''}`,
     x ? (staat.contacten || []).map((c, i) => `<a class="knop klein${i ? '' : ' vol'}" data-dlmail href="${esc(dlMail(c, x, b, b.cyber === 'ernstig' && b.dl !== 'ernstig' ? 'cyber' : (b.cyber === 'ernstig' ? 'beide' : 'datalek')))}" title="${esc(c.rol)}${c.mail ? ' · ' + esc(c.mail) : ' · mailadres niet gevonden: vul het zelf in'}">${i ? '' : 'Mail '}${esc(String(c.naam).split(' ')[0])}</a>`).join('') : '<span class="hint">na het aanmaken</span>']);
   (b.stappen || []).forEach(s => stappen.push([esc(s), '']));
-  if(b.dl === 'regulier' && b.cyber !== 'ernstig') stappen.push(['Apart melden bij informatiebeveiliging is niet nodig: Marleen ziet het in haar dashboard.', '']);
+  if(dlJa) stappen.push([b.dl === 'ernstig' ? 'Zorg dat het datalek in het KMS staat (de manager kliniek handelt het daar af) en dat er in die KMS-melding een actie voor P&amp;IB is aangemaakt.' : 'Zorg dat het datalek in het KMS staat; de manager kliniek handelt het daar af en P&amp;IB volgt het via het KMS-dashboard. Apart melden bij P&amp;IB is niet nodig.', '']);
+  if(dlJa && (b.ontbreekt || []).length) stappen.push([`Leg nog vast in de melding: ${esc(b.ontbreekt.join(', '))}.`, '']);
   if(krAdv === 'aan') stappen.push(['Na opslaan krijgt iedereen in SubmIT de kritieke storing te zien; houd de melding bij met updates en vul <i>Storing opgelost</i> in zodra het weer werkt.', '']);
   if(b.cyber === 'regulier' && !ernstig) stappen.push(['Behandel het cyberincident volgens de reguliere incidentprocedure en beoordeel opnieuw als er nieuwe informatie is.', '']);
-  if(ernstig) stappen.push([dlHoofd(`${b.dl === 'ernstig' ? 'Marleen beoordeelt of het binnen 72 uur bij de AP gemeld moet worden' : ''}${b.dl === 'ernstig' && b.cyber === 'ernstig' ? ', en ' : ''}${b.cyber === 'ernstig' ? 'beoordeel samen met Marleen of het een significant incident onder de Cbw is (IGJ)' : ''}. Wacht niet tot alle gevolgen bekend zijn.`), '']);
+  if(ernstig) stappen.push([dlHoofd(`${b.dl === 'ernstig' ? 'Marleen beoordeelt of het binnen 72 uur bij de AP gemeld moet worden' : ''}${b.dl === 'ernstig' && b.cyber === 'ernstig' ? ', en ' : ''}${b.cyber === 'ernstig' ? 'beoordeel samen met Marleen of het een significant incident onder de Cbw is (IGJ)' : ''}. Wacht niet tot alle gevolgen bekend zijn.`) + (b.dl === 'ernstig' ? ' Doe zelf geen toezeggingen over een AP-melding (externe communicatie via Marketing &amp; Communicatie) en sluit pas af als P&amp;IB heeft bevestigd dat het geregeld is.' : ''), '']);
   return `<section class="dl-advies${ernstig ? ' ernstig' : ''}"><div class="dl-akop">${AI_ICO(16)}<b>${b.ai ? 'AI-advies' : 'Advies'} · ${krAdv && !dlJa && !cyJa ? 'kritieke storing' : krAdv ? 'kritieke storing, datalek en cyberincident' : 'datalek en cyberincident'}</b><span style="flex:1"></span>${x ? '<button type="button" class="linkknop" data-dlopnieuw>opnieuw beoordelen</button>' : ''}<button type="button" class="linkknop" data-dlnee>niet van toepassing</button></div>
     <div class="dl-uit">${uit}${termijn}</div>
     <p class="dl-waarom"><b>Waarom</b>${esc(waarom)}</p>
@@ -11272,6 +11392,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.70', d: '09-12-2026', groot: true, p: ['Rapportage heeft nu tabbladen: Servicedesk en het nieuwe dashboard Privacy en beveiliging. De periode die je kiest geldt voor allebei en SubmIT onthoudt welk tabblad je het laatst open had.', 'Privacy en beveiliging: datalekken, cyberincidenten, phishing en verdachte mail en meldingen over toegang en accounts, elk met verloop en vergelijking. Bovenaan staat wat nu aandacht vraagt: open datalekken en cyberincidenten, ernstig eerst, met hoeveel tijd er nog over is van de 72 uur. Daaronder signalen met advies (bijv. datalekken die zich op één locatie herhalen, meer phishing dan normaal, ernstige incidenten die blijven liggen), per locatie, 12 maanden verloop, en actiepunten met AI ook als Word.', 'Datalek herkennen volgens de werkinstructie afhandelen datalek: ernstig is nu ook onbevoegd inzien van een dossier of mailbox, kwijtgeraakte papieren dossiers, phishing waarbij gegevens zijn ingevuld, meerdere locaties of media-aandacht, en een verkeerde ontvanger als niet aantoonbaar is dat het verwijderd is.', 'Het advies in een melding volgt de werkinstructie: bij ernstig direct bellen (toestel 2992) én mailen, zorgen dat het datalek in het KMS staat (met een actie voor P&IB), wat er nog vastgelegd moet worden, en geen toezeggingen over een AP-melding.', 'Een ernstig datalek of cyberincident afhandelen vraagt eerst of P&IB heeft bevestigd dat het geregeld is.', 'Servicedesk: het blok Veiligheid en continuïteit heet nu Continuïteit en toont de kritieke storingen; datalekken en cyberincidenten staan bij Privacy en beveiliging.']},
   {v: 'v9.69', d: '09-12-2026', p: ['Rapportage: het lijntje en de schaduw rond de pagina zijn weg; de rapportage staat nu net als het Overzicht direct op je achtergrond (licht en donker thema).']},
   {v: 'v9.68', d: '09-12-2026', p: ['SubmIT werkt zichzelf bij zodra er een nieuwe versie is. Ben je aan het typen of heb je nog iets openstaan dat niet is opgeslagen, dan wacht hij tot dat klaar is.']},
   {v: 'v9.67', d: '09-12-2026', p: ['Reacties en toelichtingen komen in AFAS weer met gewone enters binnen: geen <br> meer in de tekst.']},
