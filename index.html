@@ -2726,7 +2726,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.67', VERSIE_DATUM = '09-12-2026';
+const VERSIE = 'v9.68', VERSIE_DATUM = '09-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -5693,15 +5693,28 @@ async function checkVersie(){
     const k = $('#k-update'); k.hidden = false;
     k.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg>Nieuwe versie ${esc(m[1])}`;
     k.title = `Je gebruikt ${VERSIE}. Klik om bij te werken naar ${m[1]}.`;
+    autoBijwerken();
   }catch(e){}
 }
+/* nieuwe versie gevonden: zelf bijwerken zodra er niets onopgeslagens openstaat, zodat niemand urenlang met een oude versie (en bekende fouten) werkt.
+   Ben je aan het typen of staat er een melding/formulier met wijzigingen open, dan wacht SubmIT (elke 30 sec opnieuw kijken); de knop blijft staan. */
+const veiligBijwerken = () => {
+  const a = document.activeElement; if(a && a.matches('input:not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable=""], [contenteditable="true"]')) return false;
+  if([...document.querySelectorAll('dialog[open], [data-gewijzigd="1"]')].some(d => { try{ return onopgeslagen(d); }catch(e){ return true; } })) return false;
+  // losse invulvelden buiten een melding/venster (bv. nieuwe melding, to-do): met tekst erin niet bijwerken. In een open venster beslist onopgeslagen() hierboven
+  if([...document.querySelectorAll('textarea, [contenteditable="true"]')].some(t => t.offsetParent && !t.readOnly && !t.closest('dialog[open]') && String(t.value ?? t.textContent).trim())) return false;
+  return true; };
+let autoBijwerkTimer = 0;
+function autoBijwerken(){
+  if(autoBijwerkTimer) return;
+  const probeer = () => { if(veiligBijwerken()){ clearInterval(autoBijwerkTimer); location.reload(); } };
+  autoBijwerkTimer = setInterval(probeer, 30e3); probeer(); }
 $('#k-update').onclick = async () => {
   if($('#detail').open && onopgeslagen($('#detail')) && !(await vraag('Nu bijwerken?', 'Je hebt een melding open met wijzigingen die nog niet zijn opgeslagen. Die gaan verloren als je nu bijwerkt.', 'Toch bijwerken', 'Later', true))) return;
   location.reload();
 };
 setTimeout(checkVersie, 8000); setInterval(checkVersie, 5 * 60e3);
 document.addEventListener('visibilitychange', () => { if(!document.hidden) checkVersie(); });   // terug in het venster: meteen kijken (hooguit eens per minuut)
-document.addEventListener('visibilitychange', () => { if(!document.hidden) checkVersie(); });
 /* ================= Controle (alleen de beheerder): staat elke open melding bij een ICT-collega? =================
    Eén regel: de verantwoordelijke moet in de ICT-lijst staan, dezelfde lijst als bij het kiezen van een verantwoordelijke
    (ICT-collega's uit de AFAS-connector / organigram Laag 4). Leeg, uit dienst of geen ICT-collega = niet in orde. */
@@ -11259,6 +11272,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.68', d: '09-12-2026', p: ['SubmIT werkt zichzelf bij zodra er een nieuwe versie is. Ben je aan het typen of heb je nog iets openstaan dat niet is opgeslagen, dan wacht hij tot dat klaar is.']},
   {v: 'v9.67', d: '09-12-2026', p: ['Reacties en toelichtingen komen in AFAS weer met gewone enters binnen: geen <br> meer in de tekst.']},
   {v: 'v9.66', d: '08-12-2026', p: ['De meldingenlijst schuift niet meer vanzelf heen en weer (gebeurde bij sommige Windows-schermen met vergroting).', 'Overal gewoon de muisaanwijzer, ook bij dingen die je kunt verslepen (menu, kolomkoppen, kaarten): geen handje meer.']},
   {v: 'v9.65', d: '08-12-2026', p: ['Aandacht: klik je op Met AI terwijl er een melding naast de lijst openstaat, dan sluit die melding eerst. Met AI komt er niet meer overheen. Heb je in de melding nog iets niet opgeslagen, dan vraagt SubmIT eerst of je wilt sluiten.']},
