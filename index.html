@@ -2771,7 +2771,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.83', VERSIE_DATUM = '09-12-2026';
+const VERSIE = 'v9.84', VERSIE_DATUM = '09-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -10234,11 +10234,12 @@ document.addEventListener('click', e => {
 });
 
 /* ================= Rapportage: aantallen, trends en een AI-analyse ================= */
-const RAP = {periode: opslag.get('mict-rap-periode') || 'maand', dash: opslag.get('mict-rap-dash') === 'pb' ? 'pb' : 'sd', ai: null, aiBezig: false};
+const RAP_PKEY = d => d === 'pb' ? 'mict-rap-periode-pb' : 'mict-rap-periode', RAP_PSTD = {sd: 'maand', pb: 'd60'};   // Privacy en beveiliging: standaard 60 dagen (de commissie komt elke 60 dagen bij elkaar)
+const RAP = {dash: opslag.get('mict-rap-dash') === 'pb' ? 'pb' : 'sd', ai: null, aiBezig: false}; RAP.periode = opslag.get(RAP_PKEY(RAP.dash)) || RAP_PSTD[RAP.dash];
 // klikbare plekken in de rapportage (cijfer, balk, maand, verdeling): titel + meldingen, opnieuw gevuld bij elk tekenen
 const rapL = (titel, nrs) => { (RAP.lst = RAP.lst || []).push({titel, nrs: [...new Set((nrs || []).map(String))]}); return RAP.lst.length - 1; };
 const RAP_MAAND = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
-const RAP_PERIODES = [['week', 'Deze week'], ['vweek', 'Vorige week'], ['maand', 'Deze maand'], ['vmaand', 'Vorige maand'], ['d30', 'Laatste 30 dagen'], ['d90', 'Laatste 90 dagen']];
+const RAP_PERIODES = [['week', 'Deze week'], ['vweek', 'Vorige week'], ['maand', 'Deze maand'], ['vmaand', 'Vorige maand'], ['d30', 'Laatste 30 dagen'], ['d60', 'Laatste 60 dagen'], ['d90', 'Laatste 90 dagen']];
 function rapBereik(p){
   const nu = new Date(), d0 = new Date(nu); d0.setHours(0, 0, 0, 0);
   const maandag = new Date(d0); maandag.setDate(d0.getDate() - ((d0.getDay() + 6) % 7));
@@ -10247,7 +10248,7 @@ function rapBereik(p){
   else if(p === 'vweek'){ van = new Date(maandag); van.setDate(van.getDate() - 7); tot = maandag; }
   else if(p === 'maand') van = new Date(nu.getFullYear(), nu.getMonth(), 1);
   else if(p === 'vmaand'){ van = new Date(nu.getFullYear(), nu.getMonth() - 1, 1); tot = new Date(nu.getFullYear(), nu.getMonth(), 1); }
-  else van = new Date(+d0 - ((p === 'd90' ? 90 : 30) - 1) * DAG);
+  else van = new Date(+d0 - ((p === 'd90' ? 90 : p === 'd60' ? 60 : 30) - 1) * DAG);
   const lengte = +tot - +van, vVan = new Date(+van - lengte);
   return {van, tot, vVan, vTot: van, label: (RAP_PERIODES.find(x => x[0] === p) || [, p])[1], volledig: +vVan >= Date.now() - 90 * DAG};
 }
@@ -10614,7 +10615,7 @@ function tekenRapport(){
   const ai = RAP.ai && RAP.ai.periode === RAP.periode && (RAP.ai.dash || 'sd') === RAP.dash ? RAP.ai : null;
   const kop = `<div class="rap-tabs" role="tablist" aria-label="Dashboard">${[['sd', 'Servicedesk'], ['pb', 'Privacy en beveiliging']].map(([k, t]) => `<button type="button" role="tab" data-rapdash="${k}" aria-selected="${RAP.dash === k}">${t}</button>`).join('')}</div>
     <div class="rap-kop2"><div class="rap-seg" role="group" aria-label="Periode">${RAP_PERIODES.map(([k, t]) => `<button type="button" data-rapper="${k}" aria-pressed="${RAP.periode === k}">${t}</button>`).join('')}</div><span class="hint">${per}${alleGeladen ? '' : ' · gesloten meldingen worden nog geladen'}</span><span style="flex:1"></span>
-      ${RAP.dash === 'pb' ? '<button type="button" class="knop rap-aiknop" data-pbrapport title="Word-rapport met alles van dit tabblad over de gekozen periode (kies bijv. Laatste 90 dagen voor een kwartaal)">Rapport IB-commissie (Word)</button>' : ''}<button type="button" class="knop vol rap-aiknop" data-rapai ${RAP.aiBezig ? 'disabled' : ''}>${AI_ICO(15)} ${RAP.aiBezig ? 'Bezig…' : ai ? 'Opnieuw analyseren' : 'Actiepunten met AI'}</button></div>`;
+      ${RAP.dash === 'pb' ? '<button type="button" class="knop rap-aiknop" data-pbrapport title="Word-rapport met alles van dit tabblad over de gekozen periode (standaard de laatste 60 dagen: de periode tussen twee commissievergaderingen)">Rapport IB-commissie (Word)</button>' : ''}<button type="button" class="knop vol rap-aiknop" data-rapai ${RAP.aiBezig ? 'disabled' : ''}>${AI_ICO(15)} ${RAP.aiBezig ? 'Bezig…' : ai ? 'Opnieuw analyseren' : 'Actiepunten met AI'}</button></div>`;
   const aiBlok = ai ? `<div class="rap-acties"><h4>${AI_ICO(14)} Actiepunten voor het overleg <small>door AI · lees na voor je het deelt</small><span style="flex:1"></span><button type="button" class="linkknop" data-rapkopie>Kopiëren</button><button type="button" class="linkknop" data-rapword>Word</button></h4>
         ${ai.samenvatting ? `<p class="rap-samenv">${esc(ai.samenvatting)}</p>` : ''}${(ai.acties || []).length ? `<ol class="rap-actielijst">${ai.acties.map(a => `<li><b>${esc(a.titel)}</b><span>${esc(a.waarom || '')}</span><span class="rap-actie"><i>Actie</i>${esc(a.actie || '')}</span>${a.eigenaar ? `<small class="rap-eig">${esc(a.eigenaar)}</small>` : ''}</li>`).join('')}</ol>` : ai.tekst ? `<div class="rap-md">${mdHtml(ai.tekst)}</div>` : ''}</div>` : '';
   if(RAP.dash === 'pb'){ $('#lijst').innerHTML = `<div class="rap2">${kop}${tekenPrivacy(b, aiBlok)}</div>`; rapVergrootKnoppen(); return; }
@@ -10707,8 +10708,8 @@ document.addEventListener('click', async e => {
     if(l.length) rapLijst(`Binnengekomen en afgehandeld · ${q[3]}`, l.sort((a, c) => (+a.aangemaakt || 0) - (+c.aangemaakt || 0)).map(x => x.nr)); return; }
   if(e.target.closest('[data-pbai]')){ pbAiControle(); return; }
   const pok = e.target.closest('[data-pbok]'); if(pok){ const ok = pbOk(); ok.add(pok.dataset.pbok); opslag.set('mict-pb-ok', [...ok].slice(-500)); toast('Onthouden: deze melding klopt'); tekenRapport(); return; }
-  const db = e.target.closest('[data-rapdash]'); if(db){ RAP.dash = db.dataset.rapdash; opslag.set('mict-rap-dash', RAP.dash); tekenRapport(); return; }
-  const p = e.target.closest('[data-rapper]'); if(p){ RAP.periode = p.dataset.rapper; opslag.set('mict-rap-periode', RAP.periode); tekenRapport(); return; }
+  const db = e.target.closest('[data-rapdash]'); if(db){ RAP.dash = db.dataset.rapdash; opslag.set('mict-rap-dash', RAP.dash); RAP.periode = opslag.get(RAP_PKEY(RAP.dash)) || RAP_PSTD[RAP.dash]; tekenRapport(); return; }
+  const p = e.target.closest('[data-rapper]'); if(p){ RAP.periode = p.dataset.rapper; opslag.set(RAP_PKEY(RAP.dash), RAP.periode); tekenRapport(); return; }
   if(e.target.closest('[data-rapai]')){ rapAnalyse(); return; }
   const sg = e.target.closest('[data-rapsig]'); if(sg){ const s = (RAP.signalen || [])[+sg.dataset.rapsig]; if(s) rapLijst(s.titel, s.nrs); return; }
   const wd = e.target.closest('[data-rapwoord]'); if(wd){ const b = rapBereik(RAP.periode), w = wd.dataset.rapwoord; rapLijst(`"${w}" in ${b.label.toLowerCase()}`, items.filter(x => !x.inuit && rapInR(x.aangemaakt, b.van, b.tot) && woordenVan(x.onderwerp).includes(w)).map(x => x.nr)); return; }
@@ -11567,6 +11568,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.84', d: '09-12-2026', p: ['Rapportage: nieuwe periode Laatste 60 dagen. Privacy en beveiliging staat standaard op 60 dagen, de periode tussen twee vergaderingen van de privacy- en beveiligingscommissie; ook het rapport voor de commissie gaat daar standaard over. Elk tabblad onthoudt zijn eigen periode.']},
   {v: 'v9.83', d: '09-12-2026', p: ['Mogelijk niet goed gemarkeerd: bij aanwijzen heeft de hele regel (tekst én Klopt zo) dezelfde kleur.']},
   {v: 'v9.82', d: '09-12-2026', p: ['AI-beoordeling datalek en cyberincident leest nu ook de reacties mee (daar staat bij een storing vaak het echte verloop) en haalt bij gesloten meldingen eerst de toelichting op.', 'Uitval van netwerk, internet, telefonie of een kernsysteem op een hele locatie of afdeling is volgens de beslisboom een cyberincident (ernstig bij meer dan 4 uur); één pc of één gebruiker niet. Herkent SubmIT een storing maar zegt AI nee, dan wordt het niet meer als “geen aanwijzing” getoond.', 'Eerdere AI-uitkomsten worden opnieuw beoordeeld.']},
   {v: 'v9.81', d: '09-12-2026', p: ['Privacy en beveiliging: Uitval per systeem is nu het blok Kritieke storingen: aantal en uren uitval in de periode, en elke kritieke storing op een eigen regel met datum, wanneer hij is opgelost en hoe lang hij duurde (of dat hij nog loopt). Ook zo in het rapport voor de IB-commissie.']},
