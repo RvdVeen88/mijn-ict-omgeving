@@ -2227,6 +2227,14 @@ html.met-ag:has(#v-mij[hidden]):has(.rap2) #ag-laag{filter:blur(var(--ag-blur,0p
 .rap2 .rap-focus{border-radius:6px!important;box-shadow:0 0 0 14px var(--vlak),0 30px 80px rgba(5,20,50,.35)!important}   /* witte rand zonder de inhoud te verschuiven */
 .rap2 .rap-focus{overflow:visible!important}   /* uitgelicht: tooltip en aslabels niet afsnijden */
 
+/* Rapportage: alles klikbaar (cijfer, balk, maand, verdeling, grafiek) → de meldingen erachter */
+.rap-num{font:inherit;color:inherit;background:none;border:0;padding:0 4px;margin:0 -4px;border-radius:6px;cursor:default;line-height:1}
+.rap-num:hover b{color:var(--blauw)!important}.rap-num:hover{background:color-mix(in srgb,var(--vlak) 30%,transparent)}
+.rap-sublink{font:inherit;color:var(--rood);background:none;border:0;padding:0;cursor:default;text-decoration:underline;text-underline-offset:2px}
+button.rap-br{font-family:inherit;color:inherit;background:none;border:0;width:100%;text-align:left;cursor:default;border-radius:6px;padding-top:2px;padding-bottom:2px}
+button.rap-br:hover{background:color-mix(in srgb,var(--vlak) 35%,transparent)}button.rap-br:hover .rap-bl{color:var(--blauw)}
+.rap-hit{fill:transparent}.rap-maand:hover .rap-hit{fill:color-mix(in srgb,var(--inkt) 7%,transparent)}.rap-maand:hover rect:not(.rap-hit){filter:brightness(1.08)}
+.rap-tip small{display:block;margin-top:4px;color:var(--grijs);font-size:11px}
 /* Rapportage: tabbladen per dashboard (Servicedesk, Privacy en beveiliging) */
 .rap-tabs{display:flex;gap:26px;border-bottom:1px solid var(--lijn);margin-bottom:-24px}
 .rap-tabs button{font:inherit;font-size:14px;font-weight:500;color:var(--grijs);background:none;border:0;padding:4px 0 11px;margin-bottom:-1px;border-bottom:2px solid transparent;cursor:default}
@@ -2738,7 +2746,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.70', VERSIE_DATUM = '09-12-2026';
+const VERSIE = 'v9.71', VERSIE_DATUM = '09-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -10201,6 +10209,9 @@ document.addEventListener('click', e => {
 
 /* ================= Rapportage: aantallen, trends en een AI-analyse ================= */
 const RAP = {periode: opslag.get('mict-rap-periode') || 'maand', dash: opslag.get('mict-rap-dash') === 'pb' ? 'pb' : 'sd', ai: null, aiBezig: false};
+// klikbare plekken in de rapportage (cijfer, balk, maand, verdeling): titel + meldingen, opnieuw gevuld bij elk tekenen
+const rapL = (titel, nrs) => { (RAP.lst = RAP.lst || []).push({titel, nrs: [...new Set((nrs || []).map(String))]}); return RAP.lst.length - 1; };
+const RAP_MAAND = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 const RAP_PERIODES = [['week', 'Deze week'], ['vweek', 'Vorige week'], ['maand', 'Deze maand'], ['vmaand', 'Vorige maand'], ['d30', 'Laatste 30 dagen'], ['d90', 'Laatste 90 dagen']];
 function rapBereik(p){
   const nu = new Date(), d0 = new Date(nu); d0.setHours(0, 0, 0, 0);
@@ -10220,7 +10231,8 @@ function rapCijfers(b){
   const af = alle.filter(x => x.afgesloten && inR(x.statusDatum, b.van, b.tot)), vAf = alle.filter(x => x.afgesloten && inR(x.statusDatum, b.vVan, b.vTot));
   const doorloop = l => { const d = l.filter(x => x.aangemaakt && x.statusDatum).map(x => (+x.statusDatum - +x.aangemaakt) / DAG).sort((a, c) => a - c); return d.length ? Math.round(d[Math.floor(d.length / 2)] * 10) / 10 : null; };
   const groep = (l, f) => { const m = new Map(); l.forEach(x => { const k = String(f(x) || 'Onbekend').trim() || 'Onbekend'; m.set(k, (m.get(k) || 0) + 1); }); return m; };
-  const verdeling = f => { const nu = groep(bin, f), vo = groep(vBin, f); return [...nu].sort((a, c) => c[1] - a[1]).slice(0, 8).map(([k, n]) => [k, n, vo.get(k) || 0]); };
+  const sleutel = f => x => String(f(x) || 'Onbekend').trim() || 'Onbekend';
+  const verdeling = f => { const nu = groep(bin, f), vo = groep(vBin, f), ks = sleutel(f); return [...nu].sort((a, c) => c[1] - a[1]).slice(0, 8).map(([k, n]) => [k, n, vo.get(k) || 0, bin.filter(x => ks(x) === k).map(x => x.nr)]); };
   const woorden = new Map(); bin.forEach(x => woordenVan(x.onderwerp).forEach(w => woorden.set(w, (woorden.get(w) || 0) + 1)));
   // tijdlijn: per dag (tot 31 dagen) of per week
   const dagen = Math.round((+b.tot - +b.van) / DAG), stap = dagen > 31 ? 7 : 1, emmers = [];
@@ -10256,16 +10268,16 @@ function rapSpark(vals, kleur){
 }
 // dagreeks: per dag de waarde van f(dagbegin, dageinde) over de laatste n dagen
 const rapReeks = (n, f) => Array.from({length: n}, (_, i) => { const v = rapDag(Date.now() - (n - 1 - i) * DAG); return f(v, new Date(+v + DAG)); });
-function rapTegel(titel, waarde, nu, vo, b, kleur, reeks, sub, hogerIsBeter){
+function rapTegel(titel, waarde, nu, vo, b, kleur, reeks, sub, hogerIsBeter, li){
   let chip = '';
   if(vo != null && b.volledig && nu != null){ const d = nu - vo, pct = vo ? Math.round(d / vo * 100) : null, beter = d === 0 ? null : (d > 0) === !!hogerIsBeter;
     chip = `<span class="rap-chip ${beter == null ? 'neutraal' : beter ? 'goed' : 'slecht'}">${d > 0 ? '▲' : d < 0 ? '▼' : ''} ${pct == null ? (d > 0 ? '+' + d : d) : (pct > 0 ? '+' : '') + pct + '%'}</span>`; }
-  return `<div class="rap-tegel2"><span class="rap-tl">${titel}</span><div class="rap-tw"><b>${waarde ?? '–'}</b>${reeks && reeks.length > 1 ? `<span class="rap-sp" title="Verloop per dag, laatste 14 dagen">${rapSpark(reeks, kleur)}<small>laatste 14 dagen</small></span>` : ''}</div><div class="rap-td">${chip}<small>${sub}</small></div></div>`;
+  return `<div class="rap-tegel2"><span class="rap-tl">${titel}</span><div class="rap-tw">${li != null ? `<button type="button" class="rap-num" data-raplst="${li}" title="Bekijk de meldingen"><b>${waarde ?? '–'}</b></button>` : `<b>${waarde ?? '–'}</b>`}${reeks && reeks.length > 1 ? `<span class="rap-sp" title="Verloop per dag, laatste 14 dagen">${rapSpark(reeks, kleur)}<small>laatste 14 dagen</small></span>` : ''}</div><div class="rap-td">${chip}<small>${sub}</small></div></div>`;
 }
-function rapBalken(rijen){
+function rapBalken(rijen, suf = ''){
   if(!rijen.length) return '<p class="hint">Geen meldingen.</p>';
   const mx = Math.max(1, ...rijen.map(r => r[1]));
-  return `<div class="rap-balken">${rijen.map(([k, n, vo]) => { const d = n - vo; return `<div class="rap-br" title="${esc(k)}: ${n} (vorige periode ${vo})"><span class="rap-bl">${esc(k)}</span><span class="rap-bb"><i style="width:${Math.max(3, n / mx * 100)}%"></i></span><b>${n}</b><span class="rap-bd ${d > 0 ? 'op' : d < 0 ? 'af' : ''}">${d > 0 ? '+' + d : d < 0 ? d : '='}</span></div>`; }).join('')}</div>`;
+  return `<div class="rap-balken">${rijen.map(([k, n, vo]) => { const d = n - vo; const nrs = rijen.find(r => r[0] === k)[3], li = Array.isArray(nrs) && nrs.length ? rapL(k + suf, nrs) : null; return `<${li != null ? `button type="button" data-raplst="${li}"` : 'div'} class="rap-br" title="${esc(k)}: ${n} (vorige periode ${vo})${li != null ? ' · klik voor de meldingen' : ''}"><span class="rap-bl">${esc(k)}</span><span class="rap-bb"><i style="width:${Math.max(3, n / mx * 100)}%"></i></span><b>${n}</b><span class="rap-bd ${d > 0 ? 'op' : d < 0 ? 'af' : ''}">${d > 0 ? '+' + d : d < 0 ? d : '='}</span></${li != null ? 'button' : 'div'}>`; }).join('')}</div>`;
 }
 // verloop: per dag (tot 31 dagen; korter dan 14 dagen = de laatste 30 dagen met de periode gemarkeerd) of per week (90 dagen)
 function rapVerloop(b, Wecht){
@@ -10281,7 +10293,7 @@ function rapVerloop(b, Wecht){
   const vlak = `<polygon points="${x(0)},${y(0)} ${punten.map((p, i) => `${x(i).toFixed(1)},${y(p.bin).toFixed(1)}`).join(' ')} ${x(n - 1)},${y(0)}" class="rap-vlak"/>`;
   const MND = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'], lbl = d => `${d.getDate()} ${MND[d.getMonth()]}`;
   const elk = Math.ceil(n / 6), labels = punten.map((p, i) => i % elk === 0 || i === n - 1 ? `<text x="${x(i)}" y="${H - 8}" class="rap-at" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${lbl(p.v)}</text>` : '').join('');
-  const data = esc(JSON.stringify(punten.map((p, i) => [Math.round(x(i)), Math.round(y(p.bin)), Math.round(y(p.af)), (week ? 'week van ' : '') + ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'][p.v.getDay()] + ' ' + lbl(p.v), p.bin, p.af])));
+  const data = esc(JSON.stringify(punten.map((p, i) => [Math.round(x(i)), Math.round(y(p.bin)), Math.round(y(p.af)), (week ? 'week van ' : '') + ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'][p.v.getDay()] + ' ' + lbl(p.v), p.bin, p.af, +p.v, stap])));
   return `<div class="rap-chart" data-punten="${data}" data-w="${W}" data-h="${H}"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Verloop binnengekomen en afgehandeld">${grid}${markeer}${vlak}${lijn('af', 'rap-l2')}${lijn('bin', 'rap-l1')}${labels}<line class="rap-cr" x1="0" x2="0" y1="${mt}" y2="${H - mb}" visibility="hidden"/><circle class="rap-p1" r="4.5" visibility="hidden"/><circle class="rap-p2" r="4.5" visibility="hidden"/></svg><div class="rap-tip" hidden></div></div>`;
 }
 document.addEventListener('mousemove', e => {
@@ -10291,7 +10303,7 @@ document.addEventListener('mousemove', e => {
   const p = JSON.parse(c.dataset.punten); let best = 0; p.forEach((q, i) => { if(Math.abs(q[0] - sx) < Math.abs(p[best][0] - sx)) best = i; }); const q = p[best];
   const cr = svg.querySelector('.rap-cr'); cr.setAttribute('x1', q[0]); cr.setAttribute('x2', q[0]); cr.setAttribute('visibility', 'visible');
   const p1 = svg.querySelector('.rap-p1'), p2 = svg.querySelector('.rap-p2'); p1.setAttribute('cx', q[0]); p1.setAttribute('cy', q[1]); p2.setAttribute('cx', q[0]); p2.setAttribute('cy', q[2]); p1.setAttribute('visibility', 'visible'); p2.setAttribute('visibility', 'visible');
-  const tip = c.querySelector('.rap-tip'); tip.hidden = false; tip.innerHTML = `<b>${esc(q[3])}</b><span><i class="k1"></i>Binnengekomen <b>${q[4]}</b></span><span><i class="k2"></i>Afgehandeld <b>${q[5]}</b></span>`;
+  const tip = c.querySelector('.rap-tip'); tip.hidden = false; tip.innerHTML = `<b>${esc(q[3])}</b><span><i class="k1"></i>Binnengekomen <b>${q[4]}</b></span><span><i class="k2"></i>Afgehandeld <b>${q[5]}</b></span>${q[4] + q[5] ? '<small>klik voor de meldingen</small>' : ''}`;
   const cw = svg.clientWidth || r.width, ch = svg.clientHeight || r.height, px = q[0] / W * cw, links = px > cw - 190; tip.style.left = (links ? px - tip.offsetWidth - 14 : px + 14) + 'px'; tip.style.top = Math.max(0, Math.min(q[1], q[2]) / +c.dataset.h * ch - 10) + 'px';
 });
 
@@ -10361,9 +10373,10 @@ function rapLijst(titel, nrs){
   let d = $('#rapdlg'); if(!d){ document.body.insertAdjacentHTML('beforeend', '<dialog id="rapdlg" class="lade" aria-label="Meldingen"></dialog>'); d = $('#rapdlg');
     let begon = false; d.addEventListener('mousedown', e => { begon = e.target === d; });   // klik naast de lade = sluiten
     d.addEventListener('click', e => { if(!begon || e.target !== d) return; const r = d.getBoundingClientRect(); if(e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); }); }
-  const l = nrs.map(n => items.find(y => String(y.nr) === String(n))).filter(Boolean);
-  d.innerHTML = `<div class="dlg-in"><div class="dlg-kop"><div><small>Rapportage</small><h2>${esc(titel)}</h2></div><button type="button" class="sluit" data-rapdicht aria-label="Sluiten">×</button></div>
-    <div class="dl-lijst">${l.map(x => `<button type="button" class="dl-regel" data-raplijst="${esc(x.nr)}"><span>${x.aangemaakt ? fmtDatum(x.aangemaakt) : ''}</span><b>${esc(kaalNr(x.nr))} · ${esc(x.onderwerp || '')}</b><small>${esc([x.melder, locVan(x), x.afdeling, x.afgesloten ? 'afgehandeld' : x.status].filter(Boolean).join(' · '))}</small></button>`).join('') || '<p class="hint">Geen meldingen gevonden.</p>'}</div></div>`;
+  // oudere datalekken en cyberincidenten staan niet altijd in de geladen meldingen: dan de gegevens uit AFAS (openen haalt de melding op)
+  const l = nrs.map(n => items.find(y => String(y.nr) === String(n)) || (() => { const o = (DLR.rijen || []).find(q => String(q.nr) === String(n)); return o ? {nr: o.nr, aangemaakt: o.datum, onderwerp: o.onderwerp, _info: [o.loc, o.datalek ? 'datalek' + (o.ernst ? ' ' + String(o.ernst).toLowerCase() : '') : '', o.cyber ? 'cyber ' + o.cyber : '', o.open ? 'open' : 'afgehandeld'].filter(Boolean).join(' · ')} : null; })()).filter(Boolean);
+  d.innerHTML = `<div class="dlg-in"><div class="dlg-kop"><div><small>Rapportage · ${l.length} melding${l.length === 1 ? '' : 'en'}</small><h2>${esc(titel)}</h2></div><button type="button" class="sluit" data-rapdicht aria-label="Sluiten">×</button></div>
+    <div class="dl-lijst">${l.map(x => `<button type="button" class="dl-regel" data-raplijst="${esc(x.nr)}"><span>${x.aangemaakt ? fmtDatum(x.aangemaakt) : ''}</span><b>${esc(kaalNr(x.nr))} · ${esc(x.onderwerp || '')}</b><small>${esc(x._info != null ? x._info : [x.melder, locVan(x), x.afdeling, x.afgesloten ? 'afgehandeld' : x.status].filter(Boolean).join(' · '))}</small></button>`).join('') || '<p class="hint">Geen meldingen gevonden.</p>'}</div></div>`;
   d.dataset.nrs = l.map(x => x.nr).join(','); if(!d.open) d.showModal();
 }
 // veiligheid en continuïteit: datalekken, cyberincidenten en kritieke storingen (12 maanden)
@@ -10377,11 +10390,13 @@ function rapVeilig(b, modus = 'sd'){
     {t: 'Phishing en verdachte mail', l: ph, ern: () => false, geenErn: true, k1: 'pb-b-ph', k2: 'dl-b-ern', ek: 'var(--grijs)', ernLabel: 'indicatie op onderwerp'},
     {t: 'Kritieke storingen', l: kr, ern: o => o.ernstig, k1: 'rap-b-kr', k2: 'dl-b-ern', ek: 'var(--rood)', ernLabel: 'langer dan 4 uur'}].filter(k => modus === 'pb' ? k.t !== 'Kritieke storingen' : k.t === 'Kritieke storingen');
   const kaart = s => { const inP = s.l.filter(o => rapInR(o.datum, b.van, b.tot)), vP = s.l.filter(o => rapInR(o.datum, b.vVan, b.vTot)), d = inP.length - vP.length;
-    const per = maanden.map(m => { const x = s.l.filter(o => rapInR(o.datum, m.v, m.t)); return [x.filter(o => !s.ern(o)).length, x.filter(s.ern).length]; }), mx = Math.max(1, ...per.map(([a, c]) => a + c));
+    const perL = maanden.map(m => s.l.filter(o => rapInR(o.datum, m.v, m.t))), per = perL.map(x => [x.filter(o => !s.ern(o)).length, x.filter(s.ern).length]), mx = Math.max(1, ...per.map(([a, c]) => a + c));
     const W = 300, H = 86, bw = W / 12, y = v => 6 + (H - 20) * (1 - v / mx);
-    const bars = per.map(([a, c], i) => `${a ? `<rect x="${i * bw + 3}" y="${y(a)}" width="${bw - 6}" height="${y(0) - y(a)}" rx="3" class="${s.k1}"><title>${a}</title></rect>` : ''}${c ? `<rect x="${i * bw + 3}" y="${y(a + c)}" width="${bw - 6}" height="${y(a) - y(a + c) - (a ? 2 : 0)}" rx="3" class="${s.k2}"><title>${c} ernstig</title></rect>` : ''}<text x="${i * bw + bw / 2}" y="${H - 3}" class="rap-at" text-anchor="middle">${MND[maanden[i].v.getMonth()]}</text>`).join('');
+    const bars = per.map(([a, c], i) => { const mn = `${RAP_MAAND[maanden[i].v.getMonth()]} ${maanden[i].v.getFullYear()}`, li = a + c ? rapL(`${s.t} · ${mn}`, perL[i].map(o => o.nr)) : null;
+      const hit = li != null ? `<rect x="${i * bw}" y="0" width="${bw}" height="${H}" class="rap-hit"><title>${mn}: ${a + c}${c ? ` (${c} ${s.ernLabel || 'ernstig'})` : ''} · klik voor de meldingen</title></rect>` : '';
+      return `<g${li != null ? ` class="rap-maand" data-raplst="${li}"` : ''}>${a ? `<rect x="${i * bw + 3}" y="${y(a)}" width="${bw - 6}" height="${y(0) - y(a)}" rx="3" class="${s.k1}"/>` : ''}${c ? `<rect x="${i * bw + 3}" y="${y(a + c)}" width="${bw - 6}" height="${y(a) - y(a + c) - (a ? 2 : 0)}" rx="3" class="${s.k2}"/>` : ''}<text x="${i * bw + bw / 2}" y="${H - 3}" class="rap-at" text-anchor="middle">${MND[maanden[i].v.getMonth()]}</text>${hit}</g>`; }).join('');
     return `<div class="rap-vk"><div class="rap-vkop"><span>${s.t}</span>${b.volledig ? `<span class="rap-chip ${d > 0 ? 'slecht' : d < 0 ? 'goed' : 'neutraal'}">${d > 0 ? '▲ +' + d : d < 0 ? '▼ ' + d : '='} t.o.v. vorige periode</span>` : ''}</div>
-      <div class="rap-vg"><b>${inP.length}</b><span>${esc(b.label.toLowerCase())} · <em style="color:${s.ek}">${s.geenErn ? s.ernLabel : inP.filter(s.ern).length + ' ' + (s.ernLabel || 'ernstig')}</em></span></div><svg viewBox="0 0 ${W} ${H}" class="rap-svg2" role="img" aria-label="${s.t} per maand">${bars}</svg></div>`; };
+      <div class="rap-vg">${inP.length ? `<button type="button" class="rap-num" data-raplst="${rapL(`${s.t} · ${b.label.toLowerCase()}`, inP.map(o => o.nr))}" title="Bekijk de meldingen"><b>${inP.length}</b></button>` : `<b>0</b>`}<span>${esc(b.label.toLowerCase())} · <em style="color:${s.ek}">${s.geenErn ? s.ernLabel : inP.filter(s.ern).length + ' ' + (s.ernLabel || 'ernstig')}</em></span></div><svg viewBox="0 0 ${W} ${H}" class="rap-svg2" role="img" aria-label="${s.t} per maand">${bars}</svg></div>`; };
   const laatste = [...(modus === 'pb' ? dl : []).map(o => ({nr: o.nr, datum: o.datum, onderwerp: o.onderwerp, lab: [o.datalek ? 'Datalek' + (/ernst/i.test(o.ernst) ? ' ernstig' : /regul/i.test(o.ernst) ? ' regulier' : '') : '', o.cyber ? 'Cyber ' + o.cyber : ''].filter(Boolean).join(' · '), k: /ernst/i.test(o.ernst) || o.cyber === 'ernstig' ? 'rood' : o.cyber && !o.datalek ? 'paars' : 'oranje'})),
     ...(modus === 'pb' ? [] : kr).map(o => ({nr: o.nr, datum: o.datum, onderwerp: o.onderwerp, lab: 'Kritiek' + (o.ernstig ? ' · >4 uur' : ''), k: 'rood'}))].sort((a, c) => (+c.datum || 0) - (+a.datum || 0)).filter((o, i, a) => a.findIndex(q => q.nr === o.nr) === i).slice(0, 5);
   if(modus !== 'pb') return `<section class="rap-kaart2 rap-veilig"><h3>Continuïteit <small>kritieke storingen · laatste 12 maanden</small></h3>
@@ -10439,10 +10454,11 @@ function tekenPrivacy(b, aiBlok){
   if(!DLR.rijen) setTimeout(dlrLaad);
   const d = pbData(b), n = l => d.inP(l).length, v = l => d.vP(l).length;
   RAP.signalen = DLR.rijen ? pbSignalen(b, d) : [];
-  const tegels = rapTegel('Datalekken', n(d.lek), n(d.lek), v(d.lek), b, 'var(--rood)', d.reeks(d.lek), `${d.inP(d.lek).filter(pbDlErn).length} ernstig`, false)
-    + rapTegel('Cyberincidenten', n(d.cy), n(d.cy), v(d.cy), b, '#7B5BE0', d.reeks(d.cy), `${d.inP(d.cy).filter(pbCyErn).length} ernstig`, false)
-    + rapTegel('Phishing en verdachte mail', n(d.ph), n(d.ph), v(d.ph), b, '#E0A040', d.reeks(d.ph), 'indicatie op onderwerp', false)
-    + rapTegel('Toegang en accounts', n(d.tg), n(d.tg), v(d.tg), b, 'var(--rap-a)', d.reeks(d.tg), 'indicatie op onderwerp', false);
+  const pl = b.label.toLowerCase(), nrs = l => d.inP(l).map(o => o.nr), ernKnop = (l, f) => { const e = d.inP(l).filter(f); return e.length ? `<button type="button" class="rap-sublink" data-raplst="${rapL(`Ernstig · ${pl}`, e.map(o => o.nr))}">${e.length} ernstig</button>` : '0 ernstig'; };
+  const tegels = rapTegel('Datalekken', n(d.lek), n(d.lek), v(d.lek), b, 'var(--rood)', d.reeks(d.lek), ernKnop(d.lek, pbDlErn), false, rapL(`Datalekken · ${pl}`, nrs(d.lek)))
+    + rapTegel('Cyberincidenten', n(d.cy), n(d.cy), v(d.cy), b, '#7B5BE0', d.reeks(d.cy), ernKnop(d.cy, pbCyErn), false, rapL(`Cyberincidenten · ${pl}`, nrs(d.cy)))
+    + rapTegel('Phishing en verdachte mail', n(d.ph), n(d.ph), v(d.ph), b, '#E0A040', d.reeks(d.ph), 'indicatie op onderwerp', false, rapL(`Phishing en verdachte mail · ${pl}`, nrs(d.ph)))
+    + rapTegel('Toegang en accounts', n(d.tg), n(d.tg), v(d.tg), b, 'var(--rap-a)', d.reeks(d.tg), 'indicatie op onderwerp', false, rapL(`Toegang en accounts · ${pl}`, nrs(d.tg)));
   // vraagt nu aandacht: ernstig en open bovenaan, met de 72 uur voor een eventuele AP-melding (gerekend vanaf aanmaken)
   const open = d.dl.filter(o => o.open).sort((a, c) => ((pbDlErn(c) || pbCyErn(c)) - (pbDlErn(a) || pbCyErn(a))) || (+a.datum || 0) - (+c.datum || 0)).slice(0, 8);
   const klok = o => { const u = o.datum ? (Date.now() - +o.datum) / 36e5 : null;
@@ -10455,14 +10471,14 @@ function tekenPrivacy(b, aiBlok){
       ${RAP.signalen.length ? `<div class="rap-sigrij">${RAP.signalen.map(rapSignaalKaart).join('')}</div>` : `<p class="hint">${DLR.rijen ? 'Niets bijzonders: geen stijgers, herhaling op een locatie of ernstige incidenten die blijven liggen.' : 'Signalen worden berekend zodra de datalekken en cyberincidenten geladen zijn…'}</p>`}
       ${aiBlok}</section>`;
   // per locatie: deze periode en de laatste 12 maanden (met de 12 maanden daarvoor)
-  const beide = d.dl.filter(o => o.datalek || o.cyber), grp = (l, vo) => { const m = new Map(), w = new Map(); l.forEach(o => { const k = o.loc || 'Onbekend'; m.set(k, (m.get(k) || 0) + 1); }); vo.forEach(o => { const k = o.loc || 'Onbekend'; w.set(k, (w.get(k) || 0) + 1); }); return [...m].sort((a, c) => c[1] - a[1]).slice(0, 8).map(([k, x]) => [k, x, w.get(k) || 0]); };
+  const beide = d.dl.filter(o => o.datalek || o.cyber), grp = (l, vo) => { const m = new Map(), w = new Map(), r = new Map(); l.forEach(o => { const k = o.loc || 'Onbekend'; m.set(k, (m.get(k) || 0) + 1); r.set(k, [...(r.get(k) || []), o.nr]); }); vo.forEach(o => { const k = o.loc || 'Onbekend'; w.set(k, (w.get(k) || 0) + 1); }); return [...m].sort((a, c) => c[1] - a[1]).slice(0, 8).map(([k, x]) => [k, x, w.get(k) || 0, r.get(k)]); };
   const j1 = Date.now() - 365 * DAG, j2 = j1 - 365 * DAG;
   const perP = grp(d.inP(beide), d.vP(beide)), perJ = grp(beide.filter(o => o.datum && +o.datum >= j1), beide.filter(o => o.datum && +o.datum >= j2 && +o.datum < j1));
-  const soort = [['Datalek', n(d.lek), v(d.lek)], ['Cyberincident', n(d.cy), v(d.cy)], ['Phishing en verdachte mail', n(d.ph), v(d.ph)], ['Toegang en accounts', n(d.tg), v(d.tg)]].filter(r => r[1] || r[2]);
+  const soort = [['Datalek', n(d.lek), v(d.lek), nrs(d.lek)], ['Cyberincident', n(d.cy), v(d.cy), nrs(d.cy)], ['Phishing en verdachte mail', n(d.ph), v(d.ph), nrs(d.ph)], ['Toegang en accounts', n(d.tg), v(d.tg), nrs(d.tg)]].filter(r => r[1] || r[2]);
   return `<div class="rap-tegels2">${tegels}</div>
     ${b.volledig ? '' : '<p class="hint">De vergelijking met de vorige periode is niet compleet voor phishing en toegang: SubmIT haalt gesloten meldingen van de laatste 90 dagen op.</p>'}
     ${aandacht}${sigBlok}
-    <div class="rap-rij3"><section class="rap-kaart2"><h3>Per soort <small>in deze periode</small></h3>${rapBalken(soort)}</section><section class="rap-kaart2"><h3>Per locatie <small>datalekken en cyberincidenten in deze periode</small></h3>${rapBalken(perP)}</section><section class="rap-kaart2"><h3>Per locatie <small>laatste 12 maanden, verschil met het jaar ervoor</small></h3>${rapBalken(perJ)}</section></div>
+    <div class="rap-rij3"><section class="rap-kaart2"><h3>Per soort <small>in deze periode</small></h3>${rapBalken(soort, ' · ' + pl)}</section><section class="rap-kaart2"><h3>Per locatie <small>datalekken en cyberincidenten in deze periode</small></h3>${rapBalken(perP, ' · datalekken en cyberincidenten, ' + pl)}</section><section class="rap-kaart2"><h3>Per locatie <small>laatste 12 maanden, verschil met het jaar ervoor</small></h3>${rapBalken(perJ, ' · datalekken en cyberincidenten, laatste 12 maanden')}</section></div>
     ${rapVeilig(b, 'pb')}`;
 }
 function rapMaat(){ const el = document.querySelector('.rap2 .rap-chart'); if(!el) return; const w = el.parentElement.clientWidth - 2; if(Math.abs(w - +el.dataset.w) < 8) return; el.outerHTML = rapVerloop(rapBereik(RAP.periode), w); }
@@ -10472,6 +10488,7 @@ function tekenRapport(){
   $('#lijst-titel').textContent = 'Rapportage'; $('#lijst-n').hidden = true; $('#titel').textContent = ''; $('#subtitel').textContent = ''; $('#lijst-sub').textContent = ''; $('#lijst-kol').innerHTML = '';
   ['#f-mijn', '#f-mijalles', '#f-soort', '#f-changes', '#f-weergave', '#f-zoom'].forEach(sel => { const e = $(sel); if(e) e.hidden = true; });
   if(!alleGeladen) laadRestOpAchtergrond();
+  RAP.lst = [];
   const b = rapBereik(RAP.periode);
   const per = `${fmtDatum(b.van)} – ${fmtDatum(new Date(+b.tot - 1))}${b.volledig ? ` · vergeleken met ${fmtDatum(b.vVan)} – ${fmtDatum(new Date(+b.vTot - 1))}` : ''}`;
   const ai = RAP.ai && RAP.ai.periode === RAP.periode && (RAP.ai.dash || 'sd') === RAP.dash ? RAP.ai : null;
@@ -10481,7 +10498,7 @@ function tekenRapport(){
   const aiBlok = ai ? `<div class="rap-acties"><h4>${AI_ICO(14)} Actiepunten voor het overleg <small>door AI · lees na voor je het deelt</small><span style="flex:1"></span><button type="button" class="linkknop" data-rapkopie>Kopiëren</button><button type="button" class="linkknop" data-rapword>Word</button></h4>
         ${ai.samenvatting ? `<p class="rap-samenv">${esc(ai.samenvatting)}</p>` : ''}${(ai.acties || []).length ? `<ol class="rap-actielijst">${ai.acties.map(a => `<li><b>${esc(a.titel)}</b><span>${esc(a.waarom || '')}</span><span class="rap-actie"><i>Actie</i>${esc(a.actie || '')}</span>${a.eigenaar ? `<small class="rap-eig">${esc(a.eigenaar)}</small>` : ''}</li>`).join('')}</ol>` : ai.tekst ? `<div class="rap-md">${mdHtml(ai.tekst)}</div>` : ''}</div>` : '';
   if(RAP.dash === 'pb'){ $('#lijst').innerHTML = `<div class="rap2">${kop}${tekenPrivacy(b, aiBlok)}</div>`; return; }
-  const c = rapCijfers(b), alle = items.filter(x => !x.inuit);
+  const c = rapCijfers(b), alle = items.filter(x => !x.inuit), pl = b.label.toLowerCase();
   RAP.signalen = rapSignalen(b);
   const binR = rapReeks(14, (v, z) => alle.filter(x => rapInR(x.aangemaakt, v, z)).length), afR = rapReeks(14, (v, z) => alle.filter(x => x.afgesloten && rapInR(x.statusDatum, v, z)).length);
   const openR = rapReeks(14, (v, z) => alle.filter(x => x.aangemaakt && +x.aangemaakt < +z && (!x.afgesloten || !x.statusDatum || +x.statusDatum >= +z)).length);
@@ -10489,7 +10506,7 @@ function tekenRapport(){
   const krR = rapReeks(14, (v, z) => alle.filter(x => x.kritiek && rapInR(x.aangemaakt, v, z)).length);
   $('#lijst').innerHTML = `<div class="rap2">
     ${kop}
-    <div class="rap-tegels2">${rapTegel('Binnengekomen', c.bin.length, c.bin.length, c.vBin.length, b, 'var(--rap-a)', binR, 'vs. vorige periode', false)}${rapTegel('Afgehandeld', c.af.length, c.af.length, c.vAf.length, b, 'var(--rap-b)', afR, 'vs. vorige periode', true)}${rapTegel('Nu open', c.open, null, null, b, 'var(--rap-a)', openR, 'alle open meldingen')}${rapTegel('Doorlooptijd', c.doorloop == null ? null : String(c.doorloop).replace('.', ',') + ' d', c.doorloop, c.vDoorloop, b, 'var(--rap-c)', doorR, 'mediaan', false)}${rapTegel('Kritieke storingen', c.kritiek, c.kritiek, c.vKritiek, b, 'var(--rap-d)', krR, 'in deze periode', false)}</div>
+    <div class="rap-tegels2">${rapTegel('Binnengekomen', c.bin.length, c.bin.length, c.vBin.length, b, 'var(--rap-a)', binR, 'vs. vorige periode', false, rapL(`Binnengekomen · ${pl}`, c.bin.map(x => x.nr)))}${rapTegel('Afgehandeld', c.af.length, c.af.length, c.vAf.length, b, 'var(--rap-b)', afR, 'vs. vorige periode', true, rapL(`Afgehandeld · ${pl}`, c.af.map(x => x.nr)))}${rapTegel('Nu open', c.open, null, null, b, 'var(--rap-a)', openR, 'alle open meldingen', false, rapL('Nu open', alle.filter(x => !x.afgesloten).sort((a, z) => (+a.aangemaakt || 0) - (+z.aangemaakt || 0)).map(x => x.nr)))}${rapTegel('Doorlooptijd', c.doorloop == null ? null : String(c.doorloop).replace('.', ',') + ' d', c.doorloop, c.vDoorloop, b, 'var(--rap-c)', doorR, 'mediaan', false, rapL(`Afgehandeld · ${pl} (langste doorlooptijd eerst)`, [...c.af].sort((a, z) => (+z.statusDatum - +z.aangemaakt) - (+a.statusDatum - +a.aangemaakt)).map(x => x.nr)))}${rapTegel('Kritieke storingen', c.kritiek, c.kritiek, c.vKritiek, b, 'var(--rap-d)', krR, 'in deze periode', false, rapL(`Kritieke storingen · ${pl}`, c.bin.filter(x => x.kritiek).map(x => x.nr)))}</div>
     ${b.volledig ? '' : '<p class="hint">De vergelijking met de vorige periode is niet compleet: SubmIT haalt gesloten meldingen van de laatste 90 dagen op.</p>'}
     <section class="rap-kaart2 rap-signalen"><h3>Wat valt op <small>signalen met advies · berekend uit de meldingen, de afgelopen 90 dagen als normaal</small></h3>
       ${RAP.signalen.length ? `<div class="rap-sigrij">${RAP.signalen.map(rapSignaalKaart).join('')}</div>` : `<p class="hint">${alleGeladen ? 'Niets bijzonders: geen stijgers, terugkerende problemen of oplopende achterstand.' : 'Signalen worden berekend zodra de gesloten meldingen geladen zijn…'}</p>`}
@@ -10497,7 +10514,7 @@ function tekenRapport(){
     </section>
     <div class="rap-rij2"><section class="rap-kaart2"><h3>Verloop <small>${Math.round((+b.tot - +b.van) / DAG) > 31 ? 'per week' : 'per dag'}${Math.round((+b.tot - +b.van) / DAG) < 30 ? ' · laatste 30 dagen, deze periode gemarkeerd' : ''}</small><span class="rap-leg2"><span><i class="k1"></i>Binnengekomen</span><span><i class="k2"></i>Afgehandeld</span></span></h3>${rapVerloop(b)}</section>
       <section class="rap-kaart2"><h3>Veel gemeld <small>onderwerpen in deze periode</small></h3>${c.woorden.length ? `<div class="rap-wolk">${c.woorden.map(([w, n], i) => `<button type="button" class="rap-wc" style="font-size:${i < 2 ? 15 : i < 6 ? 13.5 : 12.5}px" data-rapwoord="${esc(w)}">${esc(w)}<b>${n}</b></button>`).join('')}</div>` : '<p class="hint">–</p>'}</section></div>
-    <div class="rap-rij3"><section class="rap-kaart2"><h3>Per type</h3>${rapBalken(c.perType)}</section><section class="rap-kaart2"><h3>Per locatie</h3>${rapBalken(c.perLoc)}</section><section class="rap-kaart2"><h3>Per afdeling</h3>${rapBalken(c.perAfd)}</section></div>
+    <div class="rap-rij3"><section class="rap-kaart2"><h3>Per type</h3>${rapBalken(c.perType, ' · ' + pl)}</section><section class="rap-kaart2"><h3>Per locatie</h3>${rapBalken(c.perLoc, ' · ' + pl)}</section><section class="rap-kaart2"><h3>Per afdeling</h3>${rapBalken(c.perAfd, ' · ' + pl)}</section></div>
     ${rapVeilig(b)}
   </div>`;
   rapMaat();
@@ -10555,12 +10572,17 @@ document.addEventListener('click', e => {
   if(tab !== 'rapport') return;
   if(e.target.closest('.rap-dim')){ rapTerug(); return; }
   const blok = e.target.closest(RAP_BLOK); if(!blok || !blok.closest('.rap2')) return;
-  if(e.target.closest('button, a, input, select')) return;   // knoppen en links blijven gewoon werken
+  if(e.target.closest('button, a, input, select, [data-raplst], .rap-chart')) return;   // knoppen, links en klikbare onderdelen (balk, maand, grafiek) blijven gewoon werken
   rapFocus(RAP.focus ? RAP.focus.el : blok);   // het kleinste blok onder de muis (een signaal binnen "Wat valt op") komt naar voren
 }, true);
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && RAP.focus){ e.stopPropagation(); rapTerug(); } }, true);
 const rapAiTekst = a => [a.samenvatting, ...(a.acties || []).map((x, i) => `${i + 1}. ${x.titel}\n   Waarom: ${x.waarom || ''}\n   Actie: ${x.actie || ''}${x.eigenaar ? `\n   Eigenaar: ${x.eigenaar}` : ''}`), a.tekst ? a.tekst.replace(/\*\*/g, '') : ''].filter(Boolean).join('\n\n');
 document.addEventListener('click', async e => {
+  const ls = e.target.closest('[data-raplst]'); if(ls && tab === 'rapport'){ const l = (RAP.lst || [])[+ls.dataset.raplst]; if(l) rapLijst(l.titel, l.nrs); return; }
+  const chp = tab === 'rapport' && e.target.closest('.rap-chart'); if(chp){ const svg = chp.querySelector('svg'), r = svg.getBoundingClientRect(), W = +chp.dataset.w, sx = (e.clientX - r.left) / r.width * W, p = JSON.parse(chp.dataset.punten);
+    const q = p.reduce((a, c) => Math.abs(c[0] - sx) < Math.abs(a[0] - sx) ? c : a), v = q[6], z = q[6] + q[7], alle = items.filter(x => !x.inuit);
+    const l = alle.filter(x => rapInR(x.aangemaakt, v, z) || (x.afgesloten && rapInR(x.statusDatum, v, z)));
+    if(l.length) rapLijst(`Binnengekomen en afgehandeld · ${q[3]}`, l.sort((a, c) => (+a.aangemaakt || 0) - (+c.aangemaakt || 0)).map(x => x.nr)); return; }
   const db = e.target.closest('[data-rapdash]'); if(db){ RAP.dash = db.dataset.rapdash; opslag.set('mict-rap-dash', RAP.dash); tekenRapport(); return; }
   const p = e.target.closest('[data-rapper]'); if(p){ RAP.periode = p.dataset.rapper; opslag.set('mict-rap-periode', RAP.periode); tekenRapport(); return; }
   if(e.target.closest('[data-rapai]')){ rapAnalyse(); return; }
@@ -11392,6 +11414,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.71', d: '09-12-2026', p: ['Rapportage (Servicedesk en Privacy en beveiliging): alles is klikbaar en toont de meldingen erachter. Klik op een cijfer, een maand in het 12-maandenverloop, een regel bij Per type, Per locatie, Per afdeling of Per soort, of op een dag in het verloop. Ook “x ernstig” onder datalekken en cyberincidenten.', 'Oudere datalekken en cyberincidenten die niet in je lijst staan, verschijnen ook in het overzicht en worden bij openen uit AFAS opgehaald.']},
   {v: 'v9.70', d: '09-12-2026', groot: true, p: ['Rapportage heeft nu tabbladen: Servicedesk en het nieuwe dashboard Privacy en beveiliging. De periode die je kiest geldt voor allebei en SubmIT onthoudt welk tabblad je het laatst open had.', 'Privacy en beveiliging: datalekken, cyberincidenten, phishing en verdachte mail en meldingen over toegang en accounts, elk met verloop en vergelijking. Bovenaan staat wat nu aandacht vraagt: open datalekken en cyberincidenten, ernstig eerst, met hoeveel tijd er nog over is van de 72 uur. Daaronder signalen met advies (bijv. datalekken die zich op één locatie herhalen, meer phishing dan normaal, ernstige incidenten die blijven liggen), per locatie, 12 maanden verloop, en actiepunten met AI ook als Word.', 'Datalek herkennen volgens de werkinstructie afhandelen datalek: ernstig is nu ook onbevoegd inzien van een dossier of mailbox, kwijtgeraakte papieren dossiers, phishing waarbij gegevens zijn ingevuld, meerdere locaties of media-aandacht, en een verkeerde ontvanger als niet aantoonbaar is dat het verwijderd is.', 'Het advies in een melding volgt de werkinstructie: bij ernstig direct bellen (toestel 2992) én mailen, zorgen dat het datalek in het KMS staat (met een actie voor P&IB), wat er nog vastgelegd moet worden, en geen toezeggingen over een AP-melding.', 'Een ernstig datalek of cyberincident afhandelen vraagt eerst of P&IB heeft bevestigd dat het geregeld is.', 'Servicedesk: het blok Veiligheid en continuïteit heet nu Continuïteit en toont de kritieke storingen; datalekken en cyberincidenten staan bij Privacy en beveiliging.']},
   {v: 'v9.69', d: '09-12-2026', p: ['Rapportage: het lijntje en de schaduw rond de pagina zijn weg; de rapportage staat nu net als het Overzicht direct op je achtergrond (licht en donker thema).']},
   {v: 'v9.68', d: '09-12-2026', p: ['SubmIT werkt zichzelf bij zodra er een nieuwe versie is. Ben je aan het typen of heb je nog iets openstaan dat niet is opgeslagen, dan wacht hij tot dat klaar is.']},
