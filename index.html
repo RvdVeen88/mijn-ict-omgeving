@@ -2856,7 +2856,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.91', VERSIE_DATUM = '10-12-2026';
+const VERSIE = 'v9.92', VERSIE_DATUM = '10-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -7559,6 +7559,7 @@ async function maakMelding(){
       if(f.datalek && f.datalek.checked){ lok.datalek = true; if(f.dlernst && f.dlernst.value) lok.dlErnst = f.dlernst.options[f.dlernst.selectedIndex].textContent; } if(f.cyber && f.cyber.value) Object.assign(lok, cyberVan(f.cyber.value, f.cyber.options[f.cyber.selectedIndex].textContent)); if(f.extern && f.extern.value.trim()) lok.extern = f.extern.value.trim(); if(f.gepland && f.gepland.value) lok.gepland = new Date(f.gepland.value + 'T00:00:00');
       if(Object.keys(lok).length){ Object.assign(x, lok); onthoudLokaal(x, lok, 5 * 6e4); x._sg = signalen(x); } }
     if(x && f.kritiek && f.kritiek.checked){ x.kritiek = true; meldKritiekAanAllen(x); }
+    nidWeg(melder);   // AFAS accepteerde de melder: het label 'niet in dienst' mag weg
     if(x) logHistorie(x, 'ticket aangemaakt'); else logHistorie({nr: nr || '', onderwerp: ond}, 'ticket aangemaakt');
     if(x){ const doel = document.querySelector(`#nav [data-weergave="${x.emmer === 'nieuw' ? 'nieuw' : 'alle'}"]`);
       if(doel) vlieg({nr: x.nr, ond, rect: knop}, doel, x.emmer === 'nieuw' ? 'Nieuwe meldingen' : 'Alle meldingen');
@@ -7566,21 +7567,33 @@ async function maakMelding(){
     else { toast(`Melding aangemaakt${nr ? ' als melding ' + nr : ''}. AFAS toont hem binnen een paar minuten in de lijst.`);
       setTimeout(async () => { await laadGegevens('open', true); teken(); }, 60000); }
   }catch(e){
-    fout.textContent = e.message + (/sollicitant|bestemming|melder|KnSubjectLink/i.test(e.message) ? ' Vul het medewerkernummer van de melder in.' : '');
+    const mNaam = String(f.melder.value || '').replace(/\s*\(\d+\)\s*$/, '');
+    if(/sollicitant/i.test(e.message) && /niet mogelijk/i.test(e.message)){
+      nidZet(melder || (e.message.match(/persoon\s+(\d+)/i) || [])[1]);
+      fout.textContent = `AFAS accepteert ${mNaam && !/^\d+$/.test(mNaam) ? mNaam : 'deze medewerker'}${melder ? ' (' + melder + ')' : ''} niet als melder: deze medewerker heeft in AFAS geen actief dienstverband (nog niet of niet meer in dienst). Kies een andere melder.`; }
+    else fout.textContent = e.message + (/sollicitant|bestemming|melder|KnSubjectLink/i.test(e.message) ? ' Vul het medewerkernummer van de melder in.' : '');
     f.querySelectorAll('button, input, select, textarea').forEach(b => b.disabled = false);
   }
 }
 
 /* medewerkers (GetConnector Profit_Employees) om als melder te kiezen; eenmalig ophalen per sessie */
 // zoek de kolommen voor nummer en naam in een lijst met veldnamen
+/* niet in dienst: AFAS weigert een melder zonder actief dienstverband ("De bestemming Sollicitant is niet mogelijk").
+   Wie AFAS zo weigert, onthouden we 60 dagen, zodat de keuzelijst het daarna laat zien */
+const NID_KEY = 'mict-niet-in-dienst', NID_DAGEN = 60;
+const nidLijst = () => { const o = opslag.get(NID_KEY) || {}, grens = Date.now() - NID_DAGEN * 864e5; return Object.fromEntries(Object.entries(o).filter(([, t]) => t > grens)); };
+const nidZet = id => { if(!id) return; const o = nidLijst(); o[String(id)] = Date.now(); opslag.set(NID_KEY, o); };
+const nidWeg = id => { const o = nidLijst(); if(id && o[String(id)]){ delete o[String(id)]; opslag.set(NID_KEY, o); } };
+const mwNietInDienst = m => !m ? '' : m.nogNiet ? `Nog niet in dienst (start ${m.nogNiet})` : nidLijst()[String(m.id)] ? 'Niet in dienst volgens AFAS' : '';
 function medewerkerKolommen(k){
   const idK = k.find(x => /^(EmId|EmployeeId|Employee_Id|Medewerker|Medewerkernummer|Nummer_medewerker|Medewerker_nummer|MedewerkerId|Medewerker_code)$/i.test(x)) || k.find(x => /emid|employee.?id|medewerker.?(nr|nummer|id|code)?$/i.test(x));
   const naamK = k.find(x => /^(NameFull|FullName|Naam|Volledige_naam|Name|Naam_medewerker|Naam_volledig|Weergavenaam|DisplayName|Omschrijving|Description)$/i.test(x)) || k.find(x => /naam|name/i.test(x) && !/voor|first|achter|last|search|zoek|organisatie|afdeling|functie|gebruiker/i.test(x));
   const deel = re => k.find(x => re.test(x));
   const uitK = k.find(x => /uit.?dienst|date.?of.?leaving|leaving|einddatum|end.?date|DaEnd/i.test(x));
   const blokK = k.find(x => /^(geblokkeerd|blocked|inactief|inactive)$/i.test(x));
+  const inK = k.find(x => /in.?dienst|begindatum.?dienstverband|date.?of.?employment|DaBe(Em)?$/i.test(x) && !/uit/i.test(x));
   const oeK = k.find(x => /^organisatorische_eenheid$/i.test(x)) || k.find(x => /organisatorische|^oe$|afdeling|department/i.test(x));
-  return {idK, naamK, uitK, blokK, oeK, roep: deel(/^(Roepnaam|CallName|Nickname)$/i), voor: deel(/^(Voornaam|Voornamen|FirstName|First_name)$/i) || deel(/voornaam|first.?name/i),
+  return {idK, naamK, uitK, blokK, inK, oeK, roep: deel(/^(Roepnaam|CallName|Nickname)$/i), voor: deel(/^(Voornaam|Voornamen|FirstName|First_name)$/i) || deel(/voornaam|first.?name/i),
     tus: deel(/^(Voorvoegsel|Tussenvoegsel|Prefix|Infix)$/i) || deel(/voorvoegsel|tussenvoegsel|prefix|infix/i),
     ach: deel(/^(Achternaam|LastName|Last_name|Geboortenaam|Surname)$/i) || deel(/achternaam|last.?name|surname|geboortenaam/i)};
 }
@@ -7635,6 +7648,9 @@ async function laadMedewerkers(){
   medewerkerKpBron = kpWerkt ? 'kostenplaats' : (lgK ? 'organigram' : '');
   const uniek = new Map(); rijen.filter(inDienst).forEach(r => { const id = t(r[k.idK]), n = naamVan(r); if(id && n.label && !uniek.has(id)) uniek.set(id, {id, ict: isIctMw(r), code: gebK ? t(r[gebK]) : '', kp: kpK ? t(r[kpK]) : '', naam: n.label, vol: n.vol, roep: t(r[k.roep]), off: [t(r[k.voor]), t(r[k.tus]), t(r[k.ach])].filter(Boolean).join(' '), oe: k.oeK ? t(r[k.oeK]) : '', loc: locK ? t(r[locK]) : '', functie: funK ? t(r[funK]) : '', mail: mailK && /@/.test(t(r[mailK])) ? t(r[mailK]) : ''}); });
   medewerkers = [...uniek.values()].sort((a, b) => a.naam.localeCompare(b.naam, 'nl'));
+  // nog niet in dienst (startdatum dienstverband in de toekomst): wel kiesbaar, maar met een label, want AFAS weigert dan de melder
+  if(k.inK){ const metDienst = new Set(); rijen.forEach(r => { const d = datum(r[k.inK]); if(d && +d <= +vandaag) metDienst.add(t(r[k.idK])); });
+    rijen.forEach(r => { const id = t(r[k.idK]), d = datum(r[k.inK]), m = uniek.get(id); if(m && d && +d > +vandaag && !metDienst.has(id)) m.nogNiet = fmtDatum(d); }); }
   medewerkers.forEach(m => { if(m.code){ gebruikerCode.set(norm(m.vol || m.naam), m.code); gebruikerCode.set(norm(m.naam), m.code); if(!codeNaam.has(norm(m.code))) codeNaam.set(norm(m.code), m.vol || m.naam); } });
   items.forEach(x => { const k = kortNaam(x.melder); if(k !== x.melder) x.melder = k; });   // melders met roepnaam, nu de connector er is
   return medewerkers;
@@ -7716,7 +7732,7 @@ async function koppelCc(inp){
   let l = []; try{ l = await laadMedewerkers(); }catch(e){ inp.title = 'Medewerkers ophalen lukte niet: ' + e.message; return; }
   const tekst = m => `${m.naam} (${m.id})`;
   const items = () => { const recent = (opslag.get('mict-recente-cc') || []).map(id => l.find(m => m.id === id)).filter(Boolean);
-    const als = (m, recent) => ({waarde: tekst(m), sub: m.mail || m.oe, id: m.id, zoek: [m.vol, m.id, m.mail].join(' '), recent});
+    const als = (m, recent) => { const nid = mwNietInDienst(m); return {waarde: tekst(m), sub: nid ? nid + (m.oe ? ' · ' + m.oe : '') : m.mail || m.oe, id: m.id, zoek: [m.vol, m.id, m.mail].join(' '), recent, buiten: !!nid}; };
     return [{waarde: 'Niemand', sub: 'geen CC', leeg: true}, ...recent.map(m => als(m, true)), ...l.filter(m => !recent.includes(m)).map(m => als(m))]; };
   let gekozen = inp.value;
   comboKoppel(inp, items, k => { inp.value = gekozen = k.leeg ? '' : k.waarde;
@@ -7771,9 +7787,9 @@ async function koppelMelder(){
   // net als in AFAS: jijzelf en de laatst gekozen melders bovenaan
   const items = () => { const recent = (opslag.get('mict-recente-melders') || []).map(id => lijst.find(m => m.id === id)).filter(Boolean);
     const boven = [...new Set([ik, ...recent].filter(Boolean))];
-    const als = (m, recent) => ({waarde: tekst(m), sub: m.mail || m.oe, id: m.id, zoek: [m.vol, m.id, m.mail].join(' '), recent});
+    const als = (m, recent) => { const nid = mwNietInDienst(m); return {waarde: tekst(m), sub: nid ? nid + (m.oe ? ' · ' + m.oe : '') : m.mail || m.oe, id: m.id, zoek: [m.vol, m.id, m.mail].join(' '), recent, buiten: !!nid}; };
     return [...boven.map(m => als(m, true)), ...lijst.filter(m => !boven.includes(m)).map(m => als(m))]; };
-  comboKoppel(inp, items, keus => { inp.value = keus.waarde; f.melderId.value = keus.id; inp.dataset.std = '0'; stelLocatieVoor(lijst.find(m => m.id === keus.id)); const mk = lijst.find(m => m.id === keus.id); hint.textContent = (ik && keus.id === ik.id ? 'Jij · ' : '') + ((mk && mk.oe) || keus.id); if(f.tel && !f.tel.value) setTimeout(() => f.tel.focus(), 0); },   // volgende vraag in het gesprek: waar bereikbaar?
+  comboKoppel(inp, items, keus => { inp.value = keus.waarde; f.melderId.value = keus.id; inp.dataset.std = '0'; stelLocatieVoor(lijst.find(m => m.id === keus.id)); const mk = lijst.find(m => m.id === keus.id); hint.textContent = (ik && keus.id === ik.id ? 'Jij · ' : '') + ((mk && mk.oe) || keus.id); if(mwNietInDienst(mk)) hint.textContent = `Let op: ${mwNietInDienst(mk)}. AFAS accepteert deze melder waarschijnlijk niet.`; if(f.tel && !f.tel.value) setTimeout(() => f.tel.focus(), 0); },   // volgende vraag in het gesprek: waar bereikbaar?
     () => { f.melderId.value = ''; inp.dataset.std = '0'; hint.textContent = 'Kies de melder uit de lijst.'; });
   inp.addEventListener('focus', () => setTimeout(() => inp.select(), 0));
 }
@@ -11881,6 +11897,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.92', d: '10-12-2026', p: ['Nieuwe melding: weigert AFAS de melder omdat die geen actief dienstverband heeft ("bestemming Sollicitant is niet mogelijk"), dan zegt SubmIT dat nu in gewone taal. Die medewerker staat daarna in de keuzelijst (Melder en CC) met "Niet in dienst volgens AFAS".', 'Medewerkers die nog niet in dienst zijn (startdatum in de toekomst, als de connector die datum levert) krijgen in de keuzelijst het label "Nog niet in dienst".']},
   {v: 'v9.91', d: '10-12-2026', p: ['P&B met AI: je kunt nu gewoon typen wat er moet gebeuren, bijvoorbeeld “ja, zet cyberincident op regulier en zet in de reactie dat de storing bij Odido lag”. AI zet het om in de wijzigingen (markering in AFAS, reactie) die je met Doorvoeren uitvoert.', 'Rapportage: de knoppen in de glazen balken (periode, P&B met AI, Rapport) lichten op als je ze aanwijst.', 'Rapportage: de knop Actiepunten met AI is weg; het dashboard spreekt voor zich.']},
   {v: 'v9.90', d: '09-12-2026', p: ['Trends gebalanceerder: bovenaan per aanpak (systeem, probleem, leverancier, kennisartikel, training) hoeveel thema’s en meldingen, klikbaar als filter; daaronder de thema’s als kaarten over de hele breedte. Types in beweging is weg.']},
   {v: 'v9.89', d: '09-12-2026', groot: true, p: ['Trends is vernieuwd voor probleembeheer: AI groepeert de meldingen van de afgelopen 90 dagen in thema’s met dezelfde oorzaak (bijv. planlabels in Emma, autorisaties AFAS) en zegt per thema wat de beste aanpak is: verbeteren in het systeem, als probleem oppakken, leverancier aanspreken, kennisartikel of training.', 'Per thema: aantal meldingen, trend per week (stijgt, stabiel, daalt), locaties, gemiddelde doorlooptijd en hoe vaak het bij dezelfde melder terugkomt; gerangschikt op impact. Met Maak er een change van zet SubmIT een Request for change klaar.', 'Rechts: Snelle winst (thema’s die met een instructie verdwijnen) en Types in beweging. Instroom, uitstroom en doorlooptijd staan niet meer op dit tabblad.', 'De analyse draait één keer per dag vanzelf (of met Opnieuw analyseren) en wordt onthouden.']},
