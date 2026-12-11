@@ -2859,7 +2859,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.00', VERSIE_DATUM = '11-12-2026';
+const VERSIE = 'v10.01', VERSIE_DATUM = '11-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -11900,6 +11900,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.01', d: '11-12-2026', p: ['Aandacht met AI controleert bij elk punt zelf de velden: lege locatie (met voorstel o.b.v. de melder), lege afdeling, geen verantwoordelijke, status gepland zonder datum. Een zeker voorstel gaat in één keer mee met je volgende antwoord.', 'De AI krijgt afdeling, locatie en deze controle mee en corrigeert type, status en verantwoordelijke samen met je update.', 'Sneller: de reacties van de volgende twee meldingen worden alvast opgehaald, zodat de AI daar niet op hoeft te wachten.']},
   {v: 'v10.00', d: '11-12-2026', p: ['Aandacht met AI: bij een algemene update ("ik ga er vanmiddag mee aan de slag") stelt de AI meteen een reactie voor en vraagt kort: "Geen volgende stap of datum? Jammer voor de melder. Zo plaatsen?" Met ja plaatst hij hem; vul je aan, dan past hij de reactie aan. Een concrete update gaat zoals eerder meteen door.']},
   {v: 'v9.99', d: '11-12-2026', p: ['Aandacht met AI: is alles doorgevoerd en het punt af, dan gaat de AI na een tel vanzelf door naar het volgende punt. Geen knop Afronden of Volgende punt meer die suggereert dat er nog iets moet gebeuren.', 'Na direct doorvoeren staat er alleen "Gedaan:"; heeft de AI nog een vraag (bijv. de volgende stap), dan komt die daarna.']},
   {v: 'v9.98', d: '11-12-2026', p: ['Lijst | Met AI is één schakelaar die niet meer verspringt: in Met AI staat hij op precies dezelfde plek en in dezelfde vorm als in de lijst.']},
@@ -12762,12 +12763,37 @@ async function bwReacties(x){
   if(!rc && !x.synth){ try{ await zorgSbId(x); rc = await haalReacties(x); dlReacCache.set(nr, rc); }catch(e){ rc = []; dlReacCache.set(nr, rc); } }
   return (rc || []).filter(r => r.tekst);
 }
+/* kwaliteit: wat klopt er niet aan de velden, ook als de gebruiker er niet om vraagt.
+   Zeker (bv. locatie uit de gegevens van de melder) = kaart die meegaat met je volgende bericht; anders een korte opmerking voor jou en de AI */
+async function bwControle(p, x){
+  const s = bwS(p), uit = [], kaartjes = [];
+  try{
+    if(!String(locVan(x) || '').trim()){
+      let voorstel = '';
+      try{ const m = await laadSubjMeta(), mw = x.melder ? await zoekMedewerker(x.melder) : null;
+        if(m.locatie && mw){ const o = locVoorstel(mw, waardenVan(m.locatie.values).map(w => ({value: w.code, textContent: w.naam}))); if(o) voorstel = o.textContent; } }catch(e){}
+      if(voorstel) kaartjes.push({soort: 'locatie', waarde: voorstel, oud: 'leeg'}); else uit.push('locatie is leeg');
+    }
+    if(!String(x.afdeling || '').trim()) uit.push('afdeling is leeg');
+    if(/gepland/i.test(toonStatus(x.status) || '') && !x.gepland) uit.push('status is gepland, maar er staat geen geplande datum');
+    if(!x.verantw && !/nieuw/i.test(toonStatus(x.status) || '')) uit.push('er is geen verantwoordelijke');
+  }catch(e){}
+  s.controle = [...uit, ...kaartjes.map(a => `locatie is leeg (voorstel ${a.waarde} o.b.v. de melder)`)];
+  if(!kaartjes.length && !uit.length) return;
+  const tekst = 'Ook gezien: ' + [...kaartjes.map(a => `locatie is leeg, ik zet ${a.waarde} (o.b.v. de melder)`), ...uit.filter(u => !/afdeling/.test(u) || !(x._sg || []).some(g => g.code === 'afdeling'))].join('; ') + (kaartjes.length ? '. Dat gaat mee met je volgende antwoord.' : '.');
+  s.ber.push({rol: 'ai', id: bwMid(), pos: null, tekst});
+  for(const a of kaartjes){ const k = {id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), a, st: 'open', oud: {}}; s.kaarten.push(k); s.ber.push({rol: 'kaart', kaart: k.id}); }
+  if(BW.open && bwPunt() === p) bwTeken();
+}
 const bwRcKort = x => (dlReacCache.get(String(x.nr)) || []).filter(r => r.tekst).slice(-3);
 function bwStart(){
   const p = bwPunt(); if(!p) return; if(BW.modus === 'pb') return pbBwStart(p); const s = bwS(p); if(s.gestart){ bwTeken(); return; } s.gestart = true;
   const x = bwX(p), t = bwT(p), pr = bwP(p), vandaag = tdIso(new Date());
   if(x){ const o = bwOpening(x); s.chips = o.chips; s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: o.tekst}); bwVeiligheid(p, x);
-    if(!dlReacCache.has(String(x.nr))) bwReacties(x).then(() => { if(BW.open && bwPunt() === p) bwTeken(); }); }
+    if(!dlReacCache.has(String(x.nr))) bwReacties(x).then(() => { if(BW.open && bwPunt() === p) bwTeken(); });
+    bwControle(p, x);
+    // alvast de reacties van de volgende twee meldingen ophalen: dan hoeft de AI daar niet op te wachten
+    BW.lijst.slice(BW.i + 1, BW.i + 3).map(bwX).filter(y => y && !dlReacCache.has(String(y.nr))).forEach(y => bwReacties(y)); }
   else if(pr){ const pl = bwPL(pr);
     s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: pl ? `Wat is er sinds de laatste update gebeurd, en wat is de volgende stap?${pr.gereedPlanning ? '' : ' Er staat nog geen datum gereed; die wil ik bij een project graag vastleggen.'}` : `Wil je ${pr.leider || 'de projectleider'} om een update vragen, of weet je de stand al?`}); }
   else if(t) s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: (t.deadline && t.deadline < vandaag ? 'De deadline is verstreken. ' : '') + 'Moet die nog, of kan hij dicht?' + (t.deadline ? ' Als hij nog moet: wat is de nieuwe datum?' : ' Een deadline is optioneel; noem er een als je die wilt.')});
@@ -12868,7 +12894,7 @@ function bwTyp(){
     const kk = $('#bw-kaart'); if(kk && kk.scrollHeight - kk.scrollTop - kk.clientHeight < 140) kk.scrollTop = kk.scrollHeight;
     if(b.pos >= b.tekst.length || !BW.open || bwPunt() !== p){ clearInterval(BW.typT); BW.typT = null; b.pos = b.tekst.length; BW.naarOnder = true; bwTeken(); } }, 16);
 }
-const BW_LABEL = {pbmark: 'Markering in AFAS', type: 'Type wijzigen', status: 'Status wijzigen', melding: 'Nieuwe melding aanmaken', projupdate: 'Projectupdate', gereed: 'Datum gereed', voortgang: 'Voortgang', reactie: 'Reactie aan de melder', gepland: 'Geplande datum', verantwoordelijke: 'Verantwoordelijke', afhandelen: 'Melding afhandelen', deadline: 'Deadline', notitie: 'Notitie toevoegen', belangrijk: 'Belangrijk', afvinken: 'To-do afvinken', todo: 'Nieuwe to-do', markeer: 'Markeren in de melding'};
+const BW_LABEL = {pbmark: 'Markering in AFAS', type: 'Type wijzigen', status: 'Status wijzigen', locatie: 'Locatie invullen', melding: 'Nieuwe melding aanmaken', projupdate: 'Projectupdate', gereed: 'Datum gereed', voortgang: 'Voortgang', reactie: 'Reactie aan de melder', gepland: 'Geplande datum', verantwoordelijke: 'Verantwoordelijke', afhandelen: 'Melding afhandelen', deadline: 'Deadline', notitie: 'Notitie toevoegen', belangrijk: 'Belangrijk', afvinken: 'To-do afvinken', todo: 'Nieuwe to-do', markeer: 'Markeren in de melding'};
 function bwGesprek(p){
   const s = bwS(p), x = bwX(p), t = bwT(p);
   let vorige = '', stop = false;
@@ -12893,6 +12919,7 @@ function bwGesprek(p){
       else if(a.soort === 'todo') ab = `<input data-bwveld="titel" value="${esc(a.titel || '')}" style="width:100%"><div class="bw-df" style="margin-top:6px"><span>Deadline</span><input type="date" data-bwveld="datum" value="${esc(a.datum || '')}"></div>`;
     } else if(a.soort === 'reactie' || a.soort === 'notitie' || a.soort === 'projupdate') ab = `<q>${esc(a.tekst)}</q>`;
     else if(a.soort === 'type') ab = `<div class="bw-df"><span>Type</span><s>${esc((x && x.type) || '–')}</s>→<b>${esc(a.waarde)}</b></div>`;
+    else if(a.soort === 'locatie') ab = `<div class="bw-df"><span>Locatie</span><s>leeg</s>→<b>${esc(a.waarde)}</b></div>`;
     else if(a.soort === 'status') ab = `<div class="bw-df"><span>Status</span><s>${esc(a.oud || (x && toonStatus(x.status)) || '–')}</s>→<b>${esc(a.waarde)}</b></div>`;
     else if(a.soort === 'melding') ab = `<div class="bw-df"><span>Type</span><b>${esc(a.waarde)}</b></div><div class="bw-df"><span>Afdeling</span><b>${esc(a.afdeling || 'ICT')}</b></div>${a.naam ? `<div class="bw-df"><span>Verantwoordelijke</span><b>${esc(a.naam)}</b></div>` : ''}<div class="bw-df"><span>Onderwerp</span><b>${esc(a.titel)}</b></div>${a.tekst ? `<q style="margin-top:6px">${esc(a.tekst)}</q>` : ''}`;
     else if(a.soort === 'gereed') ab = `<div class="bw-df"><span>Datum gereed</span><s>${esc(k.oud.gereed)}</s>→<b>${bwDatum(a.datum)}</b></div>`;
@@ -12961,7 +12988,7 @@ function bwContext(p){
   const x = bwX(p), t = bwT(p);
   if(x) return {soort: 'melding', nummer: nrT(x), type: x.type || '', onderwerp: anoniem(x.onderwerp, x), toelichting: anoniem(kort(kaal(x.toelichting || toelCache.get(String(x.nr)) || ''), 500), x),
     status: toonStatus(x.status), verantwoordelijke: !x.verantw ? 'niemand' : benIk(x.verantw) ? 'de gebruiker zelf' : x.verantw, gepland: x.gepland ? tdIso(x.gepland) : '',
-    signalen: (x._sg || []).map(g => g.tekst), laatsteActiviteit: anoniem(laatsteActiviteit(x), x), eigenMelding: eigenMelding(x), isChange: isChange(x), heeftDeadline: heeftProjDatums(x), deadline: x.projEind ? tdIso(x.projEind) : '', typeOpties: BW.typen || [], statusOpties: bwStatusOpties(),
+    signalen: (x._sg || []).map(g => g.tekst), laatsteActiviteit: anoniem(laatsteActiviteit(x), x), eigenMelding: eigenMelding(x), isChange: isChange(x), heeftDeadline: heeftProjDatums(x), deadline: x.projEind ? tdIso(x.projEind) : '', typeOpties: BW.typen || [], statusOpties: bwStatusOpties(), afdeling: x.afdeling || '', locatie: locVan(x) || '', controle: bwS(p).controle || [],
     laatsteReacties: bwRcKort(x).map(r => ({wie: anoniem(r.wie || '', x), datum: r.t ? tdIso(r.t) : '', tekst: anoniem(kort(kaal(r.tekst), 500), x)}))};
   const pr = bwP(p);
   if(pr) return {soort: 'project', rol: bwPL(pr) ? 'projectleider' : 'opdrachtgever', code: pr.code, onderwerp: pr.onderwerp, projectleider: pr.leider || '', fase: pr.status || '', voortgang: pr.voortgang || '', voortgangOpties: bwVoortOpties(),
@@ -13062,7 +13089,7 @@ async function bwVoerUit(p, kaart){
       if(k){ k.click(); toast('Staat klaar in de melding: controleer de markering en de stappen, en klik op Opslaan.'); }
       else toast('De melding is geopend: zet de markering zelf en klik op Opslaan.');
       BW.log.push(`${nrT(x)}: markering ${a.waarde} klaargezet`); }
-    else if(x){ if(a.soort === 'status') a.oud = toonStatus(x.status); await bwMelding(x, a); if(/reactie|afhandelen/.test(a.soort)){ dlReacCache.delete(String(x.nr)); bwReacties(x).then(() => { if(BW.open) bwTeken(); }); } BW.log.push(`${nrT(x)}: ${a.soort === 'reactie' ? 'reactie geplaatst' : a.soort === 'gepland' ? 'gepland op ' + bwDatum(a.datum) : a.soort === 'deadline' ? 'deadline ' + bwDatum(a.datum) : a.soort === 'type' ? 'type ' + a.waarde : a.soort === 'status' ? 'status ' + a.waarde : a.soort === 'verantwoordelijke' ? 'verantwoordelijke ' + a.naam : 'afgehandeld'}`); }
+    else if(x){ if(a.soort === 'status') a.oud = toonStatus(x.status); await bwMelding(x, a); if(/reactie|afhandelen/.test(a.soort)){ dlReacCache.delete(String(x.nr)); bwReacties(x).then(() => { if(BW.open) bwTeken(); }); } BW.log.push(`${nrT(x)}: ${a.soort === 'reactie' ? 'reactie geplaatst' : a.soort === 'gepland' ? 'gepland op ' + bwDatum(a.datum) : a.soort === 'deadline' ? 'deadline ' + bwDatum(a.datum) : a.soort === 'type' ? 'type ' + a.waarde : a.soort === 'status' ? 'status ' + a.waarde : a.soort === 'locatie' ? 'locatie ' + a.waarde : a.soort === 'verantwoordelijke' ? 'verantwoordelijke ' + a.naam : 'afgehandeld'}`); }
     else throw new Error('Dit punt bestaat niet meer.');
     kaart.st = 'ok';
   }catch(e){ kaart.st = 'fout'; kaart.fout = String(e.message || e); }
@@ -13120,6 +13147,9 @@ async function bwMelding(x, a){
     if(a.soort === 'deadline') zet('#d-peind', a.datum);
     if(a.soort === 'type'){ let s = $('#d-type'); for(let i = 0; i < 40 && s && s.options.length < 2; i++){ await W(200); s = $('#d-type'); }
       const o = s && [...s.options].find(o => norm(o.textContent) === norm(a.waarde)); if(!o) throw new Error(`Type "${a.waarde}" bestaat niet in AFAS.`); s.value = o.value; s.dispatchEvent(new Event('change', {bubbles: true})); }
+    if(a.soort === 'locatie'){ let s = $('#d-loc'); for(let i = 0; i < 40 && s && (s.disabled || s.options.length < 2); i++){ await W(200); s = $('#d-loc'); }
+      const o = s && s.options && [...s.options].find(o => o.value && norm(o.textContent) === norm(a.waarde)); if(!o) throw new Error(`Locatie "${a.waarde}" kan hier niet worden gekozen.`);
+      s.value = o.value; s.dispatchEvent(new Event('change', {bubbles: true})); }
     if(a.soort === 'status'){ let s = $('#d-status'); for(let i = 0; i < 40 && s && (s.disabled || s.options.length < 2); i++){ await W(200); s = $('#d-status'); }
       const o = s && s.options && ([...s.options].find(o => o.value && norm(o.textContent) === norm(a.waarde)) || [...s.options].find(o => o.value && bwStKey(o.textContent) === bwStKey(a.waarde)));
       if(!o) throw new Error(`Status "${a.waarde}" kan hier niet worden gekozen; zet hem via Melding openen.`); a.oud = a.oud || toonStatus(x.status); a.waarde = o.textContent.trim(); s.value = o.value; s.dispatchEvent(new Event('change', {bubbles: true})); }
