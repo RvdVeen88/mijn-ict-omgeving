@@ -2859,7 +2859,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.97', VERSIE_DATUM = '11-12-2026';
+const VERSIE = 'v9.98', VERSIE_DATUM = '11-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -11900,6 +11900,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.98', d: '11-12-2026', p: ['Lijst | Met AI is één schakelaar die niet meer verspringt: in Met AI staat hij op precies dezelfde plek en in dezelfde vorm als in de lijst.']},
   {v: 'v9.97', d: '11-12-2026', p: ['Aandacht met AI: een update die je geeft ("ik ben bezig met leverancier X") wordt nu een reactie in de melding. De AI vraagt hooguit één keer door en blijft niet dezelfde vraag stellen.', 'De AI kijkt ook naar status, type en verantwoordelijke en stelt bijvoorbeeld status Wachten op leverancier voor als dat uit je update blijkt.', 'In de kaart staat nu ook de laatste reactie van de melding, en de AI leest de laatste drie reacties mee.']},
   {v: 'v9.96', d: '11-12-2026', p: ['Aandacht met AI: bovenaan staat nu Mij | Alle, net als bij Aandacht in het menu. Wisselen kan zonder het venster te sluiten; het menu wisselt mee en wat je al deed blijft afgevinkt.']},
   {v: 'v9.95', d: '11-12-2026', p: ['Aandacht met AI en P&B met AI: na het direct doorvoeren staat er "Gedaan:" boven de kaart (of wat niet lukte), in plaats van "Dit voer ik uit".']},
@@ -12773,10 +12774,21 @@ function bwStart(){
 }
 function bwNaar(i){ BW.i = Math.max(0, Math.min(BW.lijst.length, i)); if(BW.i < BW.lijst.length) bwStart(); else bwTeken(); setTimeout(() => { const n = $('#bw-in'); if(n) n.focus(); }, 30); }
 /* ---- tekenen ---- */
+/* Lijst | Met AI is één schakelaar: in Met AI staat hij precies waar hij in de lijst staat (zelfde vorm), zodat hij niet verspringt */
+function bwSegPlek(){
+  const s = $('#bw'), seg = s && s.querySelector('.bw-ws'), ref = $('#aw-seg'); if(!seg) return;
+  if(!ref || ref.hidden || !ref.getClientRects().length) return;
+  const r = ref.getBoundingClientRect(); if(!r.width) return;
+  seg.style.position = 'absolute'; seg.style.margin = '0'; seg.style.zIndex = '2';
+  seg.style.left = (r.left - s.offsetLeft) + 'px'; seg.style.top = (r.top - s.offsetTop + (r.height - seg.offsetHeight) / 2) + 'px';
+  // Volgende en sluiten niet eroverheen: dan schuiven ze rechts naast de schakelaar
+  const nav = s.querySelector('.bw-nav'); if(nav){ const sr = r.right + 14, nr = nav.getBoundingClientRect(); if(nr.left < sr){ nav.style.position = 'absolute'; nav.style.left = Math.min(sr, innerWidth - nav.offsetWidth - 8) - s.offsetLeft + 'px'; nav.style.top = (r.top - s.offsetTop + (r.height - nav.offsetHeight) / 2) + 'px'; } }
+}
+addEventListener('resize', () => { if(BW.open) bwSegPlek(); });
 function bwTeken(){
   const s = $('#bw'); if(!s) return; const n = BW.lijst.length, p = bwPunt();
   const stp = n ? `<span class="bw-stp" aria-hidden="true">${BW.lijst.map((q, i) => `<i class="${i < BW.i || (BW.punten[q.k + ':' + q.id] || {}).klaar ? 'd' : i === BW.i ? 'n' : ''}"></i>`).join('')}</span>` : '';
-  let kop = `<div class="bw-kop">${AI_ICO(22)}<span class="bw-titel">Aandacht</span><span class="aw-seg bw-seg" role="group" aria-label="Weergave"><button type="button" data-bw="lijst" aria-pressed="false">Lijst</button><button type="button" aria-pressed="true">Met AI</button></span><span class="aw-seg bw-seg bw-wie" role="group" aria-label="Wiens meldingen"><button type="button" data-bw="wie-mij" aria-pressed="${!werkOns}" title="Alleen jouw meldingen die aandacht nodig hebben">Mij</button><button type="button" data-bw="wie-alle" aria-pressed="${werkOns}" title="Alle meldingen die aandacht nodig hebben">Alle</button></span>${n ? `<span>· ${p ? `punt ${BW.i + 1} van ${n}` : 'klaar'}</span>` : ''}${stp}<span class="bw-nav">${n && BW.i > 0 ? '<button type="button" class="knop" data-bw="vorige">‹ Vorige</button>' : ''}${p ? `<button type="button" class="knop" data-bw="volgende">${BW.i + 1 < n ? 'Volgende ›' : 'Afronden ›'}</button>` : ''}<button type="button" class="knop" data-bw="sluit" title="Sluiten (Esc)" aria-label="Sluiten">✕</button></span></div>`;
+  let kop = `<div class="bw-kop">${AI_ICO(22)}<span class="bw-titel">Aandacht</span><span class="aw-seg bw-seg bw-ws" role="group" aria-label="Weergave"><button type="button" data-bw="lijst" aria-pressed="false">Lijst</button><button type="button" data-awai aria-pressed="true">${AI_ICO(16)}<span>Met AI</span></button></span><span class="aw-seg bw-seg bw-wie" role="group" aria-label="Wiens meldingen"><button type="button" data-bw="wie-mij" aria-pressed="${!werkOns}" title="Alleen jouw meldingen die aandacht nodig hebben">Mij</button><button type="button" data-bw="wie-alle" aria-pressed="${werkOns}" title="Alle meldingen die aandacht nodig hebben">Alle</button></span>${n ? `<span>· ${p ? `punt ${BW.i + 1} van ${n}` : 'klaar'}</span>` : ''}${stp}<span class="bw-nav">${n && BW.i > 0 ? '<button type="button" class="knop" data-bw="vorige">‹ Vorige</button>' : ''}${p ? `<button type="button" class="knop" data-bw="volgende">${BW.i + 1 < n ? 'Volgende ›' : 'Afronden ›'}</button>` : ''}<button type="button" class="knop" data-bw="sluit" title="Sluiten (Esc)" aria-label="Sluiten">✕</button></span></div>`;
   if(BW.modus === 'pb') kop = kop.replace('<span class="bw-titel">Aandacht</span>', '<span class="bw-titel">P&amp;B met AI</span>').replace(/<span class="aw-seg bw-seg[^"]*"[\s\S]*?<\/span>/g, '');
   const sluit = '';
   let body;
@@ -12791,7 +12803,7 @@ function bwTeken(){
   if((BW.alle || []).length){ if(!n) body = `<div class="bw-leeg"><b>Alles staat uit</b>Vink links aan wat je wilt bijwerken.</div>`;
     body = body.startsWith('<div class="bw-body">') ? body.replace('<div class="bw-body">', '<div class="bw-body">' + bwLijstHtml()) : `<div class="bw-body">${bwLijstHtml()}<section class="bw-kaart bw-mid">${body}</section></div>`; }
   const wlS = ($('#bw .bw-wl') || {}).scrollTop || 0;
-  s.innerHTML = kop + body + sluit;
+  s.innerHTML = kop + body + sluit; bwSegPlek();
   const wl = $('#bw .bw-wl'); if(wl){ wl.scrollTop = wlS; const nu = wl.querySelector('.nu'); if(nu && (nu.offsetTop < wl.scrollTop || nu.offsetTop > wl.scrollTop + wl.clientHeight - 40)) nu.scrollIntoView({block: 'nearest'}); }
   const ni = $('#bw-in'); if(ni){ ni.value = waarde; if(foc) ni.focus(); $('#bw-stuur').disabled = !waarde.trim() || BW.bezig; }
   const kk = $('#bw-kaart'); if(kk && BW.naarOnder){ kk.scrollTop = kk.scrollHeight; BW.naarOnder = false; }
