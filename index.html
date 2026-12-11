@@ -2859,7 +2859,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.98', VERSIE_DATUM = '11-12-2026';
+const VERSIE = 'v9.99', VERSIE_DATUM = '11-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -11900,6 +11900,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.99', d: '11-12-2026', p: ['Aandacht met AI: is alles doorgevoerd en het punt af, dan gaat de AI na een tel vanzelf door naar het volgende punt. Geen knop Afronden of Volgende punt meer die suggereert dat er nog iets moet gebeuren.', 'Na direct doorvoeren staat er alleen "Gedaan:"; heeft de AI nog een vraag (bijv. de volgende stap), dan komt die daarna.']},
   {v: 'v9.98', d: '11-12-2026', p: ['Lijst | Met AI is één schakelaar die niet meer verspringt: in Met AI staat hij op precies dezelfde plek en in dezelfde vorm als in de lijst.']},
   {v: 'v9.97', d: '11-12-2026', p: ['Aandacht met AI: een update die je geeft ("ik ben bezig met leverancier X") wordt nu een reactie in de melding. De AI vraagt hooguit één keer door en blijft niet dezelfde vraag stellen.', 'De AI kijkt ook naar status, type en verantwoordelijke en stelt bijvoorbeeld status Wachten op leverancier voor als dat uit je update blijkt.', 'In de kaart staat nu ook de laatste reactie van de melding, en de AI leest de laatste drie reacties mee.']},
   {v: 'v9.96', d: '11-12-2026', p: ['Aandacht met AI: bovenaan staat nu Mij | Alle, net als bij Aandacht in het menu. Wisselen kan zonder het venster te sluiten; het menu wisselt mee en wat je al deed blijft afgevinkt.']},
@@ -12990,7 +12991,8 @@ async function bwStuur(){
   if(fout){ s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: fout}); return bwTeken(); }
   const acties = bwSchoon(p, (j && j.acties) || []), direct = acties.length && !BW.bevestig;
   let zin = String((j && (j.zin || j.vraag)) || '').trim();
-  const zinAuto = direct && (!zin || /voer ik uit|stel ik voor|voorstel|zal ik|wil je dat|genoteerd|duidelijk/i.test(zin));
+  // direct uitvoeren: geen "ik stel voor"-tekst; een vervolgvraag van de AI komt pas ná het doorvoeren
+  const zinAuto = !!direct, vervolg = direct ? (String(zin).match(/[^.!?]*\?/g) || []).map(v => v.trim()).filter(Boolean).slice(-1)[0] || '' : '';
   if(zinAuto) zin = 'Bezig met doorvoeren…';   // na het doorvoeren: "Gedaan:" (of wat niet lukte)
   if(acties.length && BW.bevestig) zin = (zin && !/stel ik voor|voorstel|voer ik uit/i.test(zin) ? zin + ' ' : '') + 'Dit stel ik voor. Typ akkoord om het door te voeren.';
   if(!acties.length && /voer ik uit|stel ik voor/i.test(zin)) zin = 'Daar hoeft niets voor te veranderen.';
@@ -13005,7 +13007,13 @@ async function bwStuur(){
   if(j && j.overslaan){ s.klaar = true; }
   bwTeken();
   if(direct){ await bwVoerOpen(p);   // duidelijk wat er moet gebeuren: niet nog eens laten bevestigen
-    if(zinAuto && zinBer){ const nieuw = s.kaarten.slice(-acties.length); zinBer.tekst = nieuw.every(k => k.st === 'ok') ? 'Gedaan:' : nieuw.some(k => k.st === 'ok') ? 'Niet alles lukte:' : 'Dit lukte niet:'; bwTeken(); } }
+    const nieuw = s.kaarten.slice(-acties.length), alles = nieuw.every(k => k.st === 'ok');
+    if(zinBer){ zinBer.tekst = alles ? 'Gedaan:' : nieuw.some(k => k.st === 'ok') ? 'Niet alles lukte:' : 'Dit lukte niet:'; }
+    // alles gelukt en de AI vindt het punt af: zonder extra klik door naar het volgende punt (er hoeft niets meer te gebeuren)
+    if(alles && (s.klaar || s.straksKlaar || (j && j.klaar) || !vervolg)){ s.klaar = true; bwTeken(); const hier = BW.i;
+      setTimeout(() => { if(BW.open && BW.i === hier && bwPunt() === p && !($('#bw-in') && $('#bw-in').value.trim())) bwNaar(BW.i + 1); }, 1400); return; }
+    if(alles && vervolg) s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: vervolg});
+    bwTeken(); }
 }
 // alleen acties die bij dit soort punt horen, met geldige datums; afhandelen neemt een losse reactie mee
 function bwSchoon(p, l){
