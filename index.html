@@ -2859,7 +2859,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.99', VERSIE_DATUM = '11-12-2026';
+const VERSIE = 'v10.00', VERSIE_DATUM = '11-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -11900,6 +11900,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.00', d: '11-12-2026', p: ['Aandacht met AI: bij een algemene update ("ik ga er vanmiddag mee aan de slag") stelt de AI meteen een reactie voor en vraagt kort: "Geen volgende stap of datum? Jammer voor de melder. Zo plaatsen?" Met ja plaatst hij hem; vul je aan, dan past hij de reactie aan. Een concrete update gaat zoals eerder meteen door.']},
   {v: 'v9.99', d: '11-12-2026', p: ['Aandacht met AI: is alles doorgevoerd en het punt af, dan gaat de AI na een tel vanzelf door naar het volgende punt. Geen knop Afronden of Volgende punt meer die suggereert dat er nog iets moet gebeuren.', 'Na direct doorvoeren staat er alleen "Gedaan:"; heeft de AI nog een vraag (bijv. de volgende stap), dan komt die daarna.']},
   {v: 'v9.98', d: '11-12-2026', p: ['Lijst | Met AI is één schakelaar die niet meer verspringt: in Met AI staat hij op precies dezelfde plek en in dezelfde vorm als in de lijst.']},
   {v: 'v9.97', d: '11-12-2026', p: ['Aandacht met AI: een update die je geeft ("ik ben bezig met leverancier X") wordt nu een reactie in de melding. De AI vraagt hooguit één keer door en blijft niet dezelfde vraag stellen.', 'De AI kijkt ook naar status, type en verantwoordelijke en stelt bijvoorbeeld status Wachten op leverancier voor als dat uit je update blijkt.', 'In de kaart staat nu ook de laatste reactie van de melding, en de AI leest de laatste drie reacties mee.']},
@@ -12970,14 +12971,16 @@ function bwContext(p){
 }
 /* Duidelijk = meteen uitvoeren. Alleen als de gebruiker vraagt eerst te bevestigen, blijven de voorstellen staan tot hij "akkoord" typt */
 const BW_EERST = /(eerst|vooraf|voordat).{0,40}(bevestig|akkoord|vragen|vraag|check|controle|laten zien|zien)|niet (direct|meteen|zomaar) (doorvoeren|uitvoeren)|wacht (op mij|op mijn|met doorvoeren)/i;
-const BW_AKKOORD = /^(ja|jep|akkoord|doe maar|doe het maar|ok[eé]?|oké|prima|goed|top|klopt|doorvoeren|voer (het |maar |ze )*(uit|door))\b[\s.!]*$/i;
+const BW_AKKOORD = /^(ja|jep|jazeker|akkoord|doe maar|doe het maar|ok[eé]?|oké|prima|goed|is goed|top|klopt|plaats(en)?|plaats maar|zo plaatsen|doorvoeren|voer (het |maar |ze )*(uit|door))\b[\s.!]*$/i;
 async function bwVoerOpen(p){ const s = bwS(p); for(const k of s.kaarten.filter(k => k.st === 'open' && k.a.soort !== 'markeer' && !k.bewerk)){ await bwVoerUit(p, k); if(k.st === 'fout') break; } }
 async function bwStuur(){
   const i = $('#bw-in'), tekst = i ? i.value.trim() : '', p = bwPunt(); if(!tekst || !p || BW.bezig) return;
   const s = bwS(p);
   if(BW_EERST.test(tekst)) BW.bevestig = true;   // geldt tot je het venster sluit
   // "akkoord" op openstaande voorstellen: meteen doorvoeren, zonder nieuwe AI-vraag
-  if(BW_AKKOORD.test(tekst) && s.kaarten.some(k => k.st === 'open')){ s.ber.push({rol: 'ik', tekst}); i.value = ''; BW.naarOnder = true; bwTeken(); return bwVoerOpen(p); }
+  if(BW_AKKOORD.test(tekst) && s.kaarten.some(k => k.st === 'open')){ s.ber.push({rol: 'ik', tekst}); i.value = ''; BW.naarOnder = true; bwTeken(); await bwVoerOpen(p);
+    if(!s.kaarten.some(k => k.st === 'open' || k.st === 'fout')){ s.klaar = true; bwTeken(); const hier = BW.i; setTimeout(() => { if(BW.open && BW.i === hier && !($('#bw-in') && $('#bw-in').value.trim())) bwNaar(BW.i + 1); }, 1400); }
+    return; }
   s.ber.push({rol: 'ik', tekst}); i.value = ''; BW.naarOnder = true; s.ber.push({rol: 'denk'}); BW.bezig = true; bwTeken();
   const nu = new Date(), gesprek = s.ber.filter(b => b.rol === 'ai' || b.rol === 'ik').map(b => ({rol: b.rol === 'ik' ? 'gebruiker' : 'ai', tekst: kort(b.tekst, 600)}));
   const eerder = s.kaarten.map(k => ({...k.a, status: k.st === 'ok' ? 'doorgevoerd' : k.st === 'over' ? 'overgeslagen' : 'voorgesteld'}));
@@ -12989,12 +12992,12 @@ async function bwStuur(){
   catch(e){ fout = /onbekende soort|400/i.test(e.message) ? 'De AI-functie in Azure (ai-concept) kent "(Bij)werken met AI" nog niet. Werk de functie bij; tot die tijd kun je de punten wel doorlopen en zelf aanpassen via Melding openen.' : 'De AI gaf geen antwoord: ' + e.message; }
   BW.bezig = false; s.ber = s.ber.filter(b => b.rol !== 'denk');
   if(fout){ s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: fout}); return bwTeken(); }
-  const acties = bwSchoon(p, (j && j.acties) || []), direct = acties.length && !BW.bevestig;
+  const acties = bwSchoon(p, (j && j.acties) || []), aiVraagt = !!(j && j.bevestig), direct = acties.length && !BW.bevestig && !aiVraagt;   // algemene update: de AI vraagt kort of het zo mag
   let zin = String((j && (j.zin || j.vraag)) || '').trim();
   // direct uitvoeren: geen "ik stel voor"-tekst; een vervolgvraag van de AI komt pas ná het doorvoeren
   const zinAuto = !!direct, vervolg = direct ? (String(zin).match(/[^.!?]*\?/g) || []).map(v => v.trim()).filter(Boolean).slice(-1)[0] || '' : '';
   if(zinAuto) zin = 'Bezig met doorvoeren…';   // na het doorvoeren: "Gedaan:" (of wat niet lukte)
-  if(acties.length && BW.bevestig) zin = (zin && !/stel ik voor|voorstel|voer ik uit/i.test(zin) ? zin + ' ' : '') + 'Dit stel ik voor. Typ akkoord om het door te voeren.';
+  if(acties.length && BW.bevestig && !aiVraagt) zin = (zin && !/stel ik voor|voorstel|voer ik uit/i.test(zin) ? zin + ' ' : '') + 'Dit stel ik voor. Typ akkoord om het door te voeren.';
   if(!acties.length && /voer ik uit|stel ik voor/i.test(zin)) zin = 'Daar hoeft niets voor te veranderen.';
   const zinBer = zin ? {rol: 'ai', id: bwMid(), pos: zinAuto || BW_STIL ? null : 0, tekst: zin} : null; if(zinBer) s.ber.push(zinBer);
   // een nieuw voorstel vervangt het eerdere voorstel van dezelfde soort dat nog openstaat (bv. de markering na "ja, maar dan ernstig")
@@ -13136,6 +13139,7 @@ AI_DEMO.bijwerken = b => {
   if(b.pb){ const cy = /ernstig/i.test(t) ? 'ernstig' : /regulier|cyber/i.test(t) ? 'regulier' : /geen cyber/i.test(t) ? 'nee' : '', dl = /geen datalek/i.test(t) ? 'nee' : /datalek/i.test(t) ? 'ja' : '', re = t.match(/reactie (?:dat|met)\s+(.+)/i);
     if(cy || dl) a.push({soort: 'pbmark', dl, cyber: cy}); if(re) a.push({soort: 'reactie', tekst: re[1].charAt(0).toUpperCase() + re[1].slice(1)});
     return {zin: a.length ? 'Dit voer ik uit:' : 'Wat moet ik aanpassen?', acties: a, klaar: !!a.length}; }
+  if(m && /aan de slag|ga ik|pak ik|nog bezig/i.test(t) && !/leverancier/i.test(t)) return {zin: 'Geen volgende stap of datum? Jammer voor de melder. Zo plaatsen?', acties: [{soort: 'reactie', tekst: 'Ik pak dit vanmiddag op en laat je weten hoe het gaat.'}], klaar: true, bevestig: true};
   if(m && /leverancier|bezig met|update het|in afwachting/i.test(t)){ const lev = (t.match(/leverancier\s+(\w+)/i) || t.match(/van\s+([A-Z]\w+)/) || [])[1];
     a.push({soort: 'reactie', tekst: `We zijn hiermee bezig${lev ? ' met ' + lev : ' met de leverancier'} en wachten op hun update. Zodra er voortgang is, laten we het je weten.`});
     const so = ((b.punt || {}).statusOpties || []).find(v => /leverancier/i.test(v)); if(so && /leverancier|afwachting/i.test(t)) a.push({soort: 'status', waarde: so});
