@@ -2859,7 +2859,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.01', VERSIE_DATUM = '11-12-2026';
+const VERSIE = 'v10.02', VERSIE_DATUM = '11-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -11900,6 +11900,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.02', d: '11-12-2026', p: ['Aandacht met AI: je vastgezette meldingen, projecten en to-do’s komen altijd langs, bovenaan in de groep Vastgezet (uit te vinken), ook zonder signaal. De AI vraagt naar de stand en of hij vast moet blijven; met de knop Losmaken of door het te zeggen ("is klaar, mag los") maak je hem los.']},
   {v: 'v10.01', d: '11-12-2026', p: ['Aandacht met AI controleert bij elk punt zelf de velden: lege locatie (met voorstel o.b.v. de melder), lege afdeling, geen verantwoordelijke, status gepland zonder datum. Een zeker voorstel gaat in één keer mee met je volgende antwoord.', 'De AI krijgt afdeling, locatie en deze controle mee en corrigeert type, status en verantwoordelijke samen met je update.', 'Sneller: de reacties van de volgende twee meldingen worden alvast opgehaald, zodat de AI daar niet op hoeft te wachten.']},
   {v: 'v10.00', d: '11-12-2026', p: ['Aandacht met AI: bij een algemene update ("ik ga er vanmiddag mee aan de slag") stelt de AI meteen een reactie voor en vraagt kort: "Geen volgende stap of datum? Jammer voor de melder. Zo plaatsen?" Met ja plaatst hij hem; vul je aan, dan past hij de reactie aan. Een concrete update gaat zoals eerder meteen door.']},
   {v: 'v9.99', d: '11-12-2026', p: ['Aandacht met AI: is alles doorgevoerd en het punt af, dan gaat de AI na een tel vanzelf door naar het volgende punt. Geen knop Afronden of Volgende punt meer die suggereert dat er nog iets moet gebeuren.', 'Na direct doorvoeren staat er alleen "Gedaan:"; heeft de AI nog een vraag (bijv. de volgende stap), dan komt die daarna.']},
@@ -12662,7 +12663,10 @@ function bwVerzamel(){
   const gezien = new Set(), mm = [...m, ...ch].filter(x => !gezien.has(String(x.nr)) && gezien.add(String(x.nr))).map(x => ({k: 'm', id: String(x.nr)}));
   const t = td.filter(t => !t.klaar && ((t.deadline && t.deadline < vandaag) || bwTdStil(t) >= BW_TD_STIL)).sort((a, b) => (a.deadline && a.deadline < vandaag ? 0 : 1) - (b.deadline && b.deadline < vandaag ? 0 : 1) || String(a.deadline || '').localeCompare(String(b.deadline || '')) || bwTdStil(b) - bwTdStil(a)).map(t => ({k: 't', id: t.id}));
   const pj = (PRJ.lijst || []).filter(q => !q.afgesloten && projRolRang(q) <= 1 && bwProjSignaal(q).length).map(q => ({k: 'p', id: String(q.code)}));
-  return {bron: werkOns ? 'alles wat aandacht nodig heeft (Aandacht staat op Alle)' : 'alles wat aandacht nodig heeft', l: [...mm, ...pj, ...t]};
+  // vastgezet: altijd langs (ook zonder signaal), bovenaan en één keer
+  const fo = FOCUS.map(f => ({k: f.k.slice(0, 1), id: f.k.slice(2), focus: true})).filter(q => { const x = bwX(q), pr = bwP(q), tt = bwT(q); return x ? !x.afgesloten : pr ? !pr.afgesloten : tt ? !tt.klaar : false; });
+  const vast = new Set(fo.map(q => q.k + ':' + q.id));
+  return {bron: werkOns ? 'alles wat aandacht nodig heeft (Aandacht staat op Alle)' : 'alles wat aandacht nodig heeft', l: [...fo, ...[...mm, ...pj, ...t].filter(q => !vast.has(q.k + ':' + q.id))]};
 }
 // laatste projectupdate per project uit de updates-connector (de projectconnector kent die datum niet altijd); 10 minuten onthouden
 async function bwProjVers(){
@@ -12690,8 +12694,8 @@ function bwSluit(){
 }
 const bwPunt = () => BW.lijst[BW.i];
 // F3: links de lijst met alles wat je doorloopt, per soort aan/uit (onthouden); standaard staat alles aan
-const BW_GROEPEN = [['meld', 'Meldingen'], ['ch', 'Changes'], ['proj', 'Projecten'], ['todo', 'Eigen to-do’s']];
-const bwGroep = q => q.k === 't' ? 'todo' : q.k === 'p' ? 'proj' : (() => { const x = items.find(y => String(y.nr) === q.id); return x && isChange(x) ? 'ch' : 'meld'; })();
+const BW_GROEPEN = [['focus', 'Vastgezet'], ['meld', 'Meldingen'], ['ch', 'Changes'], ['proj', 'Projecten'], ['todo', 'Eigen to-do’s']];
+const bwGroep = q => q.focus ? 'focus' : q.k === 't' ? 'todo' : q.k === 'p' ? 'proj' : (() => { const x = items.find(y => String(y.nr) === q.id); return x && isChange(x) ? 'ch' : 'meld'; })();
 const bwUitOpgeslagen = () => { try{ const v = opslag.get('mict-bw-uit2'); return new Set(Array.isArray(v) ? v : ['todo']); }catch(e){ return new Set(['todo']); } };   // to-do's staan standaard uit: die zijn van jezelf
 const bwUit = () => { const u = bwUitOpgeslagen(); if(BW.tdNu) u.delete('todo'); return u; };
 function bwFilter(houd){
@@ -12761,6 +12765,7 @@ function bwOpening(x){
 async function bwReacties(x){
   const nr = String(x.nr); let rc = huidig && huidig.x === x && huidig.reacties ? huidig.reacties : dlReacCache.get(nr);
   if(!rc && !x.synth){ try{ await zorgSbId(x); rc = await haalReacties(x); dlReacCache.set(nr, rc); }catch(e){ rc = []; dlReacCache.set(nr, rc); } }
+  if(!rc){ rc = []; dlReacCache.set(nr, rc); }   // geen reacties op te halen: niet blijven 'ophalen…'
   return (rc || []).filter(r => r.tekst);
 }
 /* kwaliteit: wat klopt er niet aan de velden, ook als de gebruiker er niet om vraagt.
@@ -12785,6 +12790,8 @@ async function bwControle(p, x){
   for(const a of kaartjes){ const k = {id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), a, st: 'open', oud: {}}; s.kaarten.push(k); s.ber.push({rol: 'kaart', kaart: k.id}); }
   if(BW.open && bwPunt() === p) bwTeken();
 }
+const bwFocusKey = p => p ? p.k + ':' + p.id : '';
+const bwMetLos = (p, l) => !l || !p || !isFocus(bwFocusKey(p)) || l.includes('Losmaken') ? l : [...l.filter(c => c !== 'Overslaan'), 'Losmaken', 'Overslaan'];
 const bwRcKort = x => (dlReacCache.get(String(x.nr)) || []).filter(r => r.tekst).slice(-3);
 function bwStart(){
   const p = bwPunt(); if(!p) return; if(BW.modus === 'pb') return pbBwStart(p); const s = bwS(p); if(s.gestart){ bwTeken(); return; } s.gestart = true;
@@ -12798,6 +12805,9 @@ function bwStart(){
     s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: pl ? `Wat is er sinds de laatste update gebeurd, en wat is de volgende stap?${pr.gereedPlanning ? '' : ' Er staat nog geen datum gereed; die wil ik bij een project graag vastleggen.'}` : `Wil je ${pr.leider || 'de projectleider'} om een update vragen, of weet je de stand al?`}); }
   else if(t) s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: (t.deadline && t.deadline < vandaag ? 'De deadline is verstreken. ' : '') + 'Moet die nog, of kan hij dicht?' + (t.deadline ? ' Als hij nog moet: wat is de nieuwe datum?' : ' Een deadline is optioneel; noem er een als je die wilt.')});
   else s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: 'Dit punt bestaat niet meer; ik sla het over.'});
+  if(p.focus && s.ber[0] && s.ber[0].rol === 'ai'){ const sig = x && (x._sg || []).some(g => g.ernst >= 2);
+    s.ber[0].tekst = 'Je hebt deze vastgezet. ' + (x && !sig ? 'Wat is de stand, en moet hij vastgezet blijven?' : s.ber[0].tekst);
+    if(x && !sig) s.chips = ['Stand doorgeven…', 'Losmaken', 'Overslaan']; }
   bwTeken();
 }
 function bwNaar(i){ BW.i = Math.max(0, Math.min(BW.lijst.length, i)); if(BW.i < BW.lijst.length) bwStart(); else bwTeken(); setTimeout(() => { const n = $('#bw-in'); if(n) n.focus(); }, 30); }
@@ -12825,7 +12835,7 @@ function bwTeken(){
     body = `<div class="bw-leeg"><b>Alles wat aandacht vroeg is doorgelopen</b>${BW.log.length ? `${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd.` : ''}<div class="bw-tdvraag">${AI_ICO(18)}<div>Wil je ook nog even je eigen to-do’s langs? Hoeft niet, ze tellen nergens mee.<small>${nt} to-do${nt === 1 ? '' : '’s'} met een verstreken datum of al even stil</small></div></div><p class="bw-tdknop"><button type="button" class="knop vol" data-bw="tdja">Ja, even langs</button> <button type="button" class="knop" data-bw="tdnee">Nee, klaar</button></p></div>`; }
   else if(!p) body = `<div class="bw-leeg"><b>Klaar, alles is doorgelopen</b>${BW.log.length ? `${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd:<ul class="bw-sam" style="text-align:left">${BW.log.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : 'Er is niets gewijzigd.'}${BW.meer > 0 ? `<p>Er stonden nog ${BW.meer} punten na de eerste ${BW_MAX}; open (Bij)werken met AI nog een keer om verder te gaan.</p>` : ''}</div>`;
   else body = `<div class="bw-body"><section class="bw-kaart" id="bw-kaart">${bwKaart(p)}<div class="bw-gesprek"><div class="bw-cb" id="bw-cb">${bwGesprek(p)}</div>
-    <div class="bw-chips">${(p.k === 'm' && bwS(p).chips ? bwS(p).chips : p.k === 'p' ? (bwPL(bwP(p) || {}) ? ['Loopt op schema', 'Loopt achter', 'Datum gereed…', 'Overslaan'] : ['Update vragen', 'Loopt goed', 'Overslaan']) : p.k === 'm' ? ['Moet nog', 'Kan dicht', heeftProjDatums(bwX(p) || {}) ? 'Deadline…' : 'Gepland op…', 'Doorzetten naar…', 'Overslaan'] : ['Moet nog', 'Kan dicht', 'Deadline…', 'Belangrijk', 'Overslaan']).map(c => `<button type="button" data-bwchip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <div class="bw-chips">${bwMetLos(p, p.k === 'm' && bwS(p).chips ? bwS(p).chips : p.k === 'p' ? (bwPL(bwP(p) || {}) ? ['Loopt op schema', 'Loopt achter', 'Datum gereed…', 'Overslaan'] : ['Update vragen', 'Loopt goed', 'Overslaan']) : p.k === 'm' ? ['Moet nog', 'Kan dicht', heeftProjDatums(bwX(p) || {}) ? 'Deadline…' : 'Gepland op…', 'Doorzetten naar…', 'Overslaan'] : ['Moet nog', 'Kan dicht', 'Deadline…', 'Belangrijk', 'Overslaan']).map(c => `<button type="button" data-bwchip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     <div class="bw-inv"><textarea id="bw-in" rows="1" placeholder="${esc(bwVoorbeeld(p))}"></textarea><button type="button" id="bw-stuur" data-bw="stuur" disabled aria-label="Versturen"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></section></div>`;
   const oud = $('#bw-in'), waarde = oud ? oud.value : '', foc = document.activeElement === oud;
   if((BW.alle || []).length){ if(!n) body = `<div class="bw-leeg"><b>Alles staat uit</b>Vink links aan wat je wilt bijwerken.</div>`;
@@ -12894,7 +12904,7 @@ function bwTyp(){
     const kk = $('#bw-kaart'); if(kk && kk.scrollHeight - kk.scrollTop - kk.clientHeight < 140) kk.scrollTop = kk.scrollHeight;
     if(b.pos >= b.tekst.length || !BW.open || bwPunt() !== p){ clearInterval(BW.typT); BW.typT = null; b.pos = b.tekst.length; BW.naarOnder = true; bwTeken(); } }, 16);
 }
-const BW_LABEL = {pbmark: 'Markering in AFAS', type: 'Type wijzigen', status: 'Status wijzigen', locatie: 'Locatie invullen', melding: 'Nieuwe melding aanmaken', projupdate: 'Projectupdate', gereed: 'Datum gereed', voortgang: 'Voortgang', reactie: 'Reactie aan de melder', gepland: 'Geplande datum', verantwoordelijke: 'Verantwoordelijke', afhandelen: 'Melding afhandelen', deadline: 'Deadline', notitie: 'Notitie toevoegen', belangrijk: 'Belangrijk', afvinken: 'To-do afvinken', todo: 'Nieuwe to-do', markeer: 'Markeren in de melding'};
+const BW_LABEL = {pbmark: 'Markering in AFAS', type: 'Type wijzigen', status: 'Status wijzigen', losmaken: 'Losmaken (niet meer vastgezet)', locatie: 'Locatie invullen', melding: 'Nieuwe melding aanmaken', projupdate: 'Projectupdate', gereed: 'Datum gereed', voortgang: 'Voortgang', reactie: 'Reactie aan de melder', gepland: 'Geplande datum', verantwoordelijke: 'Verantwoordelijke', afhandelen: 'Melding afhandelen', deadline: 'Deadline', notitie: 'Notitie toevoegen', belangrijk: 'Belangrijk', afvinken: 'To-do afvinken', todo: 'Nieuwe to-do', markeer: 'Markeren in de melding'};
 function bwGesprek(p){
   const s = bwS(p), x = bwX(p), t = bwT(p);
   let vorige = '', stop = false;
@@ -12968,6 +12978,7 @@ async function bwKlik(e){
   if(c){ const v = c.dataset.bwchip, p = bwPunt();
     if(BW.modus === 'pb' && v === 'Klopt zo'){ const ok = pbOk(); ok.add(p.id); opslag.set('mict-pb-ok', [...ok].slice(-500)); bwS(p).klaar = true; BW.log.push(`${p.id}: klopt zo`); return bwNaar(BW.i + 1); }
     if(v === 'Overslaan'){ if(p) bwS(p).klaar = true; return bwNaar(BW.i + 1); }
+    if(v === 'Losmaken' && p){ focusZet(bwFocusKey(p), false); BW.log.push(`Losgemaakt: ${kort((bwX(p) || {}).onderwerp || (bwP(p) || {}).onderwerp || (bwT(p) || {}).titel || '', 50)}`); bwS(p).klaar = true; return bwNaar(BW.i + 1); }
     const i = $('#bw-in'); if(/…$/.test(v)){ i.value = v.replace('…', ' '); i.focus(); i.dispatchEvent(new Event('input', {bubbles: true})); return; }
     i.value = v; return bwStuur(); }
   if(k){ const p = bwPunt(), s = bwS(p), kaart = s.kaarten.find(q => q.id === k.dataset.id); if(!kaart) return;
@@ -12984,7 +12995,8 @@ function bwKlaarCheck(p){ const s = bwS(p); if(s.kaarten.length && !s.kaarten.so
 const bwStKey = v => norm(v).replace(/^(wachten op|in afwachting( van)?|wacht op)\s+/, '');   // "Wachten op leverancier" = "In afwachting leverancier"
 const bwStatusOpties = () => { const gezien = new Set(); return [...(BW.statussen || []), ...items.filter(y => !y.afgesloten).map(y => toonStatus(y.status))]
   .filter(v => v && v.length > 3 && !/afgehandeld|gesloten|^nieuw|^ict$/i.test(v) && !gezien.has(bwStKey(v)) && gezien.add(bwStKey(v))).slice(0, 15); };
-function bwContext(p){
+function bwContext(p){ const c = bwContext0(p); if(c && c.soort && isFocus(bwFocusKey(p))) c.vastgezet = true; return c; }
+function bwContext0(p){
   const x = bwX(p), t = bwT(p);
   if(x) return {soort: 'melding', nummer: nrT(x), type: x.type || '', onderwerp: anoniem(x.onderwerp, x), toelichting: anoniem(kort(kaal(x.toelichting || toelCache.get(String(x.nr)) || ''), 500), x),
     status: toonStatus(x.status), verantwoordelijke: !x.verantw ? 'niemand' : benIk(x.verantw) ? 'de gebruiker zelf' : x.verantw, gepland: x.gepland ? tdIso(x.gepland) : '',
@@ -13047,7 +13059,7 @@ async function bwStuur(){
 }
 // alleen acties die bij dit soort punt horen, met geldige datums; afhandelen neemt een losse reactie mee
 function bwSchoon(p, l){
-  const px = bwX(p), pr = bwP(p), mag = p.k === 'p' ? (pr && bwPL(pr) ? ['projupdate', 'gereed', 'voortgang', 'todo'] : ['projupdate', 'todo']) : p.k === 'm' ? ['reactie', 'gepland', 'verantwoordelijke', 'afhandelen', 'todo', 'type', 'status', ...(px && heeftProjDatums(px) ? ['deadline'] : [])] : ['deadline', 'notitie', 'belangrijk', 'afvinken', 'todo', 'melding'];
+  const px = bwX(p), pr = bwP(p), los = isFocus(bwFocusKey(p)) ? ['losmaken'] : [], mag = los.concat(p.k === 'p' ? (pr && bwPL(pr) ? ['projupdate', 'gereed', 'voortgang', 'todo'] : ['projupdate', 'todo']) : p.k === 'm' ? ['reactie', 'gepland', 'verantwoordelijke', 'afhandelen', 'todo', 'type', 'status', ...(px && heeftProjDatums(px) ? ['deadline'] : [])] : ['deadline', 'notitie', 'belangrijk', 'afvinken', 'todo', 'melding']);
   const iso = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) ? String(d) : '';
   let r = (Array.isArray(l) ? l : []).filter(a => a && mag.includes(a.soort)).map(a => ({soort: a.soort, ...(a.tekst ? {tekst: kort(String(a.tekst), 1500)} : {}), ...(iso(a.datum) ? {datum: iso(a.datum)} : {}), ...(a.naam ? {naam: kort(String(a.naam), 80)} : {}), ...(a.titel ? {titel: kort(String(a.titel), 200)} : {}), ...(a.waarde ? {waarde: kort(String(a.waarde), 60)} : {}), ...(a.afdeling ? {afdeling: kort(String(a.afdeling), 60)} : {})}))
     .filter(a => !((a.soort === 'gepland' || a.soort === 'deadline') && !a.datum) && !((a.soort === 'reactie' || a.soort === 'notitie' || a.soort === 'projupdate') && !a.tekst) && !(a.soort === 'gereed' && !a.datum) && !(a.soort === 'type' && !a.waarde) && !(a.soort === 'status' && (!a.waarde || (px && bwStKey(a.waarde) === bwStKey(toonStatus(px.status))))) && !(a.soort === 'melding' && !(a.titel && a.waarde)) && !(a.soort === 'voortgang' && !a.waarde) && !(a.soort === 'todo' && !a.titel) && !(a.soort === 'verantwoordelijke' && !a.naam));
@@ -13069,7 +13081,8 @@ async function bwZoekCollega(a){
 async function bwVoerUit(p, kaart){
   const a = kaart.a, x = bwX(p), t = bwT(p); kaart.st = 'bezig'; kaart.fout = ''; bwTeken();
   try{
-    if(a.soort === 'melding'){ const nr = await bwNieuweMelding(a, t); if(t){ t.ticket = String(nr); t.gewijzigd = new Date().toISOString(); tdBewaar(); }
+    if(a.soort === 'losmaken'){ focusZet(bwFocusKey(p), false); BW.log.push(`Losgemaakt: ${kort((x || {}).onderwerp || (bwP(p) || {}).onderwerp || (t || {}).titel || '', 50)}`); }
+    else if(a.soort === 'melding'){ const nr = await bwNieuweMelding(a, t); if(t){ t.ticket = String(nr); t.gewijzigd = new Date().toISOString(); tdBewaar(); }
       BW.log.push(`Nieuwe ${a.waarde} ${nr}: ${a.titel}`);
       if(t){ const s = bwS(p); s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: `Melding ${nr} is aangemaakt en gekoppeld aan deze to-do. Mag de to-do afgevinkt worden?`}); const k2 = {id: 'k' + Date.now().toString(36), a: {soort: 'afvinken'}, st: 'open', oud: {}}; s.kaarten.push(k2); s.ber.push({rol: 'kaart', kaart: k2.id}); } }
     else if(a.soort === 'todo'){ const lijst = (t && t.lijst) || (TD.data && (TD.data.lijsten.find(l => l.vast) || TD.data.lijsten[0] || {}).id); if(!lijst) throw new Error('Microsoft To Do is niet gekoppeld.');
