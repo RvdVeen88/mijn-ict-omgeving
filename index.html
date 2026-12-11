@@ -2856,7 +2856,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.92', VERSIE_DATUM = '10-12-2026';
+const VERSIE = 'v9.93', VERSIE_DATUM = '11-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -11897,6 +11897,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.93', d: '11-12-2026', p: ['Aandacht met AI en P&B met AI: is duidelijk wat er moet gebeuren (bijvoorbeeld "dit is gedaan en mag dicht" of "Kan dicht"), dan voert de AI het meteen uit. Je hoeft niet meer op Doorvoeren te klikken.', 'Wil je eerst zien wat er gebeurt? Zeg bijvoorbeeld "graag eerst om bevestiging vragen". Dan blijven de voorstellen staan tot je "akkoord" typt (of op Doorvoeren klikt), tot je het venster sluit.']},
   {v: 'v9.92', d: '10-12-2026', p: ['Nieuwe melding: weigert AFAS de melder omdat die geen actief dienstverband heeft ("bestemming Sollicitant is niet mogelijk"), dan zegt SubmIT dat nu in gewone taal. Die medewerker staat daarna in de keuzelijst (Melder en CC) met "Niet in dienst volgens AFAS".', 'Medewerkers die nog niet in dienst zijn (startdatum in de toekomst, als de connector die datum levert) krijgen in de keuzelijst het label "Nog niet in dienst".']},
   {v: 'v9.91', d: '10-12-2026', p: ['P&B met AI: je kunt nu gewoon typen wat er moet gebeuren, bijvoorbeeld “ja, zet cyberincident op regulier en zet in de reactie dat de storing bij Odido lag”. AI zet het om in de wijzigingen (markering in AFAS, reactie) die je met Doorvoeren uitvoert.', 'Rapportage: de knoppen in de glazen balken (periode, P&B met AI, Rapport) lichten op als je ze aanwijst.', 'Rapportage: de knop Actiepunten met AI is weg; het dashboard spreekt voor zich.']},
   {v: 'v9.90', d: '09-12-2026', p: ['Trends gebalanceerder: bovenaan per aanpak (systeem, probleem, leverancier, kennisartikel, training) hoeveel thema’s en meldingen, klikbaar als filter; daaronder de thema’s als kaarten over de hele breedte. Types in beweging is weg.']},
@@ -12671,7 +12672,7 @@ async function bwOpen(){
   if(BW.lijst.length) bwStart(); setTimeout(() => { const i = $('#bw-in'); if(i) i.focus(); }, 520); bwLip();
 }
 function bwSluit(){
-  if(!BW.open) return; BW.open = false; setTimeout(bwLip, 0);
+  if(!BW.open) return; BW.open = false; BW.bevestig = false; setTimeout(bwLip, 0);
   if(BW.modus === 'pb'){ BW.modus = ''; document.body.classList.remove('bw-pb'); setTimeout(() => { if(tab === 'rapport') tekenRapport(); }, 0); }
   const s = $('#bw'); s.classList.remove('open'); s.setAttribute('aria-hidden', 'true'); document.body.classList.remove('bw-open');
   if(BW.log.length){ toast(`(Bij)werken met AI: ${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd.`); try{ teken(); }catch(e){} }
@@ -12927,9 +12928,17 @@ function bwContext(p){
   if(t) return {soort: 'todo', titel: t.titel, deadline: t.deadline || '', belangrijk: !!t.belangrijk, notitie: kort(t.notitie || '', 400), hoortBijMelding: t.ticket || '', typeOpties: BW.typen || [], afdelingOpties: BW.afds || []};
   return {};
 }
+/* Duidelijk = meteen uitvoeren. Alleen als de gebruiker vraagt eerst te bevestigen, blijven de voorstellen staan tot hij "akkoord" typt */
+const BW_EERST = /(eerst|vooraf|voordat).{0,40}(bevestig|akkoord|vragen|vraag|check|controle|laten zien|zien)|niet (direct|meteen|zomaar) (doorvoeren|uitvoeren)|wacht (op mij|op mijn|met doorvoeren)/i;
+const BW_AKKOORD = /^(ja|jep|akkoord|doe maar|doe het maar|ok[eé]?|oké|prima|goed|top|klopt|doorvoeren|voer (het |maar |ze )*(uit|door))\b[\s.!]*$/i;
+async function bwVoerOpen(p){ const s = bwS(p); for(const k of s.kaarten.filter(k => k.st === 'open' && k.a.soort !== 'markeer' && !k.bewerk)){ await bwVoerUit(p, k); if(k.st === 'fout') break; } }
 async function bwStuur(){
   const i = $('#bw-in'), tekst = i ? i.value.trim() : '', p = bwPunt(); if(!tekst || !p || BW.bezig) return;
-  const s = bwS(p); s.ber.push({rol: 'ik', tekst}); i.value = ''; BW.naarOnder = true; s.ber.push({rol: 'denk'}); BW.bezig = true; bwTeken();
+  const s = bwS(p);
+  if(BW_EERST.test(tekst)) BW.bevestig = true;   // geldt tot je het venster sluit
+  // "akkoord" op openstaande voorstellen: meteen doorvoeren, zonder nieuwe AI-vraag
+  if(BW_AKKOORD.test(tekst) && s.kaarten.some(k => k.st === 'open')){ s.ber.push({rol: 'ik', tekst}); i.value = ''; BW.naarOnder = true; bwTeken(); return bwVoerOpen(p); }
+  s.ber.push({rol: 'ik', tekst}); i.value = ''; BW.naarOnder = true; s.ber.push({rol: 'denk'}); BW.bezig = true; bwTeken();
   const nu = new Date(), gesprek = s.ber.filter(b => b.rol === 'ai' || b.rol === 'ik').map(b => ({rol: b.rol === 'ik' ? 'gebruiker' : 'ai', tekst: kort(b.tekst, 600)}));
   const eerder = s.kaarten.map(k => ({...k.a, status: k.st === 'ok' ? 'doorgevoerd' : k.st === 'over' ? 'overgeslagen' : 'voorgesteld'}));
   let j = null, fout = '';
@@ -12939,8 +12948,12 @@ async function bwStuur(){
   catch(e){ fout = /onbekende soort|400/i.test(e.message) ? 'De AI-functie in Azure (ai-concept) kent "(Bij)werken met AI" nog niet. Werk de functie bij; tot die tijd kun je de punten wel doorlopen en zelf aanpassen via Melding openen.' : 'De AI gaf geen antwoord: ' + e.message; }
   BW.bezig = false; s.ber = s.ber.filter(b => b.rol !== 'denk');
   if(fout){ s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: fout}); return bwTeken(); }
-  const zin = String((j && (j.zin || j.vraag)) || '').trim(); if(zin) s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: zin});
-  const acties = bwSchoon(p, (j && j.acties) || []);
+  const acties = bwSchoon(p, (j && j.acties) || []), direct = acties.length && !BW.bevestig;
+  let zin = String((j && (j.zin || j.vraag)) || '').trim();
+  if(direct && (!zin || /stel ik voor|voorstel|zal ik|wil je dat/i.test(zin))) zin = 'Duidelijk, dit voer ik uit:';
+  if(acties.length && BW.bevestig) zin = (zin && !/stel ik voor|voorstel|voer ik uit/i.test(zin) ? zin + ' ' : '') + 'Dit stel ik voor. Typ akkoord om het door te voeren.';
+  if(!acties.length && /voer ik uit|stel ik voor/i.test(zin)) zin = 'Daar hoeft niets voor te veranderen.';
+  if(zin) s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: zin});
   // een nieuw voorstel vervangt het eerdere voorstel van dezelfde soort dat nog openstaat (bv. de markering na "ja, maar dan ernstig")
   for(const a of acties) s.kaarten.filter(k => k.st === 'open' && k.a.soort === a.soort && ['pbmark', 'reactie', 'type', 'gepland', 'verantwoordelijke'].includes(a.soort)).forEach(k => { k.st = 'over'; k.bewerk = false; });
   for(const a of acties){ if(a.soort === 'verantwoordelijke' || (a.soort === 'melding' && a.naam)) await bwZoekCollega(a);
@@ -12950,6 +12963,7 @@ async function bwStuur(){
   if(j && j.klaar && acties.length) s.straksKlaar = true;
   if(j && j.overslaan){ s.klaar = true; }
   bwTeken();
+  if(direct) await bwVoerOpen(p);   // duidelijk wat er moet gebeuren: niet nog eens laten bevestigen
 }
 // alleen acties die bij dit soort punt horen, met geldige datums; afhandelen neemt een losse reactie mee
 function bwSchoon(p, l){
