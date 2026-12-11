@@ -1920,6 +1920,9 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
 .bw-it.af{color:var(--groen)}.bw-it.af span{text-decoration:line-through;opacity:.75}.bw-it.af em{background:var(--groen)}
 .bw-it.uit{color:var(--grijs);cursor:default}.bw-it.uit em{background:var(--lijn)}.bw-it.uit:hover{background:none}
 .bw-mid{display:grid}
+/* op een breed scherm niet de hele breedte: dan staan velden en knoppen ver uit elkaar */
+.bw-body > .bw-kaart{max-width:1080px}
+.bw-body{justify-content:center}
 @media (max-width:1300px){.bw-wl{width:230px}}
 .bw-ma.vervolg{margin-top:-6px}.bw-ico-leeg{width:20px;flex:none}
 .bw-ak.vervolg{margin-top:-4px}
@@ -2856,7 +2859,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.93', VERSIE_DATUM = '11-12-2026';
+const VERSIE = 'v9.94', VERSIE_DATUM = '11-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -11897,6 +11900,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.94', d: '11-12-2026', p: ['Aandacht met AI en P&B met AI: het rechtervlak is op een breed scherm niet meer breder dan nodig (en staat met de lijst in het midden), zodat velden zoals Deadline niet helemaal rechts staan.']},
   {v: 'v9.93', d: '11-12-2026', p: ['Aandacht met AI en P&B met AI: is duidelijk wat er moet gebeuren (bijvoorbeeld "dit is gedaan en mag dicht" of "Kan dicht"), dan voert de AI het meteen uit. Je hoeft niet meer op Doorvoeren te klikken.', 'Wil je eerst zien wat er gebeurt? Zeg bijvoorbeeld "graag eerst om bevestiging vragen". Dan blijven de voorstellen staan tot je "akkoord" typt (of op Doorvoeren klikt), tot je het venster sluit.']},
   {v: 'v9.92', d: '10-12-2026', p: ['Nieuwe melding: weigert AFAS de melder omdat die geen actief dienstverband heeft ("bestemming Sollicitant is niet mogelijk"), dan zegt SubmIT dat nu in gewone taal. Die medewerker staat daarna in de keuzelijst (Melder en CC) met "Niet in dienst volgens AFAS".', 'Medewerkers die nog niet in dienst zijn (startdatum in de toekomst, als de connector die datum levert) krijgen in de keuzelijst het label "Nog niet in dienst".']},
   {v: 'v9.91', d: '10-12-2026', p: ['P&B met AI: je kunt nu gewoon typen wat er moet gebeuren, bijvoorbeeld “ja, zet cyberincident op regulier en zet in de reactie dat de storing bij Odido lag”. AI zet het om in de wijzigingen (markering in AFAS, reactie) die je met Doorvoeren uitvoert.', 'Rapportage: de knoppen in de glazen balken (periode, P&B met AI, Rapport) lichten op als je ze aanwijst.', 'Rapportage: de knop Actiepunten met AI is weg; het dashboard spreekt voor zich.']},
