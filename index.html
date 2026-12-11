@@ -2859,7 +2859,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v9.94', VERSIE_DATUM = '11-12-2026';
+const VERSIE = 'v9.95', VERSIE_DATUM = '11-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -11900,6 +11900,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v9.95', d: '11-12-2026', p: ['Aandacht met AI en P&B met AI: na het direct doorvoeren staat er "Gedaan:" boven de kaart (of wat niet lukte), in plaats van "Dit voer ik uit".']},
   {v: 'v9.94', d: '11-12-2026', p: ['Aandacht met AI en P&B met AI: het rechtervlak is op een breed scherm niet meer breder dan nodig (en staat met de lijst in het midden), zodat velden zoals Deadline niet helemaal rechts staan.']},
   {v: 'v9.93', d: '11-12-2026', p: ['Aandacht met AI en P&B met AI: is duidelijk wat er moet gebeuren (bijvoorbeeld "dit is gedaan en mag dicht" of "Kan dicht"), dan voert de AI het meteen uit. Je hoeft niet meer op Doorvoeren te klikken.', 'Wil je eerst zien wat er gebeurt? Zeg bijvoorbeeld "graag eerst om bevestiging vragen". Dan blijven de voorstellen staan tot je "akkoord" typt (of op Doorvoeren klikt), tot je het venster sluit.']},
   {v: 'v9.92', d: '10-12-2026', p: ['Nieuwe melding: weigert AFAS de melder omdat die geen actief dienstverband heeft ("bestemming Sollicitant is niet mogelijk"), dan zegt SubmIT dat nu in gewone taal. Die medewerker staat daarna in de keuzelijst (Melder en CC) met "Niet in dienst volgens AFAS".', 'Medewerkers die nog niet in dienst zijn (startdatum in de toekomst, als de connector die datum levert) krijgen in de keuzelijst het label "Nog niet in dienst".']},
@@ -12954,10 +12955,11 @@ async function bwStuur(){
   if(fout){ s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: fout}); return bwTeken(); }
   const acties = bwSchoon(p, (j && j.acties) || []), direct = acties.length && !BW.bevestig;
   let zin = String((j && (j.zin || j.vraag)) || '').trim();
-  if(direct && (!zin || /stel ik voor|voorstel|zal ik|wil je dat/i.test(zin))) zin = 'Duidelijk, dit voer ik uit:';
+  const zinAuto = direct && (!zin || /voer ik uit|stel ik voor|voorstel|zal ik|wil je dat|genoteerd|duidelijk/i.test(zin));
+  if(zinAuto) zin = 'Bezig met doorvoeren…';   // na het doorvoeren: "Gedaan:" (of wat niet lukte)
   if(acties.length && BW.bevestig) zin = (zin && !/stel ik voor|voorstel|voer ik uit/i.test(zin) ? zin + ' ' : '') + 'Dit stel ik voor. Typ akkoord om het door te voeren.';
   if(!acties.length && /voer ik uit|stel ik voor/i.test(zin)) zin = 'Daar hoeft niets voor te veranderen.';
-  if(zin) s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: zin});
+  const zinBer = zin ? {rol: 'ai', id: bwMid(), pos: zinAuto || BW_STIL ? null : 0, tekst: zin} : null; if(zinBer) s.ber.push(zinBer);
   // een nieuw voorstel vervangt het eerdere voorstel van dezelfde soort dat nog openstaat (bv. de markering na "ja, maar dan ernstig")
   for(const a of acties) s.kaarten.filter(k => k.st === 'open' && k.a.soort === a.soort && ['pbmark', 'reactie', 'type', 'gepland', 'verantwoordelijke'].includes(a.soort)).forEach(k => { k.st = 'over'; k.bewerk = false; });
   for(const a of acties){ if(a.soort === 'verantwoordelijke' || (a.soort === 'melding' && a.naam)) await bwZoekCollega(a);
@@ -12967,7 +12969,8 @@ async function bwStuur(){
   if(j && j.klaar && acties.length) s.straksKlaar = true;
   if(j && j.overslaan){ s.klaar = true; }
   bwTeken();
-  if(direct) await bwVoerOpen(p);   // duidelijk wat er moet gebeuren: niet nog eens laten bevestigen
+  if(direct){ await bwVoerOpen(p);   // duidelijk wat er moet gebeuren: niet nog eens laten bevestigen
+    if(zinAuto && zinBer){ const nieuw = s.kaarten.slice(-acties.length); zinBer.tekst = nieuw.every(k => k.st === 'ok') ? 'Gedaan:' : nieuw.some(k => k.st === 'ok') ? 'Niet alles lukte:' : 'Dit lukte niet:'; bwTeken(); } }
 }
 // alleen acties die bij dit soort punt horen, met geldige datums; afhandelen neemt een losse reactie mee
 function bwSchoon(p, l){
