@@ -2864,7 +2864,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.05', VERSIE_DATUM = '16-12-2026';
+const VERSIE = 'v10.06', VERSIE_DATUM = '16-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3221,7 +3221,7 @@ function laadAlleGesloten(){
       if(alleDichtPoging <= 3) setTimeout(() => { alleDichtBezig = null; laadAlleGesloten(); }, (alleDichtPoging * 2 - 1) * 60e3);
       if(tab === 'dichtalle' || tab === 'zoek') $('#lijst-sub').textContent = alleDichtPoging <= 3 ? 'AFAS reageert even niet; oudere gesloten meldingen worden zo opnieuw opgehaald.' : 'Oudere gesloten meldingen ophalen lukt nu niet (AFAS). Probeer het later opnieuw met F5.'; }
     alleDichtBezig = null;
-    if((tab === 'dichtalle' || tab === 'zoek' || toonDicht() || alleAlles()) && !$('#detail').open) teken();
+    if((tab === 'dichtalle' || tab === 'zoek' || toonDicht() || alleAlles() || SNEL_DICHT((kolFilter['lijst:' + tab] || {}).status)) && !$('#detail').open) teken();
   })();
 }
 let alleGeladen = false, mijnTaken = [], achterBezig = null, openFilter = opslag.get('mict-openfilter') || null;
@@ -4217,7 +4217,7 @@ let dichtTab = null;
 const toonDicht = () => dichtTab === tab;
 // Alle meldingen: schakelaar Alle | Open (standaard Alle = open én afgehandeld, zonder in- en uitdienst)
 // het getal in het menu = precies wat de lijst toont in de gekozen stand; bij Alle pas als álle afgehandelde meldingen binnen zijn
-const alleStandAlles = () => !opslag.get('mict-alle-open');
+const alleStandAlles = () => false;   // knop Alle/Open is weg: open en gesloten via de snelle filters bij Status
 function alleTelling(){
   if(!alleStandAlles()) return open().filter(x => !x.inuit).length;
   if(!alleDichtGeladen){ if(!alleDichtBezig && takenKlaar && items.length) laadAlleGesloten(); return null; }   // nog niet compleet: geen (verkeerd) getal tonen
@@ -4228,7 +4228,7 @@ function alleUitleg(){
   return alleStandAlles() ? (alleDichtGeladen ? `${items.filter(x => !x.inuit).length} meldingen: ${o.length} open (waarvan ${ch} changes/RfC) en ${items.filter(x => !x.inuit && x.afgesloten).length} afgehandeld · zonder in- en uitdienst` : 'Alle meldingen worden geteld…')
     : `${o.length} open meldingen (waarvan ${ch} changes/RfC) · zonder in- en uitdienst`;
 }
-const alleAlles = () => tab === 'alle' && !opslag.get('mict-alle-open');
+const alleAlles = () => false;
 function dichtVan(t){
   const d = items.filter(x => x.afgesloten);
   if(t === 'toegewezen') return d.filter(x => !isChange(x) && isMijn(x));
@@ -4726,7 +4726,7 @@ function tekenLijst(){
   if((dicht || alles || tab === 'zoek') && !alleDichtGeladen) $('#lijst-sub').textContent = 'Oudere gesloten meldingen worden opgehaald…';
   const metTl = alleenChanges();   // lijst | tijdlijn alleen bij Mijn changes (Mijn projecten heeft hem ook)
   const tlAan = metTl && chWeergave === 'tijdlijn' && !dicht;
-  $('#lijst-kol').innerHTML = kopKnoppen({od: kanDicht, dicht, alleOpen: tab === 'alle' ? !alles : undefined, extraView: EXTRA_VIEWS[tab] ? tab : undefined, tl: metTl ? tlAan : undefined, leeg: !l.length && !extraVan(tab).length, geenKol: tab.startsWith('inuit')});
+  $('#lijst-kol').innerHTML = kopKnoppen({od: kanDicht, dicht, extraView: EXTRA_VIEWS[tab] ? tab : undefined, tl: metTl ? tlAan : undefined, leeg: !l.length && !extraVan(tab).length, geenKol: tab.startsWith('inuit')});
   const extra = alleenChanges() && TL.samen ? zoekProj(dicht ? PRJ.lijst.filter(p => p.afgesloten) : projOpen()) : null;
   if(tlAan){ $('#lijst-sub').textContent = ''; $('#lijst').innerHTML = samenTijdlijn(l, extra || [], extraHeeft(tab, 'meld') ? zichtbaar('toegewezen', weergave('toegewezen').lijst) : [], extraHeeft(tab, 'todo') ? tdOpenL() : []); $('#titel').textContent = ''; $('#subtitel').textContent = ''; return; }
   if(!heeftLocKolom && !verborgenKol.has('loc')) vulLocaties(l.slice(0, 400));
@@ -11946,6 +11946,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.06', d: '16-12-2026', p: ['Alle meldingen: het knopje Alle/Open is weg. De lijst toont de open meldingen; gesloten meldingen zie je via het snelle filter bij Status (Gesloten 24 uur / 7 / 30 dagen, of Open en gesloten).']},
   {v: 'v10.05', d: '16-12-2026', p: ['Snel filteren in de kolomfilters: klik op het bolletje boven een kolom. Status: Open, Gesloten 24 uur / 7 dagen / 30 dagen, Open en gesloten, Wacht op melder/leverancier. Ingestuurd en Laatste reactie: afgelopen 24 uur / 7 / 30 dagen. Verantwoordelijke: zonder verantwoordelijke. Gepland: verlopen, deze week, niet gepland.', 'Kies je bij Status een gesloten-filter, dan haalt SubmIT de gesloten meldingen er zelf bij. Nog eens kiezen zet het filter uit; typen in het veld vervangt het. Snelle filters gaan mee in je opgeslagen filters.']},
   {v: 'v10.04', d: '16-12-2026', p: ['Statuswijziging zonder reactie: de interne notitie die AFAS dan eist zei altijd "Afgehandeld zonder reactie aan de melder", ook als je alleen de status wijzigde. Nu staat er "Status gewijzigd naar …"; alleen bij afhandelen staat er nog "Afgehandeld".']},
   {v: 'v10.03', d: '11-12-2026', p: ['Aandacht met AI: Vorige/Volgende staan nu naast de voortgang (punt x van y); rechtsboven alleen Lijst | Met AI en sluiten, zonder dat ze over elkaar vallen.']},
