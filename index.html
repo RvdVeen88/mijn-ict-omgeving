@@ -2055,6 +2055,10 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
 /* K6: één zijpaneel. Links de iconenbalk (lichtgrijs getint), rechts het menu (wit), dunne lijn ertussen; gekozen icoon en menu-item helemaal blauw gevuld */
 .rail .r > svg:not(.li),.rail .r > img.todo-logo{display:none!important}
 .rail .r svg.li{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* alle icoontjes in de balk even groot: elk wordt op zijn eigen omvang geschaald (zie railIcoonGelijk), lijndikte blijft gelijk */
+.rail .r svg.li.gelijk{width:19px;height:19px}
+.rail .r svg.li.gelijk *{vector-effect:non-scaling-stroke}
+.rail svg.logo{width:30px;height:26px;margin-bottom:8px}
 .rail .r{width:36px;height:36px;border-radius:6px;color:var(--grijs)}
 .rail .r:hover{background:color-mix(in srgb,var(--blauw) 9%,transparent);color:var(--blauw)}
 .rail .r[aria-pressed="true"]{background:var(--blauw);color:var(--rail-act-ink)}
@@ -2864,7 +2868,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.09', VERSIE_DATUM = '16-12-2026';
+const VERSIE = 'v10.10', VERSIE_DATUM = '16-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3865,6 +3869,14 @@ function telFilterKop(){
   if(filter) kop.textContent = `${n} van ${tot}`; kop.classList.toggle('gefilterd', filter);
   kop.title = filter ? `${n} van de ${tot} meldingen voldoen aan het filter` : '';
 }
+function railIcoonGelijk(){
+  document.querySelectorAll('.rail .r svg.li:not(.gelijk)').forEach(sv => { try{
+    const b = sv.getBBox(); if(!b.width || !b.height) return;
+    const z = Math.max(b.width, b.height), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+    sv.setAttribute('viewBox', `${(cx - z / 2).toFixed(2)} ${(cy - z / 2).toFixed(2)} ${z.toFixed(2)} ${z.toFixed(2)}`); sv.classList.add('gelijk');
+  }catch(e){} });
+}
+addEventListener('load', () => setTimeout(railIcoonGelijk, 0)); setTimeout(railIcoonGelijk, 1500);
 function pasTabelBreedtes(){
   telFilterKop();
   document.querySelectorAll('table.tabel[data-tabel]').forEach(houdOnderwerp);
@@ -5080,6 +5092,7 @@ addEventListener('popstate', async e => {
 });
 let tekenTab = null;
 function teken(){
+  try{ requestAnimationFrame(railIcoonGelijk); }catch(e){}
   try{ if(tab !== 'mij'){ BRF.weg = true; BRF.ovIn = true; } }catch(e){}
   const wissel = tekenTab !== null && tekenTab !== tab; tekenTab = tab;
   const f = document.activeElement, fk = f && f.matches && f.matches('.kolfilter input[data-kf]') ? {id: f.closest('table').dataset.tabel, k: f.dataset.kf, pos: f.selectionStart} : null;
@@ -11956,6 +11969,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.10', d: '16-12-2026', p: ['Linkerbalk: alle icoontjes zijn nu even groot met dezelfde lijndikte, en het SubmIT-logo is kleiner.']},
   {v: 'v10.09', d: '16-12-2026', p: ['Lijsten: geen onnodige horizontale schuifbalk meer als de melding ernaast openstaat. Past de tabel net niet (bv. door een lange status), dan wordt Onderwerp iets smaller.']},
   {v: 'v10.08', d: '16-12-2026', p: ['Melding sluiten door bovenin naast het venster te klikken: je gaat terug naar het overzicht, en nog een keer klikken op dezelfde plek doet niets meer (opende eerst de regel die daaronder lag).']},
   {v: 'v10.07', d: '16-12-2026', p: ['Aandacht met AI: een statuswijziging en een reactie gaan nu samen in één keer naar AFAS, zodat de melder één mail krijgt in plaats van twee.', 'Aandacht met AI: afhandelen zonder tekst bleef hangen op de vraag of er een reactie mee moet; nu gaat de standaardtekst Afgehandeld mee.', 'Demo bootst nu AFAS-regels na (reactie verplicht bij sommige stappen, melder niet in dienst) en logt elke tekst die naar AFAS gaat, zodat deze paden in elke test meegaan.']},
