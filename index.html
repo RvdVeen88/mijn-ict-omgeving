@@ -2864,7 +2864,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.06', VERSIE_DATUM = '16-12-2026';
+const VERSIE = 'v10.07', VERSIE_DATUM = '16-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -11946,6 +11946,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.07', d: '16-12-2026', p: ['Aandacht met AI: een statuswijziging en een reactie gaan nu samen in één keer naar AFAS, zodat de melder één mail krijgt in plaats van twee.', 'Aandacht met AI: afhandelen zonder tekst bleef hangen op de vraag of er een reactie mee moet; nu gaat de standaardtekst Afgehandeld mee.', 'Demo bootst nu AFAS-regels na (reactie verplicht bij sommige stappen, melder niet in dienst) en logt elke tekst die naar AFAS gaat, zodat deze paden in elke test meegaan.']},
   {v: 'v10.06', d: '16-12-2026', p: ['Alle meldingen: het knopje Alle/Open is weg. De lijst toont de open meldingen; gesloten meldingen zie je via het snelle filter bij Status (Gesloten 24 uur / 7 / 30 dagen, of Open en gesloten).']},
   {v: 'v10.05', d: '16-12-2026', p: ['Snel filteren in de kolomfilters: klik op het bolletje boven een kolom. Status: Open, Gesloten 24 uur / 7 dagen / 30 dagen, Open en gesloten, Wacht op melder/leverancier. Ingestuurd en Laatste reactie: afgelopen 24 uur / 7 / 30 dagen. Verantwoordelijke: zonder verantwoordelijke. Gepland: verlopen, deze week, niet gepland.', 'Kies je bij Status een gesloten-filter, dan haalt SubmIT de gesloten meldingen er zelf bij. Nog eens kiezen zet het filter uit; typen in het veld vervangt het. Snelle filters gaan mee in je opgeslagen filters.']},
   {v: 'v10.04', d: '16-12-2026', p: ['Statuswijziging zonder reactie: de interne notitie die AFAS dan eist zei altijd "Afgehandeld zonder reactie aan de melder", ook als je alleen de status wijzigde. Nu staat er "Status gewijzigd naar …"; alleen bij afhandelen staat er nog "Afgehandeld".']},
@@ -12540,6 +12541,19 @@ function laadKaart(naam){
 
 /* ================= demodata (alleen met ?demo in de adresbalk) ================= */
 function demoAfas(pad, opties){
+  // AFAS-regels nabootsen, zodat ook de foutpaden in de demo getest worden; elke tekst die naar AFAS gaat wordt gelogd (window._afasTekst)
+  const DR = window._demoRegels || (window._demoRegels = {reactieVerplicht: new Set(['d0', 'd5']), nietInDienst: new Set(['28665']), laatste: {}, geslotenVast: false});
+  if(opties.method && opties.body){ try{ const b = JSON.parse(opties.body), wf = b.KnWorkflow && b.KnWorkflow.Element, ks = b.KnSubject && b.KnSubject.Element;
+    const log = (soort, tekst, extra) => (window._afasTekst = window._afasTekst || []).push({soort, tekst: String(tekst || ''), ...extra});
+    if(wf){ const f = wf.Fields || {}, sb = String(f.SbId);
+      if(f.Tx) log(f.AcNm ? 'reactie bij actie ' + f.AcNm : 'losse reactie', f.Tx, {sb});
+      if(f.AcNm && DR.reactieVerplicht.has(f.AcNm) && !f.Tx && DR.laatste[sb] !== 'ik') throw new Error('AFAS gaf HTTP 500: De laatste persoon die een reactie heeft gegeven moet de huidige gebruiker zijn.');
+      if(f.Tx) DR.laatste[sb] = 'ik'; }
+    if(ks && opties.method === 'POST'){ if(ks.Fields && ks.Fields.SbTx) log('toelichting nieuwe melding', ks.Fields.SbTx);
+      const sf = ((ks.Objects || []).find(o => o.KnSubjectLink) || {KnSubjectLink: {Element: {Fields: {}}}}).KnSubjectLink.Element.Fields;
+      if(sf && DR.nietInDienst.has(String(sf.SfId))) throw new Error(`AFAS gaf HTTP 500: De bestemming Sollicitant is niet mogelijk bij organisatie/persoon ${sf.SfId}. Vul het medewerkernummer van de melder in.`); }
+    if(ks && opties.method === 'PUT' && DR.geslotenVast){ const D = window._demo, r = D && D.sla.find(x => 400000 + x.Nummer === +ks['@SbId']); if(r && (r.Workflow_afgerond || /afgehandeld|gesloten/i.test(r.Status))) throw new Error('AFAS gaf HTTP 500: Een afgesloten dossieritem kan niet worden gewijzigd.'); }
+  }catch(e){ if(/^AFAS gaf/.test(e.message)) return Promise.reject(e); } }
   if(pad.startsWith(`/connectors/${INST.connWorkflowlog}`)){   // demo: workflowhistorie afgeleid van de meldingen (oppakken, soms eerst doorzetten, afhandelen)
     const iso = t => new Date(t).toISOString().slice(0, 19), mensen = [...new Set(items.map(x => x.verantw).filter(Boolean))], rows = [];
     items.filter(x => !x.inuit && x.sbid != null && x.verantw && x.aangemaakt).forEach((x, i) => { const t0 = +x.aangemaakt + (i % 4 ? 1 : 5) * UUR, r = (t, door, act, at, naar = '') => rows.push({Dossieritem: x.sbid, Gebruiker_door: door, Gebruiker_naar: naar, Begindatum: iso(t), Workflow_omschrijving: 'Aanvraag ICT', Taak_omschrijving: 'In behandeling', Bijschrift: act, Actietype: at});
@@ -13022,7 +13036,7 @@ async function bwKlik(e){
     if(w === 'volgende'){ const p = bwPunt(); if(p) bwS(p).klaar = true; return bwNaar(BW.i + 1); }
     if(w === 'vorige') return bwNaar(BW.i - 1);
     if(w === 'stuur') return bwStuur();
-    if(w === 'alles'){ const p = bwPunt(), s = bwS(p); for(const k of s.kaarten.filter(k => k.st === 'open' && k.a.soort !== 'markeer')){ /* markeren doe je bewust apart: dat opent de melding */ if(k.bewerk) continue; await bwVoerUit(p, k); if(k.st === 'fout') break; } return; }
+    if(w === 'alles'){ await bwVoerOpen(bwPunt()); return; }   // markeren doe je bewust apart: dat opent de melding
     if(w === 'openproject'){ const q = bwP(bwPunt()); if(q) openProject(q.code); return; }
     if(w === 'openmelding'){ const x = bwX(bwPunt()); if(x){ navLijst = []; openDetail(x.nr); } return; } }
   if(c){ const v = c.dataset.bwchip, p = bwPunt();
@@ -13061,7 +13075,11 @@ function bwContext0(p){
 /* Duidelijk = meteen uitvoeren. Alleen als de gebruiker vraagt eerst te bevestigen, blijven de voorstellen staan tot hij "akkoord" typt */
 const BW_EERST = /(eerst|vooraf|voordat).{0,40}(bevestig|akkoord|vragen|vraag|check|controle|laten zien|zien)|niet (direct|meteen|zomaar) (doorvoeren|uitvoeren)|wacht (op mij|op mijn|met doorvoeren)/i;
 const BW_AKKOORD = /^(ja|jep|jazeker|akkoord|doe maar|doe het maar|ok[eé]?|oké|prima|goed|is goed|top|klopt|plaats(en)?|plaats maar|zo plaatsen|doorvoeren|voer (het |maar |ze )*(uit|door))\b[\s.!]*$/i;
-async function bwVoerOpen(p){ const s = bwS(p); for(const k of s.kaarten.filter(k => k.st === 'open' && k.a.soort !== 'markeer' && !k.bewerk)){ await bwVoerUit(p, k); if(k.st === 'fout') break; } }
+async function bwVoerOpen(p){ const s = bwS(p), open = () => s.kaarten.filter(k => k.st === 'open' && k.a.soort !== 'markeer' && !k.bewerk);
+  // status en reactie samen in één keer opslaan: dan krijgt de melder één mail (de statusmail mét je reactie), niet twee
+  const st = open().find(k => k.a.soort === 'status'), re = open().find(k => k.a.soort === 'reactie');
+  if(st && re && p.k === 'm'){ st.a.tekst = re.a.tekst; st.samen = re.id; await bwVoerUit(p, st); if(st.st === 'ok'){ re.st = 'ok'; bwTeken(); } else return; }
+  for(const k of open()){ await bwVoerUit(p, k); if(k.st === 'fout') break; } }
 async function bwStuur(){
   const i = $('#bw-in'), tekst = i ? i.value.trim() : '', p = bwPunt(); if(!tekst || !p || BW.bezig) return;
   const s = bwS(p);
@@ -13215,11 +13233,12 @@ async function bwMelding(x, a){
       s.value = o.value; s.dispatchEvent(new Event('change', {bubbles: true})); }
     if(a.soort === 'status'){ let s = $('#d-status'); for(let i = 0; i < 40 && s && (s.disabled || s.options.length < 2); i++){ await W(200); s = $('#d-status'); }
       const o = s && s.options && ([...s.options].find(o => o.value && norm(o.textContent) === norm(a.waarde)) || [...s.options].find(o => o.value && bwStKey(o.textContent) === bwStKey(a.waarde)));
-      if(!o) throw new Error(`Status "${a.waarde}" kan hier niet worden gekozen; zet hem via Melding openen.`); a.oud = a.oud || toonStatus(x.status); a.waarde = o.textContent.trim(); s.value = o.value; s.dispatchEvent(new Event('change', {bubbles: true})); }
+      if(!o) throw new Error(`Status "${a.waarde}" kan hier niet worden gekozen; zet hem via Melding openen.`); a.oud = a.oud || toonStatus(x.status); a.waarde = o.textContent.trim(); s.value = o.value; s.dispatchEvent(new Event('change', {bubbles: true})); if(a.tekst) zet('#tekst', a.tekst); }
     if(a.soort === 'verantwoordelijke'){ if(!a.code) throw new Error(`${a.naam} is niet gevonden; kies via Aanpassen de juiste collega.`); const s = $('#d-verantw');
       if(![...s.options].some(o => o.value === a.code)) s.add(new Option(a.naam + ' (buiten ICT)', a.code)); zet('#d-verantw', a.code); }
     await W(250); $('#d-fout').textContent = '';
-    if(a.soort === 'afhandelen'){ if(a.tekst) zet('#tekst', a.tekst); const k = $('#k-afhandel'); if(!k) throw new Error('Afhandelen kan hier niet (geen knop Afhandelen).'); k.click(); }
+    if(a.soort === 'afhandelen'){ if(!a.tekst) a.tekst = SJ['Afgehandeld'];   // zonder tekst zou het afhandelen blijven hangen op de vraag 'zonder reactie?'
+      zet('#tekst', a.tekst); const k = $('#k-afhandel'); if(!k) throw new Error('Afhandelen kan hier niet (geen knop Afhandelen).'); k.click(); }
     else { laatsteKnop = $('#k-opslaan'); opslaanAlles(null, true); }
     for(let i = 0; i < 150; i++){ await W(200); const f = $('#d-fout') && $('#d-fout').textContent; if(f && d.open){ d.classList.remove('bw-stil'); throw new Error(f); } if(!d.open) return; }
     d.classList.remove('bw-stil'); throw new Error('Opslaan duurt lang; kijk in het ticketscherm.');
