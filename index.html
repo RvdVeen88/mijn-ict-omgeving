@@ -2860,7 +2860,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.03', VERSIE_DATUM = '11-12-2026';
+const VERSIE = 'v10.04', VERSIE_DATUM = '16-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -8024,7 +8024,7 @@ async function opslaanAlles(knopActie = null, sluiten = true){   // sluiten: tru
       // AFAS-regel bij sommige acties (o.a. Afhandelen): jij moet de laatste zijn die een reactie gaf, vóórdat de actie mag.
       // Dan eerst de reactie los plaatsen (zonder actie = zonder mail) en daarna de actie zelf; de mail van de actie is dan de enige mail.
       // Zonder reactie van jou: een korte interne notitie (de melder ziet die niet). Per actie onthouden, zodat het de volgende keer in één keer goed gaat.
-      const ZONDER = 'Afgehandeld zonder reactie aan de melder.', REGEL = 'mict-wf-reactie-verplicht', kies = a => norm(a.naam) === norm(act.naam);
+      const ZONDER = sluitActie(act) ? 'Afgehandeld zonder reactie aan de melder.' : `Status gewijzigd naar ${toonStatus(statusNa(act)) || act.naam}.`, REGEL = 'mict-wf-reactie-verplicht', kies = a => norm(a.naam) === norm(act.naam);
       const eistReactie = () => (opslag.get(REGEL) || []).includes(norm(act.naam));
       const isRegel = m => /laatste persoon|laatste.*reactie/i.test(m) || (/reactie|tekst|\btx\b/i.test(m) && /verplicht|required|mandatory/i.test(m));
       const losseReactie = async () => {
@@ -11901,6 +11901,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.04', d: '16-12-2026', p: ['Statuswijziging zonder reactie: de interne notitie die AFAS dan eist zei altijd "Afgehandeld zonder reactie aan de melder", ook als je alleen de status wijzigde. Nu staat er "Status gewijzigd naar …"; alleen bij afhandelen staat er nog "Afgehandeld".']},
   {v: 'v10.03', d: '11-12-2026', p: ['Aandacht met AI: Vorige/Volgende staan nu naast de voortgang (punt x van y); rechtsboven alleen Lijst | Met AI en sluiten, zonder dat ze over elkaar vallen.']},
   {v: 'v10.02', d: '11-12-2026', p: ['Aandacht met AI: je vastgezette meldingen, projecten en to-do’s komen altijd langs, bovenaan in de groep Vastgezet (uit te vinken), ook zonder signaal. De AI vraagt naar de stand en of hij vast moet blijven; met de knop Losmaken of door het te zeggen ("is klaar, mag los") maak je hem los.']},
   {v: 'v10.01', d: '11-12-2026', p: ['Aandacht met AI controleert bij elk punt zelf de velden: lege locatie (met voorstel o.b.v. de melder), lege afdeling, geen verantwoordelijke, status gepland zonder datum. Een zeker voorstel gaat in één keer mee met je volgende antwoord.', 'De AI krijgt afdeling, locatie en deze controle mee en corrigeert type, status en verantwoordelijke samen met je update.', 'Sneller: de reacties van de volgende twee meldingen worden alvast opgehaald, zodat de AI daar niet op hoeft te wachten.']},
