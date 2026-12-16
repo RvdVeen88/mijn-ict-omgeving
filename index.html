@@ -910,6 +910,7 @@ dialog #combo{position:fixed}
 .tabel .kolfilter input.kfsnel{font-weight:600;color:var(--blauw-2)}
 #kfpop .kfkop{margin:4px 10px 2px;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--grijs)}
 #kfpop .kfsnelops{border-bottom:1px solid var(--lijn);padding-bottom:6px;margin-bottom:4px}
+#kfpop.ops:has(.kfsnelops){width:270px}
 .tabel .kolfilter .kfop{position:absolute;left:4px;top:50%;transform:translateY(-50%);width:18px;height:18px;padding:0;border:0;background:none;color:var(--grijs);display:grid;place-items:center;cursor:default;opacity:.6;z-index:1}
 .tabel .kolfilter .kfop svg{width:13px;height:13px}
 .tabel .kolfilter .kfop:hover,.tabel .kolfilter .kfop.aan{color:var(--blauw);opacity:1}
@@ -4021,7 +4022,7 @@ const KF_OPS = [
 /* snelle filters in het filtermenu van een kolom (Status, Ingestuurd, Laatste reactie, Verantwoordelijke, Gepland).
    Opgeslagen als @-code in de kolomfilter, zodat ze ook in je eigen opgeslagen filters meegaan. */
 const SNEL_KF = {
-  status: [['@open', 'Open'], ['@dicht24', 'Gesloten afgelopen 24 uur'], ['@dicht7', 'Gesloten afgelopen 7 dagen'], ['@dicht30', 'Gesloten afgelopen 30 dagen'], ['@alles', 'Alles (open en gesloten)'], ['@wacht', 'Wacht op melder/leverancier']],
+  status: [['@open', 'Open'], ['@dicht24', 'Gesloten 24 uur'], ['@dicht7', 'Gesloten 7 dagen'], ['@dicht30', 'Gesloten 30 dagen'], ['@alles', 'Open en gesloten'], ['@wacht', 'Wacht op melder/leverancier']],
   in: [['@24u', 'Afgelopen 24 uur'], ['@7d', 'Afgelopen 7 dagen'], ['@30d', 'Afgelopen 30 dagen']],
   reactie: [['@24u', 'Afgelopen 24 uur'], ['@7d', 'Afgelopen 7 dagen'], ['@stil7', 'Langer dan 7 dagen geleden']],
   wie: [['=[]', 'Zonder verantwoordelijke']],
@@ -11945,7 +11946,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
-  {v: 'v10.05', d: '16-12-2026', p: ['Snel filteren in de kolomfilters: klik op het bolletje boven een kolom. Status: Open, Gesloten afgelopen 24 uur / 7 dagen / 30 dagen, Alles, Wacht op melder/leverancier. Ingestuurd en Laatste reactie: afgelopen 24 uur / 7 / 30 dagen. Verantwoordelijke: zonder verantwoordelijke. Gepland: verlopen, deze week, niet gepland.', 'Kies je bij Status een gesloten-filter, dan haalt SubmIT de gesloten meldingen er zelf bij. Nog eens kiezen zet het filter uit; typen in het veld vervangt het. Snelle filters gaan mee in je opgeslagen filters.']},
+  {v: 'v10.05', d: '16-12-2026', p: ['Snel filteren in de kolomfilters: klik op het bolletje boven een kolom. Status: Open, Gesloten 24 uur / 7 dagen / 30 dagen, Open en gesloten, Wacht op melder/leverancier. Ingestuurd en Laatste reactie: afgelopen 24 uur / 7 / 30 dagen. Verantwoordelijke: zonder verantwoordelijke. Gepland: verlopen, deze week, niet gepland.', 'Kies je bij Status een gesloten-filter, dan haalt SubmIT de gesloten meldingen er zelf bij. Nog eens kiezen zet het filter uit; typen in het veld vervangt het. Snelle filters gaan mee in je opgeslagen filters.']},
   {v: 'v10.04', d: '16-12-2026', p: ['Statuswijziging zonder reactie: de interne notitie die AFAS dan eist zei altijd "Afgehandeld zonder reactie aan de melder", ook als je alleen de status wijzigde. Nu staat er "Status gewijzigd naar …"; alleen bij afhandelen staat er nog "Afgehandeld".']},
   {v: 'v10.03', d: '11-12-2026', p: ['Aandacht met AI: Vorige/Volgende staan nu naast de voortgang (punt x van y); rechtsboven alleen Lijst | Met AI en sluiten, zonder dat ze over elkaar vallen.']},
   {v: 'v10.02', d: '11-12-2026', p: ['Aandacht met AI: je vastgezette meldingen, projecten en to-do’s komen altijd langs, bovenaan in de groep Vastgezet (uit te vinken), ook zonder signaal. De AI vraagt naar de stand en of hij vast moet blijven; met de knop Losmaken of door het te zeggen ("is klaar, mag los") maak je hem los.']},
