@@ -907,6 +907,9 @@ dialog #combo{position:fixed}
 #kfpop .kfhint{font-size:11.5px;padding:6px 8px 2px;border-top:1px solid var(--lijn);margin-top:4px}
 .tabel .kolfilter .kfveld{position:relative;display:block}
 .tabel .kolfilter .kfveld input{padding-left:24px}
+.tabel .kolfilter input.kfsnel{font-weight:600;color:var(--blauw-2)}
+#kfpop .kfkop{margin:4px 10px 2px;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--grijs)}
+#kfpop .kfsnelops{border-bottom:1px solid var(--lijn);padding-bottom:6px;margin-bottom:4px}
 .tabel .kolfilter .kfop{position:absolute;left:4px;top:50%;transform:translateY(-50%);width:18px;height:18px;padding:0;border:0;background:none;color:var(--grijs);display:grid;place-items:center;cursor:default;opacity:.6;z-index:1}
 .tabel .kolfilter .kfop svg{width:13px;height:13px}
 .tabel .kolfilter .kfop:hover,.tabel .kolfilter .kfop.aan{color:var(--blauw);opacity:1}
@@ -2860,7 +2863,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.04', VERSIE_DATUM = '16-12-2026';
+const VERSIE = 'v10.05', VERSIE_DATUM = '16-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -4015,6 +4018,36 @@ const KF_OPS = [
   {op:'leeg',     t:'Is leeg',          code:'=[]',  ico:'<circle cx="12" cy="12" r="7"/>'},
   {op:'nietleeg', t:'Is niet leeg',     code:'!=[]', ico:'<circle cx="12" cy="12" r="7"/><path d="M6.5 17.5l11-11"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/>'}
 ];
+/* snelle filters in het filtermenu van een kolom (Status, Ingestuurd, Laatste reactie, Verantwoordelijke, Gepland).
+   Opgeslagen als @-code in de kolomfilter, zodat ze ook in je eigen opgeslagen filters meegaan. */
+const SNEL_KF = {
+  status: [['@open', 'Open'], ['@dicht24', 'Gesloten afgelopen 24 uur'], ['@dicht7', 'Gesloten afgelopen 7 dagen'], ['@dicht30', 'Gesloten afgelopen 30 dagen'], ['@alles', 'Alles (open en gesloten)'], ['@wacht', 'Wacht op melder/leverancier']],
+  in: [['@24u', 'Afgelopen 24 uur'], ['@7d', 'Afgelopen 7 dagen'], ['@30d', 'Afgelopen 30 dagen']],
+  reactie: [['@24u', 'Afgelopen 24 uur'], ['@7d', 'Afgelopen 7 dagen'], ['@stil7', 'Langer dan 7 dagen geleden']],
+  wie: [['=[]', 'Zonder verantwoordelijke']],
+  gepland: [['@verlopen', 'Planning verlopen'], ['@week', 'Deze week'], ['=[]', 'Niet gepland']]
+};
+const isSnel = v => typeof v === 'string' && /^@[a-z0-9]+$/.test(v.trim());
+const snelLabel = (k, v) => ((SNEL_KF[k] || []).find(([c]) => c === String(v).trim()) || [, ''])[1];
+const SNEL_DICHT = v => isSnel(v) && /^@(dicht|alles)/.test(v.trim());   // heeft ook gesloten meldingen nodig
+function snelMatch(k, v, x){
+  const nu = Date.now(), D = 864e5, sd = +x.statusDatum || 0, dt = k === 'reactie' ? +x.reactieDatum || 0 : +x.aangemaakt || 0, g = +x.gepland || 0;
+  switch(String(v).trim()){
+    case '@open': return !x.afgesloten;
+    case '@dicht24': return !!x.afgesloten && sd >= nu - D;
+    case '@dicht7': return !!x.afgesloten && sd >= nu - 7 * D;
+    case '@dicht30': return !!x.afgesloten && sd >= nu - 30 * D;
+    case '@alles': return true;
+    case '@wacht': return !x.afgesloten && (x.emmer === 'melder' || x.emmer === 'leverancier');
+    case '@24u': return dt >= nu - D;
+    case '@7d': return dt >= nu - 7 * D;
+    case '@30d': return dt >= nu - 30 * D;
+    case '@stil7': return !!dt && dt < nu - 7 * D;
+    case '@verlopen': return !x.afgesloten && !!g && g < +vandaagBegin();
+    case '@week': return !!g && g >= +vandaagBegin() && g <= +eindWeek();
+  }
+  return true;
+}
 function kfParse(v){
   const s = String(v ?? '').trim();
   if(s === '=[]') return {op:'leeg', term:''};
@@ -4115,7 +4148,7 @@ function tabel(id, l, opties = {}){
   const opties_ = {}; kol.filter(c => KEUZE.has(c.k)).forEach(c => opties_[c.k] = [...new Set(l.map(x => keuzeWaarde(c, x)))].sort((a, b) => (a === LEEG) - (b === LEEG) || a.localeCompare(b, 'nl')));
   Object.entries(opties_).forEach(([k, v]) => keuzeOpties[id + '|' + k] = v);
   const totaal = l.length;
-  if(actief.length) l = l.filter(x => actief.every(([k, v]) => { const c = elkeKol(k); return !c || (Array.isArray(v) ? !v.includes(keuzeWaarde(c, x)) : kfMatch(kolTekst(c, x), v)); }));
+  if(actief.length) l = l.filter(x => actief.every(([k, v]) => { const c = elkeKol(k); return !c || (Array.isArray(v) ? !v.includes(keuzeWaarde(c, x)) : (isSnel(v) ? snelMatch(k, v, x) : kfMatch(kolTekst(c, x), v))); }));
   tabelTel[id] = {n: l.length, totaal};
   const s = sortering[id];
   if(s && elkeKol(s.k)){ const c = elkeKol(s.k); l = [...l].sort((a, b) => { const x = c.w(a), y = c.w(b); return (x < y ? -1 : x > y ? 1 : 0) * s.op || (+b.aangemaakt || 0) - (+a.aangemaakt || 0); }); }
@@ -4129,7 +4162,7 @@ function tabel(id, l, opties = {}){
   const mfA = mfActief(id);
   return `<div class="tw"><table class="tabel" data-tabel="${id}"><thead><tr>${kol.map((c, i) => `<th data-sort="${c.k}" ${breedteVan(c) ? `style="width:${breedteVan(c)}"` : ''} class="${c.cls.replace(/(^|\s)(nr|ond|sig|zacht)(?=\s|$)/g, '$1').trim()}" ${s && s.k === c.k ? `aria-sort="${s.op > 0 ? 'ascending' : 'descending'}"` : ''}>${i === 0 ? `<button type="button" class="mfknop${actief.length ? ' aan' : ''}" data-mf="${esc(id)}" aria-haspopup="true" title="${esc(mfA ? 'Filter: ' + mfA.naam : actief.length ? 'Filters actief · filter opslaan of kiezen' : 'Filters: kies een opgeslagen filter of maak er een')}" aria-label="Filters">${ico('<path d="M3 5h18l-7 8v6l-4 2v-8z"/>')}</button>` : ''}${c.t}${s && s.k === c.k ? `<span class="pijl">${s.op > 0 ? '▲' : '▼'}</span>` : ''}<span class="kolgreep" data-greep="${c.k}" title="Sleep om de breedte aan te passen · dubbelklik = passend"></span></th>`).join('')}</tr>
     <tr class="kolfilter${kfOpen && kfOpen.id === id ? ' open' : ''}">${kol.map(c => `<th data-k="${c.k}" class="${c.cls.replace(/(^|\s)(nr|ond|sig|zacht)(?=\s|$)/g, '$1').trim()}">${c.geenFilter ? '' : KEUZE.has(c.k) ? `<button type="button" class="kfknop${kfActief(kf[c.k]) ? ' aan' : ''}" data-kf="${c.k}" data-keuze aria-haspopup="true" aria-label="Filter op ${c.t}">${esc(kfLabel(kf[c.k], opties_[c.k] || []))}</button>` : (() => { const v = typeof kf[c.k] === 'string' ? kf[c.k] : '', o = KF_OPS.find(o => o.op === kfParse(v).op);
-      return `<span class="kfveld"><button type="button" class="kfop${o.op !== 'bevat' ? ' aan' : ''}" data-kfop="${c.k}" title="Filteroptie: ${o.t}" aria-label="Filteroptie voor ${esc(c.t || 'kolom')}: ${o.t}">${ico(o.ico)}</button><input size="3" data-kf="${c.k}" value="${esc(v)}" placeholder="Filter…" aria-label="Filter op ${c.t}" class="${kfActief(v) ? 'aan' : ''}"></span>`; })()}</th>`).join('')}</tr></thead>
+      return `<span class="kfveld"><button type="button" class="kfop${o.op !== 'bevat' ? ' aan' : ''}" data-kfop="${c.k}" title="Filteroptie: ${o.t}" aria-label="Filteroptie voor ${esc(c.t || 'kolom')}: ${o.t}">${ico(o.ico)}</button><input size="3" data-kf="${c.k}" value="${esc(isSnel(v) ? snelLabel(c.k, v) || v : v)}"${isSnel(v) ? ' data-snel="' + esc(v) + '" title="' + esc(snelLabel(c.k, v)) + ' · typ om te vervangen"' : ''} placeholder="Filter…" aria-label="Filter op ${c.t}" class="${kfActief(v) ? 'aan' : ''}${isSnel(v) ? ' kfsnel' : ''}"></span>`; })()}</th>`).join('')}</tr></thead>
     <tbody>${vastKop(fN, kol.length, opties.geenVastKop)}${!zicht.length ? `<tr class="geenrij"><td colspan="${kol.length}">Geen ${opties.proj ? 'projecten' : 'meldingen'} met deze filters. <button type="button" class="linkknop" data-wisfilter="${esc(id)}">Filters wissen</button></td></tr>` : ''}${zicht.map((x, fi) => (fi && fi === fN && !opties.set ? `<tr class="vastschaduw" aria-hidden="true"><td colspan="${kol.length}"></td></tr>` : '') + (opties.set ? `<tr class="${x._dicht || (opties.klik && x.afgesloten) ? 'dicht' : ''}"${x.nr && (x._x || opties.klik) ? ` data-nr="${esc(x.nr)}"` : ''}>${kol.map(c => `<td class="${c.cls}" title="${esc(kolTekst(c, x))}">${c.html(x)}</td>`).join('')}</tr>` : opties.proj ? `<tr class="${x.afgesloten ? 'dicht' : ''}${fCls(x, fi)}" data-proj="${esc(x.code)}" tabindex="0">${kol.map(c => `<td class="${c.cls}" title="${esc(kolTekst(c, x))}">${fTd(c, x)}${c.html(x)}</td>`).join('')}</tr>` : `<tr draggable="${x.afgesloten ? 'false' : 'true'}" class="${KLEUR[ernst(x)]}${kritiekActief(x) ? ' kritiekrij' : ''}${x.afgesloten ? ' dicht' : ''}${(x._sg || []).some(s => s.code === 'ongelezen') ? ' ongelezen' : ''}${fCls(x, fi)}" data-nr="${esc(x.nr)}">${kol.map(c => `<td class="${c.cls}"${c.k === 'sig' ? '' : ` title="${esc(kolTekst(c, x))}"`}>${fTd(c, x)}${c.html(x)}</td>`).join('')}</tr>`)).join('')}</tbody></table></div>
     ${actief.length ? `<p class="filterinfo">${mfA ? `<b>Filter: ${esc(mfA.naam)}</b> · ` : ''}${l.length} van ${totaal} na filteren · <button type="button" class="linkknop" data-wisfilter="${esc(id)}">Filters wissen</button></p>` : ''}
     ${l.length > max ? `<button type="button" class="meer" data-blok="${id}">${blokOpen.has(id) ? 'Minder tonen' : `Alle ${l.length} tonen`}</button>` : ''}`;
@@ -4667,9 +4700,10 @@ function tekenLijst(){
   if(tab === 'mailbox') return tekenMailbox();
   if(tab === 'projecten') return tekenProjLijst();
   const v = weergave(tab), w = norm(filt.zoek), kanDicht = dichtVan(tab) !== null, dicht = kanDicht && toonDicht();
-  const alles = alleAlles();
+  const alles = alleAlles(), snelDicht = !dicht && SNEL_DICHT((kolFilter['lijst:' + tab] || {}).status) && (tab === 'alle' || kanDicht);
   let l = alles ? items.filter(x => !x.inuit) : dicht ? dichtVan(tab) : v.lijst;
-  if((dicht || alles || tab === 'zoek') && !alleDichtGeladen) laadAlleGesloten();
+  if(snelDicht) l = tab === 'alle' ? items.filter(x => !x.inuit) : [...new Set([...v.lijst, ...dichtVan(tab)])];   // snel filter "Gesloten …": de gesloten meldingen horen erbij
+  if((dicht || alles || snelDicht || tab === 'zoek') && !alleDichtGeladen) laadAlleGesloten();
   $('#f-mijn').hidden = true; $('#f-mijalles').hidden = true;
   ['#f-changes', '#f-weergave', '#f-zoom'].forEach(sel => $(sel).hidden = true);   // vervangen door tabs in de kop van de lijst
   $('#f-soort').hidden = true; $('#f-soort').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === soortVan(tab)));
@@ -8691,7 +8725,9 @@ function kfOpToon(knop){
   const el = $('#kfpop'), id = knop.closest('table').dataset.tabel, k = knop.dataset.kfop, nu = kfParse((kolFilter[id] || {})[k]).op;
   const host = knop.closest('dialog') || document.body; if(el.parentElement !== host) host.appendChild(el);
   kfOpen = {id, k, ops: true};
-  el.innerHTML = `<div class="kfops" role="menu">${KF_OPS.map(o => `<button type="button" role="menuitemradio" aria-checked="${o.op === nu}" data-kfkies="${o.op}">${ico(o.ico)}<span>${o.t}</span><kbd>${o.code ? esc(o.code) : 'typen'}</kbd></button>`).join('')}</div><p class="kfhint">Je kunt het teken ook zelf typen. Meerdere waarden: scheiden met ;</p>`;
+  const kanDicht = tab === 'alle' || dichtVan(tab) !== null, huidigV = String((kolFilter[id] || {})[k] || '').trim();
+  const sn = (SNEL_KF[k] || []).filter(([c]) => kanDicht || !SNEL_DICHT(c));
+  el.innerHTML = (sn.length ? `<p class="kfkop">Snel filteren</p><div class="kfops kfsnelops" role="menu">${sn.map(([c, t]) => `<button type="button" role="menuitemradio" aria-checked="${huidigV === c}" data-kfsnel="${esc(c)}">${ico(c.startsWith('@dicht') || c === '@alles' ? '<path d="M20 6L9 17l-5-5"/>' : /@(24u|7d|30d|stil7|week|verlopen)/.test(c) ? '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/>' : '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/>')}<span>${esc(t)}</span></button>`).join('')}</div><p class="kfkop">Filteroptie</p>` : '') + `<div class="kfops" role="menu">${KF_OPS.map(o => `<button type="button" role="menuitemradio" aria-checked="${o.op === nu}" data-kfkies="${o.op}">${ico(o.ico)}<span>${o.t}</span><kbd>${o.code ? esc(o.code) : 'typen'}</kbd></button>`).join('')}</div><p class="kfhint">Je kunt het teken ook zelf typen. Meerdere waarden: scheiden met ;</p>`;
   el.classList.add('ops'); const r = knop.getBoundingClientRect(); el.hidden = false;
   el.style.left = Math.max(8, Math.min(r.left, innerWidth - el.offsetWidth - 8)) + 'px';
   const onder = innerHeight - r.bottom;
@@ -8700,11 +8736,18 @@ function kfOpToon(knop){
 document.addEventListener('click', e => {
   const knop = e.target.closest('.kolfilter [data-kfop]');
   if(knop){ e.preventDefault(); const id = knop.closest('table').dataset.tabel; if(kfOpen && kfOpen.ops && kfOpen.id === id && kfOpen.k === knop.dataset.kfop){ kfSluit(); return; } kfSluit(); kfOpToon(knop); return; }
+  const sn = e.target.closest('#kfpop [data-kfsnel]');
+  if(sn && kfOpen && kfOpen.ops){ const {id, k} = kfOpen, c = sn.dataset.kfsnel, nu = String((kolFilter[id] || {})[k] || '').trim(); kfSluit(); zetKolFilter(id, k, nu === c ? '' : c, false); return; }   // nog eens kiezen = uit
   const kies = e.target.closest('#kfpop [data-kfkies]'); if(!kies || !kfOpen || !kfOpen.ops) return;
   const {id, k} = kfOpen, o = KF_OPS.find(o => o.op === kies.dataset.kfkies), term = kfParse((kolFilter[id] || {})[k]).term;
   const v = o.op === 'leeg' || o.op === 'nietleeg' ? o.code : o.code + term;
   kfSluit(); zetKolFilter(id, k, v, true);
 });
+document.addEventListener('keydown', e => {   // snel filter in het veld: typen vervangt het, Backspace/Delete wist het
+  const f = e.target.closest && e.target.closest('.kolfilter input.kfsnel'); if(!f || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(e.key === 'Backspace' || e.key === 'Delete'){ e.preventDefault(); zetKolFilter(f.closest('table').dataset.tabel, f.dataset.kf, '', true); return; }
+  if(e.key.length === 1){ f.value = ''; delete f.dataset.snel; f.classList.remove('kfsnel'); }
+}, true);
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && kfOpen){ e.preventDefault(); e.stopPropagation(); kfSluit(); } }, true);
 document.addEventListener('input', e => {
   const f = e.target.closest('.kolfilter input'); if(!f) return;
@@ -8713,6 +8756,7 @@ document.addEventListener('input', e => {
     if(n){ n.dataset.typt = '1'; const kies = x => { const m = zetKolFilter(id, k, x.alle ? '' : x.waarde, false); if(m) m.blur(); }; if(!n._combo){ n._combo = true; comboKoppel(n, filterItems(id, k), kies); } comboToon(n, filterItems(id, k), kies); }
     return; }
   const id = f.closest('table').dataset.tabel, k = f.dataset.kf, pos = f.selectionStart;
+  if(f.dataset.snel && f.value === snelLabel(k, f.dataset.snel)) return;
   (kolFilter[id] = kolFilter[id] || {})[k] = f.value;
   teken();
   const nieuw = document.querySelector(`table[data-tabel="${CSS.escape(id)}"] .kolfilter input[data-kf="${k}"]`);
@@ -11901,6 +11945,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.05', d: '16-12-2026', p: ['Snel filteren in de kolomfilters: klik op het bolletje boven een kolom. Status: Open, Gesloten afgelopen 24 uur / 7 dagen / 30 dagen, Alles, Wacht op melder/leverancier. Ingestuurd en Laatste reactie: afgelopen 24 uur / 7 / 30 dagen. Verantwoordelijke: zonder verantwoordelijke. Gepland: verlopen, deze week, niet gepland.', 'Kies je bij Status een gesloten-filter, dan haalt SubmIT de gesloten meldingen er zelf bij. Nog eens kiezen zet het filter uit; typen in het veld vervangt het. Snelle filters gaan mee in je opgeslagen filters.']},
   {v: 'v10.04', d: '16-12-2026', p: ['Statuswijziging zonder reactie: de interne notitie die AFAS dan eist zei altijd "Afgehandeld zonder reactie aan de melder", ook als je alleen de status wijzigde. Nu staat er "Status gewijzigd naar …"; alleen bij afhandelen staat er nog "Afgehandeld".']},
   {v: 'v10.03', d: '11-12-2026', p: ['Aandacht met AI: Vorige/Volgende staan nu naast de voortgang (punt x van y); rechtsboven alleen Lijst | Met AI en sluiten, zonder dat ze over elkaar vallen.']},
   {v: 'v10.02', d: '11-12-2026', p: ['Aandacht met AI: je vastgezette meldingen, projecten en to-do’s komen altijd langs, bovenaan in de groep Vastgezet (uit te vinken), ook zonder signaal. De AI vraagt naar de stand en of hij vast moet blijven; met de knop Losmaken of door het te zeggen ("is klaar, mag los") maak je hem los.']},
