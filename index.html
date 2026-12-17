@@ -2887,7 +2887,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.17', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.18', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -6837,7 +6837,13 @@ function verdeelBijlagen(x){
 }
 // afbeeldingen als voorbeeld in de melding (onder Bijlagen; bij een reactie onder die reactie); knop opent hem op ware grootte in een nieuw tabblad
 const isAfbeelding = n => /\.(png|jpe?g|gif|bmp|webp|svg)$/i.test(String(n || '')), isPdfNaam = n => /\.pdf$/i.test(String(n || ''));
-let bijlUrls = [];
+let bijlUrls = [], bijlUrlNr = null;
+const bijlCache = new Map(), bijlBezig = new Map();   // per open melding: bijlage → voorbeeld-url, zodat opnieuw tekenen (bv. als de reacties binnenkomen) niet knippert of opnieuw ophaalt
+const bijlSleutel = b => `${b.sbid || ''}|${b.rid || ''}|${b.file || ''}|${b.naam || ''}`;
+function bijlInhoud(i, b, u){ return isPdfNaam(b.naam)
+  ? `<span class="bijlfig-pdf"><iframe src="${u}#toolbar=0&navpanes=0&view=FitH" title="${esc(b.naam)}" tabindex="-1"></iframe><button type="button" class="bijlfig-klik" data-bijl="${i}" title="Klik om groot te bekijken" aria-label="${esc(b.naam)} groot bekijken"></button></span>`
+  : `<button type="button" class="bijlfig-img" data-bijl="${i}" title="Klik om groot te bekijken"><img src="${u}" alt="${esc(b.naam)}"></button>`; }
+const bijlCarSleutel = c => { const p = c.parentElement; return p && p.id ? '#' + p.id : ((c.closest('.bericht') || {}).dataset || {}).rid || ''; };
 /* meerdere voorbeelden: één tegelijk, met pijltjes en een keuzelijst (zoals in AFAS) */
 function bijlCarrousel(bak, lijst){
   const figs = [...bak.children].filter(f => f.matches('figure.bijlfig')); if(figs.length < 2) return;
@@ -6854,19 +6860,22 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-bijl
 document.addEventListener('change', e => { const s = e.target.closest('[data-bijlcar-kies]'); if(s) bijlCarNaar(s.closest('.bijlcar'), +s.value); });
 document.addEventListener('keydown', e => { if(!/^Arrow(Left|Right)$/.test(e.key)) return; const bak = e.target.closest && e.target.closest('.bijlcar'); if(!bak || e.target.matches('select')) return; const sel = bak.querySelector('[data-bijlcar-kies]'); e.preventDefault(); bijlCarNaar(bak, +sel.value + (e.key === 'ArrowRight' ? 1 : -1)); });
 function bijlVoorbeelden(x, lijst, los){
-  bijlUrls.forEach(u => URL.revokeObjectURL(u)); bijlUrls = [];
+  if(bijlUrlNr !== x.nr){ bijlUrls.forEach(u => URL.revokeObjectURL(u)); bijlUrls = []; bijlCache.clear(); bijlBezig.clear(); bijlUrlNr = x.nr; }
+  const stand = new Map(); document.querySelectorAll('.bijlcar').forEach(c => { const f = [...c.querySelectorAll(':scope > figure.bijlfig')].find(f => !f.hidden); if(f) stand.set(bijlCarSleutel(c), f.dataset.bijlfig); });   // waar stond je in de carrousel
   let vak = $('#bijl-voorbeeld'); const balk = $('#d-bijl');
   if(!vak && balk){ balk.insertAdjacentHTML('afterend', '<div class="bijlvoorbeeld" id="bijl-voorbeeld"></div>'); vak = $('#bijl-voorbeeld'); }
-  const losI = new Set(los.map(([, i]) => i)), figuur = i => `<figure class="bijlfig" data-bijlfig="${i}"><span class="bijlfig-laden">voorbeeld laden…</span><figcaption><button type="button" class="knop klein" data-bijlnieuw="${i}">${ico('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')}Bijlage in nieuw venster openen</button></figcaption></figure>`;
+  const losI = new Set(los.map(([, i]) => i)), figuur = i => { const b = lijst[i], u = b && bijlCache.get(bijlSleutel(b)); return `<figure class="bijlfig" data-bijlfig="${i}"${u ? ` data-url="${u}" data-naam="${esc(b.naam)}"` : ''}>${u ? bijlInhoud(i, b, u) : '<span class="bijlfig-laden">voorbeeld laden…</span>'}<figcaption><button type="button" class="knop klein" data-bijlnieuw="${i}">${ico('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')}Bijlage in nieuw venster openen</button></figcaption></figure>`; };
   const plaatjes = lijst.map((b, i) => [b, i]).filter(([b]) => (isAfbeelding(b.naam) || isPdfNaam(b.naam)) && (!b.grootte || b.grootte < 8e6));
   if(vak){ vak.innerHTML = plaatjes.filter(([, i]) => losI.has(i)).slice(0, 30).map(([, i]) => figuur(i)).join(''); bijlCarrousel(vak, lijst); }
   plaatjes.filter(([, i]) => !losI.has(i)).forEach(([b, i]) => { const c = document.querySelector(`#tijdlijn .reactiebijl [data-bijl="${i}"]`); if(c) c.closest('.reactiebijl').insertAdjacentHTML('beforeend', figuur(i)); });
   document.querySelectorAll('#tijdlijn .reactiebijl').forEach(r => bijlCarrousel(r, lijst));
-  document.querySelectorAll('[data-bijlfig]').forEach(async f => { const b = lijst[+f.dataset.bijlfig]; if(!b) return;
-    try{ const blob = await haalBestand(b); if(!huidig || huidig.x !== x || !f.isConnected) return; const u = URL.createObjectURL(blob); bijlUrls.push(u);
-      f.dataset.url = u; f.dataset.naam = b.naam; f.querySelector('.bijlfig-laden').outerHTML = isPdfNaam(b.naam)
-        ? `<span class="bijlfig-pdf"><iframe src="${u}#toolbar=0&navpanes=0&view=FitH" title="${esc(b.naam)}" tabindex="-1"></iframe><button type="button" class="bijlfig-klik" data-bijl="${f.dataset.bijlfig}" title="Klik om groot te bekijken" aria-label="${esc(b.naam)} groot bekijken"></button></span>`
-        : `<button type="button" class="bijlfig-img" data-bijl="${f.dataset.bijlfig}" title="Klik om groot te bekijken"><img src="${u}" alt="${esc(b.naam)}" loading="lazy"></button>`; }
+  document.querySelectorAll('.bijlcar').forEach(c => { const w = stand.get(bijlCarSleutel(c)); if(w == null) return; const k = [...c.querySelectorAll(':scope > figure.bijlfig')].findIndex(f => f.dataset.bijlfig === w); if(k > 0) bijlCarNaar(c, k); });   // terug naar waar je stond
+  document.querySelectorAll('[data-bijlfig]').forEach(async f => { const b = lijst[+f.dataset.bijlfig]; if(!b || f.dataset.url) return;
+    try{ const sl = bijlSleutel(b); let u = bijlCache.get(sl);
+      if(!u){ if(!bijlBezig.has(sl)) bijlBezig.set(sl, haalBestand(b).then(blob => { const v = URL.createObjectURL(blob); bijlCache.set(sl, v); bijlUrls.push(v); return v; }).finally(() => bijlBezig.delete(sl)));   // één keer ophalen, ook als er tegelijk opnieuw getekend wordt
+        u = await bijlBezig.get(sl); if(!huidig || huidig.x !== x) return; }
+      if(!f.isConnected) return;
+      f.dataset.url = u; f.dataset.naam = b.naam; const l = f.querySelector('.bijlfig-laden'); if(l) l.outerHTML = bijlInhoud(f.dataset.bijlfig, b, u); }
     catch(e){ const l = f.querySelector('.bijlfig-laden'); if(l) l.textContent = 'Voorbeeld niet beschikbaar'; } });
 }
 document.addEventListener('click', e => { const k = e.target.closest('[data-bijlnieuw]'); if(!k) return; e.preventDefault(); e.stopPropagation();
@@ -12005,6 +12014,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.18', d: '17-12-2026', p: ['Bijlagen in een melding knipperen niet meer bij het openen: een voorbeeld wordt één keer opgehaald en blijft staan als de reacties binnenkomen of de melding ververst. Bij meerdere bijlagen blijf je op de bijlage waar je stond.']},
   {v: 'v10.17', d: '17-12-2026', p: ['Zoeken rechtsboven: de resultaten staan weer boven de lijst en vallen niet meer achter de kolomkoppen.']},
   {v: 'v10.16', d: '17-12-2026', p: ['Bijlagen doorbladeren: de pijltjes en keuzelijst blijven boven het voorbeeld staan, ook bij een smallere afbeelding (versprong eerst naar links ernaast).']},
   {v: 'v10.15', d: '17-12-2026', p: ['Zoeken rechtsboven: bij aanklikken licht de buitenrand van de balk blauw op, in plaats van een tweede rand aan de binnenkant.']},
