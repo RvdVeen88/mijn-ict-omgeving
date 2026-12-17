@@ -2963,7 +2963,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.44', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.45', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12157,6 +12157,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.45', d: '17-12-2026', p: ['Aandacht met AI: met Update aanpassen vervangt je nieuwe update de oude. De AI houdt geen oude informatie meer vast (zoals een eerder genoemde datum).']},
   {v: 'v10.44', d: '17-12-2026', p: ['Aandacht met AI: bij een melding staat er nu altijd een voorstel in het reactieveld (reactie aan de melder, of een notitie als je iets intern vraagt). Vergeet de AI de reactie, dan vraagt SubmIT er automatisch nog één keer om.']},
   {v: 'v10.43', d: '17-12-2026', p: ['De tip “Gebruik AI om deze meldingen te verwerken!” is weg: Aandacht opent nu altijd Met AI, en de tip viel vaak achter andere vensters.']},
   {v: 'v10.42', d: '17-12-2026', p: ['Aandacht met AI: een voorgestelde reactie aan de melder krijgt dezelfde opening en afsluiting als de standaardteksten (Beste …, Met vriendelijke groet, je naam en functie). Een interne notitie blijft zonder.']},
@@ -13591,11 +13592,11 @@ async function bvKlik(e){
   const s = bwS(v.p);
   if(w === 'over'){ v.stil = true; BW.voorstel = null; s.klaar = true; return bwNaar(BW.i + 1); }
   if(w === 'door'){ const k = (v.acties || []).some(a => a.soort === 'afhandelen') ? $('#k-afhandel') : $('#k-opslaan'); if(k){ laatsteKnop = k; k.click(); } return; }
-  if(w === 'annuleer'){ v.stil = true; BW.voorstel = null; s.ber.push({rol: 'ai', id: bwMid(), pos: null, tekst: 'Voorstel geannuleerd. Wat is de stand van zaken?'}); await bvToon(v.p, true); return; }
+  if(w === 'annuleer'){ v.stil = true; BW.voorstel = null; s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); s.ber.push({rol: 'ai', id: bwMid(), pos: null, tekst: 'Voorstel geannuleerd. Wat is de stand van zaken?'}); await bvToon(v.p, true); return; }
   // wijzig / opnieuw: de melding opnieuw openen zonder de voorstellen, met je update terug in het invoerveld
   v.stil = true; BW.voorstel = null; await bvToon(v.p, true);
   const i = $('#bv-in'); if(!i) return; i.value = v.update; pasHoogteAan(i); bvInv();
-  if(w === 'wijzig'){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); return; }
+  if(w === 'wijzig'){ s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); i.focus(); i.setSelectionRange(i.value.length, i.value.length); return; }   // de aangepaste update vervangt de oude: de AI krijgt de oude niet meer mee
   if(w === 'opnieuw'){ s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); return bvStuur(); }
 }
 /* stap 1 in de melding zelf: dezelfde weergave als een melding gewoon openen, met bovenin de vraag van de AI en het invoerveld */
