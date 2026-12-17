@@ -1924,10 +1924,10 @@ i.stil::before{content:'';position:absolute;z-index:2;top:-3px;right:-3px;width:
 #bw-lip.heeft .bw-ring{animation:bwring 2.6s ease-out infinite}@keyframes bwring{0%{opacity:.85;transform:scale(.85)}70%,100%{opacity:0;transform:scale(1.22)}}
 @media (prefers-reduced-motion: reduce){#bw-lip.heeft .bw-ring{animation:none}}
 #bw-lip[aria-pressed="true"]{background:var(--rail-hover)}
-#bw{position:fixed;top:0;bottom:0;right:0;left:var(--bw-l,90px);z-index:59;display:flex;flex-direction:column;padding:18px 28px 22px;background:transparent;transform:translateX(-30px);opacity:0;visibility:hidden;clip-path:inset(0 100% 0 0);transition:clip-path .45s cubic-bezier(.22,.8,.3,1),transform .45s cubic-bezier(.22,.8,.3,1),opacity .3s,visibility 0s .5s}
-#bw.open{transform:none;opacity:1;clip-path:inset(0 0 0 0);visibility:visible;transition:clip-path .5s cubic-bezier(.22,.8,.3,1),transform .5s cubic-bezier(.22,.8,.3,1),opacity .25s,visibility 0s}
+#bw{position:fixed;top:0;bottom:0;right:0;left:var(--bw-l,90px);z-index:59;display:flex;flex-direction:column;padding:18px 28px 22px;background:transparent;transform:translateY(6px);opacity:0;visibility:hidden;transition:transform .22s ease,opacity .2s,visibility 0s .22s}   /* rustig infaden, net als een gewone pagina */
+#bw.open{transform:none;opacity:1;visibility:visible;transition:transform .22s ease,opacity .2s,visibility 0s}
 @media (prefers-reduced-motion: reduce){#bw,#bw.open{transition:none}}
-body.bw-open .werk > :not(.voet),body.bw-open #nav,body.bw-open .tdnav{opacity:0;pointer-events:none;transition:opacity .35s}
+body.bw-open .werk > :not(.voet),body.bw-open .tdnav{opacity:0;pointer-events:none;transition:opacity .2s}   /* het menu blijft gewoon staan */
 body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;background:none}body.bw-open #bw{padding-bottom:calc(var(--voet-h,36px) + 6px)}
 .werk,#nav,.tdnav{transition:opacity .35s}
 .bw-glas,#bw .knop:not(.vol){background:color-mix(in srgb,var(--vlak) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15)}
@@ -2051,7 +2051,9 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
 #nav .it.aw{flex-wrap:wrap;row-gap:5px}
 #nav .it.aw .aw-ico{display:grid;place-items:center;width:16px;height:16px;flex:none;filter:drop-shadow(0 0 5px rgba(124,108,240,.55))}#nav .it.aw .aw-ico img{display:block}
 #nav .it.aw .aw-met{font-size:11px;font-weight:500;color:var(--grijs)}
-#nav .it.aw > .minischak{display:none!important}   /* Mij/Alle staat bovenin Aandacht */
+#nav .it.aw > .minischak{display:none!important}
+#nav .it.aw .aw-ander{flex:none;margin-left:auto;margin-right:6px;font-size:11px;font-weight:500;color:var(--grijs);opacity:.8;cursor:pointer;white-space:nowrap}#nav .it.aw .aw-ander:hover{color:var(--blauw);opacity:1}
+#nav .it.aw .aw-ander + b{margin-left:0}   /* Mij/Alle staat bovenin Aandacht */
 #nav .it.aw .aw-mini{flex-basis:100%;display:flex;align-items:center;gap:6px;padding-left:25px}#nav .it.aw .aw-pil{display:flex;gap:6px}#nav .it.aw .aw-mini .minischak{margin-left:auto}
 #nav .it.aw .aw-mini i{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:11px;font-weight:600;height:19px;padding:0 7px;border-radius:6px;color:var(--inkt);background:color-mix(in srgb,var(--opaccent) 62%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--inkt) 12%,transparent)}
 #nav .it.aw .aw-mini i svg{width:12px;height:12px;color:var(--grijs)}#nav .it.aw .aw-mini i.uit{opacity:.55}
@@ -2168,7 +2170,6 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
   /* één glaslaag achter iconenbalk + menu samen: twee losse vervagingen naast elkaar gaven een lichte streep op de naad die bij elke muisbeweging opnieuw getekend werd */
   .rail,.nav{-webkit-backdrop-filter:none;backdrop-filter:none}
   .app::before{content:'';position:fixed;left:12px;top:12px;width:318px;height:calc(100vh - 12px - var(--voet-h,34px));border-radius:14px;-webkit-backdrop-filter:blur(var(--glas-blur)) saturate(1.5);backdrop-filter:blur(var(--glas-blur)) saturate(1.5);z-index:0;pointer-events:none;transform:translateZ(0)}
-  body.bw-open .app::before{width:62px}
   /* Overzicht en Rapportage: alleen de smalle iconenbalk; het menu schuift weg en komt terug zodra je een andere pagina opent */
   body #nav{transition:width .35s cubic-bezier(.2,.7,.2,1),padding .35s cubic-bezier(.2,.7,.2,1),opacity .25s ease}
   .rail{transition:border-radius .35s ease}
@@ -2555,7 +2556,7 @@ body.naast #lijst th.k-status .kolgreep{display:none!important}
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
     transition:width .35s cubic-bezier(.2,.7,.2,1)}
   :root[data-thema="donker"] .app::after{background:radial-gradient(130% 55% at 0% 0%,rgba(255,255,255,.6),rgba(255,255,255,.2) 35%,rgba(255,255,255,.04) 70%,transparent 100%),radial-gradient(90% 30% at 100% 100%,rgba(255,255,255,.12),transparent 80%)}
-  body.smal-menu .app::after,body.bw-open .app::after{width:62px}
+  body.smal-menu .app::after{width:62px}
 }
 @media (min-width:1001px) and (prefers-color-scheme:dark){:root:not([data-thema="licht"]) .app::after{background:radial-gradient(130% 55% at 0% 0%,rgba(255,255,255,.6),rgba(255,255,255,.2) 35%,rgba(255,255,255,.04) 70%,transparent 100%),radial-gradient(90% 30% at 100% 100%,rgba(255,255,255,.12),transparent 80%)}}
 html.minder-glas .app::after{opacity:.5}
@@ -3091,7 +3092,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.86', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.87', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12565,6 +12566,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.87', d: '17-12-2026', p: ['Aandacht opent nu in het werkvlak, net als een gewone pagina: de iconenbalk en het menu blijven staan, zonder schuifanimatie.', 'Menu: naast het getal van Aandacht staat klein en grijs het andere getal ("team 23" of "jij 3"). Klik erop om te wisselen tussen jouw meldingen en die van het hele team.']},
   {v: 'v10.86', d: '17-12-2026', p: ['Knoppen rechtsboven in een venster (punaise, documentpuntjes, openen, feedback, sluiten) staan nu netjes op één lijn, even groot en met gelijke tussenruimte.']},
   {v: 'v10.85', d: '17-12-2026', p: ['Mailbox-getal en projectpuntjes: zonder gloed (past bij de rest van SubmIT).']},
   {v: 'v10.84', d: '17-12-2026', p: ['Donker thema: het getal bij de ICT-mailbox is helderder blauw en valt beter op.']},
@@ -13419,8 +13421,7 @@ function bwLip(){ const l = $('#bw-lip'); if(!l) return; let n = 0;
   bwPlek(); try{ awMenu(); }catch(e){} }
 function bwPlek(){
   const w = document.querySelector('.werk'); if(!w) return; const r = w.getBoundingClientRect();
-  const rl = document.querySelector('.rail'), rr = rl && rl.offsetParent ? rl.getBoundingClientRect().right + 12 : r.left;   // het menu valt eronder, de rail blijft zichtbaar
-  $('#bw').style.setProperty('--bw-l', Math.max(0, Math.round(Math.min(rr, r.left))) + 'px');
+  $('#bw').style.setProperty('--bw-l', Math.max(0, Math.round(r.left)) + 'px');   // Aandacht vult het werkvlak; rail en menu blijven staan
 }
 // welke punten: op het overzicht wat aandacht vraagt + to-do's die te laat zijn of geen deadline hebben; elders de lijst die je ziet
 // altijd hetzelfde, op elk scherm: alle meldingen die aandacht nodig hebben (Aandacht: Mij of Alle, zoals jij het hebt staan),
@@ -14333,8 +14334,16 @@ function awMenu(){
   /* één regel, net zo hoog als de andere menu-items: Mij/Alle staat in het Aandacht-scherm, de uitsplitsing bij muis op de regel */
   { const r = b.querySelector('.aw-mini'), sch = r && r.querySelector('.minischak'); if(sch) b.appendChild(sch); if(r) r.remove(); void mini; }
   const nT = (b.querySelector(':scope > b') || {}).textContent || '', mee = n => n, del = [ch && !u.has('ch') ? `${mee(ch)} change${ch === 1 ? '' : 's'}` : '', pr && !u.has('proj') ? `${pr} project${pr === 1 ? '' : 'en'}` : '', td && !u.has('todo') ? `${td} to-do${td === 1 ? '' : '’s'}` : ''].filter(Boolean);
-  b.title = `Aandacht (toets D)${/^\d+$/.test(nT.trim()) ? ` · ${nT.trim()} punten${del.length ? ', waarvan ' + del.join(', ') : ''}` : ''}`;
+  /* jouw deel naast het geheel: het getal is wat je nu ziet (Mij of Alle), daarnaast klein en grijs het andere getal; klik erop om te wisselen */
+  { const av = VAST.find(v => v.id === 'norm'), alleL = av ? av.f() : [], nMij = alleL.filter(x => vanMij('norm', x)).length, nAlle = alleL.length, tel = b.querySelector(':scope > b');
+    let ander = b.querySelector('.aw-ander'); if(tel && nAlle > nMij){ if(!ander){ tel.insertAdjacentHTML('beforebegin', '<small class="aw-ander" role="button" tabindex="0"></small>'); ander = b.querySelector('.aw-ander'); }
+      const naar = werkOns ? 'mij' : 'alle', w = werkOns ? nMij : nAlle; ander.dataset.awwissel = naar; ander.textContent = (werkOns ? 'jij ' : 'team ') + w; ander.title = werkOns ? `Van jou: ${nMij} · klik om alleen die van jou te zien` : `Hele team: ${nAlle} · klik om alles te zien`; }
+    else if(ander) ander.remove();
+    b.title = `Aandacht (toets D) · ${werkOns ? 'hele team' : 'van jou'}: ${werkOns ? nAlle : nMij}${del.length ? ', waarvan ' + del.join(', ') : ''}${nAlle > nMij ? ` · van jou ${nMij}, hele team ${nAlle}` : ''}`; }
 }
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.aw-ander[data-awwissel]'); if(!a) return; e.preventDefault(); e.stopPropagation();
+  const alle = a.dataset.awwissel === 'alle'; if(BW.open){ const k = document.querySelector(`#bw [data-bw="wie-${alle ? 'alle' : 'mij'}"]`); if(k) k.click(); return; }
+  werkOns = alle; opslag.set('mict-werk-ons', werkOns); teken(); }, true);
 document.addEventListener('click', async e => { const k = e.target.closest('#aw-seg [data-awai]'); if(!k) return;
   { const t = $('#awtip'); if(t){ t.remove(); opslag.set('mict-awai-tip-weg', true); } }
   if(!bwMag()){ toast('Met AI kan nu niet starten: wacht tot SubmIT klaar is met laden en probeer het opnieuw.', true); return; }
