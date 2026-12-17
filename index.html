@@ -2603,6 +2603,11 @@ body.bw-sleept{cursor:col-resize;user-select:none}
 .kaart2 select.afdkeuze:hover:not(:disabled),.kaart2 input.datumkeuze:hover:not(:disabled),.nform.nmeld .kaart2 :is(select,input):hover:not(:disabled){background-color:var(--vlak);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blauw) 30%,transparent)}
 .kaart2 select.afdkeuze:focus-visible,.kaart2 input.datumkeuze:focus,.nform.nmeld .kaart2 :is(select,input):focus{outline:0;background-color:var(--vlak);box-shadow:0 0 0 1.5px var(--blauw-2),0 0 0 4px color-mix(in srgb,var(--blauw-2) 18%,transparent)}
 .kaart2 select.afdkeuze:disabled,.kaart2 input.datumkeuze:disabled{background-color:transparent}
+/* uitlijning: vaste waarden beginnen op dezelfde lijn als de tekst in de vakjes; labels staan op het midden van hun veld */
+#detail .kaart2 > span:not(.vstel){min-height:27px;display:flex;align-items:center;align-self:start}
+#detail .kaart2 select.afdkeuze,#detail .kaart2 input.datumkeuze{width:100%;max-width:320px}   /* namen niet afkappen: de vakjes zo breed als de kolom toelaat */
+#detail .kaart2 > b:not(:has(select,input,textarea,.aivst,label)){min-height:27px;display:flex;align-items:center;padding-left:8px}
+#detail .kaart2 > b:has(> label input[type="checkbox"]){padding-left:8px}
 /* voorstel van AI (Aandacht met AI): draaiende rand in de AI-kleuren, met een i voor het waarom */
 @property --aih{syntax:'<angle>';initial-value:0deg;inherits:false}
 .aivst{position:relative;border-radius:9px;padding:2px 4px 2px 6px!important;display:flex!important;align-items:center;gap:6px;border:1.5px solid transparent;background:linear-gradient(var(--vlak),var(--vlak)) padding-box,conic-gradient(from var(--aih),#2B7FFF,#1FB8E6,#5FCB7A,#F5BE45,#EE6A8C,#2B7FFF) border-box;animation:aiDraai 3.2s linear infinite}
@@ -2944,7 +2949,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.32', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.33', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12119,6 +12124,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.33', d: '17-12-2026', p: ['Melding: vaste gegevens (zoals Instuurder en Ingestuurd) staan nu precies op dezelfde lijn als de tekst in de vakjes, en de labels staan op het midden van hun veld.']},
   {v: 'v10.32', d: '17-12-2026', p: ['Onder het reactieveld zijn de AI-knop (antwoord voorstellen, vragen, samenvatting, overdracht) en het AI-knopje bij Standaardtekst weg. Standaardteksten blijven, als gewone tekst zonder AI.']},
   {v: 'v10.31', d: '17-12-2026', p: ['Aandacht met AI: de rode signaalregel (bijv. 21 werkdagen geen reactie) staat niet meer in de melding; die zie je al in de lijst links.']},
   {v: 'v10.30', d: '17-12-2026', p: ['Aandacht met AI: scrollen gaat waar je muis staat. De lijst links scrolt meteen, ook als je net in de melding aan het scrollen was; eerst klikken is niet meer nodig.']},
