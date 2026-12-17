@@ -2963,7 +2963,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.48', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.49', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -5163,14 +5163,15 @@ new MutationObserver(() => document.querySelectorAll(LINKVELDEN).forEach(maakLin
    Elke weergave en elke geopende melding komt in de browsergeschiedenis. Terug gaat zo naar je vorige scherm in SubmIT;
    op het eerste scherm blijf je in SubmIT staan in plaats van naar de vorige website te gaan. */
 let navStart = false, navBezig = false;
-const navStaat = () => ({submit: true, tab, nr: $('#detail').open && huidig ? String(huidig.x.nr) : null});
+const navStaat = () => ({submit: true, tab, nr: $('#detail').open && huidig ? String(huidig.x.nr) : null, bw: typeof BW !== 'undefined' && BW.open && BW.modus !== 'pb' ? true : undefined});
 // de adresbalk volgt de open melding (…#melding=13016): kopiëren uit de adresbalk geeft een link die direct die melding opent
-const navUrl = st => location.pathname + location.search + (st && st.nr ? '#melding=' + encodeURIComponent(st.nr) : '');
+const navUrl = st => location.pathname + location.search + (st && st.bw ? '#aandacht' + (st.nr ? '=' + encodeURIComponent(st.nr) : '') : st && st.nr ? '#melding=' + encodeURIComponent(st.nr) : '');   // in Aandacht met AI: …#aandacht=13217, zodat F5 daar terugkomt
 function navPush(){
   if(navBezig || !profiel) return;
   const st = navStaat(), nu = history.state;
   if(!navStart){ navStart = true; history.replaceState({submit: true, grens: true}, '', navUrl(null)); history.pushState(st, '', navUrl(st)); return; }
-  if(nu && nu.submit && !nu.grens && nu.tab === st.tab && nu.nr === st.nr) return;
+  if(nu && nu.submit && !nu.grens && nu.tab === st.tab && nu.nr === st.nr && !!nu.bw === !!st.bw) return;
+  if(st.bw || (nu && nu.bw)){ history.replaceState(st, '', navUrl(st)); return; }   // Aandacht: adres bijwerken zonder de terug-knop vol te zetten
   history.pushState(st, '', navUrl(st));
 }
 addEventListener('popstate', async e => {
@@ -12157,6 +12158,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.49', d: '17-12-2026', p: ['Aandacht met AI: na F5 (verversen) kom je terug in Aandacht met AI, bij dezelfde melding. Het adres in de adresbalk is dan …#aandacht=nummer.']},
   {v: 'v10.48', d: '17-12-2026', p: ['Het menu onder je profielfoto (en andere menu’s met dezelfde opmaak) ligt nu altijd bovenop, ook als Aandacht met AI of een melding open staat.']},
   {v: 'v10.47', d: '17-12-2026', p: ['Aandacht met AI: noem je een concreet moment (bijv. ws half februari), dan wordt dat de geplande datum, niet het begin van de sprint. Een geplande datum valt altijd op een werkdag.']},
   {v: 'v10.46', d: '17-12-2026', p: ['Aandacht met AI: sluit je de melding (kruisje of Escape), dan sluit Aandacht ook. Je ziet niet meer de oude kaart met het gesprek eronder.']},
@@ -12566,7 +12568,14 @@ setInterval(checkKritiek, 15000);   // ook als AFAS-data ververst is (kritiek di
 /* ================= link naar een melding (…#melding=12601) ================= */
 // na het laden die melding openen; ook als de app al open staat
 { const m = location.hash.match(/melding=([^&]+)/); if(m){ sessie.set('mict-open-melding', decodeURIComponent(m[1])); history.replaceState(null, '', location.pathname + location.search); } }
+{ const a = location.hash.match(/^#aandacht(?:=([^&]+))?/); if(a){ sessie.set('mict-open-aandacht', a[1] ? decodeURIComponent(a[1]) : '-'); history.replaceState(null, '', location.pathname + location.search); } }
 async function openGedeeld(nr){
+  const aa = !nr && sessie.get('mict-open-aandacht');
+  if(aa){ sessie.weg('mict-open-aandacht');   // na F5 terug in Aandacht met AI, bij dezelfde melding
+    for(let i = 0; i < 60 && !(typeof bwMag === 'function' && bwMag()); i++) await new Promise(r => setTimeout(r, 250));
+    tab = 'norm'; try{ teken(); }catch(e){} await bwOpen();
+    if(aa !== '-'){ const j = BW.lijst.findIndex(q => q.k === 'm' && String(q.id) === String(aa)); if(j > 0) bwNaar(j); }
+    return; }
   nr = nr || sessie.get('mict-open-melding'); if(!nr) return; sessie.weg('mict-open-melding');
   navLijst = []; openDetail(nr);   // haalt hem zo nodig eerst uit AFAS
 }
@@ -13000,10 +13009,10 @@ async function bwOpen(){
   const v = bwVerzamel(); BW.alle = v.l.slice(0, BW_MAX * 2); BW.bron = v.bron; BW.i = 0; BW.punten = {}; BW.log = []; bwFilter();
   BW.open = true; bwPlek(); document.body.classList.add('bw-open');
   const s = $('#bw'); s.setAttribute('aria-hidden', 'false'); bwTeken(); requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('open')));
-  if(BW.lijst.length) bwStart(); setTimeout(bwFocusIn, 520); bwLip();
+  if(BW.lijst.length) bwStart(); setTimeout(bwFocusIn, 520); bwLip(); setTimeout(navPush, 0);
 }
 function bwSluit(){
-  if(!BW.open) return; BW.open = false; BW.bevestig = false; setTimeout(bwLip, 0); bvDicht();
+  if(!BW.open) return; BW.open = false; BW.bevestig = false; setTimeout(bwLip, 0); bvDicht(); setTimeout(navPush, 0);
   if(BW.modus === 'pb'){ BW.modus = ''; document.body.classList.remove('bw-pb'); setTimeout(() => { if(tab === 'rapport') tekenRapport(); }, 0); }
   const s = $('#bw'); s.classList.remove('open'); s.setAttribute('aria-hidden', 'true'); document.body.classList.remove('bw-open');
   if(BW.log.length){ toast(`(Bij)werken met AI: ${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd.`); try{ teken(); }catch(e){} }
