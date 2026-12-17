@@ -2188,6 +2188,11 @@ dialog,.bekijkdlg{border-radius:14px;box-shadow:var(--glans),0 20px 60px rgba(3,
 html.minder-glas{--glas-a:97%;--glas-blur:0px}
 @media (prefers-reduced-transparency:reduce){:root{--glas-a:97%;--glas-blur:0px}}
 html.minder-glas .ikmenu,html.minder-glas #kolkeuze,html.minder-glas #combo,html.minder-glas #kfpop,html.minder-glas .zoekres{background:var(--vlak)}
+/* zoekresultaten altijd boven de lijst (ook boven de vaste tabelkop) */
+.hoofdblok > header:has(#zoekres:not([hidden])),.werk .bovenbalk:has(#zoekres:not([hidden])){position:relative;z-index:60}
+.blokknoppen:has(#zoekres:not([hidden])){z-index:61}
+.zoekres{background:linear-gradient(var(--vlak),var(--vlak)),var(--bg1)!important}   /* niet doorzichtig: de lijst eronder mag er niet doorheen schijnen */
+.zoekres mark{color:#1A1206}   /* gevonden woord leesbaar op de gele markering */
 .blok > header h2{color:var(--inkt);font-weight:600}
 .tabel th,html.met-ag .blok .tabel th{background:color-mix(in srgb,var(--inkt) 3%,var(--vlak));color:var(--grijs);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--lijn)}
 .tabel tr.kolfilter th,html.met-ag .blok .tabel tr.kolfilter th{text-transform:none;letter-spacing:0;background:var(--vlak)}
@@ -2882,7 +2887,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.16', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.17', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12000,6 +12005,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.17', d: '17-12-2026', p: ['Zoeken rechtsboven: de resultaten staan weer boven de lijst en vallen niet meer achter de kolomkoppen.']},
   {v: 'v10.16', d: '17-12-2026', p: ['Bijlagen doorbladeren: de pijltjes en keuzelijst blijven boven het voorbeeld staan, ook bij een smallere afbeelding (versprong eerst naar links ernaast).']},
   {v: 'v10.15', d: '17-12-2026', p: ['Zoeken rechtsboven: bij aanklikken licht de buitenrand van de balk blauw op, in plaats van een tweede rand aan de binnenkant.']},
   {v: 'v10.14', d: '17-12-2026', p: ['Zoeken rechtsboven: het eerste teken en de cursor worden niet meer afgesneden.', 'Zoeken rechtsboven zoekt in alle meldingen en verandert je huidige weergave niet meer. Wil je binnen je weergave zoeken, gebruik dan de filters boven de kolommen.']},
