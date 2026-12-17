@@ -2662,6 +2662,17 @@ dialog#detail.bwvoorstel #detail-in > .stappen{display:none}   /* signalen staan
 .bv-regel #bv-stuur{flex:none;width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--blauw);color:#fff;cursor:default}.bv-regel #bv-stuur:disabled{opacity:.35}
 .bv-regel .bv-laad{position:absolute;left:18px;right:18px;bottom:-1px;margin:0}
 .tekstvak.aivst .bv-regel{bottom:1.5px}
+/* geen sleephoekje rechtsonder: de AI-regel ligt daar (het vak groeit vanzelf mee) */
+.tekstvak.metai textarea#tekst,.tekstvak.metai .linkveld[data-voor="tekst"]{resize:none!important}
+/* uitschuiven: een lichtflits trekt over de kleurlijn, het AI-teken knikt even en er komt kort een zachte gloed */
+.bv-regel::before{content:'';position:absolute;top:-1.5px;left:0;width:28%;height:1.5px;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent)}
+#detail .tekstvak.aiopen .bv-regel::before{animation:aiLijn .85s cubic-bezier(.4,0,.2,1)}
+#detail .tekstvak.aiopen .bv-regel{animation:aiGloed .9s ease-out}
+#detail .tekstvak.aiopen .bv-regel > .ai-ico{animation:aiIco .6s cubic-bezier(.3,1.4,.5,1)}
+@keyframes aiLijn{0%{left:-28%;opacity:0}15%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes aiGloed{0%{box-shadow:0 0 0 rgba(31,184,230,0)}35%{box-shadow:0 -8px 22px -6px rgba(31,184,230,.35)}100%{box-shadow:0 0 0 rgba(31,184,230,0)}}
+@keyframes aiIco{0%{transform:none}45%{transform:scale(1.25) rotate(-14deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){#detail .tekstvak.aiopen .bv-regel,#detail .tekstvak.aiopen .bv-regel::before,#detail .tekstvak.aiopen .bv-regel > .ai-ico{animation:none}}
 /* klik je in de AI-regel, dan schuift hij omhoog uit; klik je in de reactie, dan wordt hij weer één regel en krijgt de reactie de ruimte */
 .tekstvak.metai textarea#tekst,.tekstvak.metai .linkveld[data-voor="tekst"]{transition:padding-bottom .22s ease}
 #detail .bv-regel textarea#bv-in{height:22px!important;min-height:22px!important;max-height:22px!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:min-height .22s ease,max-height .22s ease}
@@ -3025,7 +3036,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.69', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.70', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12243,6 +12254,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.70', d: '17-12-2026', p: ['Reactieveld: het sleephoekje rechtsonder is weg (lag over de AI-regel).', 'Klik je in de AI-regel, dan trekt er een korte lichtflits over de kleurlijn, knikt het AI-teken even en is er kort een zachte gloed.']},
   {v: 'v10.69', d: '17-12-2026', p: ['Reactieveld: de AI-regel is nu het onderste deel van het vak zelf (geen dubbele rand meer). Een dunne AI-kleurlijn scheidt hem van de reactie.']},
   {v: 'v10.68', d: '17-12-2026', p: ['Reactieveld: de paperclip staat nu naast Interne notitie en Standaardtekst, zodat hij geen eigen regel in het vak bezet. Het vak is daardoor compacter.']},
   {v: 'v10.67', d: '17-12-2026', p: ['AI-regel in het reactieveld: klik je erin, dan schuift hij omhoog uit; klik je in de reactie, dan wordt hij weer één regel en krijgt de reactie de ruimte.']},
