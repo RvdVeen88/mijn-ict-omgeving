@@ -2637,6 +2637,7 @@ dialog#detail.bwvoorstel #detail-in > .stappen{display:none}   /* signalen staan
 .bv-upd .bv-extra{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:2px}.bv-upd .bv-extra label{display:inline-flex;align-items:center;gap:6px;color:var(--inkt)}
 .bv-upd .bv-kn{display:flex;gap:6px;flex:none}.bv-upd .bv-kn .knop{padding:4px 12px;font-size:12.5px}
 .bv-upd.bv-vraag{padding:12px 14px}.bv-vraag .bv-ai{color:var(--inkt);font-size:13.5px;line-height:1.5}.bv-vraag .bv-denk{color:var(--grijs)}.bv-vraag .bv-denk .typt{margin-left:6px}
+.bv-laad{display:block;height:3px;border-radius:2px;margin-top:8px;overflow:hidden;background:color-mix(in srgb,var(--blauw) 12%,transparent)}.bv-laad i{display:block;width:35%;height:100%;border-radius:2px;background:linear-gradient(90deg,#2B7FFF,#1FB8E6,#5FCB7A,#F5BE45,#EE6A8C);animation:bvLaad 1.3s ease-in-out infinite}@keyframes bvLaad{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
 .bv-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bv-chips button{font:inherit;font-size:12.5px;color:var(--blauw);background:var(--vlak);border:1px solid color-mix(in srgb,var(--blauw) 30%,transparent);border-radius:999px;padding:3px 11px;cursor:default}.bv-chips button:hover:not(:disabled){background:color-mix(in srgb,var(--blauw) 8%,var(--vlak))}.bv-chips button:disabled{opacity:.5}
 .bv-inv{display:flex;align-items:flex-end;gap:8px;margin-top:8px;background:var(--vlak);border:1px solid var(--lijn);border-radius:10px;padding:6px 6px 6px 12px}.bv-inv:focus-within{border-color:var(--blauw-2);box-shadow:0 0 0 3px color-mix(in srgb,var(--blauw-2) 18%,transparent)}
 .bv-inv textarea{flex:1;border:0;outline:0;resize:none;background:transparent;font:inherit;font-size:13.5px;color:var(--inkt);min-height:24px;max-height:140px;padding:3px 0}
@@ -2954,7 +2955,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.36', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.37', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12129,6 +12130,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.37', d: '17-12-2026', p: ['Aandacht met AI: geen snelle keuzeknoppen meer; je geeft je update in het tekstveld.', 'Bij een voorstel: Opslaan (of Afhandelen), Update aanpassen en Annuleren bovenin.', 'Laadbalk in de AI-kleuren zolang de AI de melding invult.', 'De melding springt niet meer naar beneden als het voorstel binnenkomt.']},
   {v: 'v10.36', d: '17-12-2026', p: ['Aandacht met AI: het schuifje Standaard / Met AI en het kruisje staan nu boven het venster, rechts uitgelijnd op de kaart, in plaats van helemaal rechts in het scherm.']},
   {v: 'v10.35', d: '17-12-2026', p: ['Melding naast de lijst (smal): de labels staan dan boven de velden, zodat lange namen en statussen niet meer worden afgekapt. Is er ruimte genoeg, dan blijven ze ernaast.']},
   {v: 'v10.34', d: '17-12-2026', p: ['Melding: de labelkolom is zo smal als het langste label, zodat er meer ruimte is voor de waarden (lange namen bij Verantwoordelijke worden minder snel afgekapt).']},
@@ -13112,7 +13114,7 @@ function bwTeken(){
     body = `<div class="bw-leeg"><b>Alles wat aandacht vroeg is doorgelopen</b>${BW.log.length ? `${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd.` : ''}<div class="bw-tdvraag">${AI_ICO(18)}<div>Wil je ook nog even je eigen to-do’s langs? Hoeft niet, ze tellen nergens mee.<small>${nt} to-do${nt === 1 ? '' : '’s'} met een verstreken datum of al even stil</small></div></div><p class="bw-tdknop"><button type="button" class="knop vol" data-bw="tdja">Ja, even langs</button> <button type="button" class="knop" data-bw="tdnee">Nee, klaar</button></p></div>`; }
   else if(!p) body = `<div class="bw-leeg"><b>Klaar, alles is doorgelopen</b>${BW.log.length ? `${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd:<ul class="bw-sam" style="text-align:left">${BW.log.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : 'Er is niets gewijzigd.'}${BW.meer > 0 ? `<p>Er stonden nog ${BW.meer} punten na de eerste ${BW_MAX}; open (Bij)werken met AI nog een keer om verder te gaan.</p>` : ''}</div>`;
   else { const gs = `<div class="bw-gesprek boven"><div class="bw-cb" id="bw-cb">${bwGesprek(p)}</div>
-    <div class="bw-chips">${bwMetLos(p, p.k === 'm' && bwS(p).chips ? bwS(p).chips : p.k === 'p' ? (bwPL(bwP(p) || {}) ? ['Loopt op schema', 'Loopt achter', 'Datum gereed…', 'Overslaan'] : ['Update vragen', 'Loopt goed', 'Overslaan']) : p.k === 'm' ? ['Moet nog', 'Kan dicht', heeftProjDatums(bwX(p) || {}) ? 'Deadline…' : 'Gepland op…', 'Doorzetten naar…', 'Overslaan'] : ['Moet nog', 'Kan dicht', 'Deadline…', 'Belangrijk', 'Overslaan']).map(c => `<button type="button" data-bwchip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    ${BW.modus === 'pb' ? `<div class="bw-chips">${bwMetLos(p, p.k === 'm' && bwS(p).chips ? bwS(p).chips : p.k === 'p' ? (bwPL(bwP(p) || {}) ? ['Loopt op schema', 'Loopt achter', 'Datum gereed…', 'Overslaan'] : ['Update vragen', 'Loopt goed', 'Overslaan']) : p.k === 'm' ? ['Moet nog', 'Kan dicht', heeftProjDatums(bwX(p) || {}) ? 'Deadline…' : 'Gepland op…', 'Doorzetten naar…', 'Overslaan'] : ['Moet nog', 'Kan dicht', 'Deadline…', 'Belangrijk', 'Overslaan']).map(c => `<button type="button" data-bwchip="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
     <div class="bw-inv"><textarea id="bw-in" rows="1" placeholder="${esc(bwVoorbeeld(p))}"></textarea><button type="button" id="bw-stuur" data-bw="stuur" disabled aria-label="Versturen"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>`, kh = bwKaart(p), knip = kh.search(/<div class="(bw-vel|bw-hist|pb-)/);
     body = `<div class="bw-body"><section class="bw-kaart" id="bw-kaart">${knip > 0 ? kh.slice(0, knip) + gs + kh.slice(knip) : gs + kh}</section></div>`; }   // invoer voor de AI altijd bovenin, onder de titel (zoals in de melding)
   const oud = $('#bw-in'), waarde = oud ? oud.value : '', foc = document.activeElement === oud;
@@ -13319,7 +13321,7 @@ async function bwStuur(){
     const extra = acties.filter(a => !BV_VELD.includes(a.soort)); acties = acties.filter(a => BV_VELD.includes(a.soort));
     s.kaarten.filter(k => k.st === 'open' && k.a.soort === 'locatie').forEach(k => { if(!acties.some(a => a.soort === 'locatie')) acties.push({...k.a, waarom: k.a.waarom || 'Locatie was leeg; dit is de vaste locatie van de melder.'}); k.st = 'over'; });
     const zv = String((j && (j.zin || j.vraag)) || '').trim();
-    s.ber.push({rol: 'ai', id: bwMid(), pos: null, tekst: 'Voorstel staat klaar in de melding: kijk het na en klik op Opslaan.'}); bwTeken();
+    bwTeken();
     return bwVoorstelOpen(p, acties, extra, tekst, zv); }
   const aiVraagt = !!(j && j.bevestig), direct = acties.length && !BW.bevestig && !aiVraagt;   // algemene update: de AI vraagt kort of het zo mag
   let zin = String((j && (j.zin || j.vraag)) || '').trim();
@@ -13483,13 +13485,13 @@ async function bwVoorstelOpen(p, acties, extra, update, zin){
   if(!vers){ if(d.open){ d.dataset.gewijzigd = ''; d.close(); } d.classList.add('bwvoorstel'); bvPlek(); navLijst = []; openDetail(x.nr); }
   for(let i = 0; i < 60; i++){ const s = $('#d-verantw'); if($('#k-opslaan') && s && s.options.length > 1 && huidig && huidig.x === x) break; await W(150); }
   if(!$('#k-opslaan') || !BW.voorstel){ return; }
-  bvPlek();
+  bvPlek(); BW.voorstel.top = vers && $('#detail-in') ? $('#detail-in').scrollTop : 0;
   const zet = (sel, v) => { const f = $(sel); if(!f) return null; f.value = v; f.dispatchEvent(new Event('input', {bubbles: true})); f.dispatchEvent(new Event('change', {bubbles: true})); return f; };
   const kies = async (sel, pas) => { let f = $(sel); for(let i = 0; i < 30 && f && (f.disabled || f.options.length < 2); i++){ await W(150); f = $(sel); } const o = f && f.options && [...f.options].find(o => o.value && pas(o)); if(!o) return null; f.value = o.value; f.dispatchEvent(new Event('change', {bubbles: true})); return f; };
   const mis = [];
   if($('#notitie')) $('#notitie').checked = false;
   for(const a of acties){ const w = a.waarom || BV_WAAROM[a.soort] || 'Volgt uit jouw update.'; let el = null;
-    if(a.soort === 'reactie' || a.soort === 'afhandelen'){ if(a.tekst) el = zet('#tekst', a.tekst); if(el) pasHoogteAan(el); }
+    if(a.soort === 'reactie' || a.soort === 'afhandelen'){ if(a.tekst){ const sc = $('#detail-in'), t = sc ? sc.scrollTop : 0; el = zet('#tekst', a.tekst); if(el) pasHoogteAan(el); if(sc) sc.scrollTop = t; } }
     else if(a.soort === 'gepland') el = zet('#d-gepland', a.datum);
     else if(a.soort === 'deadline') el = zet('#d-peind', a.datum);
     else if(a.soort === 'type') el = await kies('#d-type', o => norm(o.textContent) === norm(a.waarde));
@@ -13504,7 +13506,7 @@ async function bwVoorstelOpen(p, acties, extra, update, zin){
   const ex = (extra || []).filter(a => a.soort === 'todo' || a.soort === 'losmaken');
   BW.voorstel.extra = ex; BW.voorstel.mis = mis; bvBar(p, 'voorstel');
   try{ zetKnoppen(); mailVooraf(); }catch(e){}
-  setTimeout(() => { const sc = $('#bv-upd'); if(sc) sc.scrollIntoView({block: 'start'}); }, 50);   // bovenaan beginnen: je update en de voorgestelde velden; de reactie staat eronder
+  { const sc = $('#detail-in'); if(sc){ const t = BW.voorstel.top || 0; sc.scrollTop = t; requestAnimationFrame(() => { sc.scrollTop = t; }); } }   // blijven staan waar je was
 }
 function bvPlek(){ const d = $('#detail'), k = $('#bw-kaart') || $('#bw .bw-kaart'); if(!d || !k) return; const r = k.getBoundingClientRect();
   let dx = 0; try{ dx = new DOMMatrix(getComputedStyle($('#bw')).transform).m41 || 0; }catch(e){}   // Aandacht schuift bij openen in: rekenen met de eindpositie
@@ -13526,16 +13528,18 @@ async function bwVoorstelOpgeslagen(gedaan){
 setTimeout(() => { const d = $('#detail'); if(!d) return; d.addEventListener('close', async () => { if(d.classList.contains('bwvoorstel') && !BW.voorstel) setTimeout(() => { if(!d.open) bvOpruimen(); }, 0); const v = BW.voorstel; if(!v || v.opgeslagen) return;
   for(let i = 0; i < 200 && v.bezig && !v.opgeslagen; i++) await new Promise(r => setTimeout(r, 300));   // afhandelen loopt op de achtergrond door
   setTimeout(() => { if(BW.voorstel !== v || v.opgeslagen) return; BW.voorstel = null; bvOpruimen();
-    if(!v.stil){ bwS(v.p).ber.push({rol: 'ai', id: bwMid(), pos: null, tekst: 'Niet opgeslagen. Vul je update aan of kies Overslaan.'}); if(BW.open) bwTeken(); } }, 400); }); }, 0);
+    if(!v.stil && BW.open) bwTeken(); }, 400); }); }, 0);
 async function bvKlik(e){
   const b = e.target.closest('[data-bv]'); if(!b || !BW.voorstel) return; const v = BW.voorstel, d = $('#detail'), w = b.dataset.bv;
   const s = bwS(v.p);
   if(w === 'over'){ v.stil = true; BW.voorstel = null; s.klaar = true; return bwNaar(BW.i + 1); }
+  if(w === 'door'){ const k = (v.acties || []).some(a => a.soort === 'afhandelen') ? $('#k-afhandel') : $('#k-opslaan'); if(k){ laatsteKnop = k; k.click(); } return; }
+  if(w === 'annuleer'){ v.stil = true; BW.voorstel = null; s.ber.push({rol: 'ai', id: bwMid(), pos: null, tekst: 'Voorstel geannuleerd. Wat is de stand van zaken?'}); await bvToon(v.p, true); return; }
   // wijzig / opnieuw: de melding opnieuw openen zonder de voorstellen, met je update terug in het invoerveld
   v.stil = true; BW.voorstel = null; await bvToon(v.p, true);
   const i = $('#bv-in'); if(!i) return; i.value = v.update; pasHoogteAan(i); bvInv();
   if(w === 'wijzig'){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); return; }
-  if(w === 'opnieuw'){ s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)).filter((m, k, l) => !(m.rol === 'ai' && /^Voorstel staat klaar/.test(m.tekst) && k === l.length - 1)); return bvStuur(); }
+  if(w === 'opnieuw'){ s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); return bvStuur(); }
 }
 /* stap 1 in de melding zelf: dezelfde weergave als een melding gewoon openen, met bovenin de vraag van de AI en het invoerveld */
 let bvRonde = 0;
@@ -13553,19 +13557,18 @@ function bvDicht(){ bvRonde++; const d = $('#detail'); if(d && d.classList.conta
 function bvBar(p, mode){
   const kop = $('#detail-in .dlg-kop'); if(!kop) return; const oud = $('#bv-upd'), waarde = oud && $('#bv-in') ? $('#bv-in').value : ''; if(oud) oud.remove();
   const s = bwS(p); let h;
-  if(mode === 'voorstel'){ const v = BW.voorstel || {}, ex = v.extra || [], mis = v.mis || [];
-    h = `<div class="bv-upd" id="bv-upd">${AI_ICO(18)}<div class="bv-tx"><b>Jouw update:</b> ${esc(v.update || '')}${v.zin && /\?/.test(v.zin) ? `<small>${esc(v.zin)}</small>` : ''}${mis.length ? `<small class="bv-mis">Niet in te vullen: ${esc(mis.join(', '))}.</small>` : ''}${ex.length ? `<span class="bv-extra">${ex.map((a, i) => `<label><input type="checkbox" data-bvextra="${i}" checked> ${a.soort === 'todo' ? 'Ook to-do aanmaken: ' + esc(a.titel) + (a.datum ? ' (' + bwDatum(a.datum) + ')' : '') : 'Losmaken (niet meer vastgezet)'}</label>`).join('')}</span>` : ''}<small>Kijk de omlijnde velden en de reactie na en klik op Opslaan.</small></div>
-    <span class="bv-kn"><button type="button" class="knop" data-bv="wijzig">Wijzig update</button><button type="button" class="knop" data-bv="opnieuw">Opnieuw voorstellen</button><button type="button" class="knop" data-bv="over">Overslaan</button></span></div>`; }
-  else { const laatsteIk = s.ber.map(m => m.rol).lastIndexOf('ik'), ai = s.ber.slice(laatsteIk + 1).filter(m => m.rol === 'ai').map(m => m.tekst);
-    const chips = bwMetLos(p, s.chips || ['Moet nog', 'Kan dicht', 'Gepland op…', 'Doorzetten naar…', 'Overslaan']);
-    h = `<div class="bv-upd bv-vraag" id="bv-upd">${AI_ICO(18)}<div class="bv-tx">${mode === 'denk' ? '<span class="bv-ai bv-denk">Even denken<i class="typt"><b></b><b></b><b></b></i></span>' : `<span class="bv-ai">${esc(ai.join(' ') || 'Wat is de stand van zaken?')}</span>`}
-      <div class="bv-chips">${chips.map(c => `<button type="button" data-bvchip="${esc(c)}"${mode === 'denk' ? ' disabled' : ''}>${esc(c)}</button>`).join('')}</div>
-      <div class="bv-inv"><textarea id="bv-in" rows="1" placeholder="${esc(bwVoorbeeld(p))}"${mode === 'denk' ? ' disabled' : ''}></textarea><button type="button" id="bv-stuur" data-bvstuur aria-label="Versturen" disabled><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>
-</div>`; }
+  if(mode === 'voorstel'){ const v = BW.voorstel || {}, ex = v.extra || [], mis = v.mis || [], af = (v.acties || []).some(a => a.soort === 'afhandelen');
+    h = `<div class="bv-upd" id="bv-upd">${AI_ICO(18)}<div class="bv-tx"><b>Jouw update:</b> ${esc(v.update || '')}${v.zin && /\?/.test(v.zin) ? `<small>${esc(v.zin)}</small>` : ''}${mis.length ? `<small class="bv-mis">Niet in te vullen: ${esc(mis.join(', '))}.</small>` : ''}${ex.length ? `<span class="bv-extra">${ex.map((a, i) => `<label><input type="checkbox" data-bvextra="${i}" checked> ${a.soort === 'todo' ? 'Ook to-do aanmaken: ' + esc(a.titel) + (a.datum ? ' (' + bwDatum(a.datum) + ')' : '') : 'Losmaken (niet meer vastgezet)'}</label>`).join('')}</span>` : ''}<small>Het voorstel staat in de omlijnde velden en de reactie. Pas gerust aan.</small></div>
+    <span class="bv-kn"><button type="button" class="knop vol" data-bv="door" title="${af ? 'Afhandelen met deze reactie (Ctrl+Shift+Enter)' : 'Alles opslaan in AFAS (Ctrl+Enter)'}">${af ? 'Afhandelen' : 'Opslaan'}</button><button type="button" class="knop" data-bv="wijzig" title="Je update aanpassen en een nieuw voorstel laten maken">Update aanpassen</button><button type="button" class="knop" data-bv="annuleer" title="Voorstel weggooien; de melding blijft zoals hij was">Annuleren</button></span></div>`; }
+  else { const ai = s.ber.filter(m => m.rol === 'ai').slice(-1).map(m => m.tekst)[0] || 'Wat is de stand van zaken?', denk = mode === 'denk';
+    h = `<div class="bv-upd bv-vraag${denk ? ' denkt' : ''}" id="bv-upd">${AI_ICO(18)}<div class="bv-tx">${denk ? '<span class="bv-ai bv-denk">AI vult de melding in…</span><span class="bv-laad" role="progressbar" aria-label="AI is bezig"><i></i></span>' : `<span class="bv-ai">${esc(ai)}</span>`}
+      <div class="bv-inv"><textarea id="bv-in" rows="1" placeholder="${esc(bwVoorbeeld(p))}"${denk ? ' disabled' : ''}></textarea><button type="button" id="bv-stuur" data-bvstuur aria-label="Versturen" disabled><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></div>`; }
+  const sc = $('#detail-in'), top = sc ? sc.scrollTop : 0;
   kop.insertAdjacentHTML('afterend', h);
-  const i = $('#bv-in'); if(i){ i.value = waarde; bvInv(); if(mode === 'vraag') setTimeout(() => { const f = document.activeElement; if(!f || f === document.body || f.closest('#bw') || (f.closest('#detail') && !/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName))) i.focus(); }, 60); if(mode === 'vraag') setTimeout(() => { const f = document.activeElement; if(i.isConnected && (!f || f === document.body || f.id === 'detail-in' || f.closest('#bw'))) i.focus(); }, 450); }
+  if(sc) sc.scrollTop = top;   // niet verspringen
+  const i = $('#bv-in'); if(i){ i.value = waarde; bvInv(); if(mode === 'vraag') setTimeout(() => { const f = document.activeElement; if(!f || f === document.body || f.closest('#bw') || (f.closest('#detail') && !/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName))) i.focus({preventScroll: true}); }, 60); if(mode === 'vraag') setTimeout(() => { const f = document.activeElement; if(i.isConnected && (!f || f === document.body || f.id === 'detail-in' || f.closest('#bw'))) i.focus({preventScroll: true}); }, 450); }
 }
-function bvInv(){ const i = $('#bv-in'), k = $('#bv-stuur'); if(i && k) k.disabled = !i.value.trim() || BW.bezig; }
+function bvInv(){ const i = $('#bv-in'), k = $('#bv-stuur'); if(i && k) k.disabled = !i.value.trim() || BW.bezig || i.disabled; }
 async function bvStuur(){
   const i = $('#bv-in'), p = bwPunt(); if(!i || !p || BW.bezig) return; const t = i.value.trim(); if(!t) return;
   const b = $('#bw-in'); if(!b) return; b.value = t; bvBar(p, 'denk');
