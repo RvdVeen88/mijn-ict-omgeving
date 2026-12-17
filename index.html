@@ -2955,7 +2955,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.37', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.38', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -5986,9 +5986,27 @@ function autoBijwerken(){
   const probeer = () => { if(veiligBijwerken()){ clearInterval(autoBijwerkTimer); location.reload(); } };
   autoBijwerkTimer = setInterval(probeer, 30e3); probeer(); }
 $('#k-update').onclick = async () => {
-  if($('#detail').open && onopgeslagen($('#detail')) && !(await vraag('Nu bijwerken?', 'In de open melding is nog niet opgeslagen:\n' + onopgeslagenWat($('#detail')).map(w => '• ' + w).join('\n') + '\n\nDat gaat verloren als je nu bijwerkt.', 'Toch bijwerken', 'Later', true))) return;
+  const d = $('#detail');
+  if(d.open && onopgeslagen(d)){
+    const nr = huidig && huidig.x ? nrT(huidig.x) : '';
+    const w = await vraagKeuze('Nieuwe versie van SubmIT', `In melding ${nr} is nog niet opgeslagen:\n` + onopgeslagenWat(d).map(w => '• ' + w).join('\n') + '\n\nSla het eerst op, of werk bij zonder op te slaan (dan gaat dit verloren).',
+      [{v: 'terug', t: 'Annuleren'}, {v: 'weg', t: 'Bijwerken zonder opslaan'}, {v: 'opslaan', t: 'Opslaan en bijwerken', vol: true}]);
+    if(w === 'weg'){ d.dataset.gewijzigd = ''; location.reload(); return; }
+    if(w !== 'opslaan') return;
+    laatsteKnop = $('#k-opslaan'); await opslaanAlles(null, true);
+    for(let i = 0; i < 50 && d.open && !($('#d-fout') && $('#d-fout').textContent); i++) await new Promise(r => setTimeout(r, 200));
+    if($('#d-fout') && $('#d-fout').textContent && d.open) return;   // opslaan lukte niet: de fout staat in de melding
+    location.reload(); return; }
   location.reload();
 };
+// vraag met meer dan twee keuzes (zelfde venster als vraag()); Escape of naast klikken = de eerste keuze (meestal Annuleren)
+function vraagKeuze(titel, tekst, keuzes){
+  return new Promise(klaar => { const d = $('#vraag');
+    d.innerHTML = `<div class="dlg-in"><h2>${esc(titel)}</h2>${tekst ? `<p>${esc(tekst)}</p>` : ''}<div class="vraag-knoppen">${keuzes.map(k => `<button type="button" class="knop${k.vol ? ' vol' : ''}" data-v="${esc(k.v)}">${esc(k.t)}</button>`).join('')}</div></div>`;
+    const af = w => { d.onclick = null; d.oncancel = null; d.close(); klaar(w); };
+    d.onclick = e => { const b = e.target.closest('[data-v]'); if(b) af(b.dataset.v); else if(e.target === d) af(keuzes[0].v); };
+    d.oncancel = e => { e.preventDefault(); af(keuzes[0].v); };
+    d.showModal(); (d.querySelector('.knop.vol') || d.querySelector('[data-v]')).focus(); }); }
 setTimeout(checkVersie, 8000); setInterval(checkVersie, 5 * 60e3);
 document.addEventListener('visibilitychange', () => { if(!document.hidden) checkVersie(); });   // terug in het venster: meteen kijken (hooguit eens per minuut)
 /* ================= Controle (alleen de beheerder): staat elke open melding bij een ICT-collega? =================
@@ -12130,6 +12148,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.38', d: '17-12-2026', p: ['Nieuwe versie bijwerken terwijl er in de open melding nog iets niet is opgeslagen: kies nu Opslaan en bijwerken, Bijwerken zonder opslaan of Annuleren. Geen rondje meer tussen Later en de melding.']},
   {v: 'v10.37', d: '17-12-2026', p: ['Aandacht met AI: geen snelle keuzeknoppen meer; je geeft je update in het tekstveld.', 'Bij een voorstel: Opslaan (of Afhandelen), Update aanpassen en Annuleren bovenin.', 'Laadbalk in de AI-kleuren zolang de AI de melding invult.', 'De melding springt niet meer naar beneden als het voorstel binnenkomt.']},
   {v: 'v10.36', d: '17-12-2026', p: ['Aandacht met AI: het schuifje Standaard / Met AI en het kruisje staan nu boven het venster, rechts uitgelijnd op de kaart, in plaats van helemaal rechts in het scherm.']},
   {v: 'v10.35', d: '17-12-2026', p: ['Melding naast de lijst (smal): de labels staan dan boven de velden, zodat lange namen en statussen niet meer worden afgekapt. Is er ruimte genoeg, dan blijven ze ernaast.']},
