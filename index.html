@@ -2963,7 +2963,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.50', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.51', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -11746,12 +11746,12 @@ function maakZip(bestanden){   // [{naam, data: string|Uint8Array}] → Blob (zo
   return new Blob([...delen, ...centraal, eind], {type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
 }
 const xmlEsc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-function anoniem(t, x){
+function anoniem(t, x, label = 'de gebruiker'){
   let u = String(t || '');
   const namen = [x.melder, x.instuurder, x.medewerker].filter(Boolean).flatMap(n => [n, ...String(n).split(/\s+/).filter(w => w.length >= 3 && !TUSSENV.has(w.toLowerCase()))]);
-  namen.sort((a, b) => b.length - a.length).forEach(n => { u = u.replace(new RegExp('\\b' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi'), 'de gebruiker'); });
+  namen.sort((a, b) => b.length - a.length).forEach(n => { u = u.replace(new RegExp('\\b' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi'), label); });
   return u.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[e-mailadres]').replace(/(\+31|0)[\d\s-]{8,12}\d/g, '[telefoonnummer]').replace(/\b\d{7,}\b/g, '[nummer]')
-    .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '$1 ($2)').replace(/(de gebruiker)(\s+de gebruiker)+/gi, '$1');
+    .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '$1 ($2)').replace(new RegExp('(' + label + ')(\\s+' + label + ')+', 'gi'), '$1');
 }
 /* Word-instructie in de DC-huisstijl, met dezelfde opzet als het A4-template van de huisstijlskill:
    kopblok als 'D' met blauw verloop (onderwerp + handeling + korte uitleg), genummerde stappen met kleine 'D'-cijfers,
@@ -12158,6 +12158,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.51', d: '17-12-2026', p: ['Aandacht met AI leest meer van de melding mee: de hele toelichting en het verloop van de laatste 12 reacties (ook welke intern waren), plus extern ticket en sprint. Zo sluiten de voorgestelde reactie en velden beter aan, zonder te herhalen wat er al gezegd is.']},
   {v: 'v10.50', d: '17-12-2026', p: ['Aandacht met AI: noem je in je update “interne notitie”, “notitie” of “intern”, dan wordt het altijd een interne notitie (alleen voor ICT, Interne notitie aangevinkt), kort en zonder aanhef of afsluiting. Nooit een reactie aan de melder.']},
   {v: 'v10.49', d: '17-12-2026', p: ['Aandacht met AI: na F5 (verversen) kom je terug in Aandacht met AI, bij dezelfde melding. Het adres in de adresbalk is dan …#aandacht=nummer.']},
   {v: 'v10.48', d: '17-12-2026', p: ['Het menu onder je profielfoto (en andere menu’s met dezelfde opmaak) ligt nu altijd bovenop, ook als Aandacht met AI of een melding open staat.']},
@@ -13326,10 +13327,11 @@ const bwStatusOpties = () => { const gezien = new Set(); return [...(BW.statusse
 function bwContext(p){ const c = bwContext0(p); if(c && c.soort && isFocus(bwFocusKey(p))) c.vastgezet = true; return c; }
 function bwContext0(p){
   const x = bwX(p), t = bwT(p);
-  if(x) return {soort: 'melding', nummer: nrT(x), type: x.type || '', onderwerp: anoniem(x.onderwerp, x), toelichting: anoniem(kort(kaal(x.toelichting || toelCache.get(String(x.nr)) || ''), 500), x),
+  if(x) return {soort: 'melding', nummer: nrT(x), type: x.type || '', onderwerp: anoniem(x.onderwerp, x), toelichting: anoniem(kort(kaal(x.toelichting || toelCache.get(String(x.nr)) || ''), 1500), x),
     status: toonStatus(x.status), verantwoordelijke: !x.verantw ? 'niemand' : benIk(x.verantw) ? 'de gebruiker zelf' : x.verantw, gepland: x.gepland ? tdIso(x.gepland) : '',
     signalen: (x._sg || []).map(g => g.tekst), laatsteActiviteit: anoniem(laatsteActiviteit(x), x), eigenMelding: eigenMelding(x), isChange: isChange(x), heeftDeadline: heeftProjDatums(x), deadline: x.projEind ? tdIso(x.projEind) : '', typeOpties: BW.typen || [], statusOpties: bwStatusOpties(), afdeling: x.afdeling || '', locatie: locVan(x) || '', controle: bwS(p).controle || [],
-    laatsteReacties: bwRcKort(x).map(r => ({wie: anoniem(r.wie || '', x), datum: r.t ? tdIso(r.t) : '', tekst: anoniem(kort(kaal(r.tekst), 500), x)}))};
+    laatsteReacties: (dlReacCache.get(String(x.nr)) || []).filter(r => r.tekst).slice(-12).map(r => ({wie: benIk(r.wie || '') ? 'de gebruiker zelf' : anoniem(r.wie || '', x, 'de melder'), datum: r.t ? tdIso(r.t) : '', intern: !!r.intern, tekst: anoniem(kort(kaal(r.tekst), 700), x, 'de melder')})),   // het hele verloop (max. 12), zodat voorstel en reactie aansluiten
+    externTicket: x.extern || '', sprint: x.sprint || ''};
   const pr = bwP(p);
   if(pr) return {soort: 'project', rol: bwPL(pr) ? 'projectleider' : 'opdrachtgever', code: pr.code, onderwerp: pr.onderwerp, projectleider: pr.leider || '', fase: pr.status || '', voortgang: pr.voortgang || '', voortgangOpties: bwVoortOpties(),
     datumGereed: pr.gereedPlanning ? tdIso(pr.gereedPlanning) : '', einde: pr.projEind ? tdIso(pr.projEind) : '', laatsteUpdate: pr.laatsteOp ? tdIso(pr.laatsteOp) : '', laatsteTekst: kort(pr.laatste || '', 400)};
