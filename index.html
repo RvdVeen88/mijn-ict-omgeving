@@ -2868,7 +2868,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.10', VERSIE_DATUM = '16-12-2026';
+const VERSIE = 'v10.11', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -9869,7 +9869,7 @@ async function syncLaad(){
     if(n === 'mict-gelezen' && o && lv){   // gelezen: per melding het laatste moment
       const samen = {...o.v}; Object.entries(lv).forEach(([k, t]) => { if(!(samen[k] >= t)) samen[k] = t; });
       opslag.set(n, samen); Object.assign(gelezen, samen); m[n] = Math.max(lt, o.t || 0); lokaalNieuwer = true; return; }
-    if(o && (o.t || 0) > lt){ opslag.set(syncLokaal(n), o.v); m[n] = o.t; }
+    if(o && (o.t || 0) > lt){ opslag.set(syncLokaal(n), o.v); m[n] = o.t; if(n === 'mict-ag-foto-mini'){ opslag.weg('mict-ag-foto'); opslag.weg('mict-ag-foto-uit'); } }   // nieuwere foto van een andere pc: de oude grote foto van deze pc mag niet meer voorgaan
     else if(lv !== null && (!o || lt > (o.t || 0))) lokaalNieuwer = true;
   });
   syncStil = false;
@@ -9880,6 +9880,7 @@ async function syncLaad(){
 }
 // instellingen die bij het laden van de pagina al in variabelen zijn gelezen, opnieuw toepassen
 function syncToepassen(){
+  try{ agToepas(); }catch(e){}   // achtergrond meteen, niet pas na verversen
   try{ window._detBToepassen && window._detBToepassen(); window._bwWlToepassen && window._bwWlToepassen(); }catch(e){}
   verborgenKol = new Set(opslag.get('mict-kolommen-uit') || []); kolVolgorde = opslag.get('mict-kolvolgorde') || []; kolBreedte = opslag.get(KOLBREED) || {}; kolZelf = new Set(opslag.get('mict-kolzelf') || []);
   werkOns = !!opslag.get('mict-werk-ons'); afdOns = !!opslag.get('mict-afd-ons');
@@ -11969,6 +11970,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.11', d: '17-12-2026', p: ['Achtergrond op een andere pc: na het ophalen van je instellingen wordt de achtergrond nu meteen toegepast (eerst pas na nog een keer verversen). Een eigen foto die je op een andere pc hebt gekozen, gaat nu ook voor de oude foto die nog op deze pc stond.']},
   {v: 'v10.10', d: '16-12-2026', p: ['Linkerbalk: alle icoontjes zijn nu even groot met dezelfde lijndikte, en het SubmIT-logo is kleiner.']},
   {v: 'v10.09', d: '16-12-2026', p: ['Lijsten: geen onnodige horizontale schuifbalk meer als de melding ernaast openstaat. Past de tabel net niet (bv. door een lange status), dan wordt Onderwerp iets smaller.']},
   {v: 'v10.08', d: '16-12-2026', p: ['Melding sluiten door bovenin naast het venster te klikken: je gaat terug naar het overzicht, en nog een keer klikken op dezelfde plek doet niets meer (opende eerst de regel die daaronder lag).']},
