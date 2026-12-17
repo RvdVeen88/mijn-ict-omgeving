@@ -1098,8 +1098,9 @@ p.ov-km{margin:0 -8px}.ov-kd{font-size:12px;color:var(--grijs);white-space:nowra
 #pmpop li.klik{margin:0 -6px;padding:3px 6px}
 #pmpop .klik:hover{background:color-mix(in srgb,var(--blauw) 9%,transparent)}
 #pmpop .pmp-kop.klik{margin:-4px -6px 6px;padding:4px 6px 9px}
-#pmpop .pmp-maak{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:5px;border:1.5px solid transparent;border-radius:999px;padding:3px 10px;font:600 11.5px var(--font);color:var(--inkt);background:linear-gradient(var(--vlak),var(--vlak)) padding-box,linear-gradient(115deg,#2B7FFF,#1FB8E6,#5FCB7A,#F5BE45,#EE6A8C) border-box;cursor:pointer}
-#pmpop .pmp-maak:hover{background:linear-gradient(color-mix(in srgb,#1FB8E6 10%,var(--vlak)),color-mix(in srgb,#1FB8E6 10%,var(--vlak))) padding-box,linear-gradient(115deg,#2B7FFF,#1FB8E6,#5FCB7A,#F5BE45,#EE6A8C) border-box}
+#pmpop .pmp-maak{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:4px;border:0;border-radius:6px;padding:2px 6px;font:500 11.5px var(--font);color:var(--grijs);background:none;cursor:pointer;opacity:.75;transition:opacity .15s,color .15s,background .15s}
+#pmpop .pmp-maak .ai-ico{width:12px!important;height:12px!important;filter:saturate(.7)}
+#pmpop li:hover .pmp-maak{opacity:1;color:var(--blauw)}#pmpop .pmp-maak:hover{background:color-mix(in srgb,var(--blauw) 10%,transparent)}#pmpop .pmp-maak:hover .ai-ico{filter:none}
 #pmpop .pmp-maak.bezig{border:0;background:none;color:var(--grijs);font-weight:500;cursor:default}#pmpop .pmp-maak .spin{width:11px;height:11px}
 .pdklaar{position:fixed;right:20px;bottom:20px;z-index:500;display:flex;align-items:center;gap:12px;max-width:440px;padding:12px 12px 12px 14px;border-radius:12px;background:var(--vlak);color:var(--inkt);border:1px solid var(--lijn);box-shadow:0 14px 36px rgba(10,20,50,.3);font-size:12.5px;animation:pmpIn .18s ease-out}
 .pdklaar > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pdklaar b{font-weight:600}.pdklaar small{color:var(--grijs);font-size:11.5px;overflow:hidden;text-overflow:ellipsis}.pdklaar .pdk-uit{white-space:normal;color:var(--inkt)}
@@ -3083,7 +3084,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.80', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.81', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -9432,7 +9433,7 @@ function pmPopHtml(p){
   const d = PM.docs.get(f.id), g = (d && d.gevonden) || {}, laad = !d || d.bezig, n = PM_DOCS.filter(([k]) => g[k]).length;
   const soll = pmSoll(p), ist = f.sub ? pmSoort(f.sub) : '', fout = !!(ist && ist !== soll), hoort = PM.subs[soll] || PM_SUB[soll];
   const VINK = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  const rij = ([k, t]) => { const l = g[k] || [], u = ((g._url || {})[k] || [])[0] || ''; return `<li class="${l.length ? 'ja' : 'nee'}${u || !l.length ? ' klik' : ''}" data-pmpurl="${esc(u || f.url || '')}" title="${l.length ? 'Bestand openen' : 'Map openen'}"><span class="pmp-v d-${k}">${l.length ? VINK : ''}</span><span class="pmp-t"><b>${esc(t)}</b>${l.length ? `<small>${esc(l[0])}${l.length > 1 ? ` <em>+${l.length - 1}</em>` : ''}</small>` : '<small>Niet gevonden</small>'}</span>${l.length ? '' : PD.bezig[p.code + ':' + k] ? '<span class="pmp-maak bezig"><span class="spin"></span>AI maakt…</span>' : `<button type="button" class="pmp-maak" data-pdmaak="${k}" title="${esc(t)} laten maken in het vaste DC-format; AI vult in wat bekend is">${AI_ICO(13)} Maak aan</button>`}</li>`; };
+  const rij = ([k, t]) => { const l = g[k] || [], u = ((g._url || {})[k] || [])[0] || ''; return `<li class="${l.length ? 'ja' : 'nee'}${u || !l.length ? ' klik' : ''}" data-pmpurl="${esc(u || f.url || '')}" title="${l.length ? 'Bestand openen' : 'Map openen'}"><span class="pmp-v d-${k}">${l.length ? VINK : ''}</span><span class="pmp-t"><b>${esc(t)}</b>${l.length ? `<small>${esc(l[0])}${l.length > 1 ? ` <em>+${l.length - 1}</em>` : ''}</small>` : '<small>Niet gevonden</small>'}</span>${l.length ? '' : PD.bezig[p.code + ':' + k] ? '<span class="pmp-maak bezig"><span class="spin"></span>AI maakt…</span>' : `<button type="button" class="pmp-maak" data-pdmaak="${k}" title="${esc(t)} laten maken in het vaste DC-format; AI vult in wat bekend is">${AI_ICO(12)} Maken</button>`}</li>`; };
   return `<div class="pmp-kop klik" data-pmpurl="${esc(f.url || '')}" title="Map openen">${ICO_MAP}<div><b>${esc(f.naam)}</b><small>${esc(f.sub || 'Projecten')}</small></div><span class="pmp-n">${laad ? '…' : n + '/4'}</span></div>
     ${laad ? '<p class="pmp-laad">Documenten in de map bekijken…</p>' : d.fout ? `<p class="pmp-laad">Bekijken lukte niet: ${esc(d.fout)}</p>` : `<ul>${PM_DOCS.map(rij).join('')}</ul>`}
     ${fout ? `<p class="pmp-let">Let op: bij deze status hoort de map in ${esc(hoort)}</p>` : ''}<p class="pmp-voet">Klik op een regel om het bestand te openen · op de kop voor de map</p>`; }
@@ -12557,6 +12558,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.81', d: '17-12-2026', p: ['Checklist projectdocumenten: de knop Maken is rustiger (geen gekleurde rand meer); hij licht op als je met de muis over de regel gaat.']},
   {v: 'v10.80', d: '17-12-2026', p: ['Projectmappen verhuizen vanzelf naar de juiste statusmap (lopend → 6. Lopend, on hold → 7. On hold, afgesloten → archief) zodra SubmIT mag schrijven in SharePoint. Tot die tijd blijft het oranje stipje als signaal.']},
   {v: 'v10.79', d: '17-12-2026', p: ['Projecten: met de muis op de puntjes verschijnt geen grijs ovaal meer; de puntjes worden zelf iets groter.']},
   {v: 'v10.78', d: '17-12-2026', groot: true, p: ['Projectdocumenten laten maken: in de checklist staat bij een ontbrekende Pre-DPIA, DPIA, PRI of Business Case de knop Maak aan. De AI vult het vaste DC-format in met wat bekend is uit het project en de documenten die al in de map staan; wat ontbreekt staat als [aanvullen].', 'Geen projectmap? Klik op het grijze mapje: de mapnaam staat klaar en de juiste statusmap gaat open.', 'Zolang SubmIT nog niet mag schrijven in SharePoint, download je het document en opent SubmIT de map om het erin te slepen. Daarna ziet SubmIT het vanzelf.']},
