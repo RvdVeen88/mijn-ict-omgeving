@@ -2662,6 +2662,12 @@ dialog#detail.bwvoorstel #detail-in > .stappen{display:none}   /* signalen staan
 .bv-regel #bv-stuur{flex:none;width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--blauw);color:#fff;cursor:default}.bv-regel #bv-stuur:disabled{opacity:.35}
 .bv-regel .bv-laad{position:absolute;left:18px;right:18px;bottom:-1px;margin:0}
 .tekstvak.aivst .bv-regel{bottom:1.5px}
+/* een eigen vraag van de AI staat boven het invoerveld, volledig leesbaar */
+.bv-regel.metvraag{flex-wrap:wrap;align-items:flex-start;row-gap:2px;padding-top:8px}
+.bv-regel.metvraag > .ai-ico{margin-top:2px}
+.bv-regel .bv-vraagtx{flex:1 1 calc(100% - 40px);min-width:0;font-size:13px;line-height:1.45;color:var(--inkt);font-weight:500;white-space:normal}
+.bv-regel.metvraag textarea#bv-in{flex:1 1 0;min-width:0;margin-left:25px}
+.bv-regel.metvraag #bv-stuur{align-self:flex-end}
 /* geen sleephoekje rechtsonder: de AI-regel ligt daar (het vak groeit vanzelf mee) */
 .tekstvak.metai textarea#tekst,.tekstvak.metai .linkveld[data-voor="tekst"]{resize:none!important}
 /* uitschuiven: een lichtflits trekt over de kleurlijn, het AI-teken knikt even en er komt kort een zachte gloed */
@@ -3036,7 +3042,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.70', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.71', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -4902,7 +4908,7 @@ function tekenLijst(){
   l = [...l].sort(tab.startsWith('inuit') && !isDicht ? (a, b) => (b.iuFout - a.iuFout) || (b.iuOpen - a.iuOpen) || (+a.iuDatum || 9e15) - (+b.iuDatum || 9e15) : tab === 'norm' ? sorteer : isDicht ? (a, b) => (b.statusDatum || 0) - (a.statusDatum || 0) : (a, b) => (b.aangemaakt || 0) - (a.aangemaakt || 0));
   if(tabsMijn){ $('#lijst-titel').innerHTML = `<span class="lijsttabs"><button type="button" data-chtab="alle" aria-pressed="${!alleenChanges()}">Alle meldingen <i>${nAlle}</i></button><button type="button" data-chtab="changes" aria-pressed="${alleenChanges()}">Changes <i>${nCh}</i></button></span>`; $('#lijst-n').hidden = true; }
   else { $('#lijst-titel').textContent = v.titel; $('#lijst-n').hidden = false; }
-  { const sg = $('#aw-seg'); if(sg){ sg.hidden = tab !== 'norm'; const b = sg.querySelector('[data-awai]'); if(b && b.innerHTML.includes('AIICO')) b.innerHTML = `${AI_ICO(16)}<span>Met AI</span>`; if(!sg.hidden) awTip(); else { const t = $('#awtip'); if(t) t.remove(); } } }
+  { const sg = $('#aw-seg'); if(sg){ sg.hidden = true;   /* geen Standaard/Met AI meer: Aandacht is altijd met AI */ const b = sg.querySelector('[data-awai]'); if(b && b.innerHTML.includes('AIICO')) b.innerHTML = `${AI_ICO(16)}<span>Met AI</span>`; if(!sg.hidden) awTip(); else { const t = $('#awtip'); if(t) t.remove(); } } }
   $('#lijst-n').textContent = l.length;
   { const wbk = document.querySelector('#v-lijst .werkbalk'); if(wbk) wbk.hidden = ![...wbk.children].some(c => !c.hidden); }
   $('#lijst-sub').textContent = l.length > 400 ? 'eerste 400 getoond; zoek of sorteer om te verfijnen' : '';
@@ -8897,7 +8903,7 @@ document.addEventListener('click', e => {
   const r = e.target.closest('tr[data-nr]'); if(r){ const tid = r.closest('table').dataset.tabel; navLijst = (tid && tabelVolgorde[tid]) || [...r.closest('tbody').querySelectorAll('tr[data-nr]')].map(t => t.dataset.nr); openDetail(r.dataset.nr); return; }
   const m = e.target.closest('.meer'); if(m){ const id = m.dataset.blok; blokOpen.has(id) ? blokOpen.delete(id) : blokOpen.add(id); teken(); return; }
   if(e.target.closest('#meld-knop')){ if(isLijstTab(tab)) return; const y = meldPlek.scroll; tab = meldPlek.tab || 'toegewezen'; teken(); requestAnimationFrame(() => scrollTo(0, y)); return; }
-  const w = e.target.closest('[data-weergave]'); if(w){ ladesDicht(); const awNav = !!w.closest('#nav') && !e.target.closest('[data-wissel-werk]'); tab = w.dataset.weergave; filt.zoek = ''; $('#f-zoek').value = ''; teken(); scrollTo(0, 0);
+  const w = e.target.closest('[data-weergave]'); if(w){ ladesDicht(); const awNav = !!w.closest('#nav') && !e.target.closest('[data-wissel-werk]'), vorigTab = tab; tab = w.dataset.weergave; if(tab === 'norm' && vorigTab !== 'norm') BW.terugTab = vorigTab; filt.zoek = ''; $('#f-zoek').value = ''; teken(); scrollTo(0, 0);
     if(tab === 'norm' && typeof bwOpen === 'function' && !e.target.closest('#aw-seg')) setTimeout(bwOpen, 0);   // Aandacht opent altijd Met AI (van waar ook); met het schuifje ga je naar Standaard
     return; }
   if(e.target.closest('[data-sluit]')){ sluitDialoog($('#detail')); return; }
@@ -12254,6 +12260,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.71', d: '17-12-2026', p: ['Een vraag van de AI in het reactieveld staat nu volledig leesbaar boven het invoerveld (werd afgekapt).', 'Aandacht: de schakelaar Standaard / Met AI is weg en "met AI" staat niet meer in het menu: alles in SubmIT heeft nu AI. Sluit je Aandacht, dan ga je terug naar waar je was.']},
   {v: 'v10.70', d: '17-12-2026', p: ['Reactieveld: het sleephoekje rechtsonder is weg (lag over de AI-regel).', 'Klik je in de AI-regel, dan trekt er een korte lichtflits over de kleurlijn, knikt het AI-teken even en is er kort een zachte gloed.']},
   {v: 'v10.69', d: '17-12-2026', p: ['Reactieveld: de AI-regel is nu het onderste deel van het vak zelf (geen dubbele rand meer). Een dunne AI-kleurlijn scheidt hem van de reactie.']},
   {v: 'v10.68', d: '17-12-2026', p: ['Reactieveld: de paperclip staat nu naast Interne notitie en Standaardtekst, zodat hij geen eigen regel in het vak bezet. Het vak is daardoor compacter.']},
@@ -13129,10 +13136,11 @@ async function bwOpen(){
   if(BW.lijst.length) bwStart(); setTimeout(bwFocusIn, 520); bwLip(); setTimeout(navPush, 0);
 }
 function bwSluit(){
-  if(!BW.open) return; BW.open = false; BW.bevestig = false; setTimeout(bwLip, 0); bvDicht(); setTimeout(navPush, 0);
+  if(!BW.open) return; BW.open = false;
+  if(tab === 'norm' && BW.modus !== 'pb'){ tab = BW.terugTab && BW.terugTab !== 'norm' ? BW.terugTab : 'toegewezen'; setTimeout(() => { try{ teken(); }catch(e){} }, 0); }   /* geen aparte lijst meer: sluiten = terug waar je was */ BW.bevestig = false; setTimeout(bwLip, 0); bvDicht(); setTimeout(navPush, 0);
   if(BW.modus === 'pb'){ BW.modus = ''; document.body.classList.remove('bw-pb'); setTimeout(() => { if(tab === 'rapport') tekenRapport(); }, 0); }
   const s = $('#bw'); s.classList.remove('open'); s.setAttribute('aria-hidden', 'true'); document.body.classList.remove('bw-open');
-  if(BW.log.length){ toast(`(Bij)werken met AI: ${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd.`); try{ teken(); }catch(e){} }
+  if(BW.log.length){ toast(`Aandacht: ${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd.`); try{ teken(); }catch(e){} }
 }
 const bwPunt = () => BW.lijst[BW.i];
 function bwFocusIn(){ const d = $('#detail'); if(d && d.open && d.classList.contains('bwvoorstel')){ const i = $('#bv-in'); if(i) i.focus(); return; } const n = $('#bw-in'); if(n) n.focus(); }   // invoer van de melding (Aandacht met AI) of van de kaart
@@ -13275,7 +13283,7 @@ function bwTeken(){
   if(!BW.open && BW.los && $('#detail').open) return;   // bijwerken in een losse melding: het Aandacht-paneel is dicht
   const s = $('#bw'); if(!s) return; const n = BW.lijst.length, p = bwPunt();
   const stp = n ? `<span class="bw-stp" aria-hidden="true">${BW.lijst.map((q, i) => `<i class="${i < BW.i || (BW.punten[q.k + ':' + q.id] || {}).klaar ? 'd' : i === BW.i ? 'n' : ''}"></i>`).join('')}</span>` : '';
-  let kop = `<div class="bw-kop">${AI_ICO(22)}<span class="bw-titel">Aandacht</span><span class="aw-seg bw-seg bw-ws awsch" role="group" aria-label="Weergave"><button type="button" data-bw="lijst" aria-pressed="false">Standaard</button><span class="awsw" aria-hidden="true"></span><button type="button" data-awai aria-pressed="true">${AI_ICO(16)}<span>Met AI</span></button></span><span class="aw-seg bw-seg bw-wie" role="group" aria-label="Wiens meldingen"><button type="button" data-bw="wie-mij" aria-pressed="${!werkOns}" title="Alleen jouw meldingen die aandacht nodig hebben">Mij</button><button type="button" data-bw="wie-alle" aria-pressed="${werkOns}" title="Alle meldingen die aandacht nodig hebben">Alle</button></span>${n ? `<span>· ${p ? `punt ${BW.i + 1} van ${n}` : 'klaar'}</span>` : ''}${stp}<span class="bw-stapnav">${n && BW.i > 0 ? '<button type="button" class="knop klein" data-bw="vorige">‹ Vorige</button>' : ''}${p ? `<button type="button" class="knop klein" data-bw="volgende">${BW.i + 1 < n ? 'Volgende ›' : 'Afronden ›'}</button>` : ''}</span><span class="bw-nav"><button type="button" class="knop" data-bw="sluit" title="Sluiten (Esc)" aria-label="Sluiten">✕</button></span></div>`;
+  let kop = `<div class="bw-kop">${AI_ICO(22)}<span class="bw-titel">Aandacht</span><span class="aw-seg bw-seg bw-wie" role="group" aria-label="Wiens meldingen"><button type="button" data-bw="wie-mij" aria-pressed="${!werkOns}" title="Alleen jouw meldingen die aandacht nodig hebben">Mij</button><button type="button" data-bw="wie-alle" aria-pressed="${werkOns}" title="Alle meldingen die aandacht nodig hebben">Alle</button></span>${n ? `<span>· ${p ? `punt ${BW.i + 1} van ${n}` : 'klaar'}</span>` : ''}${stp}<span class="bw-stapnav">${n && BW.i > 0 ? '<button type="button" class="knop klein" data-bw="vorige">‹ Vorige</button>' : ''}${p ? `<button type="button" class="knop klein" data-bw="volgende">${BW.i + 1 < n ? 'Volgende ›' : 'Afronden ›'}</button>` : ''}</span><span class="bw-nav"><button type="button" class="knop" data-bw="sluit" title="Sluiten (Esc)" aria-label="Sluiten">✕</button></span></div>`;
   if(BW.modus === 'pb') kop = kop.replace('<span class="bw-titel">Aandacht</span>', '<span class="bw-titel">P&amp;B met AI</span>').replace(/<span class="aw-seg bw-seg[^"]*"[\s\S]*?<\/span>/g, '');
   const sluit = '';
   let body;
@@ -13879,7 +13887,7 @@ function bvBar(p, mode){
   const tv = $('#detail .composer .tekstvak'), kop = $('#detail-in .dlg-kop'); if(!tv && !kop) return; if(tv) tv.classList.remove('metai');
   const s = bwS(p), x = bwX(p);
   const STUUR = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  const regel = (ph, lab, uit) => `<div class="bv-regel" id="bv-upd">${AI_ICO(16)}<span class="bv-ai" hidden>${esc(lab)}</span><textarea id="bv-in" rows="1" placeholder="${esc(ph)}" title="${esc(lab)}" aria-label="${esc(lab)}"${uit ? ' disabled' : ''}></textarea><button type="button" id="bv-stuur" data-bvstuur aria-label="Versturen" disabled>${STUUR}</button>${uit ? '<span class="bv-laad" role="progressbar" aria-label="AI is bezig"><i></i></span>' : ''}</div>`;
+  const regel = (ph, lab, uit, vraag) => `<div class="bv-regel${vraag ? ' metvraag' : ''}" id="bv-upd">${AI_ICO(16)}${vraag ? `<span class="bv-ai bv-vraagtx">${esc(vraag)}</span>` : `<span class="bv-ai" hidden>${esc(lab)}</span>`}<textarea id="bv-in" rows="1" placeholder="${esc(ph)}" title="${esc(lab)}" aria-label="${esc(lab)}"${uit ? ' disabled' : ''}></textarea><button type="button" id="bv-stuur" data-bvstuur aria-label="Versturen" disabled>${STUUR}</button>${uit ? '<span class="bv-laad" role="progressbar" aria-label="AI is bezig"><i></i></span>' : ''}</div>`;
   let h, sam = '';
   if(mode === 'voorstel'){ const v = BW.voorstel || {}, ex = v.extra || [], mis = v.mis || [];
     const vn = x && x.melder ? String(x.melder).trim().split(/\s+/)[0] : 'de melder', r = (v.acties || []).find(a => a.soort === 'risico');
@@ -13893,9 +13901,12 @@ function bvBar(p, mode){
     sam = `<div class="bv-sam2" id="bv-sam"><div class="bv-upr">${AI_ICO(14)}<span class="bv-tx" title="${esc(v.update || '')}"><em>Jouw update:</em> ${esc(v.update || '')}</span><button type="button" class="bv-link" data-bv="wijzig" title="Je update aanpassen en een nieuw voorstel laten maken">Aanpassen</button><button type="button" class="bv-link" data-bv="annuleer" title="Voorstel weggooien; de melding blijft zoals hij was">Annuleren</button></div>
       <div class="bv-chips">${l.join('')}</div>${v.zin && /\?/.test(v.zin) ? `<small class="bv-vr">${esc(v.zin)}</small>` : ''}${mis.length ? `<small class="bv-vr bv-mis">Niet in te vullen: ${esc(mis.join(', '))}.</small>` : ''}${ex.length ? `<span class="bv-extra">${ex.map((a, i) => `<label><input type="checkbox" data-bvextra="${i}" checked> ${a.soort === 'todo' ? 'Ook to-do aanmaken: ' + esc(a.titel) + (a.datum ? ' (' + bwDatum(a.datum) + ')' : '') : 'Losmaken (niet meer vastgezet)'}</label>`).join('')}</span>` : ''}</div>`; }
   else { const STD = 'Wat is de stand van zaken?', ai = s.ber.filter(m => m.rol === 'ai').slice(-1).map(m => m.tekst)[0] || STD, denk = mode === 'denk';
-    h = regel(denk ? 'AI vult de melding in…' : ai === STD ? STD + ' AI vult reactie en velden in' : ai, ai, denk); }
+    const lang = !denk && ai !== STD;   // een eigen vraag of melding van de AI: helemaal zichtbaar boven het invoerveld (niet afgekapt)
+    h = regel(denk ? 'AI vult de melding in…' : lang ? 'Typ je antwoord…' : STD + ' AI vult reactie en velden in', ai, denk, lang ? ai : ''); }
   const sc = $('#detail-in'), top = sc ? sc.scrollTop : 0;
   if(tv){ tv.insertAdjacentHTML('beforeend', h); tv.classList.add('metai');
+    { const rg = $('#bv-upd'), ruim = () => { const lv = tv.querySelector('.linkveld[data-voor="tekst"]') || $('#tekst'); if(lv && rg && rg.isConnected) lv.style.setProperty('padding-bottom', (rg.offsetHeight + 12) + 'px', 'important'); };
+      ruim(); if(window.ResizeObserver && rg){ const ro = new ResizeObserver(ruim); ro.observe(rg); } }
     { const k = $('#k-clip'), o = tv.closest('.composer') && tv.closest('.composer').querySelector('.onder'); if(k && o && k.parentElement !== o){ k.classList.add('clipon'); o.prepend(k); } } tv.classList.toggle('aiopen', mode === 'denk' || (mode === 'vraag' && document.activeElement && document.activeElement.id === 'bv-in')); if(sam) tv.closest('.composer').insertAdjacentHTML('afterend', sam); try{ pasHoogteAan($('#tekst')); }catch(e){} }
   else kop.insertAdjacentHTML('afterend', h + sam);
   if(sc) sc.scrollTop = top;   // niet verspringen
@@ -13991,7 +14002,7 @@ AI_DEMO.bijwerken = b => {
 function awMenu(){
   const b = document.querySelector('#nav [data-weergave="norm"]'); if(!b) return; b.classList.add('aw');
   const svg = b.querySelector(':scope > svg'); if(svg) svg.outerHTML = `<span class="aw-ico">${AI_ICO(17)}</span>`;
-  const sp = b.querySelector(':scope > span:not(.minischak):not(.aw-ico)'); if(sp && !sp.querySelector('.aw-met')) sp.insertAdjacentHTML('beforeend', ' <small class="aw-met">met AI</small>');
+  { const m = b.querySelector('.aw-met'); if(m) m.remove(); }   // alles heeft nu AI: "met AI" hoeft er niet meer bij
   let ch = 0, pr = 0, td = 0; try{ const u = bwUitOpgeslagen(); (bwVerzamel().l || []).forEach(q => { const g = bwGroep(q); if(g === 'ch') ch++; else if(g === 'proj') pr++; else if(g === 'todo') td++; }); BW.awUit = u; }catch(e){}
   const u = BW.awUit || new Set(['todo']), ik = p => `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const pil = (n, p, t, g) => n ? `<i class="${u.has(g) ? 'uit' : ''}" title="${t}${u.has(g) ? ' · telt niet mee' : ''}">${ik(p)}${n}</i>` : '';
@@ -13999,7 +14010,7 @@ function awMenu(){
   let rij = b.querySelector('.aw-mini'); if(!rij){ b.insertAdjacentHTML('beforeend', '<span class="aw-mini"><span class="aw-pil"></span></span>'); rij = b.querySelector('.aw-mini'); }
   const sch = b.querySelector(':scope > .minischak'); if(sch) rij.appendChild(sch);   // Mij/Alle naar de tweede regel, zodat "Aandacht met AI" heel blijft
   const pl = rij.querySelector('.aw-pil'); if(pl.innerHTML !== mini) pl.innerHTML = mini;
-  b.title = 'Aandacht met AI (toets D) · bovenin kun je naar de lijst';
+  b.title = 'Aandacht (toets D)';
 }
 document.addEventListener('click', async e => { const k = e.target.closest('#aw-seg [data-awai]'); if(!k) return;
   { const t = $('#awtip'); if(t){ t.remove(); opslag.set('mict-awai-tip-weg', true); } }
@@ -14288,12 +14299,12 @@ function introNieuw(poging = 0){
   d.innerHTML = `<div class="intro-in">
     <div class="intro-kop"><span class="intro-ico">${AI_ICO(26)}</span><div><small>SubmIT ${esc(VERSIE)}</small><h2>SubmIT ziet er nieuw uit</h2></div></div>
     <p class="intro-lead">Rustiger, lichter en overzichtelijker. Een melding opent naast je lijst, zodat je snel van de ene naar de andere gaat.</p>
-    <div class="intro-groot"><b>${AI_ICO(16)} Aandacht met AI</b>
+    <div class="intro-groot"><b>${AI_ICO(16)} Aandacht</b>
       <p>De grootste verandering. Op de pagina Aandacht loopt AI met je door alle meldingen die aandacht nodig hebben, één voor één. Hij doet voorstellen en voert ze na jouw akkoord voor je uit:</p>
       <ul><li>een goed antwoord aan de melder schrijven</li><li>doorzetten naar een collega, plannen of afhandelen</li><li>voorstellen wanneer iets eigenlijk een change moet worden</li><li>waarschuwen als iets een datalek, cyberincident of kritieke storing lijkt dat nog niet zo gemeld of vastgelegd is</li></ul></div>
     <div class="intro-rij"><div><b>Eigen achtergrond</b><p>Kies een sfeer of je eigen foto: klik linksonder op je foto en kies Achtergrond.</p></div>
       <div><b>Dag en nacht</b><p>Eén knop linksonder wisselt tussen dag- en nachtmodus.</p></div></div>
-    <div class="intro-knoppen"><button type="button" class="knop" data-intro="later">Later</button><button type="button" class="knop vol" data-intro="ai">${AI_ICO(15)} Probeer Aandacht met AI</button></div></div>`;
+    <div class="intro-knoppen"><button type="button" class="knop" data-intro="later">Later</button><button type="button" class="knop vol" data-intro="ai">${AI_ICO(15)} Probeer Aandacht</button></div></div>`;
   const weg = () => { opslag.set(INTRO_SLEUTEL, true); d.close(); };
   d.onclick = e => { const b = e.target.closest('[data-intro]'); if(b){ weg(); if(b.dataset.intro === 'ai'){ try{ if(typeof bwMag === 'function' && bwMag()) bwOpen(); else { tab = 'norm'; teken(); } }catch(err){} } return; } if(e.target === d) weg(); };
   d.oncancel = () => opslag.set(INTRO_SLEUTEL, true);
