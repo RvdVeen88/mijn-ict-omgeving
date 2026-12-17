@@ -3099,7 +3099,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.92', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.93', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12575,6 +12575,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.93', d: '17-12-2026', p: ['AI-hulp na een test met 200 updates: vage invoer ("?", "ok", "regel jij het maar") gaat niet meer naar de AI maar krijgt een wedervraag; de AI gokte dan een status of reactie.', 'Datums uit je update rekent SubmIT zelf uit (morgen, donderdag, week 3, half januari, over twee weken) en die gaan voor; de datum in de reactie loopt mee, ook als een weekenddag naar maandag schuift.', 'De AI weet nu wie de melder is (in je update heet de melder ook "de melder"); een vraag aan een collega ("vraag Glenn hoe ver hij is") wordt een interne notitie, wachten op melder alleen als je iets van de melder vraagt.', 'Eigen melding: een notitie in plaats van een reactie aan jezelf. Iets dat nog gebeurt ("wordt donderdag geplaatst") wordt niet meer afgehandeld. Er komt altijd een voorstel, ook als de AI alleen een overbodige status gaf.']},
   {v: 'v10.92', d: '17-12-2026', p: ['AI-hulp vult slimme velden: noemt de melder in een reactie (of jij in je update) een telefoonnummer of toestel, dan stelt de AI voor dat in Bereikbaar te zetten. Een ticketnummer van de leverancier (bijv. TF-45100) komt in Extern ticket.', 'AI-hulp handelt af als je schrijft dat het klaar is ("werkt weer", "mag dicht", "tevreden"), ook als de AI dat miste. Moet de melder iets doen (testen, sturen, akkoord), dan wordt de status wachten op melder.', 'AI rekent datums als "morgen", "donderdag" of "week 3" nu exact uit, en houdt je update aan als waarheid (spreekt die niet meer tegen).', 'Bij drukte wacht de AI kort en probeert opnieuw, in plaats van een foutmelding.']},
   {v: 'v10.91', d: '17-12-2026', p: ['AI-hulp afhandelen: de afsluitende reactie gaat naar de melder (geen interne notitie meer erbij), het statusveld toont Afgehandeld, en Opslaan handelt dan ook af.', 'AI-hulp verzint geen reden meer (zoals "op verzoek van de gebruiker"): staat zo\'n zin niet in je update, dan schrijft de AI de reactie opnieuw of valt de zin weg.']},
   {v: 'v10.90', d: '17-12-2026', p: ['Projecten: de documentpuntjes poppen één voor één kort tevoorschijn zodra ze geladen zijn.']},
@@ -13818,10 +13819,12 @@ async function bwStuur(tArg){   // tArg: de update uit het AI-veld bovenin een l
   if(BW_AKKOORD.test(tekst) && s.kaarten.some(k => k.st === 'open')){ s.ber.push({rol: 'ik', tekst}); if(i) i.value = ''; BW.naarOnder = true; bwTeken(); await bwVoerOpen(p);
     if(!s.kaarten.some(k => k.st === 'open' || k.st === 'fout')){ s.klaar = true; bwTeken(); const hier = BW.i; setTimeout(() => { if(BW.open && BW.i === hier && !($('#bw-in') && $('#bw-in').value.trim())) bwNaar(BW.i + 1); }, 1400); }
     return; }
+  // niets te verwerken ("?", "ok", "lol", "regel jij het maar"): niet naar de AI (die gaat dan gokken), maar meteen een wedervraag
+  if(p.k === 'm' && BW.modus !== 'pb' && BV_VAAG.test(tekst)){ s.ber.push({rol: 'ik', tekst}); if(i) i.value = ''; s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: 'Daar kan ik niets mee invullen. Wat is de stand? Bijv. wat je hebt gedaan, waar je op wacht of wanneer het verder gaat.'}); return bwTeken(); }
   s.ber.push({rol: 'ik', tekst}); if(i) i.value = ''; BW.naarOnder = true; s.ber.push({rol: 'denk'}); BW.bezig = true; bwTeken();
   // melding: elke update staat op zichzelf. De AI krijgt alleen zijn laatste vraag en jouw update, plus wat er nu in de melding staat; niets van eerdere pogingen
   const vers = p.k === 'm' && BW.modus !== 'pb', alle = s.ber.filter(b => b.rol === 'ai' || b.rol === 'ik');
-  const nu = new Date(), gesprek = (vers ? [alle.slice(0, -1).filter(b => b.rol === 'ai').slice(-1)[0], alle[alle.length - 1]].filter(Boolean) : alle).map(b => ({rol: b.rol === 'ik' ? 'gebruiker' : 'ai', tekst: kort(b.tekst, 600)}));
+  const nu = new Date(), gesprek = (vers ? [alle.slice(0, -1).filter(b => b.rol === 'ai').slice(-1)[0], alle[alle.length - 1]].filter(Boolean) : alle).map(b => ({rol: b.rol === 'ik' ? 'gebruiker' : 'ai', tekst: kort(b.rol === 'ik' ? bvMelderAI(bwX(p), b.tekst) : b.tekst, 600)}));
   const eerder = vers ? [] : s.kaarten.map(k => ({...k.a, status: k.st === 'ok' ? 'doorgevoerd' : k.st === 'over' ? 'overgeslagen' : 'voorgesteld'}));
   let j = null, fout = '';
   // eerst het hele ticket binnen (toelichting + alle reacties), anders is de eerste vraag zwakker dan de tweede
@@ -13834,18 +13837,30 @@ async function bwStuur(tArg){   // tArg: de update uit het AI-veld bovenin een l
   if(fout){ s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: fout}); return bwTeken(); }
   let acties = bwSchoon(p, (j && j.acties) || []);
   // melding: altijd in twee stappen. De AI vult de melding in zoals je hem normaal ziet; jij past aan en slaat op
-  if(p.k === 'm' && BW.modus !== 'pb' && bwX(p) && acties.some(a => BV_VELD.includes(a.soort))){
+  // melding: altijd een voorstel, ook als de AI niets bruikbaars gaf (de vangnetten hieronder maken dan de reactie); alleen een echte wedervraag van de AI blijft een vraag
+  if(p.k === 'm' && BW.modus !== 'pb' && bwX(p) && (acties.some(a => BV_VELD.includes(a.soort)) || !/\?\s*$/.test(String((j && (j.zin || j.vraag)) || '').trim()))){
     const extra = acties.filter(a => !BV_VELD.includes(a.soort)); acties = acties.filter(a => BV_VELD.includes(a.soort));
     // vaste regel: vraag je om een interne notitie, dan wordt het een notitie (alleen voor ICT), nooit een reactie aan de melder
     // "dit in interne notitie geplaatst" (verleden tijd) is een opmerking aan de AI: die notitie staat er al, dus geen nieuwe notitie en geen reactie
     const alNotitie = /\b(in|als)\s+(een\s+|de\s+)?(interne?\s+)?notitie\s+(geplaatst|gezet|vastgelegd|toegevoegd|gemaakt|opgenomen|beschreven|gezet)\b|\b(staat|staan)\s+(al\s+|reeds\s+)?in\s+(een\s+|de\s+)?(interne?\s+)?notitie\b/i.test(tekst);
     if(alNotitie) acties = acties.filter(a => a.soort !== 'notitie' && a.soort !== 'reactie');
-    const wilIntern = !alNotitie && /\b(interne?\s+notitie|notitie|intern)\b/i.test(tekst);
-    if(wilIntern) acties = acties.filter(a => a.soort !== 'reactie');
+    // een vraag aan een collega ("vraag Glenn hoe ver hij is") is ook intern; een vraag aan de melder niet (diens naam is dan al "de melder")
+    const wilIntern = !alNotitie && (/\b(interne?\s+notitie|notitie|intern)\b/i.test(tekst) || /^\s*(?:[Vv]raag|[Cc]heck|[Pp]ols)\s+(?:even\s+)?(?:aan\s+|bij\s+)?(?!De\b)[A-ZÀ-Ý][a-zà-ÿ]+\b/.test(bvMelderAI(bwX(p), tekst)));
+    if(wilIntern) acties = acties.filter(a => a.soort !== 'reactie' && !(a.soort === 'status' && /melder/i.test(a.waarde || '') && !/\bde melder\b/i.test(bvMelderAI(bwX(p), tekst))));   // intern: we wachten dan op een collega, niet op de melder
+    { const xg = bwX(p), neu = bvMelderAI(xg, tekst);
+      // eigen melding: er is geen melder om te mailen, dus geen reactie maar een notitie, en nooit wachten op melder
+      if(eigenMelding(xg)) acties = acties.map(a => a.soort === 'reactie' ? {...a, soort: 'notitie', tekst: bvUitUpdate(tekst), waarom: 'Eigen melding: een notitie voor het dossier (jouw woorden).'} : a).filter(a => !(a.soort === 'status' && /melder/i.test(a.waarde || '')));
+      // wachten op melder alleen als je update iets van de melder vraagt of over de melder gaat
+      if(!/\bmelder\b|\b(vraag|vragen|navragen|laten weten|testen|test|bevestig\w*|akkoord|reageer\w*|terugkoppel\w*)\b/i.test(neu)) acties = acties.filter(a => !(a.soort === 'status' && /melder/i.test(a.waarde || '')));
+      // afhandelen alleen als je schrijft dat het klaar is, niet bij iets dat nog moet gebeuren ("wordt donderdag geplaatst")
+      if(acties.some(a => a.soort === 'afhandelen') && !(BV_DICHT.test(tekst) && !BV_NIETDICHT.test(tekst)) && /\b(wordt|worden|komt|komen|gaat|gaan|zal|zullen|gepland|morgen|volgende|maandag|dinsdag|woensdag|donderdag|vrijdag)\b/i.test(tekst))
+        acties = acties.map(a => a.soort === 'afhandelen' ? {...a, soort: 'reactie', tekst: '', waarom: 'Je update gaat over iets dat nog gebeurt: geen afhandelen.'} : a).filter(a => a.soort !== 'reactie' || a.tekst);
+      // een "notitie" over de melder zonder dat je om intern vraagt: dat hoort een reactie aan de melder te zijn (de vangnetvraag hieronder maakt die)
+      if(!wilIntern && /\bde melder\b/i.test(neu) && !acties.some(a => a.soort === 'reactie')) acties = acties.filter(a => a.soort !== 'notitie'); }
     // vaste regel: zeg je dat het klaar is of dicht mag, dan wordt het afhandelen (ook als de AI dat miste of een status 'Afgehandeld' koos)
     if(!wilIntern && !alNotitie && BV_DICHT.test(tekst) && !BV_NIETDICHT.test(tekst) && !acties.some(a => a.soort === 'afhandelen')){
-      const re = acties.find(a => a.soort === 'reactie'); let tx = re && re.tekst && !/nog (steeds|altijd|niet)|wacht(en)? (nog )?op|defect|werkt (nog )?niet/i.test(re.tekst) ? re.tekst : '';
-      if(!tx){ try{ const j4 = await aiApi({soort: 'bijwerken', vandaag: nu.toLocaleDateString('nl-NL', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) + ' (' + tdIso(nu) + ')', punt: bwContext(p), eerder: [], gesprek: [{rol: 'gebruiker', tekst: `De melding is klaar en mag dicht. Schrijf alleen de korte afsluitende reactie (actie afhandelen) aan de melder, uitsluitend op basis van deze update van mij, zonder iets toe te voegen. Update: "${tekst}"`}]});
+      let tx = '';   // altijd een nieuwe afsluittekst: een reactie die de AI voor iets anders schreef (planning, wachten) past hier niet
+      if(!tx){ try{ const j4 = await aiApi({soort: 'bijwerken', vandaag: nu.toLocaleDateString('nl-NL', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) + ' (' + tdIso(nu) + ')', punt: bwContext(p), eerder: [], gesprek: [{rol: 'gebruiker', tekst: `De melding is klaar en mag dicht. Schrijf alleen de korte afsluitende reactie (actie afhandelen) aan de melder, uitsluitend op basis van deze update van mij, zonder iets toe te voegen. Update: "${bvMelderAI(bwX(p), tekst)}"`}]});
         const r = bwSchoon(p, (j4 && j4.acties) || []).find(x => x.soort === 'afhandelen' || x.soort === 'reactie'); if(r && r.tekst && !bvVerzonnen(r.tekst, tekst)) tx = r.tekst; }catch(e){} }
       acties = acties.filter(a => !['status', 'gepland', 'reactie', 'notitie'].includes(a.soort));
       acties.push({soort: 'afhandelen', tekst: tx || tekst.charAt(0).toUpperCase() + tekst.slice(1), waarom: 'Je schrijft dat het klaar is of dicht mag: daarom afhandelen.'}); }
@@ -13859,7 +13874,7 @@ async function bwStuur(tArg){   // tArg: de update uit het AI-veld bovenin een l
     // niets verzinnen in de reactie aan de melder: staat er een reden of belofte in die niet in je update staat, dan opnieuw en strikter
     for(const a of acties.filter(x => (x.soort === 'reactie' || x.soort === 'afhandelen') && x.tekst && bvVerzonnen(x.tekst, tekst))){
       try{ const j3 = await aiApi({soort: 'bijwerken', vandaag: nu.toLocaleDateString('nl-NL', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) + ' (' + tdIso(nu) + ')', punt: bwContext(p), eerder: [],
-          gesprek: [{rol: 'gebruiker', tekst: `Schrijf alleen de ${a.soort === 'afhandelen' ? 'korte afsluitende reactie (actie afhandelen)' : 'reactie'} aan de melder, uitsluitend op basis van deze update van mij, zonder reden, oorzaak of belofte toe te voegen die er niet in staat. Namen in de update zijn niet per se de melder. Update: "${tekst}"`}]});
+          gesprek: [{rol: 'gebruiker', tekst: `Schrijf alleen de ${a.soort === 'afhandelen' ? 'korte afsluitende reactie (actie afhandelen)' : 'reactie'} aan de melder, uitsluitend op basis van deze update van mij, zonder reden, oorzaak of belofte toe te voegen die er niet in staat. Namen in de update zijn niet per se de melder. Update: "${bvMelderAI(bwX(p), tekst)}"`}]});
         const r = bwSchoon(p, (j3 && j3.acties) || []).find(x => x.soort === a.soort || x.soort === 'reactie' || x.soort === 'afhandelen'); if(r && r.tekst && !bvVerzonnen(r.tekst, tekst)) a.tekst = r.tekst; }catch(e){}
       if(bvVerzonnen(a.tekst, tekst)) a.tekst = bvZonder(a.tekst, tekst); if(!String(a.tekst || '').trim()) a.tekst = tekst.charAt(0).toUpperCase() + tekst.slice(1); }   // niets over: dan je eigen woorden
     acties.filter(a => a.soort === 'notitie').forEach(a => { a.tekst = bvNotitie(a.tekst, tekst);
@@ -13868,11 +13883,19 @@ async function bwStuur(tArg){   // tArg: de update uit het AI-veld bovenin een l
     // slimme velden: telefoonnummer → Bereikbaar, ticketnummer leverancier → Extern ticket (vaste regels, de AI ziet geen nummers)
     try{ bvSlimVelden(bwX(p), tekst).forEach(a => { if(!acties.some(b => b.soort === a.soort)) acties.push(a); }); }catch(e){}
     // vaste regel: een geplande datum valt op een werkdag (weekend -> de maandag erna)
-    acties.filter(a => a.soort === 'gepland' && a.datum).forEach(a => { const d = new Date(a.datum + 'T12:00:00'), w = d.getDay(); if(w === 6 || w === 0){ d.setDate(d.getDate() + (w === 6 ? 2 : 1)); a.datum = tdIso(d); a.waarom = (a.waarom ? a.waarom + ' ' : '') + 'Die dag viel in het weekend, daarom de maandag erna.'; } });
+    acties.filter(a => a.soort === 'gepland' && a.datum).forEach(a => { const d = new Date(a.datum + 'T12:00:00'), w = d.getDay(); if(w === 6 || w === 0){ const was = a.datum; d.setDate(d.getDate() + (w === 6 ? 2 : 1)); a.datum = tdIso(d); acties.filter(b => ['reactie', 'notitie'].includes(b.soort) && b.tekst).forEach(b => { b.tekst = bvDatumTekst(b.tekst, was, a.datum); }); a.waarom = (a.waarom ? a.waarom + ' ' : '') + 'Die dag viel in het weekend, daarom de maandag erna.'; } });
     // samenhang (vaste regels): een nieuwe planning in je update of in de voorgestelde tekst = geplande datum invullen
     { const planUpd = /\b(gepland|ingepland|inplannen|schuift|verschuift|verzet|verzetten|nieuwe datum|uitgesteld|plannen (op|voor)|gepland (op|voor))\b/i.test(tekst) && !/\bgeen\s+(nieuwe\s+)?(geplande?|datum|planning)/i.test(tekst);
       if(planUpd && !acties.some(a => a.soort === 'gepland' || a.soort === 'afhandelen')){ const tx = acties.filter(a => ['reactie', 'notitie'].includes(a.soort)).map(a => a.tekst).join(' ');
         const dt = bvDatumNL(tekst, true) || bvDatumNL(tx, true); if(dt) acties.push({soort: 'gepland', datum: dt, waarom: 'Nieuwe planning uit je update: ' + bwDatum(dt) + '.'}); } }
+    // jouw datum gaat voor: noemt je update een moment dat SubmIT zelf kan uitrekenen (morgen, donderdag, week 3, half januari, 22 dec),
+    // dan is dat de geplande datum, ook als de AI anders rekende; de datum in de reactie loopt mee
+    { const dt = bvDatumNL(tekst, true), wisP = /\b(geplande?\s+datum|planning)\b.{0,20}\b(verwijder\w*|weg|eraf|wis\w*)\b/i.test(tekst);
+      if(dt && !wisP && !wilIntern && /\b(gepland|ingepland|plan|plannen|schuift|verschuift|verzet|uitgesteld|komt|komen|langs|kijken|kijkt|plaatsen|geplaatst|installeren|levering|leveren|geleverd|release|start|starten|oppakken|pakken|monteur|uitvoeren|volgt|verwacht)\b/i.test(tekst) && !acties.some(a => a.soort === 'afhandelen')){
+        const gp = acties.find(a => a.soort === 'gepland'), oud = gp && gp.datum;
+        if(gp){ if(gp.datum !== dt){ gp.datum = dt; gp.waarom = 'De datum uit je update: ' + bwDatum(dt) + '.'; } }
+        else acties.push({soort: 'gepland', datum: dt, waarom: 'De datum uit je update: ' + bwDatum(dt) + '.'});
+        if(oud && oud !== dt) acties.filter(a => ['reactie', 'notitie'].includes(a.soort) && a.tekst).forEach(a => { a.tekst = bvDatumTekst(a.tekst, oud, dt); }); } }
     // controle op de status van de AI: wachten op de leverancier alleen als er ook echt een leverancier in beeld is
     { const xp = bwX(p), ctx = [tekst, xp.extern || '', ...(dlReacCache.get(String(xp.nr)) || []).slice(-4).map(r => r.tekst || '')].join(' ');
       acties = acties.filter(a => !(a.soort === 'status' && /leverancier/i.test(a.waarde || '') && !/leverancier|extern|timeff|kroonco|enovation|zorgdomein|afas|support|ticket/i.test(ctx))); }
@@ -14064,6 +14087,13 @@ function bvJij(t){ return String(t || '')
   .replace(/\bde melder\s+(heeft|is|kan|moet|wil|gaat|krijgt)\b/gi, (m, w) => 'je ' + ({heeft: 'hebt', is: 'bent', kan: 'kunt', moet: 'moet', wil: 'wilt', gaat: 'gaat', krijgt: 'krijgt'})[w.toLowerCase()])
   .replace(/\bde melder\b/gi, 'jij'); }
 /* zinnen met een reden of afspraak die niet in je update staat ("op verzoek van de gebruiker", "zoals afgesproken", "is opgelost") */
+/* De AI ziet de melder overal als "de melder" (geanonimiseerd). Doe dat ook in jouw update, anders weet de AI niet dat "Petra" de melder is
+   (en ziet hij een vraag aan de melder aan voor een vraag aan een collega). Telefoonnummers en mailadressen gaan ook hier niet mee. */
+function bvMelderAI(x, t){ let u = String(t || ''); if(!x || eigenMelding(x) || !x.melder) return u;
+  const namen = [x.melder, ...String(x.melder).split(/\s+/).filter(w => w.length >= 3 && !TUSSENV.has(w.toLowerCase()))].sort((a, b) => b.length - a.length);
+  namen.forEach(n => { u = u.replace(new RegExp('\\b' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi'), 'de melder'); });
+  return u.replace(/(de melder)(\s+de melder)+/gi, '$1').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[e-mailadres]').replace(/(\+31|0)[\d\s-]{8,12}\d/g, '[telefoonnummer]'); }
+const BV_VAAG = /^\s*(\?+|!+|\.+|-+|ok[eé]?|okay|idem|zelfde( als (vorige|de vorige|eerder) ?(keer)?)?|bel me|asap|lol|haha+|hmm+|e+h+|geen idee( eigenlijk)?|weet (ik )?niet|geen flauw idee|staat in mijn hoofd|regel (jij|jij het|het) (het )?maar|doe maar wat|whatever|nvt|test|\.\.\.)\s*[.!?]*\s*$/i;
 const BV_DICHT = /\b(mag (dicht|gesloten|afgesloten|weg)|kan (dicht|gesloten|afgesloten)|(af)?sluiten|afgehandeld|werkt (het )?weer|(het )?weer werkt|doet het weer|weer terug|(is |zijn )?opgelost|tevreden|gelukt|klaar)\b/i;
 const BV_NIETDICHT = /\b(niet|geen)\s+(meer\s+|helemaal\s+|echt\s+)?(opgelost|dicht|sluiten|gesloten|gelukt|klaar|tevreden)\b|\bnog niet\b|\b(ws|waarschijnlijk|verwacht|volgende|morgen|wordt|zal|hopelijk|bijna|voor)\b[^.!?]{0,25}\b(opgelost|klaar|gelukt)\b|klaar\s*(voor|gezet|zetten)|\?\s*$/i;
 const BV_VERZON = /op (uw|je|jouw|zijn|haar) verzoek|op verzoek van|op aanvraag van|zoals (met (je|u|jou) )?afgesproken|zoals besproken|(is|zijn|werd|werden) opgelost|naar (jouw|uw) tevredenheid|onze excuses|excuses voor/i;
@@ -14078,9 +14108,27 @@ const bvNotitie = (t, upd = '') => { let k = bvKaal(t); const nm = k.match(/^([A
   const blijf = zinnen.filter(z => !/\b(je|jij|jou|jouw|u|uw)\b|op de hoogte|laten (we|wij|ik)\b.*\bweten|\bhoor(t)?\b.*\b(je|u)\b/i.test(z)).map(z => z.trim()).filter(Boolean);
   return (blijf.length ? blijf : zinnen.slice(0, 1).map(z => z.trim())).join(' ').replace(/^(we|wij|ik) (hebben|heb) (nog )?(geen|niets)\b/i, (m, a, b, c, d) => (c ? 'Nog ' : '') + (c ? d : d.charAt(0).toUpperCase() + d.slice(1))).trim(); };
 // datum uit Nederlandse tekst: "15 januari", "15 jan 2027", "15-01", "15-01-2027"; altijd in de toekomst
+/* een datum in een tekst vervangen door een andere (16 januari → 15 januari, 16-01 → 15-01) */
+function bvDatumTekst(t, oud, nieuw){ const MND = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+  const [, om, od] = oud.split('-').map(Number), [, nm, nd] = nieuw.split('-').map(Number), d2 = n => String(n).padStart(2, '0');
+  return String(t || '').replace(new RegExp('\\b' + od + '\\s+' + MND[om - 1] + '\\b', 'gi'), nd + ' ' + MND[nm - 1]).replace(new RegExp('\\b0?' + od + '-0?' + om + '(-\\d{4})?\\b', 'g'), d2(nd) + '-' + d2(nm) + '$1').replace(/\b(maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag)\s+(?=\d)/gi, ''); }
+/* relatieve datums in je update: morgen, overmorgen, (volgende week) donderdag, week 3, begin/half/eind januari, over 2 weken. Altijd een werkdag. */
+function bvDatumRel(t){ t = String(t || '').toLowerCase(); const nu = new Date(); nu.setHours(12, 0, 0, 0); const dag = n => { const d = new Date(nu); d.setDate(d.getDate() + n); return d; };
+  const wd = d => { const w = d.getDay(); if(w === 6) d.setDate(d.getDate() + 2); if(w === 0) d.setDate(d.getDate() + 1); return tdIso(d); };
+  const MND = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'], DAG = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
+  let m;
+  if(/\bovermorgen\b/.test(t)) return wd(dag(2));
+  if(/\bmorgen\b/.test(t) && !/\bmorgenochtend|morgenmiddag/.test(t) || /\bmorgen(ochtend|middag)\b/.test(t)) return wd(dag(1));
+  if((m = t.match(/\bover\s+(een|twee|drie|vier|\d+)\s+(dag|dagen|week|weken)\b/))){ const n = {een: 1, twee: 2, drie: 3, vier: 4}[m[1]] || +m[1]; return wd(dag(n * (/^we/.test(m[2]) ? 7 : 1))); }
+  if((m = t.match(/\bweek\s+(\d{1,2})\b/))){ const wk = +m[1]; if(wk < 1 || wk > 53) return ''; for(let k = 0; k < 400; k += 7){ const d = dag(k - ((nu.getDay() + 6) % 7)); const c = new Date(d); c.setDate(c.getDate() + 3); const y = new Date(c.getFullYear(), 0, 4); const n = 1 + Math.round(((c - y) / 864e5 - 3 + ((y.getDay() + 6) % 7)) / 7); if(n === wk && d >= dag(-6)) return tdIso(d < nu ? nu : d); } return ''; }
+  if((m = t.match(/\b(begin|half|medio|midden|eind|einde)\s+(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)\b/))){ const mi = MND.indexOf(m[2]); let jr = nu.getFullYear(); if(mi < nu.getMonth()) jr++;
+    if(/begin/.test(m[1])) return wd(new Date(jr, mi, 1, 12)); if(/eind/.test(m[1])){ const e = new Date(jr, mi + 1, 0, 12); while(e.getDay() === 0 || e.getDay() === 6) e.setDate(e.getDate() - 1); return tdIso(e); } return wd(new Date(jr, mi, 15, 12)); }
+  if((m = t.match(/\b(volgende week\s+)?(maandag|dinsdag|woensdag|donderdag|vrijdag)\b/))){ const doel = DAG.indexOf(m[2]); const n = (doel - nu.getDay() + 7) % 7 || 7; if(m[1]){ const ma = dag(((8 - nu.getDay()) % 7) || 7); const d = new Date(ma); d.setDate(d.getDate() + doel - 1); return tdIso(d); } return tdIso(dag(n)); }
+  if(/\bvolgende week\b/.test(t)) return tdIso(dag(((8 - nu.getDay()) % 7) || 7));
+  return ''; }
 function bvDatumNL(t, alleenToekomst = false){ t = String(t || ''); const nu = new Date(), M = ['jan', 'feb', 'mrt|maa', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
   let d, m, j; const a = t.match(/\b(\d{1,2})\s+(jan|feb|mrt|maa|apr|mei|jun|jul|aug|sep|okt|nov|dec)[a-z]*\.?(?:\s+(\d{4}))?/i), b = t.match(/\b(\d{1,2})-(\d{1,2})(?:-(\d{4}))?\b/);
-  if(a){ d = +a[1]; m = M.findIndex(k => new RegExp('^(' + k + ')', 'i').test(a[2])); j = a[3] ? +a[3] : null; } else if(b){ d = +b[1]; m = +b[2] - 1; j = b[3] ? +b[3] : null; } else return '';
+  if(a){ d = +a[1]; m = M.findIndex(k => new RegExp('^(' + k + ')', 'i').test(a[2])); j = a[3] ? +a[3] : null; } else if(b){ d = +b[1]; m = +b[2] - 1; j = b[3] ? +b[3] : null; } else return bvDatumRel(t);
   if(m < 0 || m > 11 || d < 1 || d > 31) return ''; let dt = new Date(j || nu.getFullYear(), m, d, 12); if(!j && dt < nu){ if(alleenToekomst && nu - dt < 120 * 864e5) return ''; dt = new Date(nu.getFullYear() + 1, m, d, 12); }   /* een datum die net geweest is (op 15-12 gebeld) is geen planning */ const w = dt.getDay(); if(w === 6 || w === 0) dt.setDate(dt.getDate() + (w === 6 ? 2 : 1)); return tdIso(dt); }
 // notitie uit je eigen update: meta-woorden eruit ("interne notitie", "dit in interne notitie geplaatst"), eerste letter hoofdletter, punt erachter
 const bvUitUpdate = t => { let k = String(t || '').replace(/[,;]?\s*(dit|dat|deze)?\s*(in|als)\s+(een\s+)?(interne\s+)?notitie\s*(geplaatst|zetten|plaatsen|vastleggen|gezet)?/gi, '').replace(/^\s*(interne\s+)?notitie\s*[:\-]?\s*/i, '').replace(/\s+/g, ' ').trim();
@@ -14183,7 +14231,7 @@ async function bwVoorstelOpen(p, acties, extra, update, zin){
     if(a.soort === 'notitie'){ const n = $('#notitie'); const was = n ? n.checked : false; if(n && !n.checked){ n.checked = true; n.dispatchEvent(new Event('change', {bubbles: true})); } if(n) bvMarkeer(n, 'Interne notitie: de melder ziet dit niet en krijgt geen mail.', '', was); }
     if(a.soort === 'reactie' || a.soort === 'afhandelen' || a.soort === 'notitie'){ if(a.tekst){ const sc = $('#detail-in'), t = sc ? sc.scrollTop : 0;
       // reactie aan de melder: met dezelfde opening en afsluiting als de standaardteksten (Instellingen › Standaardteksten)
-      let tx = a.tekst; if(a.soort !== 'notitie' && !eigenMelding(x)){ try{ tx = await maakBrief(x, [bvJij(bvKaal(a.tekst))]); }catch(e){} }
+      let tx = a.tekst; if(a.soort !== 'notitie' && !eigenMelding(x)){ try{ tx = await maakBrief(x, [bvJij(bvKaal(a.tekst)).replace(/(^|[.!?]\s+)([a-zà-ÿ])/g, (m, v, l) => v + l.toUpperCase())]); }catch(e){} }
       el = zet('#tekst', tx); if(el) pasHoogteAan(el); if(sc) sc.scrollTop = t;
       try{ TIP.laatst = String(tx).trim(); TIP.l = []; TIP.bezig = false; tipsTeken(); }catch(e){} } }   // het AI-voorstel voldoet al aan de nakijkregels: niet opnieuw nakijken; pas je hem aan, dan wel
     else if(a.soort === 'risico'){ for(let i = 0; i < 20 && $('#d-dlernst') && $('#d-dlernst').options.length < 2 && !$('#d-dlernst').dataset.geen; i++) await W(150); if(!bvZetRisico(a)) mis.push('Markeren'); }
