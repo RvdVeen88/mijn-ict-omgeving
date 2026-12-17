@@ -2651,13 +2651,16 @@ dialog#detail.bwvoorstel{position:fixed;inset:auto;left:var(--bvx,auto)!importan
 dialog#detail.bwvoorstel::backdrop{background:transparent}
 dialog#detail.bwvoorstel #detail-in > .stappen{display:none}   /* signalen staan al in de lijst links en in de vraag van de AI */
 /* R3: AI-regel ín het reactieveld */
-.tekstvak.metai textarea#tekst,.tekstvak.metai .linkveld[data-voor="tekst"]{padding-bottom:92px!important}
-.bv-regel{position:absolute;left:8px;right:8px;bottom:44px;z-index:3;display:flex;align-items:center;gap:9px;min-height:40px;border-radius:20px;padding:3px 4px 3px 12px;border:1.5px solid transparent;background:linear-gradient(var(--vlak),var(--vlak)) padding-box,linear-gradient(115deg,#2B7FFF 0%,#1FB8E6 28%,#5FCB7A 52%,#F5BE45 74%,#EE6A8C 100%) border-box;box-shadow:0 3px 12px rgba(43,127,255,.12)}
+.tekstvak.metai textarea#tekst,.tekstvak.metai .linkveld[data-voor="tekst"]{padding-bottom:58px!important}
+/* met AI-regel: de paperclip staat in de regel eronder (naast Interne notitie), zodat hij geen eigen regel in het vak bezet */
+.composer .onder > #k-clip.clipon{position:static;width:30px;height:30px;flex:none;border-radius:8px;color:var(--grijs)}.composer .onder > #k-clip.clipon:hover{color:var(--blauw);background:color-mix(in srgb,var(--blauw) 8%,transparent)}
+.tekstvak.metai.aivst > .aiterug{bottom:auto;top:8px}.tekstvak.metai.aivst > .aii{bottom:auto;top:10px}.tekstvak.metai .aii .aitip{top:22px;bottom:auto}
+.bv-regel{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;display:flex;align-items:center;gap:9px;min-height:40px;border-radius:20px;padding:3px 4px 3px 12px;border:1.5px solid transparent;background:linear-gradient(var(--vlak),var(--vlak)) padding-box,linear-gradient(115deg,#2B7FFF 0%,#1FB8E6 28%,#5FCB7A 52%,#F5BE45 74%,#EE6A8C 100%) border-box;box-shadow:0 3px 12px rgba(43,127,255,.12)}
 .bv-regel textarea{flex:1;min-width:0;border:0!important;outline:0;resize:none;background:transparent!important;font:inherit;font-size:13px;line-height:1.4;color:var(--inkt);min-height:20px;max-height:96px;padding:5px 0!important;box-shadow:none!important}
 .bv-regel textarea::placeholder{color:var(--grijs)}
 .bv-regel #bv-stuur{flex:none;width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--blauw);color:#fff;cursor:default}.bv-regel #bv-stuur:disabled{opacity:.35}
 .bv-regel .bv-laad{position:absolute;left:18px;right:18px;bottom:-1px;margin:0}
-.tekstvak.aivst .bv-regel{bottom:46px}
+.tekstvak.aivst .bv-regel{bottom:8px}
 /* klik je in de AI-regel, dan schuift hij omhoog uit; klik je in de reactie, dan wordt hij weer één regel en krijgt de reactie de ruimte */
 .tekstvak.metai textarea#tekst,.tekstvak.metai .linkveld[data-voor="tekst"]{transition:padding-bottom .22s ease}
 #detail .bv-regel textarea#bv-in{height:22px!important;min-height:22px!important;max-height:22px!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:min-height .22s ease,max-height .22s ease}
@@ -2665,7 +2668,7 @@ dialog#detail.bwvoorstel #detail-in > .stappen{display:none}   /* signalen staan
 #detail .tekstvak.aiopen .bv-regel > .ai-ico{margin-top:4px}
 #detail .tekstvak.aiopen .bv-regel #bv-stuur{align-self:flex-end}
 #detail .tekstvak.aiopen .bv-regel textarea#bv-in{height:auto!important;min-height:84px!important;max-height:160px!important;overflow:auto;white-space:normal}
-.tekstvak.metai.aiopen textarea#tekst,.tekstvak.metai.aiopen .linkveld[data-voor="tekst"]{padding-bottom:160px!important}
+.tekstvak.metai.aiopen textarea#tekst,.tekstvak.metai.aiopen .linkveld[data-voor="tekst"]{padding-bottom:124px!important}
 .bv-sam2{display:flex;flex-direction:column;gap:6px;margin:-2px 0 6px}
 .bv-sam2 .bv-upr{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--grijs);min-width:0}
 .bv-sam2 .bv-tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--inkt)}.bv-sam2 .bv-tx em{font-style:normal;color:var(--grijs)}
@@ -3021,7 +3024,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.67', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.68', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12239,6 +12242,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.68', d: '17-12-2026', p: ['Reactieveld: de paperclip staat nu naast Interne notitie en Standaardtekst, zodat hij geen eigen regel in het vak bezet. Het vak is daardoor compacter.']},
   {v: 'v10.67', d: '17-12-2026', p: ['AI-regel in het reactieveld: klik je erin, dan schuift hij omhoog uit; klik je in de reactie, dan wordt hij weer één regel en krijgt de reactie de ruimte.']},
   {v: 'v10.66', d: '17-12-2026', p: ['AI-invoer zit nu ín het reactieveld (ontwerp R3): typ je update in de AI-regel onderin het reactieveld. Na het invullen wordt het "Bijsturen" (bijv. korter of formeler), met eronder wat er verandert. Opslaan en Afhandelen gaan met de gewone knoppen.', 'Velden die de AI invult krijgen een korte, subtiele lichtglans, na elkaar.']},
   {v: 'v10.65', d: '17-12-2026', p: ['Nieuwe AI-invoerbalk (ontwerp B1): één slanke regel met de AI-rand bovenin elke melding. Na het invullen staat je update met de knoppen in die regel, met daaronder in één oogopslag wat er verandert (ook of er op datalek/storing is gelet).']},
@@ -13877,7 +13881,8 @@ function bvBar(p, mode){
   else { const STD = 'Wat is de stand van zaken?', ai = s.ber.filter(m => m.rol === 'ai').slice(-1).map(m => m.tekst)[0] || STD, denk = mode === 'denk';
     h = regel(denk ? 'AI vult de melding in…' : ai === STD ? STD + ' AI vult reactie en velden in' : ai, ai, denk); }
   const sc = $('#detail-in'), top = sc ? sc.scrollTop : 0;
-  if(tv){ tv.insertAdjacentHTML('beforeend', h); tv.classList.add('metai'); tv.classList.toggle('aiopen', mode === 'denk' || (mode === 'vraag' && document.activeElement && document.activeElement.id === 'bv-in')); if(sam) tv.closest('.composer').insertAdjacentHTML('afterend', sam); try{ pasHoogteAan($('#tekst')); }catch(e){} }
+  if(tv){ tv.insertAdjacentHTML('beforeend', h); tv.classList.add('metai');
+    { const k = $('#k-clip'), o = tv.closest('.composer') && tv.closest('.composer').querySelector('.onder'); if(k && o && k.parentElement !== o){ k.classList.add('clipon'); o.prepend(k); } } tv.classList.toggle('aiopen', mode === 'denk' || (mode === 'vraag' && document.activeElement && document.activeElement.id === 'bv-in')); if(sam) tv.closest('.composer').insertAdjacentHTML('afterend', sam); try{ pasHoogteAan($('#tekst')); }catch(e){} }
   else kop.insertAdjacentHTML('afterend', h + sam);
   if(sc) sc.scrollTop = top;   // niet verspringen
   const i = $('#bv-in'); if(i){ i.value = waarde; bvInv(); if(mode === 'vraag' && BW.open) setTimeout(() => { const f = document.activeElement; if(i.isConnected && (!f || f === document.body || f.id === 'detail-in' || f.closest('#bw') || (f.closest('#detail') && !/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)))) i.focus({preventScroll: true}); }, 120); }   // in Aandacht meteen typen
