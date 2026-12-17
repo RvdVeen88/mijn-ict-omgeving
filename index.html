@@ -2607,7 +2607,10 @@ body.bw-sleept{cursor:col-resize;user-select:none}
 #detail .kaart2 > span:not(.vstel){min-height:27px;display:flex;align-items:center;align-self:start}
 #detail .kaart2 select.afdkeuze,#detail .kaart2 input.datumkeuze{width:100%;max-width:320px}
 #detail .kaart2{grid-template-columns:max-content minmax(0,1fr);column-gap:12px}
-#detail .kaart2 select.afdkeuze{padding-right:18px;background-position:right 5px center}   /* labelkolom zo smal als het langste label: meer ruimte voor de waarde */   /* namen niet afkappen: de vakjes zo breed als de kolom toelaat */
+#detail .kaart2 select.afdkeuze{padding-right:18px;background-position:right 5px center}
+/* smalle kaart (melding naast de lijst): label boven het veld, zodat namen en statussen niet worden afgekapt */
+#detail .kaart2{container-type:inline-size}
+@container (max-width: 300px){#detail .kaart2 > span:not(.vstel),#detail .kaart2 > b{grid-column:1/-1}#detail .kaart2 > span:not(.vstel){min-height:0;margin:6px 0 -4px;font-size:12px}#detail .kaart2 select.afdkeuze,#detail .kaart2 input.datumkeuze{max-width:none}}   /* labelkolom zo smal als het langste label: meer ruimte voor de waarde */   /* namen niet afkappen: de vakjes zo breed als de kolom toelaat */
 #detail .kaart2 > b:not(:has(select,input,textarea,.aivst,label)){min-height:27px;display:flex;align-items:center;padding-left:8px}
 #detail .kaart2 > b:has(> label input[type="checkbox"]){padding-left:8px}
 /* voorstel van AI (Aandacht met AI): draaiende rand in de AI-kleuren, met een i voor het waarom */
@@ -2951,7 +2954,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.34', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.35', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12126,6 +12129,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.35', d: '17-12-2026', p: ['Melding naast de lijst (smal): de labels staan dan boven de velden, zodat lange namen en statussen niet meer worden afgekapt. Is er ruimte genoeg, dan blijven ze ernaast.']},
   {v: 'v10.34', d: '17-12-2026', p: ['Melding: de labelkolom is zo smal als het langste label, zodat er meer ruimte is voor de waarden (lange namen bij Verantwoordelijke worden minder snel afgekapt).']},
   {v: 'v10.33', d: '17-12-2026', p: ['Melding: vaste gegevens (zoals Instuurder en Ingestuurd) staan nu precies op dezelfde lijn als de tekst in de vakjes, en de labels staan op het midden van hun veld.']},
   {v: 'v10.32', d: '17-12-2026', p: ['Onder het reactieveld zijn de AI-knop (antwoord voorstellen, vragen, samenvatting, overdracht) en het AI-knopje bij Standaardtekst weg. Standaardteksten blijven, als gewone tekst zonder AI.']},
