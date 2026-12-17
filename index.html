@@ -2045,6 +2045,7 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
 #nav .it.aw{flex-wrap:wrap;row-gap:5px}
 #nav .it.aw .aw-ico{display:grid;place-items:center;width:16px;height:16px;flex:none;filter:drop-shadow(0 0 5px rgba(124,108,240,.55))}#nav .it.aw .aw-ico img{display:block}
 #nav .it.aw .aw-met{font-size:11px;font-weight:500;color:var(--grijs)}
+#nav .it.aw > .minischak{display:none!important}   /* Mij/Alle staat bovenin Aandacht */
 #nav .it.aw .aw-mini{flex-basis:100%;display:flex;align-items:center;gap:6px;padding-left:25px}#nav .it.aw .aw-pil{display:flex;gap:6px}#nav .it.aw .aw-mini .minischak{margin-left:auto}
 #nav .it.aw .aw-mini i{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:11px;font-weight:600;height:19px;padding:0 7px;border-radius:6px;color:var(--inkt);background:color-mix(in srgb,var(--opaccent) 62%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--inkt) 12%,transparent)}
 #nav .it.aw .aw-mini i svg{width:12px;height:12px;color:var(--grijs)}#nav .it.aw .aw-mini i.uit{opacity:.55}
@@ -3084,7 +3085,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.82', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.83', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12558,6 +12559,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.83', d: '17-12-2026', p: ['Menu: Aandacht is nu één regel, net zo hoog als de andere items. Mij | Alle staat bovenin het Aandacht-scherm; met de muis op Aandacht zie je hoeveel changes, projecten en to-do\'s erbij zitten.']},
   {v: 'v10.82', d: '17-12-2026', p: ['Aandacht heeft geen AI-icoon meer, in het menu en bovenin het scherm: AI zit nu overal in SubmIT.']},
   {v: 'v10.81', d: '17-12-2026', p: ['Checklist projectdocumenten: de knop Maken is rustiger (geen gekleurde rand meer); hij licht op als je met de muis over de regel gaat.']},
   {v: 'v10.80', d: '17-12-2026', p: ['Projectmappen verhuizen vanzelf naar de juiste statusmap (lopend → 6. Lopend, on hold → 7. On hold, afgesloten → archief) zodra SubmIT mag schrijven in SharePoint. Tot die tijd blijft het oranje stipje als signaal.']},
@@ -14319,10 +14321,10 @@ function awMenu(){
   const u = BW.awUit || new Set(['todo']), ik = p => `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const pil = (n, p, t, g) => n ? `<i class="${u.has(g) ? 'uit' : ''}" title="${t}${u.has(g) ? ' · telt niet mee' : ''}">${ik(p)}${n}</i>` : '';
   const mini = pil(ch, '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', `${ch} change${ch === 1 ? '' : 's'}`, 'ch') + pil(pr, '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', `${pr} project${pr === 1 ? '' : 'en'}`, 'proj') + pil(td, '<circle cx="12" cy="12" r="8"/><path d="M8.5 12l2.5 2.5 4.5-5"/>', `${td} to-do${td === 1 ? '' : '’s'}`, 'todo');
-  let rij = b.querySelector('.aw-mini'); if(!rij){ b.insertAdjacentHTML('beforeend', '<span class="aw-mini"><span class="aw-pil"></span></span>'); rij = b.querySelector('.aw-mini'); }
-  const sch = b.querySelector(':scope > .minischak'); if(sch) rij.appendChild(sch);   // Mij/Alle naar de tweede regel, zodat "Aandacht met AI" heel blijft
-  const pl = rij.querySelector('.aw-pil'); if(pl.innerHTML !== mini) pl.innerHTML = mini;
-  b.title = 'Aandacht (toets D)';
+  /* één regel, net zo hoog als de andere menu-items: Mij/Alle staat in het Aandacht-scherm, de uitsplitsing bij muis op de regel */
+  { const r = b.querySelector('.aw-mini'), sch = r && r.querySelector('.minischak'); if(sch) b.appendChild(sch); if(r) r.remove(); void mini; }
+  const nT = (b.querySelector(':scope > b') || {}).textContent || '', mee = n => n, del = [ch && !u.has('ch') ? `${mee(ch)} change${ch === 1 ? '' : 's'}` : '', pr && !u.has('proj') ? `${pr} project${pr === 1 ? '' : 'en'}` : '', td && !u.has('todo') ? `${td} to-do${td === 1 ? '' : '’s'}` : ''].filter(Boolean);
+  b.title = `Aandacht (toets D)${/^\d+$/.test(nT.trim()) ? ` · ${nT.trim()} punten${del.length ? ', waarvan ' + del.join(', ') : ''}` : ''}`;
 }
 document.addEventListener('click', async e => { const k = e.target.closest('#aw-seg [data-awai]'); if(!k) return;
   { const t = $('#awtip'); if(t){ t.remove(); opslag.set('mict-awai-tip-weg', true); } }
