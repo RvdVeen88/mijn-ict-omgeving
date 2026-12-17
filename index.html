@@ -2944,7 +2944,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.31', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.32', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -5890,7 +5890,7 @@ document.addEventListener('change', async e => {
 });
 /* ✦ standaardteksten persoonlijk maken: de gewone tekst staat er meteen; AI maakt hem daarna net iets persoonlijker (alleen als jij er nog niet in typt).
    Aan/uit per gebruiker met het ✦-knopje naast Standaardtekst…; × bij het label zet de originele tekst terug. */
-const sjAiAan = () => opslag.get('mict-sj-ai') !== false;
+const sjAiAan = () => false;   // AI bij standaardteksten staat uit (de AI-hulp komt via Aandacht met AI)
 async function sjPersoonlijk(x, delen, brief){
   const t = $('#tekst'); if(!sjAiAan() || !t || !x || t.value !== brief || ($('#notitie') && $('#notitie').checked)) return;
   const k = $('#k-sjai'); if(k) k.classList.add('bezig');
@@ -6744,11 +6744,7 @@ function openDetailEcht(nr){
       <div class="tekstvak"><textarea id="tekst" placeholder="Schrijf een reactie aan de melder…"></textarea><button type="button" class="clipin" id="k-clip" title="Bijlage toevoegen (je kunt ook een bestand op het reactievak slepen of een schermafbeelding plakken met Ctrl+V)" aria-label="Bijlage toevoegen">${CLIP}</button></div>
       <div class="klaarzet" id="klaar-reactie"></div><div class="ai-tips" id="ai-tips" hidden></div>
       <div class="onder"><input type="file" id="f-reactie" multiple hidden><label class="vink notitie" data-uitleg="Alleen zichtbaar voor de afdeling ICT. De melder ziet deze notitie niet en krijgt geen mail."><input type="checkbox" id="notitie"> Interne notitie</label>
-        <span class="sjgroep"><button type="button" class="sjai" id="k-sjai" aria-pressed="${sjAiAan()}" title="${sjAiAan() ? 'AI maakt standaardteksten persoonlijk: staat aan (klik om uit te zetten)' : 'AI maakt standaardteksten persoonlijk: staat uit (klik om aan te zetten)'}" aria-label="Standaardteksten persoonlijk maken met AI">${AI_ICO(14)}</button><select id="d-sjabloon" class="sjabloonkeuze" title="Standaardtekst invoegen"><option value="">Standaardtekst…</option>${SJABLOON_LIJST.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select></span>${x.afgesloten ? '' : `<span class="ai-wrap"><button type="button" class="ai2" id="k-aimeer" aria-haspopup="menu" aria-expanded="false" title="AI-hulp bij deze melding">${AI_ICO(16)}AI<span class="ai-stip" hidden></span></button><div class="ai-menu" id="ai-menu" role="menu" hidden>
-          <button type="button" role="menuitem" id="k-concept"><b>Antwoord voorstellen</b><small>concept op basis van vergelijkbare meldingen</small></button>
-          <button type="button" role="menuitem" id="k-vragen"><b>Vraag ontbrekende info</b><small>1-2 gerichte vragen aan de melder</small></button>
-          <button type="button" role="menuitem" id="k-samenvat"><b>Samenvatting</b><small>probleem, wat er al gedaan is, volgende stap</small></button>
-          <button type="button" role="menuitem" id="k-leverancier"><b>Overdracht aan leverancier</b><small>zakelijke tekst voor KroonCo, Timeff, AFAS…</small></button></div></span>`}
+        <span class="sjgroep"><select id="d-sjabloon" class="sjabloonkeuze" title="Standaardtekst invoegen"><option value="">Standaardtekst…</option>${SJABLOON_LIJST.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select></span>
         <span class="hint" id="notitie-uitleg"></span></div>
     </div>
     <div class="onderbalk"><div class="actiebalk" id="actiebalk">${st === 0 ? '<button class="knop" data-snel="oppak" title="Kan meteen: wacht zo nodig even op de workflow uit AFAS">Toewijzen aan mij</button>' : ''}</div>
@@ -12123,6 +12119,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.32', d: '17-12-2026', p: ['Onder het reactieveld zijn de AI-knop (antwoord voorstellen, vragen, samenvatting, overdracht) en het AI-knopje bij Standaardtekst weg. Standaardteksten blijven, als gewone tekst zonder AI.']},
   {v: 'v10.31', d: '17-12-2026', p: ['Aandacht met AI: de rode signaalregel (bijv. 21 werkdagen geen reactie) staat niet meer in de melding; die zie je al in de lijst links.']},
   {v: 'v10.30', d: '17-12-2026', p: ['Aandacht met AI: scrollen gaat waar je muis staat. De lijst links scrolt meteen, ook als je net in de melding aan het scrollen was; eerst klikken is niet meer nodig.']},
   {v: 'v10.29', d: '17-12-2026', p: ['Aandacht met AI: bij projecten en to-do’s staat de vraag van de AI met het invoerveld nu ook bovenin, onder de titel, op dezelfde plek als bij meldingen.']},
