@@ -2973,7 +2973,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.63', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.64', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -6807,6 +6807,7 @@ function openDetailEcht(nr){
     const lbl = [...document.querySelectorAll('#detail .kaart2 > span')].find(sp => sp.textContent.trim() === 'Melder'); if(lbl) lbl.textContent = 'Instuurder';
     const mi = $('#d-melderinfo'); if(mi) mi.remove(); }
   $('#detail').dataset.gewijzigd = ''; toonLade($('#detail')); detailOpenT = Date.now(); if(!x.afgesloten) dlDetailInit(x);
+  if(!x.afgesloten && !x.iu && !BW.open) bvLosStart(x);   // elke open melding: bovenin het AI-veld om bij te werken (zelfde als Aandacht met AI)
   $('#detail-in').scrollTop = 0; zetNavPijlen(x); setTimeout(() => { tekenAanwezig(); seinAanwezig(); }, 50);
   $('#detail').oninput = e => { if(e.target.id === 'tekst') pasHoogteAan(e.target); if(e.target.id === 'tekst' && huidig && huidig.autoTekst != null && e.target.value !== huidig.autoTekst){ huidig.autoTekst = null; e.target.classList.remove('voorstel'); } mailVooraf(); };
   $('#detail').onchange = e => { if(/^d-(afd|verantw|status|gepland)$/.test(e.target.id)) autoReactie(); mailVooraf(); };
@@ -12190,6 +12191,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.64', d: '17-12-2026', groot: true, p: ['Bijwerken met AI in elke melding: bovenin elke open melding en change staat nu hetzelfde AI-veld als in Aandacht met AI. Typ de stand van zaken; de AI vult de velden en de reactie in, jij kijkt na en slaat op.']},
   {v: 'v10.63', d: '17-12-2026', groot: true, p: ['Aandacht met AI beoordeelt bij elke update of het om een kritieke storing, datalek of cyberincident gaat (hele ticket plus je update; vaste regels en AI). Zo ja, dan staat het als voorstel bij Markeren en wijst de balk bovenin je op de vervolgstappen.', 'Een markering wordt nooit door de AI uitgezet, alleen als je zelf schrijft dat het geen datalek, cyberincident of kritieke storing is.']},
   {v: 'v10.62', d: '17-12-2026', p: ['Feedback vanuit een melding: na het aanmaken ga je terug naar de melding waar je was, niet naar de feedbackmelding. Zo handel je niet per ongeluk de feedbackmelding af.']},
   {v: 'v10.61', d: '17-12-2026', p: ['Afbeelding plakken: je ziet hem eerst (met bestandsnaam) en kiest OK of Annuleren.', 'Klik op een klaargezette bijlage om hem te bekijken voordat je opslaat (ook bij Nieuwe melding).']},
@@ -13201,6 +13203,7 @@ function bwSegPlek(){
 }
 addEventListener('resize', () => { if(BW.open){ bwSegPlek(); const d = $('#detail'); if(d && d.open && d.classList.contains('bwvoorstel')) bvPlek(); } });
 function bwTeken(){
+  if(!BW.open && BW.los && $('#detail').open) return;   // bijwerken in een losse melding: het Aandacht-paneel is dicht
   const s = $('#bw'); if(!s) return; const n = BW.lijst.length, p = bwPunt();
   const stp = n ? `<span class="bw-stp" aria-hidden="true">${BW.lijst.map((q, i) => `<i class="${i < BW.i || (BW.punten[q.k + ':' + q.id] || {}).klaar ? 'd' : i === BW.i ? 'n' : ''}"></i>`).join('')}</span>` : '';
   let kop = `<div class="bw-kop">${AI_ICO(22)}<span class="bw-titel">Aandacht</span><span class="aw-seg bw-seg bw-ws awsch" role="group" aria-label="Weergave"><button type="button" data-bw="lijst" aria-pressed="false">Standaard</button><span class="awsw" aria-hidden="true"></span><button type="button" data-awai aria-pressed="true">${AI_ICO(16)}<span>Met AI</span></button></span><span class="aw-seg bw-seg bw-wie" role="group" aria-label="Wiens meldingen"><button type="button" data-bw="wie-mij" aria-pressed="${!werkOns}" title="Alleen jouw meldingen die aandacht nodig hebben">Mij</button><button type="button" data-bw="wie-alle" aria-pressed="${werkOns}" title="Alle meldingen die aandacht nodig hebben">Alle</button></span>${n ? `<span>· ${p ? `punt ${BW.i + 1} van ${n}` : 'klaar'}</span>` : ''}${stp}<span class="bw-stapnav">${n && BW.i > 0 ? '<button type="button" class="knop klein" data-bw="vorige">‹ Vorige</button>' : ''}${p ? `<button type="button" class="knop klein" data-bw="volgende">${BW.i + 1 < n ? 'Volgende ›' : 'Afronden ›'}</button>` : ''}</span><span class="bw-nav"><button type="button" class="knop" data-bw="sluit" title="Sluiten (Esc)" aria-label="Sluiten">✕</button></span></div>`;
@@ -13395,15 +13398,15 @@ async function bwVoerOpen(p){ const s = bwS(p), open = () => s.kaarten.filter(k 
   const st = open().find(k => k.a.soort === 'status'), re = open().find(k => k.a.soort === 'reactie');
   if(st && re && p.k === 'm'){ st.a.tekst = re.a.tekst; st.samen = re.id; await bwVoerUit(p, st); if(st.st === 'ok'){ re.st = 'ok'; bwTeken(); } else return; }
   for(const k of open()){ await bwVoerUit(p, k); if(k.st === 'fout') break; } }
-async function bwStuur(){
-  const i = $('#bw-in'), tekst = i ? i.value.trim() : '', p = bwPunt(); if(!tekst || !p || BW.bezig) return;
+async function bwStuur(tArg){   // tArg: de update uit het AI-veld bovenin een losse melding (buiten Aandacht)
+  const i = BW.open ? $('#bw-in') : null, tekst = tArg != null ? String(tArg).trim() : i ? i.value.trim() : '', p = BW.open ? bwPunt() : BW.los; if(!tekst || !p || BW.bezig) return;
   const s = bwS(p);
   if(BW_EERST.test(tekst)) BW.bevestig = true;   // geldt tot je het venster sluit
   // "akkoord" op openstaande voorstellen: meteen doorvoeren, zonder nieuwe AI-vraag
-  if(BW_AKKOORD.test(tekst) && s.kaarten.some(k => k.st === 'open')){ s.ber.push({rol: 'ik', tekst}); i.value = ''; BW.naarOnder = true; bwTeken(); await bwVoerOpen(p);
+  if(BW_AKKOORD.test(tekst) && s.kaarten.some(k => k.st === 'open')){ s.ber.push({rol: 'ik', tekst}); if(i) i.value = ''; BW.naarOnder = true; bwTeken(); await bwVoerOpen(p);
     if(!s.kaarten.some(k => k.st === 'open' || k.st === 'fout')){ s.klaar = true; bwTeken(); const hier = BW.i; setTimeout(() => { if(BW.open && BW.i === hier && !($('#bw-in') && $('#bw-in').value.trim())) bwNaar(BW.i + 1); }, 1400); }
     return; }
-  s.ber.push({rol: 'ik', tekst}); i.value = ''; BW.naarOnder = true; s.ber.push({rol: 'denk'}); BW.bezig = true; bwTeken();
+  s.ber.push({rol: 'ik', tekst}); if(i) i.value = ''; BW.naarOnder = true; s.ber.push({rol: 'denk'}); BW.bezig = true; bwTeken();
   // melding: elke update staat op zichzelf. De AI krijgt alleen zijn laatste vraag en jouw update, plus wat er nu in de melding staat; niets van eerdere pogingen
   const vers = p.k === 'm' && BW.modus !== 'pb', alle = s.ber.filter(b => b.rol === 'ai' || b.rol === 'ik');
   const nu = new Date(), gesprek = (vers ? [alle.slice(0, -1).filter(b => b.rol === 'ai').slice(-1)[0], alle[alle.length - 1]].filter(Boolean) : alle).map(b => ({rol: b.rol === 'ik' ? 'gebruiker' : 'ai', tekst: kort(b.tekst, 600)}));
@@ -13700,8 +13703,8 @@ function bvMarkeer(el, waarom, oud, oudWaarde){ if(!el) return; const w = el.id 
 async function bwVoorstelOpen(p, acties, extra, update, zin){
   const x = bwX(p), d = $('#detail'), W = ms => new Promise(r => setTimeout(r, ms)); if(!x) return;
   BW.voorstel = {nr: String(x.nr), p, acties, extra, update, zin, opgeslagen: null};
-  const vers = d.open && d.classList.contains('bwvoorstel') && huidig && huidig.x === x;   // stap 1 stond al open: daar vullen we in
-  if(!vers){ if(d.open){ d.dataset.gewijzigd = ''; d.close(); } d.classList.add('bwvoorstel'); bvPlek(); navLijst = []; openDetail(x.nr); }
+  const los = !BW.open, vers = d.open && (los || d.classList.contains('bwvoorstel')) && huidig && huidig.x === x;   // stap 1 stond al open: daar vullen we in
+  if(!vers){ if(d.open){ d.dataset.gewijzigd = ''; d.close(); } if(!los){ d.classList.add('bwvoorstel'); bvPlek(); navLijst = []; } openDetail(x.nr); }
   for(let i = 0; i < 60; i++){ const s = $('#d-verantw'); if($('#k-opslaan') && s && s.options.length > 1 && huidig && huidig.x === x) break; await W(150); }
   if(!$('#k-opslaan') || !BW.voorstel){ return; }
   bvPlek(); BW.voorstel.top = vers && $('#detail-in') ? $('#detail-in').scrollTop : 0;
@@ -13749,6 +13752,7 @@ async function bwVoorstelOpgeslagen(gedaan){
   await new Promise(r => setTimeout(r, 900));
   const d = $('#detail'); v.stil = true; BW.voorstel = null;
   if(BW.open && bwPunt() === p){ bwNaar(BW.i + 1); if(!(bwPunt() && bwPunt().k === 'm')) bvDicht(); }
+  else if(!BW.open && BW.los === p){ if(d.open && huidig && String(huidig.x.nr) === p.id) bvToon(p, true); }   // losse melding: blijft open, schoon, met het AI-veld bovenin
   else { if(d.open){ d.dataset.gewijzigd = ''; d.close(); } bvOpruimen(); }
 }
 // het venster ging dicht zonder opslaan (kruisje of Escape): terug naar het gesprek
@@ -13769,10 +13773,17 @@ async function bvKlik(e){
   if(w === 'wijzig'){ s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); i.focus(); i.setSelectionRange(i.value.length, i.value.length); return; }   // de aangepaste update vervangt de oude: de AI krijgt de oude niet meer mee
   if(w === 'opnieuw'){ s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); return bvStuur(); }
 }
+/* bijwerken met AI in elke melding (ook buiten Aandacht): hetzelfde AI-veld bovenin, dezelfde voorstellen in de velden */
+const BW_LOS = new Map();
+function bvLosStart(x){ const id = String(x.nr), p = BW_LOS.get(id) || {k: 'm', id}; BW_LOS.set(id, p); BW.los = p; bwVoorbereid(x); bvBar(p, BW.bezig && BW.voorstel == null ? 'denk' : 'vraag'); }
 /* stap 1 in de melding zelf: dezelfde weergave als een melding gewoon openen, met bovenin de vraag van de AI en het invoerveld */
 let bvRonde = 0;
 async function bvToon(p, fris = false){
-  const x = bwX(p), d = $('#detail'), W = ms => new Promise(r => setTimeout(r, ms)), ronde = ++bvRonde; if(!x || !BW.open) return;
+  const x = bwX(p), d = $('#detail'), W = ms => new Promise(r => setTimeout(r, ms)), ronde = ++bvRonde; if(!x) return;
+  if(!BW.open){ if(BW.los !== p) return;   // losse melding: opnieuw openen zonder de voorstellen, met het AI-veld bovenin
+    if(fris || !(d.open && huidig && huidig.x === x)){ if(d.open){ d.dataset.gewijzigd = ''; d.close(); } openDetail(x.nr);
+      for(let i = 0; i < 60; i++){ if(ronde !== bvRonde) return; if($('#k-opslaan') && huidig && huidig.x === x) break; await W(120); } }
+    if(ronde === bvRonde) bvBar(p, BW.bezig ? 'denk' : 'vraag'); return; }
   bwVoorbereid(x);   // alvast ophalen terwijl je leest en typt
   const al = d.open && d.classList.contains('bwvoorstel') && huidig && huidig.x === x;
   if(!al || fris){ if(d.open){ d.dataset.gewijzigd = ''; d.close(); } d.classList.add('bwvoorstel'); bvPlek(); navLijst = []; openDetail(x.nr);
@@ -13800,7 +13811,8 @@ function bvBar(p, mode){
 }
 function bvInv(){ const i = $('#bv-in'), k = $('#bv-stuur'); if(i && k) k.disabled = !i.value.trim() || BW.bezig || i.disabled; }
 async function bvStuur(){
-  const i = $('#bv-in'), p = bwPunt(); if(!i || !p || BW.bezig) return; const t = i.value.trim(); if(!t) return;
+  const i = $('#bv-in'), p = BW.open ? bwPunt() : BW.los; if(!i || !p || BW.bezig) return; const t = i.value.trim(); if(!t) return;
+  if(!BW.open){ bvBar(p, 'denk'); await bwStuur(t); if(!BW.voorstel && $('#detail').open && huidig && String(huidig.x.nr) === p.id) bvBar(p, 'vraag'); return; }   // losse melding
   const b = $('#bw-in'); if(!b) return; b.value = t; bvBar(p, 'denk');
   await bwStuur();
   if(!BW.voorstel && BW.open && bwPunt() === p) bvBar(p, 'vraag');   // geen voorstel (vraag van de AI of iets anders gedaan): de AI-tekst bovenin
