@@ -1437,6 +1437,11 @@ textarea.intern{background:var(--goud-licht);border-color:var(--goud)}
 /* bijlagen */
 .bijlvoorbeeld{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 2px}.bijlvoorbeeld:empty{display:none}
 .bijlfig{margin:0;display:flex;flex-direction:column;gap:8px;max-width:min(100%,560px)}
+.bijlfig[hidden]{display:none}
+.bijlcar-nav{display:flex;align-items:center;gap:6px;margin-bottom:8px;max-width:min(100%,560px)}
+.bijlcar-nav select{flex:1;min-width:0;height:32px;border-radius:8px;border:1px solid var(--lijn);background:var(--vlak);color:var(--inkt);font:inherit;font-size:12.5px;padding:0 8px;text-overflow:ellipsis}
+.bijlcar-nav .knop{padding:0;width:32px;height:32px;display:grid;place-items:center}
+.bijlcar-tel{font-size:12px;color:var(--grijs);white-space:nowrap}
 .bijlfig-img{all:unset;cursor:default;align-self:flex-start;display:block;border-radius:6px}.bijlfig-img:focus-visible{outline:2px solid var(--lichtblauw);outline-offset:2px}
 .bijlfig-pdf{position:relative;display:block;width:min(100%,420px);height:300px;border:1px solid var(--lijn);border-radius:6px;overflow:hidden;background:#fff}
 .bijlfig-pdf iframe{width:100%;height:100%;border:0;pointer-events:none}.bijlfig-klik{all:unset;position:absolute;inset:0;cursor:default}.bijlfig-klik:focus-visible{outline:2px solid var(--lichtblauw);outline-offset:-2px}
@@ -2868,7 +2873,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.11', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.12', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -6819,14 +6824,30 @@ function verdeelBijlagen(x){
 // afbeeldingen als voorbeeld in de melding (onder Bijlagen; bij een reactie onder die reactie); knop opent hem op ware grootte in een nieuw tabblad
 const isAfbeelding = n => /\.(png|jpe?g|gif|bmp|webp|svg)$/i.test(String(n || '')), isPdfNaam = n => /\.pdf$/i.test(String(n || ''));
 let bijlUrls = [];
+/* meerdere voorbeelden: één tegelijk, met pijltjes en een keuzelijst (zoals in AFAS) */
+function bijlCarrousel(bak, lijst){
+  const figs = [...bak.children].filter(f => f.matches('figure.bijlfig')); if(figs.length < 2) return;
+  const nav = document.createElement('div'); nav.className = 'bijlcar-nav';
+  nav.innerHTML = `<button type="button" class="knop klein" data-bijlcar="-1" aria-label="Vorige bijlage">${ico('<path d="M15 6l-6 6 6 6"/>')}</button><select data-bijlcar-kies aria-label="Kies bijlage">${figs.map((f, k) => `<option value="${k}">${esc((lijst[+f.dataset.bijlfig] || {}).naam || 'Bijlage ' + (k + 1))}</option>`).join('')}</select><button type="button" class="knop klein" data-bijlcar="1" aria-label="Volgende bijlage">${ico('<path d="M9 6l6 6-6 6"/>')}</button><span class="bijlcar-tel">1 van ${figs.length}</span>`;
+  figs[0].before(nav); bak.classList.add('bijlcar'); figs.forEach((f, k) => { f.hidden = k > 0; });
+}
+function bijlCarNaar(bak, k){
+  const figs = [...bak.children].filter(f => f.matches('figure.bijlfig')), n = figs.length; if(!n) return; k = (k + n) % n;
+  figs.forEach((f, j) => { f.hidden = j !== k; }); const sel = bak.querySelector('[data-bijlcar-kies]'); if(sel) sel.value = String(k);
+  const t = bak.querySelector('.bijlcar-tel'); if(t) t.textContent = `${k + 1} van ${n}`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-bijlcar]'); if(!b) return; const bak = b.closest('.bijlcar'), sel = bak && bak.querySelector('[data-bijlcar-kies]'); if(!sel) return; bijlCarNaar(bak, +sel.value + +b.dataset.bijlcar); });
+document.addEventListener('change', e => { const s = e.target.closest('[data-bijlcar-kies]'); if(s) bijlCarNaar(s.closest('.bijlcar'), +s.value); });
+document.addEventListener('keydown', e => { if(!/^Arrow(Left|Right)$/.test(e.key)) return; const bak = e.target.closest && e.target.closest('.bijlcar'); if(!bak || e.target.matches('select')) return; const sel = bak.querySelector('[data-bijlcar-kies]'); e.preventDefault(); bijlCarNaar(bak, +sel.value + (e.key === 'ArrowRight' ? 1 : -1)); });
 function bijlVoorbeelden(x, lijst, los){
   bijlUrls.forEach(u => URL.revokeObjectURL(u)); bijlUrls = [];
   let vak = $('#bijl-voorbeeld'); const balk = $('#d-bijl');
   if(!vak && balk){ balk.insertAdjacentHTML('afterend', '<div class="bijlvoorbeeld" id="bijl-voorbeeld"></div>'); vak = $('#bijl-voorbeeld'); }
   const losI = new Set(los.map(([, i]) => i)), figuur = i => `<figure class="bijlfig" data-bijlfig="${i}"><span class="bijlfig-laden">voorbeeld laden…</span><figcaption><button type="button" class="knop klein" data-bijlnieuw="${i}">${ico('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')}Bijlage in nieuw venster openen</button></figcaption></figure>`;
   const plaatjes = lijst.map((b, i) => [b, i]).filter(([b]) => (isAfbeelding(b.naam) || isPdfNaam(b.naam)) && (!b.grootte || b.grootte < 8e6));
-  if(vak) vak.innerHTML = plaatjes.filter(([, i]) => losI.has(i)).slice(0, 6).map(([, i]) => figuur(i)).join('');
+  if(vak){ vak.innerHTML = plaatjes.filter(([, i]) => losI.has(i)).slice(0, 30).map(([, i]) => figuur(i)).join(''); bijlCarrousel(vak, lijst); }
   plaatjes.filter(([, i]) => !losI.has(i)).forEach(([b, i]) => { const c = document.querySelector(`#tijdlijn .reactiebijl [data-bijl="${i}"]`); if(c) c.closest('.reactiebijl').insertAdjacentHTML('beforeend', figuur(i)); });
+  document.querySelectorAll('#tijdlijn .reactiebijl').forEach(r => bijlCarrousel(r, lijst));
   document.querySelectorAll('[data-bijlfig]').forEach(async f => { const b = lijst[+f.dataset.bijlfig]; if(!b) return;
     try{ const blob = await haalBestand(b); if(!huidig || huidig.x !== x || !f.isConnected) return; const u = URL.createObjectURL(blob); bijlUrls.push(u);
       f.dataset.url = u; f.dataset.naam = b.naam; f.querySelector('.bijlfig-laden').outerHTML = isPdfNaam(b.naam)
@@ -11970,6 +11991,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.12', d: '17-12-2026', p: ['Melding met meerdere afbeeldingen of pdf\'s: je ziet er één tegelijk, met pijltjes en een keuzelijst om erdoorheen te klikken (zoals in AFAS). Werkt ook met ← en →. Geldt ook voor bijlagen bij een reactie.']},
   {v: 'v10.11', d: '17-12-2026', p: ['Achtergrond op een andere pc: na het ophalen van je instellingen wordt de achtergrond nu meteen toegepast (eerst pas na nog een keer verversen). Een eigen foto die je op een andere pc hebt gekozen, gaat nu ook voor de oude foto die nog op deze pc stond.']},
   {v: 'v10.10', d: '16-12-2026', p: ['Linkerbalk: alle icoontjes zijn nu even groot met dezelfde lijndikte, en het SubmIT-logo is kleiner.']},
   {v: 'v10.09', d: '16-12-2026', p: ['Lijsten: geen onnodige horizontale schuifbalk meer als de melding ernaast openstaat. Past de tabel net niet (bv. door een lange status), dan wordt Onderwerp iets smaller.']},
