@@ -2623,6 +2623,16 @@ dialog#detail.bwvoorstel::backdrop{background:transparent}
 .bv-upd .bv-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.bv-upd .bv-tx b{color:var(--inkt);font-weight:600}.bv-upd small{font-size:12px}.bv-upd .bv-mis{color:var(--rood)}
 .bv-upd .bv-extra{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:2px}.bv-upd .bv-extra label{display:inline-flex;align-items:center;gap:6px;color:var(--inkt)}
 .bv-upd .bv-kn{display:flex;gap:6px;flex:none}.bv-upd .bv-kn .knop{padding:4px 12px;font-size:12.5px}
+/* Standaard | Met AI als schuifje: knop links = Standaard, rechts (in de AI-kleuren) = Met AI */
+.awsch{gap:8px}
+.awsch button,.awsch button[data-awai]{border:0!important;background:none!important;box-shadow:none!important;padding:2px 0!important;margin:0!important;color:var(--grijs)!important;font-weight:500!important}
+.awsch button[aria-pressed="true"]{color:var(--inkt)!important;font-weight:600!important}
+.awsch button:hover{color:var(--inkt)!important}
+.awsch button[data-awai] .ai-ico{width:15px;height:15px}
+.awsw{position:relative;flex:none;width:36px;height:20px;border-radius:999px;background:color-mix(in srgb,var(--inkt) 18%,transparent);cursor:default;transition:background .2s}
+.awsw::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(10,20,50,.3);transition:transform .2s ease}
+.awsch:has([data-awai][aria-pressed="true"]) .awsw{background:linear-gradient(120deg,#5B8DEF,#B284B2,#F0A35E)}
+.awsch:has([data-awai][aria-pressed="true"]) .awsw::after{transform:translateX(16px)}
 /* leesbaarheid lichte stand (ook systeemstand licht): donkerder grijs en gekleurde tekst, matglas iets dichter, geen half-doorzichtige tekst; op een achtergrondfoto zakte het contrast anders onder de norm */
 :root[data-thema="licht"]{--grijs:#434B5E;--p-mel-t:#3A5C9E;--p-chg-t:#5F4BB0;--p-prj-t:#2C6E51;--p-td-t:#87531F;--p-rood-t:#A3442F;--glas-a:70%}:root[data-thema="licht"] .tr-ap:disabled{opacity:1}:root[data-thema="licht"] .tr-ap:disabled :is(span,small){color:var(--grijs)}:root[data-thema="licht"] .tr-ap:disabled b{color:color-mix(in srgb,var(--inkt) 65%,var(--grijs))}:root[data-thema="licht"] .tr-tr.daalt{color:#1E7F4F}:root[data-thema="licht"] .rap-badge.groen{color:#1E7F4F}:root[data-thema="licht"] .sgi.oranje{color:#9A6400}:root[data-thema="licht"] .rap-badge.oranje{color:#8F4F0E!important}:root[data-thema="licht"] .ov-hoofd small{opacity:1}:root[data-thema="licht"] :is(.ov-bron,.ov-sdn,.ikmenu .ikversie,.vb-kritiek h3 small,.vb-storing h3 small,.ov-komend h3 small,.fo-dl.fo-geen,.melderinfo.leeg){opacity:1}:root[data-thema="licht"] :is(.rap2 .rap-tl,.rap2 .rap-kaart2 h3,.tr-st,.tr-tr,.tr-ap span,.tr-ap small){font-weight:500}
 @media (prefers-color-scheme: light){:root:not([data-thema="donker"]){--grijs:#434B5E;--p-mel-t:#3A5C9E;--p-chg-t:#5F4BB0;--p-prj-t:#2C6E51;--p-td-t:#87531F;--p-rood-t:#A3442F;--glas-a:70%}:root:not([data-thema="donker"]) .tr-ap:disabled{opacity:1}:root:not([data-thema="donker"]) .tr-ap:disabled :is(span,small){color:var(--grijs)}:root:not([data-thema="donker"]) .tr-ap:disabled b{color:color-mix(in srgb,var(--inkt) 65%,var(--grijs))}:root:not([data-thema="donker"]) .tr-tr.daalt{color:#1E7F4F}:root:not([data-thema="donker"]) .rap-badge.groen{color:#1E7F4F}:root:not([data-thema="donker"]) .sgi.oranje{color:#9A6400}:root:not([data-thema="donker"]) .rap-badge.oranje{color:#8F4F0E!important}:root:not([data-thema="donker"]) .ov-hoofd small{opacity:1}:root:not([data-thema="donker"]) :is(.ov-bron,.ov-sdn,.ikmenu .ikversie,.vb-kritiek h3 small,.vb-storing h3 small,.ov-komend h3 small,.fo-dl.fo-geen,.melderinfo.leeg){opacity:1}:root:not([data-thema="donker"]) :is(.rap2 .rap-tl,.rap2 .rap-kaart2 h3,.tr-st,.tr-tr,.tr-ap span,.tr-ap small){font-weight:500}}
@@ -2809,7 +2819,7 @@ button,[role=button],[role=tab],[role=menuitem],label,summary,select,[data-weerg
           <label class="schuif" id="f-changes" hidden title="Toon alleen Changes en RfC's"><input type="checkbox"><i></i><span>Alleen changes</span></label>
           <label class="schuif" id="f-mijn" hidden><input type="checkbox"><i></i><span>Alleen mijn meldingen</span></label>
         </div>
-        <div class="blok" style="margin-top:14px"><header><h2 id="lijst-titel">Meldingen</h2><b id="lijst-n">0</b><small id="lijst-sub"></small><span class="aw-seg" id="aw-seg" hidden role="group" aria-label="Weergave"><button type="button" aria-pressed="true">Lijst</button><button type="button" data-awai aria-pressed="false">AIICO Met AI</button></span><span id="lijst-kol"></span></header><div id="lijst"></div></div>
+        <div class="blok" style="margin-top:14px"><header><h2 id="lijst-titel">Meldingen</h2><b id="lijst-n">0</b><small id="lijst-sub"></small><span class="aw-seg awsch" id="aw-seg" hidden role="group" aria-label="Weergave"><button type="button" aria-pressed="true">Standaard</button><span class="awsw" aria-hidden="true"></span><button type="button" data-awai aria-pressed="false">AIICO Met AI</button></span><span id="lijst-kol"></span></header><div id="lijst"></div></div>
       </section>
       <section id="v-todo" hidden>
         <div class="todo-indeling blok"><header class="todo-blokkop"><h2 id="todo-titel">To-do</h2><b id="todo-n" hidden></b></header>
@@ -2926,7 +2936,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.25', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.26', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -8750,7 +8760,7 @@ document.addEventListener('click', e => {
   const m = e.target.closest('.meer'); if(m){ const id = m.dataset.blok; blokOpen.has(id) ? blokOpen.delete(id) : blokOpen.add(id); teken(); return; }
   if(e.target.closest('#meld-knop')){ if(isLijstTab(tab)) return; const y = meldPlek.scroll; tab = meldPlek.tab || 'toegewezen'; teken(); requestAnimationFrame(() => scrollTo(0, y)); return; }
   const w = e.target.closest('[data-weergave]'); if(w){ ladesDicht(); const awNav = !!w.closest('#nav') && !e.target.closest('[data-wissel-werk]'); tab = w.dataset.weergave; filt.zoek = ''; $('#f-zoek').value = ''; teken(); scrollTo(0, 0);
-    if(tab === 'norm' && awNav && typeof bwOpen === 'function') setTimeout(bwOpen, 0);   // D4: Aandacht opent direct Met AI; bovenin kun je naar Lijst
+    if(tab === 'norm' && typeof bwOpen === 'function' && !e.target.closest('#aw-seg')) setTimeout(bwOpen, 0);   // Aandacht opent altijd Met AI (van waar ook); met het schuifje ga je naar Standaard
     return; }
   if(e.target.closest('[data-sluit]')){ sluitDialoog($('#detail')); return; }
   const a = e.target.closest('[data-actie]'); if(a){ laatsteKnop = a; opslaanAlles(+a.dataset.actie); return; }
@@ -9812,7 +9822,7 @@ function trMiniDrukte(){
   return `<div class="trmini" title="Jouw changes en projecten per week, deze en de komende 7 weken">${w.map(x => `<i class="${x.n >= DRUK ? 'v' : x.n ? 'm' : ''}" title="Week ${weeknr(x.van)}: ${x.c} change${x.c === 1 ? '' : 's'}, ${x.p} project${x.p === 1 ? '' : 'en'}"></i>`).join('')}<small>${tekst}</small></div>`;
 }
 document.addEventListener('click', e => {
-  const wv = e.target.closest('[data-wissel-werk]'); if(wv){ e.stopPropagation(); werkOns = wv.dataset.wisselWerk === 'alle'; opslag.set('mict-werk-ons', werkOns); tab = 'norm'; teken(); return; }
+  const wv = e.target.closest('[data-wissel-werk]'); if(wv){ e.stopPropagation(); werkOns = wv.dataset.wisselWerk === 'alle'; opslag.set('mict-werk-ons', werkOns); tab = 'norm'; teken(); if(typeof bwOpen === 'function') setTimeout(bwOpen, 0); return; }
   const s = e.target.closest('[data-trscope], [data-trsoort], [data-trw]'); if(!s) return;
   e.stopPropagation();
   if(s.dataset.trscope){ TR.scope = s.dataset.trscope; opslag.set('mict-trscope', TR.scope); if(!s.closest('#nav')) return teken(); tab = 'trajecten'; teken(); return; }
@@ -12105,6 +12115,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.26', d: '17-12-2026', p: ['Aandacht: Lijst | Met AI is nu een schuifje Standaard ⟷ Met AI. Staat hij rechts (in de AI-kleuren), dan werk je met AI.', 'Aandacht opent altijd Met AI, ook via Mij/Alle in het menu; met het schuifje ga je naar Standaard.']},
   {v: 'v10.25', d: '17-12-2026', p: ['Aandacht met AI werkt bij meldingen nu altijd in twee stappen: je typt je update, de AI vult de melding in zoals je hem normaal ziet (reactie en alle velden die moeten veranderen). Wat de AI invult heeft een draaiende rand in de AI-kleuren; met de muis op de i zie je waarom. Pas aan wat niet klopt en klik op Opslaan; daarna ga je door naar het volgende punt.', 'Bovenin het voorstel: je eigen update, met Wijzig update, Opnieuw voorstellen en Overslaan.', 'Velden in een melding zonder stippellijn: aanpasbare velden staan in een zacht vak, vaste gegevens zonder vak.']},
   {v: 'v10.24', d: '17-12-2026', p: ['Aandacht met AI startte niet meer ("wacht tot SubmIT klaar is met laden") zodra het rustscherm één keer was verschenen. Opgelost.']},
   {v: 'v10.23', d: '17-12-2026', p: ['Rapportage: de doorlopende lijn onder de tabs Servicedesk, Trends en Privacy en beveiliging is weg; alleen het blauwe streepje onder de gekozen rapportage blijft.']},
@@ -13067,7 +13078,7 @@ addEventListener('resize', () => { if(BW.open) bwSegPlek(); });
 function bwTeken(){
   const s = $('#bw'); if(!s) return; const n = BW.lijst.length, p = bwPunt();
   const stp = n ? `<span class="bw-stp" aria-hidden="true">${BW.lijst.map((q, i) => `<i class="${i < BW.i || (BW.punten[q.k + ':' + q.id] || {}).klaar ? 'd' : i === BW.i ? 'n' : ''}"></i>`).join('')}</span>` : '';
-  let kop = `<div class="bw-kop">${AI_ICO(22)}<span class="bw-titel">Aandacht</span><span class="aw-seg bw-seg bw-ws" role="group" aria-label="Weergave"><button type="button" data-bw="lijst" aria-pressed="false">Lijst</button><button type="button" data-awai aria-pressed="true">${AI_ICO(16)}<span>Met AI</span></button></span><span class="aw-seg bw-seg bw-wie" role="group" aria-label="Wiens meldingen"><button type="button" data-bw="wie-mij" aria-pressed="${!werkOns}" title="Alleen jouw meldingen die aandacht nodig hebben">Mij</button><button type="button" data-bw="wie-alle" aria-pressed="${werkOns}" title="Alle meldingen die aandacht nodig hebben">Alle</button></span>${n ? `<span>· ${p ? `punt ${BW.i + 1} van ${n}` : 'klaar'}</span>` : ''}${stp}<span class="bw-stapnav">${n && BW.i > 0 ? '<button type="button" class="knop klein" data-bw="vorige">‹ Vorige</button>' : ''}${p ? `<button type="button" class="knop klein" data-bw="volgende">${BW.i + 1 < n ? 'Volgende ›' : 'Afronden ›'}</button>` : ''}</span><span class="bw-nav"><button type="button" class="knop" data-bw="sluit" title="Sluiten (Esc)" aria-label="Sluiten">✕</button></span></div>`;
+  let kop = `<div class="bw-kop">${AI_ICO(22)}<span class="bw-titel">Aandacht</span><span class="aw-seg bw-seg bw-ws awsch" role="group" aria-label="Weergave"><button type="button" data-bw="lijst" aria-pressed="false">Standaard</button><span class="awsw" aria-hidden="true"></span><button type="button" data-awai aria-pressed="true">${AI_ICO(16)}<span>Met AI</span></button></span><span class="aw-seg bw-seg bw-wie" role="group" aria-label="Wiens meldingen"><button type="button" data-bw="wie-mij" aria-pressed="${!werkOns}" title="Alleen jouw meldingen die aandacht nodig hebben">Mij</button><button type="button" data-bw="wie-alle" aria-pressed="${werkOns}" title="Alle meldingen die aandacht nodig hebben">Alle</button></span>${n ? `<span>· ${p ? `punt ${BW.i + 1} van ${n}` : 'klaar'}</span>` : ''}${stp}<span class="bw-stapnav">${n && BW.i > 0 ? '<button type="button" class="knop klein" data-bw="vorige">‹ Vorige</button>' : ''}${p ? `<button type="button" class="knop klein" data-bw="volgende">${BW.i + 1 < n ? 'Volgende ›' : 'Afronden ›'}</button>` : ''}</span><span class="bw-nav"><button type="button" class="knop" data-bw="sluit" title="Sluiten (Esc)" aria-label="Sluiten">✕</button></span></div>`;
   if(BW.modus === 'pb') kop = kop.replace('<span class="bw-titel">Aandacht</span>', '<span class="bw-titel">P&amp;B met AI</span>').replace(/<span class="aw-seg bw-seg[^"]*"[\s\S]*?<\/span>/g, '');
   const sluit = '';
   let body;
@@ -13500,6 +13511,7 @@ async function bvKlik(e){
   if(w === 'opnieuw'){ i.value = v.update; s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)).filter((m, k, l) => !(m.rol === 'ai' && /^Voorstel staat klaar/.test(m.tekst) && k === l.length - 1)); return bwStuur(); }
 }
 document.addEventListener('click', e => { if(e.target.closest('#detail [data-bv]')) bvKlik(e); });
+document.addEventListener('click', e => { const w = e.target.closest('.awsw'); if(!w) return; const g = w.closest('.awsch'), uit = g && [...g.querySelectorAll('button')].find(b => b.getAttribute('aria-pressed') !== 'true'); if(uit) uit.click(); });
 setTimeout(bwInit, 0);
 // demo: zonder Azure een redelijk antwoord, zodat de flow te bekijken en te testen is
 AI_DEMO.bijwerken = b => {
