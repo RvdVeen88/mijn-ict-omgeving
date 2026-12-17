@@ -2894,7 +2894,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.20', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.21', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -7063,15 +7063,26 @@ async function feedback(){
     // html2canvas kent de kleurnotatie color(srgb …) niet (die maakt de browser van color-mix in de stijl): in de kopie omzetten naar rgba, anders mislukt de schermafdruk
     const rgba = v => String(v).replace(/color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:\s*\/\s*([\d.e-]+%?))?\)/g, (m, r, g, b, a) => `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${a == null ? 1 : /%$/.test(a) ? parseFloat(a) / 100 : +a})`);
     const KLEUR_PROPS = ['color', 'backgroundColor', 'backgroundImage', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'outlineColor', 'boxShadow', 'textDecorationColor', 'fill', 'stroke', 'caretColor'];
-    const onclone = doc => doc.querySelectorAll('*').forEach(el => { const cs = doc.defaultView.getComputedStyle(el); KLEUR_PROPS.forEach(k => { const v = cs[k]; if(v && v.includes('color(')) el.style[k] = rgba(v); }); });
+    // overige kleurruimtes (display-p3, oklab …): via een 1x1-canvas omrekenen
+    const px = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+    const conv = v => rgba(v).replace(/color\([^()]*\)/g, m => { px.clearRect(0, 0, 1, 1); px.fillStyle = '#000'; px.fillStyle = m; px.fillRect(0, 0, 1, 1); const d = px.getImageData(0, 0, 1, 1).data; return `rgba(${d[0]}, ${d[1]}, ${d[2]}, ${+(d[3] / 255).toFixed(3)})`; });
+    // html2canvas leest stijlen via getComputedStyle, ook van ::before/::after in het origineel: tijdens de schermafdruk overal rgba teruggeven in plaats van color(…)
+    const wraps = [], wrap = w => { if(!w || w.__gcsWrap) return; const org = w.getComputedStyle; w.__gcsWrap = true; wraps.push(() => { w.getComputedStyle = org; delete w.__gcsWrap; });
+      w.getComputedStyle = function(el, ps){ const cs = org.call(w, el, ps); return new Proxy(cs, {get(t, k){ const v = t[k];
+        if(k === 'getPropertyValue') return n => { const x = t.getPropertyValue(n); return x && x.includes('color(') ? conv(x) : x; };
+        return typeof v === 'function' ? v.bind(t) : typeof v === 'string' && v.includes('color(') ? conv(v) : v; }}); }; };
+    const onclone = doc => wrap(doc.defaultView);
+    wrap(window);
+    try{
     const opt = {scale: Math.min(window.devicePixelRatio || 1, 1.5), logging: false, useCORS: true, onclone};
     // wat je ziet: eerst de pagina (zonder vensters), dan het open venster er op zijn plek overheen
-    const c = await html2canvas(document.body, {...opt, backgroundColor: getComputedStyle(document.body).backgroundColor, ignoreElements: el => el.tagName === 'DIALOG' || el.id === 'toast', x: scrollX, y: scrollY, width: innerWidth, height: innerHeight, windowWidth: innerWidth, windowHeight: innerHeight});
+    var c = await html2canvas(document.body, {...opt, backgroundColor: getComputedStyle(document.body).backgroundColor, ignoreElements: el => el.tagName === 'DIALOG' || el.id === 'toast', x: scrollX, y: scrollY, width: innerWidth, height: innerHeight, windowWidth: innerWidth, windowHeight: innerHeight});
     const dlg = [...document.querySelectorAll('dialog[open]')].pop();
     if(dlg){ const r = dlg.getBoundingClientRect(), sc = c.width / innerWidth, ctx = c.getContext('2d');
       const dc = await html2canvas(dlg, {...opt, backgroundColor: null, ignoreElements: el => el.id === 'toast'});
       ctx.fillStyle = 'rgba(3,31,77,.25)'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(dc, r.left * sc, r.top * sc, r.width * sc, r.height * sc); }
-    const b = await new Promise(r => c.toBlob(r, 'image/png')); if(b) shot = new File([b], `schermafdruk-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.png`, {type: 'image/png'});
+    }finally{ wraps.forEach(f => f()); }
+    const b = await new Promise(r => c.toBlob(r, 'image/png')); if(!b) throw new Error('lege afbeelding'); shot = new File([b], `schermafdruk-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.png`, {type: 'image/png'});
   }catch(e){ console.warn('Schermafdruk', e); toast('De schermafdruk lukte niet; voeg zelf een schermafbeelding toe met Ctrl+V', true); }
   [$('#detail'), $('#projdlg')].forEach(d => { if(d && d.open) d.close(); });
   await nieuweMelding();
@@ -12040,6 +12051,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.21', d: '17-12-2026', p: ['Feedback-knop: de automatische schermafdruk lukte niet meer door een kleurnotatie die het schermafdruk-hulpje niet kent. Opgelost; de schermafdruk staat weer als bijlage in de feedbackmelding.']},
   {v: 'v10.20', d: '17-12-2026', p: ['Reactie of interne notitie vlak na aanmaken of inplannen: weigerde AFAS die met "reactie verplicht / je moet de laatste zijn die een reactie gaf", dan probeert SubmIT het na een tel opnieuw en plaatst anders de reactie los in de melding (zonder mail). Geen foutmelding meer.']},
   {v: 'v10.19', d: '17-12-2026', p: ['Zoeken rechtsboven: klik je in het lege zoekveld, dan zie je je laatste 5 zoekopdrachten. Klik erop om opnieuw te zoeken, of haal er een weg met ×.', 'De grijze voorbeeldtekst in het zoekveld past nu helemaal.']},
   {v: 'v10.18', d: '17-12-2026', p: ['Bijlagen in een melding knipperen niet meer bij het openen: een voorbeeld wordt één keer opgehaald en blijft staan als de reacties binnenkomen of de melding ververst. Bij meerdere bijlagen blijf je op de bijlage waar je stond.']},
