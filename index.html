@@ -2164,6 +2164,9 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
   .hoofdblok > header .blokknoppen .globzoek .zoek input{flex:1;min-width:0;transition:opacity .2s ease .12s}
   .hoofdblok > header .blokknoppen .globzoek:not(.open) .zoek input{transition:none}
   .hoofdblok > header .blokknoppen .globzoek.open .zoek input{padding:0 2px 0 4px}   /* eerste teken en cursor niet afsnijden */
+  /* zoeken open: geen tweede rand binnen de balk; bij aanklikken licht de rand van de balk zelf blauw op */
+  .hoofdblok > header .blokknoppen .globzoek.open .zoek,.hoofdblok > header .blokknoppen .globzoek.open .zoek:focus-within{box-shadow:none;background:transparent}
+
   .hoofdblok > header .blokknoppen .globzoek kbd{display:none}
   .hoofdblok > header .ookknop{position:relative;border:0;background:none;font:inherit;font-size:13px;font-weight:500;color:var(--inkt);display:inline-flex;gap:6px;align-items:center;height:32px;padding:0 12px;margin-left:4px;border-left:1px solid var(--lijn);cursor:default}
   .hoofdblok > header .ookknop b{font-size:11px;background:var(--blauw);color:var(--rail-act-ink);border-radius:999px;padding:0 6px;line-height:16px}
@@ -2525,6 +2528,7 @@ dialog.introdlg[open]{animation:introIn .38s cubic-bezier(.2,.8,.2,1)}@keyframes
 @media (min-width:1001px){
   .hoofdblok > header #lijst-kol,.blok.hoofdblok > header > .blokknoppen,#v-todo .todo-indeling > .todo-kop{position:relative}
   .hoofdblok > header #lijst-kol,.blok.hoofdblok > header > .blokknoppen,body:not(.kn-in-blok) .werk .bovenbalk,#v-todo .todo-wk:not([hidden]){box-shadow:0 2px 10px rgba(10,20,50,.10)!important}
+  .blok.hoofdblok > header > .blokknoppen:has(.globzoek .zoek:focus-within),body:not(.kn-in-blok) .werk .bovenbalk:has(.globzoek .zoek:focus-within){box-shadow:inset 0 0 0 1.5px var(--blauw-2),0 0 0 3px rgba(46,95,176,.18),0 2px 10px rgba(10,20,50,.10)!important}   /* zoeken aangeklikt: de rand van de balk licht op */
   #v-todo .todo-indeling > .todo-kop{box-shadow:var(--zweef)!important}
   :is(.hoofdblok > header #lijst-kol,.blok.hoofdblok > header > .blokknoppen,body:not(.kn-in-blok) .werk .bovenbalk,#v-todo .todo-wk:not([hidden]),#v-todo .todo-indeling > .todo-kop,dialog.lade)::after{
     content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:7;box-sizing:border-box;
@@ -2876,7 +2880,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.14', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.15', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -11994,6 +11998,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.15', d: '17-12-2026', p: ['Zoeken rechtsboven: bij aanklikken licht de buitenrand van de balk blauw op, in plaats van een tweede rand aan de binnenkant.']},
   {v: 'v10.14', d: '17-12-2026', p: ['Zoeken rechtsboven: het eerste teken en de cursor worden niet meer afgesneden.', 'Zoeken rechtsboven zoekt in alle meldingen en verandert je huidige weergave niet meer. Wil je binnen je weergave zoeken, gebruik dan de filters boven de kolommen.']},
   {v: 'v10.13', d: '17-12-2026', p: ['Reacties en notities: cursieve tekst staat weer gewoon cursief in de tekst. De opmaak van het rondje met initialen werd ook op cursieve woorden toegepast, waardoor ze vet en in een smalle kolom kwamen te staan.']},
   {v: 'v10.12', d: '17-12-2026', p: ['Melding met meerdere afbeeldingen of pdf\'s: je ziet er één tegelijk, met pijltjes en een keuzelijst om erdoorheen te klikken (zoals in AFAS). Werkt ook met ← en →. Geldt ook voor bijlagen bij een reactie.']},
