@@ -2943,7 +2943,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.29', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.30', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12122,6 +12122,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.30', d: '17-12-2026', p: ['Aandacht met AI: scrollen gaat waar je muis staat. De lijst links scrolt meteen, ook als je net in de melding aan het scrollen was; eerst klikken is niet meer nodig.']},
   {v: 'v10.29', d: '17-12-2026', p: ['Aandacht met AI: bij projecten en to-do’s staat de vraag van de AI met het invoerveld nu ook bovenin, onder de titel, op dezelfde plek als bij meldingen.']},
   {v: 'v10.28', d: '17-12-2026', p: ['Aandacht met AI: in de lijst links staan bij elke melding de signalen met icoontje, zoals in de kolom Signaal van een meldingenoverzicht (bijv. ⏱ 21 werkdagen geen reactie). Muis erop = uitleg.']},
   {v: 'v10.27', d: '17-12-2026', p: ['Aandacht met AI toont een melding nu meteen precies zoals wanneer je hem gewoon opent: alle velden, toelichting, bijlagen en reacties. Bovenin staan de vraag van de AI, de snelle keuzes en het invoerveld voor je update; daarna vult de AI het voorstel in dezelfde weergave in.']},
@@ -12946,7 +12947,7 @@ async function bwOpen(){
   const v = bwVerzamel(); BW.alle = v.l.slice(0, BW_MAX * 2); BW.bron = v.bron; BW.i = 0; BW.punten = {}; BW.log = []; bwFilter();
   BW.open = true; bwPlek(); document.body.classList.add('bw-open');
   const s = $('#bw'); s.setAttribute('aria-hidden', 'false'); bwTeken(); requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('open')));
-  if(BW.lijst.length) bwStart(); setTimeout(() => { const i = $('#bw-in'); if(i) i.focus(); }, 520); bwLip();
+  if(BW.lijst.length) bwStart(); setTimeout(bwFocusIn, 520); bwLip();
 }
 function bwSluit(){
   if(!BW.open) return; BW.open = false; BW.bevestig = false; setTimeout(bwLip, 0); bvDicht();
@@ -12955,6 +12956,7 @@ function bwSluit(){
   if(BW.log.length){ toast(`(Bij)werken met AI: ${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd.`); try{ teken(); }catch(e){} }
 }
 const bwPunt = () => BW.lijst[BW.i];
+function bwFocusIn(){ const d = $('#detail'); if(d && d.open && d.classList.contains('bwvoorstel')){ const i = $('#bv-in'); if(i) i.focus(); return; } const n = $('#bw-in'); if(n) n.focus(); }   // invoer van de melding (Aandacht met AI) of van de kaart
 // F3: links de lijst met alles wat je doorloopt, per soort aan/uit (onthouden); standaard staat alles aan
 const BW_GROEPEN = [['focus', 'Vastgezet'], ['meld', 'Meldingen'], ['ch', 'Changes'], ['proj', 'Projecten'], ['todo', 'Eigen to-do’s']];
 const bwGroep = q => q.focus ? 'focus' : q.k === 't' ? 'todo' : q.k === 'p' ? 'proj' : (() => { const x = items.find(y => String(y.nr) === q.id); return x && isChange(x) ? 'ch' : 'meld'; })();
@@ -13072,7 +13074,7 @@ function bwStart(){
     if(x && !sig) s.chips = ['Stand doorgeven…', 'Losmaken', 'Overslaan']; }
   bwTeken();
 }
-function bwNaar(i){ BW.i = Math.max(0, Math.min(BW.lijst.length, i)); if(BW.i < BW.lijst.length) bwStart(); else { bwTeken(); bvDicht(); } setTimeout(() => { const n = $('#bw-in'); if(n) n.focus(); }, 30); }
+function bwNaar(i){ BW.i = Math.max(0, Math.min(BW.lijst.length, i)); if(BW.i < BW.lijst.length) bwStart(); else { bwTeken(); bvDicht(); } setTimeout(bwFocusIn, 30); }
 /* ---- tekenen ---- */
 /* Lijst | Met AI is één schakelaar: in Met AI staat hij precies waar hij in de lijst staat (zelfde vorm), zodat hij niet verspringt */
 function bwSegPlek(){
@@ -13557,6 +13559,7 @@ async function bvStuur(){
   if(!BW.voorstel && BW.open && bwPunt() === p) bvBar(p, 'vraag');   // geen voorstel (vraag van de AI of iets anders gedaan): de AI-tekst bovenin
 }
 document.addEventListener('input', e => { if(e.target.id === 'bv-in'){ pasHoogteAan(e.target); bvInv(); } });
+document.addEventListener('keydown', e => { const d = $('#detail'); if(e.key !== 'Escape' || !d || !d.open || !d.classList.contains('bwvoorstel') || document.querySelector('dialog[open]:modal')) return; e.preventDefault(); sluitDialoog(d); });   // niet modaal: Escape zelf afhandelen (vraagt bij niet-opgeslagen werk)
 document.addEventListener('keydown', e => { if(e.target.id === 'bv-in' && e.key === 'Enter' && !e.shiftKey && !e.ctrlKey){ e.preventDefault(); bvStuur(); } });
 document.addEventListener('click', async e => {
   if(e.target.closest('#detail [data-bvstuur]')) return bvStuur();
@@ -13783,6 +13786,7 @@ const LIJSTLOOS = ['mij', 'rapport', 'todo'];
 const naastKan = () => NAAST_MQ.matches && !LIJSTLOOS.includes(tab) && !document.querySelector('.bw-paneel.open, #bw.open') && !!document.querySelector('.werk #lijst table.tabel');
 function naarMidden(d){ d.close(); d.classList.remove('naast'); document.body.classList.remove('naast', 'naast-uit'); d.showModal(); }
 function toonLade(d){
+  if(d.classList.contains('bwvoorstel')){ if(d.open && d.matches(':modal')) d.close(); if(!d.open) d.show(); return; }   // Aandacht met AI: niet modaal, zodat de lijst links gewoon blijft scrollen (de muis bepaalt wat scrolt)
   if(d.open && d.classList.contains('naast') && !naastKan()) return naarMidden(d);
   if(naastKan() && !(d.open && d.matches(':modal'))){ ladeTop();
     document.querySelectorAll('dialog.lade[open]').forEach(o => { if(o !== d && !o.matches(':modal')) sluitDialoog(o); });
