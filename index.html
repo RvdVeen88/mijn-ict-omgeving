@@ -2963,7 +2963,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.57', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.58', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12158,6 +12158,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.58', d: '17-12-2026', p: ['Aandacht met AI: schrijf je dat iets al in een interne notitie staat ("dit in interne notitie geplaatst"), dan maakt de AI geen nieuwe notitie of reactie, alleen een voorstel voor status en planning.']},
   {v: 'v10.57', d: '17-12-2026', p: ['Aandacht met AI onthoudt niets meer van eerdere pogingen: bij elke update krijgt de AI alleen zijn vraag, jouw update en wat er nu in de melding staat.']},
   {v: 'v10.56', d: '17-12-2026', p: ['Aandacht met AI: een interne notitie bevat alleen wat jij in je update zegt. Verzint de AI iets dat nergens in je update of de melding staat, dan neemt SubmIT je eigen woorden. Geen aanhef aan iemand die je niet noemt (ook niet aan jezelf).']},
   {v: 'v10.55', d: '17-12-2026', p: ['Aandacht met AI: tekst en velden sluiten op elkaar aan. Noemt je update of de voorgestelde tekst een nieuwe planning (bijv. 15 januari), dan wordt die de geplande datum, met status Werkzaamheden gepland. In afwachting leverancier wordt alleen voorgesteld als er ook echt een leverancier in beeld is.']},
@@ -13378,11 +13379,14 @@ async function bwStuur(){
   if(p.k === 'm' && BW.modus !== 'pb' && bwX(p) && acties.some(a => BV_VELD.includes(a.soort))){
     const extra = acties.filter(a => !BV_VELD.includes(a.soort)); acties = acties.filter(a => BV_VELD.includes(a.soort));
     // vaste regel: vraag je om een interne notitie, dan wordt het een notitie (alleen voor ICT), nooit een reactie aan de melder
-    const wilIntern = /\b(interne?\s+notitie|notitie|intern)\b/i.test(tekst);
+    // "dit in interne notitie geplaatst" (verleden tijd) is een opmerking aan de AI: die notitie staat er al, dus geen nieuwe notitie en geen reactie
+    const alNotitie = /\b(in|als)\s+(een\s+|de\s+)?(interne?\s+)?notitie\s+(geplaatst|gezet|vastgelegd|toegevoegd|gemaakt|opgenomen|beschreven|gezet)\b|\b(staat|staan)\s+(al\s+|reeds\s+)?in\s+(een\s+|de\s+)?(interne?\s+)?notitie\b/i.test(tekst);
+    if(alNotitie) acties = acties.filter(a => a.soort !== 'notitie' && a.soort !== 'reactie');
+    const wilIntern = !alNotitie && /\b(interne?\s+notitie|notitie|intern)\b/i.test(tekst);
     if(wilIntern) acties = acties.filter(a => a.soort !== 'reactie');   // gevraagd om een interne notitie: een reactie aan de melder hoort er niet bij (de notitie komt hieronder)
     // vangnet: geen tekst voor het reactieveld (reactie of notitie)? Dan de AI nog één keer alleen om die tekst vragen
     if(wilIntern && !acties.some(a => a.soort === 'notitie')) acties.push({soort: 'notitie', tekst: bvUitUpdate(tekst), waarom: 'Interne notitie op basis van jouw update (alleen jouw woorden).'});
-    if(!wilIntern && !acties.some(a => ['reactie', 'notitie', 'afhandelen'].includes(a.soort)) && !eigenMelding(bwX(p))){
+    if(!wilIntern && !alNotitie && !acties.some(a => ['reactie', 'notitie', 'afhandelen'].includes(a.soort)) && !eigenMelding(bwX(p))){
       try{ const j2 = await aiApi({soort: 'bijwerken', vandaag: nu.toLocaleDateString('nl-NL', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) + ' (' + tdIso(nu) + ')', punt: bwContext(p), gesprek: [...gesprek.slice(-11), {rol: 'gebruiker', tekst: 'Maak nu alleen de reactie aan de melder die hoort bij deze update en deze wijzigingen (gebruik alleen wat in de update en de melding staat): ' + acties.map(a => a.soort + (a.waarde ? ' ' + a.waarde : '') + (a.datum ? ' ' + a.datum : '')).join(', ') + '. Geen andere acties.'}], eerder: []});
         const r = bwSchoon(p, (j2 && j2.acties) || []).find(a => a.soort === 'reactie' || a.soort === 'notitie'); if(r) acties.push(r); }catch(e){} }
     acties.filter(a => a.soort === 'notitie').forEach(a => { a.tekst = bvNotitie(a.tekst, tekst);
