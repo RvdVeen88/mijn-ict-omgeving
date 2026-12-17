@@ -1440,6 +1440,8 @@ textarea.intern{background:var(--goud-licht);border-color:var(--goud)}
 .bijlvoorbeeld{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 2px}.bijlvoorbeeld:empty{display:none}
 .bijlfig{margin:0;display:flex;flex-direction:column;gap:8px;max-width:min(100%,560px)}
 .bijlfig[hidden]{display:none}
+.bijlcar{display:flex;flex-direction:column;align-items:flex-start;flex:1 1 100%;min-width:0}   /* pijltjes altijd boven het voorbeeld, wat de afmeting ook is */
+.bijlcar > .bijlcar-nav{width:min(100%,560px)}
 .bijlcar-nav{display:flex;align-items:center;gap:6px;margin-bottom:8px;max-width:min(100%,560px)}
 .bijlcar-nav select{flex:1;min-width:0;height:32px;border-radius:8px;border:1px solid var(--lijn);background:var(--vlak);color:var(--inkt);font:inherit;font-size:12.5px;padding:0 8px;text-overflow:ellipsis}
 .bijlcar-nav .knop{padding:0;width:32px;height:32px;display:grid;place-items:center}
@@ -2880,7 +2882,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.15', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.16', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -6836,7 +6838,7 @@ function bijlCarrousel(bak, lijst){
   const figs = [...bak.children].filter(f => f.matches('figure.bijlfig')); if(figs.length < 2) return;
   const nav = document.createElement('div'); nav.className = 'bijlcar-nav';
   nav.innerHTML = `<button type="button" class="knop klein" data-bijlcar="-1" aria-label="Vorige bijlage">${ico('<path d="M15 6l-6 6 6 6"/>')}</button><select data-bijlcar-kies aria-label="Kies bijlage">${figs.map((f, k) => `<option value="${k}">${esc((lijst[+f.dataset.bijlfig] || {}).naam || 'Bijlage ' + (k + 1))}</option>`).join('')}</select><button type="button" class="knop klein" data-bijlcar="1" aria-label="Volgende bijlage">${ico('<path d="M9 6l6 6-6 6"/>')}</button><span class="bijlcar-tel">1 van ${figs.length}</span>`;
-  figs[0].before(nav); bak.classList.add('bijlcar'); figs.forEach((f, k) => { f.hidden = k > 0; });
+  const car = document.createElement('div'); car.className = 'bijlcar'; figs[0].before(car); car.append(nav, ...figs); figs.forEach((f, k) => { f.hidden = k > 0; });   // eigen blok: pijltjes altijd boven het voorbeeld
 }
 function bijlCarNaar(bak, k){
   const figs = [...bak.children].filter(f => f.matches('figure.bijlfig')), n = figs.length; if(!n) return; k = (k + n) % n;
@@ -11998,6 +12000,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.16', d: '17-12-2026', p: ['Bijlagen doorbladeren: de pijltjes en keuzelijst blijven boven het voorbeeld staan, ook bij een smallere afbeelding (versprong eerst naar links ernaast).']},
   {v: 'v10.15', d: '17-12-2026', p: ['Zoeken rechtsboven: bij aanklikken licht de buitenrand van de balk blauw op, in plaats van een tweede rand aan de binnenkant.']},
   {v: 'v10.14', d: '17-12-2026', p: ['Zoeken rechtsboven: het eerste teken en de cursor worden niet meer afgesneden.', 'Zoeken rechtsboven zoekt in alle meldingen en verandert je huidige weergave niet meer. Wil je binnen je weergave zoeken, gebruik dan de filters boven de kolommen.']},
   {v: 'v10.13', d: '17-12-2026', p: ['Reacties en notities: cursieve tekst staat weer gewoon cursief in de tekst. De opmaak van het rondje met initialen werd ook op cursieve woorden toegepast, waardoor ze vet en in een smalle kolom kwamen te staan.']},
