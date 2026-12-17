@@ -2963,7 +2963,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.53', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.54', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12158,6 +12158,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.54', d: '17-12-2026', p: ['Aandacht met AI: de status gaat nu altijd mee bij wat je schrijft, ook als de AI het vergeet. Wachten op de leverancier → In afwachting leverancier, wachten op de melder → In afwachting melder, een geplande datum → Werkzaamheden gepland.']},
   {v: 'v10.53', d: '17-12-2026', p: ['Aandacht met AI: een interne notitie is nu echt kort en zakelijk, alleen voor ICT (bijv. “Nog geen antwoord van de leverancier ontvangen.”). Zinnen die tegen de melder praten, zoals “we houden je op de hoogte”, gaan er altijd uit.']},
   {v: 'v10.52', d: '17-12-2026', p: ['Aandacht met AI: de voorgestelde reactie wordt geschreven volgens dezelfde regels als het nakijken (tips), en de AI geeft geen tips meer op zijn eigen voorstel. Pas je de tekst zelf aan, dan kijkt hij wel weer mee.']},
   {v: 'v10.51', d: '17-12-2026', p: ['Aandacht met AI leest meer van de melding mee: de hele toelichting en het verloop van de laatste 12 reacties (ook welke intern waren), plus extern ticket en sprint. Zo sluiten de voorgestelde reactie en velden beter aan, zonder te herhalen wat er al gezegd is.']},
@@ -13382,6 +13383,13 @@ async function bwStuur(){
     if(wilIntern) acties = acties.map(a => a.soort === 'reactie' ? {...a, soort: 'notitie', tekst: bvNotitie(a.tekst), waarom: 'Je vraagt om een interne notitie: alleen zichtbaar voor ICT, de melder krijgt geen mail.'} : a).filter((a, i, l) => a.soort !== 'notitie' || l.findIndex(b => b.soort === 'notitie') === i);
     // vaste regel: een geplande datum valt op een werkdag (weekend -> de maandag erna)
     acties.filter(a => a.soort === 'gepland' && a.datum).forEach(a => { const d = new Date(a.datum + 'T12:00:00'), w = d.getDay(); if(w === 6 || w === 0){ d.setDate(d.getDate() + (w === 6 ? 2 : 1)); a.datum = tdIso(d); a.waarom = (a.waarom ? a.waarom + ' ' : '') + 'Die dag viel in het weekend, daarom de maandag erna.'; } });
+    // vaste regels voor de status op basis van wat je schrijft (niet afhankelijk van de AI); alleen als de AI zelf geen status voorstelt
+    { const xp = bwX(p), nuSt = toonStatus(xp.status) || '', heeftSt = acties.some(a => a.soort === 'status' || a.soort === 'afhandelen'), opties = bwStatusOpties();
+      const regels = [
+        {test: /leverancier|\bextern(e)?\s+(partij|ticket)|timeff|kroonco|\bafas\b.*(support|ticket)|wacht(en)?\s+op\s+(antwoord|reactie|update)\s+(van\s+)?(de\s+)?(leverancier|timeff|kroonco)/i, opt: /leverancier/i, val: 'In afwachting leverancier', uit: 'Je update gaat over wachten op de leverancier.'},
+        {test: /wacht(en)?\s+op\s+(de\s+)?melder|navragen\s+bij\s+(de\s+)?melder|vraag(en)?\s+(aan|bij)\s+(de\s+)?melder|melder\s+moet/i, opt: /melder/i, val: 'In afwachting melder', uit: 'Je update gaat over wachten op de melder.'}];
+      if(!heeftSt && !/afgehandeld|gesloten/i.test(nuSt)) for(const r of regels){ if(!r.test.test(tekst)) continue; const opt = opties.find(v => r.opt.test(v)) || r.val;
+        if(bwStKey(opt) !== bwStKey(nuSt)) acties.push({soort: 'status', waarde: opt, waarom: r.uit + ' Daarom deze status.'}); break; } }
     // vaste regel (niet afhankelijk van de AI): een geplande datum hoort bij de status Werkzaamheden gepland
     { const xp = bwX(p), gp = acties.find(a => a.soort === 'gepland'), heeftSt = acties.some(a => a.soort === 'status' || a.soort === 'afhandelen');
       const opt = bwStatusOpties().find(v => /gepland/i.test(v)) || 'Werkzaamheden gepland';
