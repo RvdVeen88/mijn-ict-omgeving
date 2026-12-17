@@ -2971,7 +2971,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.61', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.62', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -7193,8 +7193,9 @@ async function feedback(){
     }finally{ wraps.forEach(f => f()); }
     const b = await new Promise(r => c.toBlob(r, 'image/png')); if(!b) throw new Error('lege afbeelding'); shot = new File([b], `schermafdruk-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.png`, {type: 'image/png'});
   }catch(e){ console.warn('Schermafdruk', e); toast('De schermafdruk lukte niet; voeg zelf een schermafbeelding toe met Ctrl+V', true); }
+  const terug = $('#detail').open && huidig && huidig.x ? String(huidig.x.nr) : '';   // na het aanmaken terug naar de melding waar je was, niet naar de feedbackmelding
   [$('#detail'), $('#projdlg')].forEach(d => { if(d && d.open) d.close(); });
-  await nieuweMelding();
+  await nieuweMelding(); $('#nieuw').dataset.terug = terug;
   const f = $('#n-form'); if(!f) return;
   f.ond.value = 'Feedback SubmIT: '; f.ond.classList.add('voorstel'); f.ond.dispatchEvent(new Event('input'));
   f.tx.value = `\n\n— automatisch toegevoegd —\nVersie: ${VERSIE} (${VERSIE_DATUM})\nWaar: ${waar}\nScherm: ${innerWidth}×${innerHeight}\nBrowser: ${navigator.userAgent}`;
@@ -7701,7 +7702,7 @@ function keuze(f, naam, std){
 }
 async function nieuweMelding(opt = {}){
   const d = $('#nieuw'), kop = `<div class="dlg-kop"><div><h2>Nieuwe melding</h2></div>${grootKnop()}${fbKnop()}<button class="sluit" data-sluitnieuw aria-label="Sluiten">×</button></div>`;
-  $('#nieuw-in').innerHTML = kop + '<p class="leeg">Velden ophalen uit AFAS…</p>'; d.dataset.gewijzigd = ''; nieuwBijl = []; toonLade(d);
+  $('#nieuw-in').innerHTML = kop + '<p class="leeg">Velden ophalen uit AFAS…</p>'; d.dataset.gewijzigd = ''; d.dataset.terug = ''; nieuwBijl = []; toonLade(d);
   let m;
   try{ m = await laadNieuwMeta(); }
   catch(e){ $('#nieuw-in').innerHTML = kop + `<p class="fout">De velden van een nieuwe melding kunnen niet worden gelezen (${esc(e.message)}). Staat UpdateConnector KnSubject in de app connector?</p>`; return; }
@@ -7810,7 +7811,9 @@ async function maakMelding(){
     if(x) logHistorie(x, 'ticket aangemaakt'); else logHistorie({nr: nr || '', onderwerp: ond}, 'ticket aangemaakt');
     if(x){ const doel = document.querySelector(`#nav [data-weergave="${x.emmer === 'nieuw' ? 'nieuw' : 'alle'}"]`);
       if(doel) vlieg({nr: x.nr, ond, rect: knop}, doel, x.emmer === 'nieuw' ? 'Nieuwe meldingen' : 'Alle meldingen');
-      toast(`Melding ${x.nr} aangemaakt`); setTimeout(() => openDetail(x.nr), 900); }
+      const terug = $('#nieuw').dataset.terug || '';
+      if(terug){ toast(`Feedbackmelding ${x.nr} aangemaakt. Je bent terug in melding ${terug}.`); setTimeout(() => openDetail(terug), 900); }
+      else { toast(`Melding ${x.nr} aangemaakt`); setTimeout(() => openDetail(x.nr), 900); } }
     else { toast(`Melding aangemaakt${nr ? ' als melding ' + nr : ''}. AFAS toont hem binnen een paar minuten in de lijst.`);
       setTimeout(async () => { await laadGegevens('open', true); teken(); }, 60000); }
   }catch(e){
@@ -12184,6 +12187,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.62', d: '17-12-2026', p: ['Feedback vanuit een melding: na het aanmaken ga je terug naar de melding waar je was, niet naar de feedbackmelding. Zo handel je niet per ongeluk de feedbackmelding af.']},
   {v: 'v10.61', d: '17-12-2026', p: ['Afbeelding plakken: je ziet hem eerst (met bestandsnaam) en kiest OK of Annuleren.', 'Klik op een klaargezette bijlage om hem te bekijken voordat je opslaat (ook bij Nieuwe melding).']},
   {v: 'v10.60', d: '17-12-2026', p: ['Aandacht met AI: de AI kent al bij je eerste vraag het hele ticket. Toelichting en alle reacties worden opgehaald zodra je de melding opent, en de AI wacht daarop (voorheen max. 4 seconden, daarna zonder reacties).']},
   {v: 'v10.59', d: '17-12-2026', p: ['Aandacht met AI: vraag je de geplande datum te verwijderen, dan wordt Gepland leeg (en Werkzaamheden gepland wordt In behandeling).', 'Aandacht met AI: de reactie spreekt de melder aan ("we wachten op jouw update"), niet over de melder.']},
