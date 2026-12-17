@@ -2963,7 +2963,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.40', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.41', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12157,6 +12157,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.41', d: '17-12-2026', p: ['Aandacht met AI: noem je een planning (bijv. ingepland in sprint jan-feb), dan stelt de AI zowel de geplande datum als de status Werkzaamheden gepland voor. Komt er een geplande datum, dan gaat de status altijd mee (vaste regel, niet afhankelijk van de AI).']},
   {v: 'v10.40', d: '17-12-2026', p: ['Melding: de sprint uit AFAS staat in de kaart Melding (alleen als er een sprint is). AFAS heeft meerdere sprintvelden; SubmIT toont ze als één veld Sprint. Voeg de sprintvelden toe aan de GetConnector PowerBI_ICT_SLA_Dashboard.']},
   {v: 'v10.39', d: '17-12-2026', p: ['Bij een voorstel van AI staat de oude waarde doorgestreept onder het veld. Met het kruisje in een voorgesteld veld draai je alleen dat voorstel terug; het gaat dan niet mee bij opslaan.', 'Aandacht met AI kent nu de interne notitie: vraag je een collega om iets ("vraag Glenn met een interne notitie wat de status is"), dan zet de AI een notitie aan die collega klaar, met Interne notitie aangevinkt. Geen reactie aan de melder en de status blijft zoals hij is.']},
   {v: 'v10.38', d: '17-12-2026', p: ['Nieuwe versie bijwerken terwijl er in de open melding nog iets niet is opgeslagen: kies nu Opslaan en bijwerken, Bijwerken zonder opslaan of Annuleren. Geen rondje meer tussen Later en de melding.']},
@@ -13349,6 +13350,10 @@ async function bwStuur(){
   // melding: altijd in twee stappen. De AI vult de melding in zoals je hem normaal ziet; jij past aan en slaat op
   if(p.k === 'm' && BW.modus !== 'pb' && bwX(p) && acties.some(a => BV_VELD.includes(a.soort))){
     const extra = acties.filter(a => !BV_VELD.includes(a.soort)); acties = acties.filter(a => BV_VELD.includes(a.soort));
+    // vaste regel (niet afhankelijk van de AI): een geplande datum hoort bij de status Werkzaamheden gepland
+    { const xp = bwX(p), gp = acties.find(a => a.soort === 'gepland'), heeftSt = acties.some(a => a.soort === 'status' || a.soort === 'afhandelen');
+      const opt = bwStatusOpties().find(v => /gepland/i.test(v)) || 'Werkzaamheden gepland';
+      if(gp && !heeftSt && opt && !/gepland/i.test(toonStatus(xp.status) || '') && !/afgehandeld|gesloten/i.test(toonStatus(xp.status) || '')) acties.push({soort: 'status', waarde: opt, waarom: `Er komt een geplande datum (${bwDatum(gp.datum)}), dus de status wordt ${opt}.`}); }
     s.kaarten.filter(k => k.st === 'open' && k.a.soort === 'locatie').forEach(k => { if(!acties.some(a => a.soort === 'locatie')) acties.push({...k.a, waarom: k.a.waarom || 'Locatie was leeg; dit is de vaste locatie van de melder.'}); k.st = 'over'; });
     const zv = String((j && (j.zin || j.vraag)) || '').trim();
     bwTeken();
