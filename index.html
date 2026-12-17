@@ -1116,6 +1116,13 @@ p.ov-km{margin:0 -8px}.ov-kd{font-size:12px;color:var(--grijs);white-space:nowra
 .pmknop.leeg{opacity:.75}.pmknop.leeg:hover{opacity:.6}
 .pmknop.let::after{content:'';position:absolute;right:2px;top:2px;width:7px;height:7px;border-radius:50%;background:var(--oranje,#d98c1f);box-shadow:0 0 0 1.5px var(--vlak)}
 .dlg-kop > .pmknop{margin-left:auto;width:32px;height:32px}.dlg-kop > .pmknop svg{width:21px;height:21px}.dlg-kop > .pmknop + .afasknop{margin-left:0}
+/* knoppen rechtsboven in een venster: allemaal even groot (32×32), verticaal gecentreerd en met dezelfde tussenruimte; de puntjes even breed als hun inhoud */
+.dlg-kop > :is(.focusknop,.pmknop,.afasknop,.sluit,.grootknop,.volknop,.todoknop){align-self:center;height:32px;min-width:32px;box-sizing:border-box;display:inline-grid;place-items:center;margin-top:0;margin-bottom:0}
+.dlg-kop > :is(.focusknop,.pmknop,.afasknop,.sluit,.grootknop,.volknop,.todoknop){margin-left:6px!important}
+.dlg-kop > :not(.focusknop,.pmknop,.afasknop,.sluit,.grootknop,.volknop,.todoknop) + :is(.focusknop,.pmknop,.afasknop,.sluit,.grootknop,.volknop,.todoknop){margin-left:auto!important}
+.dlg-kop > .afasknop{width:32px;padding:0}.dlg-kop > .afasknop svg{width:19px;height:19px}
+.dlg-kop > .pmknop.metdocs{width:auto;padding:0 6px;display:inline-flex;align-items:center;justify-content:center}
+.dlg-kop > .pmknop.metdocs .pmdocs{gap:4px}.dlg-kop > .pmknop.metdocs .pmdocs i{width:8px;height:8px}
 .afasknop{margin-left:auto;border:0;background:transparent;color:var(--grijs);padding:4px;border-radius:8px;cursor:default;display:grid;place-items:center}
 .afasknop svg{width:17px;height:17px}
 .afasknop:hover{color:var(--blauw);background:var(--lichtblauw-2)}
@@ -3084,7 +3091,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.85', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.86', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12558,6 +12565,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.86', d: '17-12-2026', p: ['Knoppen rechtsboven in een venster (punaise, documentpuntjes, openen, feedback, sluiten) staan nu netjes op één lijn, even groot en met gelijke tussenruimte.']},
   {v: 'v10.85', d: '17-12-2026', p: ['Mailbox-getal en projectpuntjes: zonder gloed (past bij de rest van SubmIT).']},
   {v: 'v10.84', d: '17-12-2026', p: ['Donker thema: het getal bij de ICT-mailbox is helderder blauw en valt beter op.']},
   {v: 'v10.83', d: '17-12-2026', p: ['Menu: Aandacht is nu één regel, net zo hoog als de andere items. Mij | Alle staat bovenin het Aandacht-scherm; met de muis op Aandacht zie je hoeveel changes, projecten en to-do\'s erbij zitten.']},
