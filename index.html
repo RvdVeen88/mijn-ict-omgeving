@@ -3050,7 +3050,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.73', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.74', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -9361,10 +9361,11 @@ async function pmLaad(){
   document.querySelectorAll('[data-pmap]').forEach(b => { const p = (PRJ.alle || []).find(x => x.code === b.dataset.pmap) || (PRJ.lijst || []).find(x => x.code === b.dataset.pmap); if(p) b.outerHTML = pmKnop(p); });
 }
 /* projectdocumenten: staat er een Pre-DPIA, DPIA, Business Case en PRI in de projectmap? (bestanden in de map en submappen; de mapnaam telt mee) */
-const PM_DOCS = [['pre', 'Pre-DPIA', /pre[\s._-]*dpia/i], ['dpia', 'DPIA', /dpia/i], ['bc', 'Business Case', /business[\s._-]*case|(^|[^a-z])bc([^a-z]|$)/i], ['pri', 'PRI', /(^|[^a-z])pri([^a-z]|$)|privacy[\s._-]*risico/i]];
+const PM_DOCS = [['pre', 'Pre-DPIA', /pre[\s._-]*dpia|dpia[\s._-]*voortoets/i], ['dpia', 'DPIA', /dpia/i], ['bc', 'Business Case', /business[\s._-]*case|(^|[^a-z])bc([^a-z]|$)/i], ['pri', 'PRI', /(^|[^a-z])pri([^a-z]|$)|privacy[\s._-]*risico/i]];
 PM.docs = new Map(); PM.docRij = []; PM.docBezig = 0;
 function pmDocSoort(pad){ const n = String(pad || '').toLowerCase(), uit = new Set();
-  PM_DOCS.forEach(([k, , re]) => { if(k === 'dpia' ? /dpia/.test(n.replace(/pre[\s._-]*dpia/g, '')) : re.test(n)) uit.add(k); }); return uit; }
+  if(/(^|[\s/])(vervallen|verouderd|oud|old)([\s/]|$)/.test(n)) return uit;   // map Vervallen e.d. telt niet mee
+  PM_DOCS.forEach(([k, , re]) => { if(k === 'dpia' ? /dpia/.test(n.replace(/pre[\s._-]*dpia|dpia[\s._-]*voortoets/g, '')) : re.test(n)) uit.add(k); }); return uit; }   // "DPIA-voortoets" is de Pre-DPIA, geen DPIA
 async function pmDocsLaad(f){
   const k = f.id; if(!k || PM.docs.has(k)) return; PM.docs.set(k, {bezig: true});
   const gevonden = {};
@@ -9373,8 +9374,8 @@ async function pmDocsLaad(f){
     else {
       const lijst = async (id, pad, diepte) => { let url = `/drives/${f.drive}/items/${id}/children?$select=id,name,folder,file&$top=200`, l = [];
         while(url){ const j = await graph(url, {}, kbGeldig); l.push(...(j.value || [])); url = j['@odata.nextLink'] || ''; }
-        l.filter(x => x.file).forEach(x => pmDocSoort(pad + ' ' + x.name).forEach(s => (gevonden[s] = gevonden[s] || []).push(x.name)));
-        if(diepte < 3) await pool(l.filter(x => x.folder).slice(0, 25), 3, x => lijst(x.id, pad + ' ' + x.name, diepte + 1)); };
+        l.filter(x => x.file).forEach(x => pmDocSoort(pad + '/' + x.name).forEach(s => (gevonden[s] = gevonden[s] || []).push(x.name)));
+        if(diepte < 3) await pool(l.filter(x => x.folder).slice(0, 25), 3, x => lijst(x.id, pad + '/' + x.name, diepte + 1)); };
       await lijst(f.id, '', 0); }
     PM.docs.set(k, {t: Date.now(), gevonden});
   }catch(e){ PM.docs.set(k, {t: Date.now(), fout: e.message, gevonden}); }
@@ -12298,6 +12299,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.74', d: '17-12-2026', p: ['Projectdocumenten: "DPIA-voortoets" telt als Pre-DPIA (niet als DPIA), "Businesscase" in één woord wordt herkend en bestanden in een map Vervallen tellen niet mee.']},
   {v: 'v10.73', d: '17-12-2026', p: ['Projecten: naast het mapje staan vier puntjes voor Pre-DPIA, DPIA, Business Case en PRI. Vol = het document staat in de projectmap (ook in een submap), open rondje = ontbreekt. Muis erop voor de bestandsnamen.']},
   {v: 'v10.72', d: '17-12-2026', p: ['Aandacht: bij het aan- of uitzetten van Eigen to-do\'s (en na het verversen van de gegevens) verdwijnt de melding niet meer even.', 'Het lichteffect van de AI-regel blijft binnen het reactieveld.']},
   {v: 'v10.71', d: '17-12-2026', p: ['Een vraag van de AI in het reactieveld staat nu volledig leesbaar boven het invoerveld (werd afgekapt).', 'Aandacht: de schakelaar Standaard / Met AI is weg en "met AI" staat niet meer in het menu: alles in SubmIT heeft nu AI. Sluit je Aandacht, dan ga je terug naar waar je was.']},
