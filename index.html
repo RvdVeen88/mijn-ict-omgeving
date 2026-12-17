@@ -470,6 +470,7 @@ main{flex:1;padding:6px 28px 20px;display:flex;flex-direction:column;gap:18px;mi
 .schakel button[aria-pressed="true"]{background:var(--blauw);color:var(--opaccent)}
 .zoek{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--vlak);border:1.5px solid var(--lijn);border-radius:999px;padding:6px 16px 6px 12px;flex:0 1 320px}
 .zoek input{border:0;outline:0;background:transparent;width:100%}
+.globzoek.open .zoek input{padding-left:4px}
 .zoek svg{width:17px;height:17px;color:var(--grijs);flex:none}
 .knop{border:1.5px solid var(--lijn);background:var(--vlak);border-radius:999px;padding:7px 18px 7px 14px;color:var(--blauw);font-weight:500}
 .knop.vol{background:var(--blauw);border-color:var(--blauw);color:var(--opaccent)}
@@ -2162,6 +2163,7 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
   .hoofdblok > header .blokknoppen .globzoek.open .zoek{padding:0 12px 0 7.5px}
   .hoofdblok > header .blokknoppen .globzoek .zoek input{flex:1;min-width:0;transition:opacity .2s ease .12s}
   .hoofdblok > header .blokknoppen .globzoek:not(.open) .zoek input{transition:none}
+  .hoofdblok > header .blokknoppen .globzoek.open .zoek input{padding:0 2px 0 4px}   /* eerste teken en cursor niet afsnijden */
   .hoofdblok > header .blokknoppen .globzoek kbd{display:none}
   .hoofdblok > header .ookknop{position:relative;border:0;background:none;font:inherit;font-size:13px;font-weight:500;color:var(--inkt);display:inline-flex;gap:6px;align-items:center;height:32px;padding:0 12px;margin-left:4px;border-left:1px solid var(--lijn);cursor:default}
   .hoofdblok > header .ookknop b{font-size:11px;background:var(--blauw);color:var(--rail-act-ink);border-radius:999px;padding:0 6px;line-height:16px}
@@ -2874,7 +2876,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.13', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.14', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -8877,7 +8879,7 @@ function tekenZoekRes(){
   box.hidden = false;
 }
 function openZoekHit(nr){ $('#zoekres').hidden = true; navLijst = zoekHits.map(x => String(x.nr)); $('#f-zoek').blur(); openDetail(nr); }
-$('#f-zoek').addEventListener('input', e => { zoekSel = -1; filt.zoek = e.target.value; if(tab === 'todo'){ if(TD.status === 'ok') tdTeken(); return; } if(!$('#v-lijst').hidden){ tekenLijst(); pasTabelBreedtes(); } if(tab !== 'zoek') tekenZoekRes(); });
+$('#f-zoek').addEventListener('input', e => { zoekSel = -1; const lijstMee = tab === 'zoek' || tab === 'todo'; filt.zoek = lijstMee ? e.target.value : ''; if(tab === 'todo'){ if(TD.status === 'ok') tdTeken(); return; } if(tab === 'zoek' && !$('#v-lijst').hidden){ tekenLijst(); pasTabelBreedtes(); } if(tab !== 'zoek') tekenZoekRes(); });   // zoeken rechtsboven zoekt in alles en laat je huidige weergave met rust
 $('#f-zoek').addEventListener('focus', () => { if($('#f-zoek').value && tab !== 'todo' && tab !== 'zoek') tekenZoekRes(); });
 $('#f-zoek').addEventListener('keydown', e => {
   const box = $('#zoekres');
@@ -11992,6 +11994,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.14', d: '17-12-2026', p: ['Zoeken rechtsboven: het eerste teken en de cursor worden niet meer afgesneden.', 'Zoeken rechtsboven zoekt in alle meldingen en verandert je huidige weergave niet meer. Wil je binnen je weergave zoeken, gebruik dan de filters boven de kolommen.']},
   {v: 'v10.13', d: '17-12-2026', p: ['Reacties en notities: cursieve tekst staat weer gewoon cursief in de tekst. De opmaak van het rondje met initialen werd ook op cursieve woorden toegepast, waardoor ze vet en in een smalle kolom kwamen te staan.']},
   {v: 'v10.12', d: '17-12-2026', p: ['Melding met meerdere afbeeldingen of pdf\'s: je ziet er één tegelijk, met pijltjes en een keuzelijst om erdoorheen te klikken (zoals in AFAS). Werkt ook met ← en →. Geldt ook voor bijlagen bij een reactie.']},
   {v: 'v10.11', d: '17-12-2026', p: ['Achtergrond op een andere pc: na het ophalen van je instellingen wordt de achtergrond nu meteen toegepast (eerst pas na nog een keer verversen). Een eigen foto die je op een andere pc hebt gekozen, gaat nu ook voor de oude foto die nog op deze pc stond.']},
