@@ -2963,7 +2963,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.43', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.44', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12157,6 +12157,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.44', d: '17-12-2026', p: ['Aandacht met AI: bij een melding staat er nu altijd een voorstel in het reactieveld (reactie aan de melder, of een notitie als je iets intern vraagt). Vergeet de AI de reactie, dan vraagt SubmIT er automatisch nog één keer om.']},
   {v: 'v10.43', d: '17-12-2026', p: ['De tip “Gebruik AI om deze meldingen te verwerken!” is weg: Aandacht opent nu altijd Met AI, en de tip viel vaak achter andere vensters.']},
   {v: 'v10.42', d: '17-12-2026', p: ['Aandacht met AI: een voorgestelde reactie aan de melder krijgt dezelfde opening en afsluiting als de standaardteksten (Beste …, Met vriendelijke groet, je naam en functie). Een interne notitie blijft zonder.']},
   {v: 'v10.41', d: '17-12-2026', p: ['Aandacht met AI: noem je een planning (bijv. ingepland in sprint jan-feb), dan stelt de AI zowel de geplande datum als de status Werkzaamheden gepland voor. Komt er een geplande datum, dan gaat de status altijd mee (vaste regel, niet afhankelijk van de AI).']},
@@ -13352,6 +13353,10 @@ async function bwStuur(){
   // melding: altijd in twee stappen. De AI vult de melding in zoals je hem normaal ziet; jij past aan en slaat op
   if(p.k === 'm' && BW.modus !== 'pb' && bwX(p) && acties.some(a => BV_VELD.includes(a.soort))){
     const extra = acties.filter(a => !BV_VELD.includes(a.soort)); acties = acties.filter(a => BV_VELD.includes(a.soort));
+    // vangnet: geen tekst voor het reactieveld (reactie of notitie)? Dan de AI nog één keer alleen om de reactie vragen
+    if(!acties.some(a => ['reactie', 'notitie', 'afhandelen'].includes(a.soort)) && !eigenMelding(bwX(p))){
+      try{ const j2 = await aiApi({soort: 'bijwerken', vandaag: nu.toLocaleDateString('nl-NL', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) + ' (' + tdIso(nu) + ')', punt: bwContext(p), gesprek: [...gesprek.slice(-11), {rol: 'gebruiker', tekst: 'Maak nu alleen de reactie aan de melder die hoort bij deze update en deze wijzigingen: ' + acties.map(a => a.soort + (a.waarde ? ' ' + a.waarde : '') + (a.datum ? ' ' + a.datum : '')).join(', ') + '. Geen andere acties.'}], eerder: []});
+        const r = bwSchoon(p, (j2 && j2.acties) || []).find(a => a.soort === 'reactie'); if(r) acties.push(r); }catch(e){} }
     // vaste regel (niet afhankelijk van de AI): een geplande datum hoort bij de status Werkzaamheden gepland
     { const xp = bwX(p), gp = acties.find(a => a.soort === 'gepland'), heeftSt = acties.some(a => a.soort === 'status' || a.soort === 'afhandelen');
       const opt = bwStatusOpties().find(v => /gepland/i.test(v)) || 'Werkzaamheden gepland';
