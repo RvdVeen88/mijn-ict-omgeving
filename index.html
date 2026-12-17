@@ -2963,7 +2963,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.41', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.42', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12157,6 +12157,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.42', d: '17-12-2026', p: ['Aandacht met AI: een voorgestelde reactie aan de melder krijgt dezelfde opening en afsluiting als de standaardteksten (Beste …, Met vriendelijke groet, je naam en functie). Een interne notitie blijft zonder.']},
   {v: 'v10.41', d: '17-12-2026', p: ['Aandacht met AI: noem je een planning (bijv. ingepland in sprint jan-feb), dan stelt de AI zowel de geplande datum als de status Werkzaamheden gepland voor. Komt er een geplande datum, dan gaat de status altijd mee (vaste regel, niet afhankelijk van de AI).']},
   {v: 'v10.40', d: '17-12-2026', p: ['Melding: de sprint uit AFAS staat in de kaart Melding (alleen als er een sprint is). AFAS heeft meerdere sprintvelden; SubmIT toont ze als één veld Sprint. Voeg de sprintvelden toe aan de GetConnector PowerBI_ICT_SLA_Dashboard.']},
   {v: 'v10.39', d: '17-12-2026', p: ['Bij een voorstel van AI staat de oude waarde doorgestreept onder het veld. Met het kruisje in een voorgesteld veld draai je alleen dat voorstel terug; het gaat dan niet mee bij opslaan.', 'Aandacht met AI kent nu de interne notitie: vraag je een collega om iets ("vraag Glenn met een interne notitie wat de status is"), dan zet de AI een notitie aan die collega klaar, met Interne notitie aangevinkt. Geen reactie aan de melder en de status blijft zoals hij is.']},
@@ -13538,7 +13539,10 @@ async function bwVoorstelOpen(p, acties, extra, update, zin){
   if($('#notitie')) $('#notitie').checked = false;
   for(const a of acties){ const w = a.waarom || BV_WAAROM[a.soort] || 'Volgt uit jouw update.'; let el = null;
     if(a.soort === 'notitie'){ const n = $('#notitie'); const was = n ? n.checked : false; if(n && !n.checked){ n.checked = true; n.dispatchEvent(new Event('change', {bubbles: true})); } if(n) bvMarkeer(n, 'Interne notitie: de melder ziet dit niet en krijgt geen mail.', '', was); }
-    if(a.soort === 'reactie' || a.soort === 'afhandelen' || a.soort === 'notitie'){ if(a.tekst){ const sc = $('#detail-in'), t = sc ? sc.scrollTop : 0; el = zet('#tekst', a.tekst); if(el) pasHoogteAan(el); if(sc) sc.scrollTop = t; } }
+    if(a.soort === 'reactie' || a.soort === 'afhandelen' || a.soort === 'notitie'){ if(a.tekst){ const sc = $('#detail-in'), t = sc ? sc.scrollTop : 0;
+      // reactie aan de melder: met dezelfde opening en afsluiting als de standaardteksten (Instellingen › Standaardteksten)
+      let tx = a.tekst; if(a.soort !== 'notitie' && !eigenMelding(x)){ try{ tx = await maakBrief(x, [String(a.tekst).replace(/^\s*(beste|hoi|hallo|dag|goedemorgen|goedemiddag)\b[^\n]*\n+/i, '').replace(/\n+\s*(met vriendelijke groet|groet|groeten)[\s\S]*$/i, '').trim()]); }catch(e){} }
+      el = zet('#tekst', tx); if(el) pasHoogteAan(el); if(sc) sc.scrollTop = t; } }
     else if(a.soort === 'gepland') el = zet('#d-gepland', a.datum);
     else if(a.soort === 'deadline') el = zet('#d-peind', a.datum);
     else if(a.soort === 'type') el = await kies('#d-type', o => norm(o.textContent) === norm(a.waarde));
