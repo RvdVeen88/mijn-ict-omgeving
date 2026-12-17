@@ -2671,12 +2671,12 @@ dialog#detail.bwvoorstel #detail-in > .stappen{display:none}   /* signalen staan
 /* geen sleephoekje rechtsonder: de AI-regel ligt daar (het vak groeit vanzelf mee) */
 .tekstvak.metai textarea#tekst,.tekstvak.metai .linkveld[data-voor="tekst"]{resize:none!important}
 /* uitschuiven: een lichtflits trekt over de kleurlijn, het AI-teken knikt even en er komt kort een zachte gloed */
-.bv-regel::before{content:'';position:absolute;top:-1.5px;left:0;width:28%;height:1.5px;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent)}
+.bv-regel::before{content:'';position:absolute;top:-1.5px;left:0;right:0;height:1.5px;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent) no-repeat;background-size:30% 100%;background-position:-50% 0}
 #detail .tekstvak.aiopen .bv-regel::before{animation:aiLijn .85s cubic-bezier(.4,0,.2,1)}
 #detail .tekstvak.aiopen .bv-regel{animation:aiGloed .9s ease-out}
 #detail .tekstvak.aiopen .bv-regel > .ai-ico{animation:aiIco .6s cubic-bezier(.3,1.4,.5,1)}
-@keyframes aiLijn{0%{left:-28%;opacity:0}15%{opacity:1}100%{left:100%;opacity:0}}
-@keyframes aiGloed{0%{box-shadow:0 0 0 rgba(31,184,230,0)}35%{box-shadow:0 -8px 22px -6px rgba(31,184,230,.35)}100%{box-shadow:0 0 0 rgba(31,184,230,0)}}
+@keyframes aiLijn{0%{background-position:-50% 0;opacity:0}15%{opacity:1}100%{background-position:150% 0;opacity:0}}   /* de flits blijft binnen het vak */
+@keyframes aiGloed{0%{box-shadow:inset 0 0 0 rgba(31,184,230,0)}35%{box-shadow:inset 0 10px 18px -10px rgba(31,184,230,.45)}100%{box-shadow:inset 0 0 0 rgba(31,184,230,0)}}
 @keyframes aiIco{0%{transform:none}45%{transform:scale(1.25) rotate(-14deg)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){#detail .tekstvak.aiopen .bv-regel,#detail .tekstvak.aiopen .bv-regel::before,#detail .tekstvak.aiopen .bv-regel > .ai-ico{animation:none}}
 /* klik je in de AI-regel, dan schuift hij omhoog uit; klik je in de reactie, dan wordt hij weer één regel en krijgt de reactie de ruimte */
@@ -3042,7 +3042,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.71', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.72', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12260,6 +12260,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.72', d: '17-12-2026', p: ['Aandacht: bij het aan- of uitzetten van Eigen to-do\'s (en na het verversen van de gegevens) verdwijnt de melding niet meer even.', 'Het lichteffect van de AI-regel blijft binnen het reactieveld.']},
   {v: 'v10.71', d: '17-12-2026', p: ['Een vraag van de AI in het reactieveld staat nu volledig leesbaar boven het invoerveld (werd afgekapt).', 'Aandacht: de schakelaar Standaard / Met AI is weg en "met AI" staat niet meer in het menu: alles in SubmIT heeft nu AI. Sluit je Aandacht, dan ga je terug naar waar je was.']},
   {v: 'v10.70', d: '17-12-2026', p: ['Reactieveld: het sleephoekje rechtsonder is weg (lag over de AI-regel).', 'Klik je in de AI-regel, dan trekt er een korte lichtflits over de kleurlijn, knikt het AI-teken even en is er kort een zachte gloed.']},
   {v: 'v10.69', d: '17-12-2026', p: ['Reactieveld: de AI-regel is nu het onderste deel van het vak zelf (geen dubbele rand meer). Een dunne AI-kleurlijn scheidt hem van de reactie.']},
@@ -13415,7 +13416,7 @@ async function bwKlik(e){
   if(BW.wOpen === BW.i && !e.target.closest('.bw-wwrap')){ BW.wOpen = -1; document.querySelectorAll('#bw .bw-wwrap.open').forEach(w => { w.classList.remove('open'); w.querySelector('.bw-wq').setAttribute('aria-expanded', false); }); }
   const b = e.target.closest('[data-bw]'), c = e.target.closest('[data-bwchip]'), k = e.target.closest('[data-bwk]');
   const gr = e.target.closest('[data-bwgrp]'), nr = e.target.closest('[data-bwnaar]');
-  if(gr){ const u = bwUitOpgeslagen(), g = gr.dataset.bwgrp; if(g === 'todo' && BW.tdNu){ BW.tdNu = false; u.add('todo'); } else u.has(g) ? u.delete(g) : u.add(g); opslag.set('mict-bw-uit2', [...u]); const huidig = bwPunt(); bwFilter(huidig); bwTeken(); if(bwPunt()) bwStart(); setTimeout(bwLip, 0); return; }
+  if(gr){ const u = bwUitOpgeslagen(), g = gr.dataset.bwgrp; if(g === 'todo' && BW.tdNu){ BW.tdNu = false; u.add('todo'); } else u.has(g) ? u.delete(g) : u.add(g); opslag.set('mict-bw-uit2', [...u]); const voor = bwPunt(); bwFilter(voor); bwTeken(); if(bwPunt() && bwPunt() !== voor) bwStart(); setTimeout(bwLip, 0); return; }   /* zelfde punt: melding blijft gewoon staan */
   if(nr){ const i = BW.lijst.findIndex(q => q.k + ':' + q.id === nr.dataset.bwnaar); if(i >= 0) bwNaar(i); return; }
   if(b){ const w = b.dataset.bw;
     if(w === 'waarom'){ const op = BW.wOpen !== BW.i; BW.wOpen = op ? BW.i : -1; const wr = b.closest('.bw-wwrap'); wr.classList.toggle('open', op); b.setAttribute('aria-expanded', op); return; }
@@ -13783,9 +13784,9 @@ function bvMarkeer(el, waarom, oud, oudWaarde){ if(!el) return; const w = el.id 
 async function bwVoorstelOpen(p, acties, extra, update, zin){
   const x = bwX(p), d = $('#detail'), W = ms => new Promise(r => setTimeout(r, ms)); if(!x) return;
   BW.voorstel = {nr: String(x.nr), p, acties, extra, update, zin, opgeslagen: null};
-  const los = !BW.open, vers = d.open && (los || d.classList.contains('bwvoorstel')) && huidig && huidig.x === x;   // stap 1 stond al open: daar vullen we in
+  const los = !BW.open, vers = d.open && (los || d.classList.contains('bwvoorstel')) && huidig && bvZelfde(x);   // stap 1 stond al open: daar vullen we in
   if(!vers){ if(d.open){ d.dataset.gewijzigd = ''; d.close(); } if(!los){ d.classList.add('bwvoorstel'); bvPlek(); navLijst = []; } openDetail(x.nr); }
-  for(let i = 0; i < 60; i++){ const s = $('#d-verantw'); if($('#k-opslaan') && s && s.options.length > 1 && huidig && huidig.x === x) break; await W(150); }
+  for(let i = 0; i < 60; i++){ const s = $('#d-verantw'); if($('#k-opslaan') && s && s.options.length > 1 && huidig && bvZelfde(x)) break; await W(150); }
   if(!$('#k-opslaan') || !BW.voorstel){ return; }
   bvPlek(); BW.voorstel.top = vers && $('#detail-in') ? $('#detail-in').scrollTop : 0;
   let oudW = '', oudV = '';
@@ -13861,18 +13862,21 @@ document.addEventListener('focusout', e => { if(e.target.id !== 'bv-in') return;
 /* bijwerken met AI in elke melding (ook buiten Aandacht): hetzelfde AI-veld bovenin, dezelfde voorstellen in de velden */
 const BW_LOS = new Map();
 function bvLosStart(x){ const id = String(x.nr), p = BW_LOS.get(id) || {k: 'm', id}; BW_LOS.set(id, p); BW.los = p; bwVoorbereid(x); bvBar(p, BW.bezig && BW.voorstel == null ? 'denk' : 'vraag'); }
+/* dezelfde melding? Op nummer vergelijken: na het verversen van de gegevens (elke paar minuten) is het een nieuw object, maar wel dezelfde melding.
+   Anders werd de melding onnodig gesloten en opnieuw geopend (even weg en terug), bv. bij het aan- of uitzetten van Eigen to-do's */
+const bvZelfde = x => !!(huidig && huidig.x && x && String(huidig.x.nr) === String(x.nr));
 /* stap 1 in de melding zelf: dezelfde weergave als een melding gewoon openen, met bovenin de vraag van de AI en het invoerveld */
 let bvRonde = 0;
 async function bvToon(p, fris = false){
   const x = bwX(p), d = $('#detail'), W = ms => new Promise(r => setTimeout(r, ms)), ronde = ++bvRonde; if(!x) return;
   if(!BW.open){ if(BW.los !== p) return;   // losse melding: opnieuw openen zonder de voorstellen, met het AI-veld bovenin
-    if(fris || !(d.open && huidig && huidig.x === x)){ if(d.open){ d.dataset.gewijzigd = ''; d.close(); } openDetail(x.nr);
-      for(let i = 0; i < 60; i++){ if(ronde !== bvRonde) return; if($('#k-opslaan') && huidig && huidig.x === x) break; await W(120); } }
+    if(fris || !(d.open && huidig && bvZelfde(x))){ if(d.open){ d.dataset.gewijzigd = ''; d.close(); } openDetail(x.nr);
+      for(let i = 0; i < 60; i++){ if(ronde !== bvRonde) return; if($('#k-opslaan') && huidig && bvZelfde(x)) break; await W(120); } }
     if(ronde === bvRonde) bvBar(p, BW.bezig ? 'denk' : 'vraag'); return; }
   bwVoorbereid(x);   // alvast ophalen terwijl je leest en typt
-  const al = d.open && d.classList.contains('bwvoorstel') && huidig && huidig.x === x;
+  const al = d.open && d.classList.contains('bwvoorstel') && huidig && bvZelfde(x);
   if(!al || fris){ if(d.open){ d.dataset.gewijzigd = ''; d.close(); } d.classList.add('bwvoorstel'); bvPlek(); navLijst = []; openDetail(x.nr);
-    for(let i = 0; i < 60; i++){ if(ronde !== bvRonde) return; if($('#k-opslaan') && huidig && huidig.x === x) break; await W(120); } }
+    for(let i = 0; i < 60; i++){ if(ronde !== bvRonde) return; if($('#k-opslaan') && huidig && bvZelfde(x)) break; await W(120); } }
   if(ronde !== bvRonde || !BW.open) return; bvPlek(); bvBar(p, BW.bezig ? 'denk' : 'vraag');
 }
 function bvVolg(){ const p = bwPunt(); if(!BW.open) return;
