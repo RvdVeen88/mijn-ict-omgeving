@@ -1074,13 +1074,29 @@ p.ov-km{margin:0 -8px}.ov-kd{font-size:12px;color:var(--grijs);white-space:nowra
 .pmknop:hover,.pmknop:focus-visible{background:var(--rail-hover)}.pmknop svg{width:19px;height:19px}
 .pmknop.metdocs{width:auto;gap:5px;padding:0 5px;display:inline-flex;align-items:center}
 /* vier puntjes: Pre-DPIA · DPIA · Business Case · PRI — vol = staat in de projectmap, open rondje = ontbreekt */
+/* checklist projectdocumenten bij muis op het mapje */
+#pmpop{position:fixed;z-index:400;width:300px;padding:12px 14px 10px;border-radius:12px;background:var(--vlak);color:var(--inkt);border:1px solid var(--lijn);box-shadow:0 12px 32px rgba(10,20,50,.28);font-size:12.5px;pointer-events:none;animation:pmpIn .14s ease-out}
+@keyframes pmpIn{from{opacity:0;transform:translateY(-3px)}}
+#pmpop .pmp-kop{display:flex;align-items:center;gap:9px;padding-bottom:9px;margin-bottom:6px;border-bottom:1px solid var(--lijn)}
+#pmpop .pmp-kop svg{width:20px;height:20px;flex:none}#pmpop .pmp-kop div{flex:1;min-width:0}
+#pmpop .pmp-kop b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pmpop .pmp-kop small{color:var(--grijs);font-size:11.5px}
+#pmpop .pmp-n{flex:none;font-weight:600;font-size:12px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--blauw) 10%,var(--vlak));color:var(--blauw)}
+#pmpop ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+#pmpop li{display:flex;align-items:center;gap:10px}
+#pmpop .pmp-v{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--grijs) 55%,transparent)}
+#pmpop li.ja .pmp-v{box-shadow:none}#pmpop li.ja .d-pre{background:#8FB8FF}#pmpop li.ja .d-dpia{background:#4F7DF0}#pmpop li.ja .d-bc{background:#2FB67A}#pmpop li.ja .d-pri{background:#B284B2}
+#pmpop .pmp-t{min-width:0;display:flex;flex-direction:column}#pmpop .pmp-t b{font-weight:600}
+#pmpop .pmp-t small{font-size:11px;color:var(--grijs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pmpop .pmp-t em{font-style:normal;color:var(--blauw)}
+#pmpop li.nee b{color:var(--grijs);font-weight:500}
+#pmpop .pmp-laad{margin:6px 0;color:var(--grijs)}#pmpop .pmp-let{margin:8px 0 0;padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--oranje,#d98c1f) 14%,var(--vlak));color:var(--inkt);font-size:11.5px}
+#pmpop .pmp-voet{margin:9px 0 0;padding-top:7px;border-top:1px solid var(--lijn);font-size:11px;color:var(--grijs)}
 .pmdocs{display:inline-flex;gap:3px;align-items:center}
-.pmknop.metdocs.let::after{right:auto;left:19px}   /* oranje stip hoort bij het mapje, niet bij de puntjes */
+.pmknop.metdocs.let::after{right:auto;left:-1px;top:-1px}   /* oranje stip hoort bij het mapje, niet bij de puntjes */
 .pmdocs i{width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--grijs) 55%,transparent);transition:background .2s}
 .pmdocs i.ja{box-shadow:none}.pmdocs i.d-pre.ja{background:#8FB8FF}.pmdocs i.d-dpia.ja{background:#4F7DF0}.pmdocs i.d-bc.ja{background:#2FB67A}.pmdocs i.d-pri.ja{background:#B284B2}
 .pmdocs.laad i{animation:pmLaad 1.2s ease-in-out infinite}.pmdocs.laad i:nth-child(2){animation-delay:.15s}.pmdocs.laad i:nth-child(3){animation-delay:.3s}.pmdocs.laad i:nth-child(4){animation-delay:.45s}
 @keyframes pmLaad{50%{opacity:.35}}
-.pmknop.leeg{opacity:.38;filter:grayscale(1)}.pmknop.leeg:hover{opacity:.6}
+.pmknop.leeg{opacity:.75}.pmknop.leeg:hover{opacity:.6}
 .pmknop.let::after{content:'';position:absolute;right:2px;top:2px;width:7px;height:7px;border-radius:50%;background:var(--oranje,#d98c1f);box-shadow:0 0 0 1.5px var(--vlak)}
 .dlg-kop > .pmknop{margin-left:auto;width:32px;height:32px}.dlg-kop > .pmknop svg{width:21px;height:21px}.dlg-kop > .pmknop + .afasknop{margin-left:0}
 .afasknop{margin-left:auto;border:0;background:transparent;color:var(--grijs);padding:4px;border-radius:8px;cursor:default;display:grid;place-items:center}
@@ -3050,7 +3066,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.74', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.76', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3934,7 +3950,7 @@ const projChip = (t, kl) => t ? `<span class="cn-badge ${kl}">${esc(t)}</span>` 
 const PROJ_KOLOMMEN = [
   {k:'p-nr', bw:'80px', t:'Nr.', w:x => norm(x.code), html:x => esc(x.code), cls:'nr'},
   {k:'p-naam', t:'Project', w:x => norm(x.onderwerp), html:x => esc(x.onderwerp), cls:'ond'},
-  {k:'p-map', bw:'84px', t:'Map', w:x => x.code, html:x => pmKnop(x), cls:'pmkol', geenFilter: true},
+  {k:'p-map', bw:'66px', t:'Map', w:x => x.code, html:x => pmKnop(x), cls:'pmkol', geenFilter: true},
   {k:'p-rol', bw:'120px', t:'Jouw rol', w:x => norm(x.rol), html:x => projChip(x.rol, x.rol === 'Projectleider' ? '' : 'grijs'), cls:''},
   {k:'p-leider', bw:'140px', t:'Projectleider', w:x => norm(x.leider), html:x => esc(x.leider || ''), cls:'zacht'},
   {k:'p-fase', bw:'110px', t:'Fase', w:x => norm(x.status), html:x => esc(x.status || ''), cls:''},
@@ -9336,6 +9352,7 @@ const PM_SUB = {lopend: '6. Lopend', hold: '7. On hold', archief: 'ZZ_ Archief'}
 const pmNr = s => { const m = String(s || '').trim().match(/^[a-z]{0,3}-?(\d{3,})(?!\d)/i); return m ? String(+m[1]) : ''; };   // '000148 Printix', '000148' en 'P-0148' → '148'; '6. Lopend' → ''
 const pmSoll = p => p.afgesloten ? 'archief' : /hold/i.test((p.voortgang || '') + ' ' + (p.status || '')) ? 'hold' : 'lopend';
 const pmSoort = naam => /archief|afgerond/i.test(naam) ? 'archief' : /hold/i.test(naam) ? 'hold' : /lopend/i.test(naam) ? 'lopend' : '';
+const ICO_GEENMAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.6c0-1.2.9-2.1 2.1-2.1h4.3c.6 0 1.1.2 1.5.6l1.6 1.6h7.4c1.2 0 2.1.9 2.1 2.1v8.6c0 1.2-.9 2.1-2.1 2.1H4.6c-1.2 0-2.1-.9-2.1-2.1z" fill="none" stroke="#8A93A6" stroke-width="1.6"/><path d="M4 20L20 4" stroke="#8A93A6" stroke-width="1.8" stroke-linecap="round"/></svg>';
 const ICO_MAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.6c0-1.2.9-2.1 2.1-2.1h4.3c.6 0 1.1.2 1.5.6l1.6 1.6h7.4c1.2 0 2.1.9 2.1 2.1v.7h-19z" fill="#D9951A"/><path d="M2.5 8.6h19v8.8c0 1.2-.9 2.1-2.1 2.1H4.6c-1.2 0-2.1-.9-2.1-2.1z" fill="#FFC83D"/><path d="M2.5 8.6h19v1.6h-19z" fill="#FFDB7A"/></svg>';
 async function pmLaad(){
   if(PM.bezig || (PM.kaart && Date.now() - PM.t < 10 * 60e3)) return;
@@ -9390,6 +9407,24 @@ function pmDocsHtml(f){
   const tip = laad ? 'Documenten in de projectmap bekijken…' : d.fout ? 'Documenten bekijken lukte niet: ' + d.fout : PM_DOCS.map(([k, t]) => `${g[k] ? '✓' : '–'} ${t}${g[k] ? ' (' + g[k].slice(0, 2).join(', ') + (g[k].length > 2 ? ' …' : '') + ')' : ''}`).join('\n');
   return { html: `<span class="pmdocs${laad ? ' laad' : ''}" aria-hidden="true">${PM_DOCS.map(([k, t]) => `<i class="d-${k}${g[k] ? ' ja' : ''}"></i>`).join('')}</span>`, tip };
 }
+/* muis op het mapje met puntjes: een nette checklist van de projectdocumenten */
+function pmPopHtml(p){
+  const f = PM.kaart && pmNr(p.code) ? PM.kaart.get(pmNr(p.code)) : null; if(!f) return '';
+  const d = PM.docs.get(f.id), g = (d && d.gevonden) || {}, laad = !d || d.bezig, n = PM_DOCS.filter(([k]) => g[k]).length;
+  const soll = pmSoll(p), ist = f.sub ? pmSoort(f.sub) : '', fout = !!(ist && ist !== soll), hoort = PM.subs[soll] || PM_SUB[soll];
+  const VINK = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const rij = ([k, t]) => { const l = g[k] || []; return `<li class="${l.length ? 'ja' : 'nee'}"><span class="pmp-v d-${k}">${l.length ? VINK : ''}</span><span class="pmp-t"><b>${esc(t)}</b>${l.length ? `<small>${esc(l[0])}${l.length > 1 ? ` <em>+${l.length - 1}</em>` : ''}</small>` : '<small>Niet gevonden</small>'}</span></li>`; };
+  return `<div class="pmp-kop">${ICO_MAP}<div><b>${esc(f.naam)}</b><small>${esc(f.sub || 'Projecten')}</small></div><span class="pmp-n">${laad ? '…' : n + '/4'}</span></div>
+    ${laad ? '<p class="pmp-laad">Documenten in de map bekijken…</p>' : d.fout ? `<p class="pmp-laad">Bekijken lukte niet: ${esc(d.fout)}</p>` : `<ul>${PM_DOCS.map(rij).join('')}</ul>`}
+    ${fout ? `<p class="pmp-let">Let op: bij deze status hoort de map in ${esc(hoort)}</p>` : ''}<p class="pmp-voet">Klik om de map te openen</p>`; }
+(() => { let pop = null, voor = null, tmr = 0;
+  const weg = () => { clearTimeout(tmr); if(pop){ pop.remove(); pop = null; } voor = null; };
+  document.addEventListener('mouseover', e => { const b = e.target.closest && e.target.closest('.pmknop.metdocs'); if(!b){ if(pop && !e.target.closest('#pmpop')) weg(); return; } if(b === voor) return;
+    weg(); voor = b; tmr = setTimeout(() => { const p = (PRJ.alle || []).find(x => x.code === b.dataset.pmap) || (PRJ.lijst || []).find(x => x.code === b.dataset.pmap); const h = p && pmPopHtml(p); if(!h || !b.isConnected) return;
+      pop = document.createElement('div'); pop.id = 'pmpop'; pop.setAttribute('role', 'tooltip'); pop.innerHTML = h; document.body.appendChild(pop);
+      const r = b.getBoundingClientRect(), w = pop.offsetWidth, hh = pop.offsetHeight; let x = r.left + r.width / 2 - w / 2, y = r.bottom + 8;
+      x = Math.max(8, Math.min(x, innerWidth - w - 8)); if(y + hh > innerHeight - 8) y = r.top - hh - 8; pop.style.left = x + 'px'; pop.style.top = y + 'px'; }, 180); });
+  ['scroll', 'mousedown', 'keydown'].forEach(n => addEventListener(n, weg, true)); })();
 function pmKnop(p){
   if(!INST.projectmappen || !p || !p.code) return '';
   if(!PM.bezig && (!PM.kaart || Date.now() - PM.t > 10 * 60e3)) setTimeout(pmLaad);
@@ -9402,7 +9437,7 @@ function pmKnop(p){
     : PM.fout ? 'Projectmappen ophalen lukte niet: ' + PM.fout
     : `Geen projectmap gevonden in Werksite › Staf › ICT › 10. Projecten (een map die met ${p.code} begint, bv. "${p.code} ${p.onderwerp}" in ${hoort})`;
   const dc = url && f ? pmDocsHtml(f) : {html: '', tip: ''}, tt = titel + (dc.tip ? '\n\nDocumenten:\n' + dc.tip : '');
-  return `<button type="button" class="pmknop${url ? '' : ' leeg'}${fout ? ' let' : ''}${dc.html ? ' metdocs' : ''}" data-pmap="${esc(p.code)}"${url ? ` data-url="${esc(url)}"` : ' aria-disabled="true"'} title="${esc(tt)}" aria-label="${esc(tt)}">${ICO_MAP}${dc.html}</button>`;
+  return `<button type="button" class="pmknop${url ? '' : ' leeg'}${fout ? ' let' : ''}${dc.html ? ' metdocs' : ''}" data-pmap="${esc(p.code)}"${url ? ` data-url="${esc(url)}"` : ' aria-disabled="true"'} ${dc.html ? '' : `title="${esc(tt)}"`} aria-label="${esc(tt)}">${dc.html || (url ? ICO_MAP : ICO_GEENMAP)}</button>`;   /* puntjes = de map is er; geen map = grijs mapje met streep */
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pmap]'); if(!b) return; e.stopPropagation(); e.preventDefault();
   if(b.dataset.url) window.open(b.dataset.url, '_blank', 'noopener'); else toast(b.title); }, true);
@@ -12299,6 +12334,8 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.76', d: '17-12-2026', p: ['Projecten: het mapje is weg als er puntjes staan (de puntjes laten al zien dat de map er is; klik erop om de map te openen). Geen projectmap = grijs mapje met een streep erdoor.']},
+  {v: 'v10.75', d: '17-12-2026', p: ['Projecten: muis op het mapje met puntjes toont nu een nette checklist (Pre-DPIA, DPIA, Business Case, PRI) met per document of het er is en welk bestand het is.']},
   {v: 'v10.74', d: '17-12-2026', p: ['Projectdocumenten: "DPIA-voortoets" telt als Pre-DPIA (niet als DPIA), "Businesscase" in één woord wordt herkend en bestanden in een map Vervallen tellen niet mee.']},
   {v: 'v10.73', d: '17-12-2026', p: ['Projecten: naast het mapje staan vier puntjes voor Pre-DPIA, DPIA, Business Case en PRI. Vol = het document staat in de projectmap (ook in een submap), open rondje = ontbreekt. Muis erop voor de bestandsnamen.']},
   {v: 'v10.72', d: '17-12-2026', p: ['Aandacht: bij het aan- of uitzetten van Eigen to-do\'s (en na het verversen van de gegevens) verdwijnt de melding niet meer even.', 'Het lichteffect van de AI-regel blijft binnen het reactieveld.']},
@@ -14020,7 +14057,7 @@ AI_DEMO.bijwerken = b => {
 
 /* ---- K2: label met naam + sneltoets onder icoonknoppen ---- */
 (() => {
-  const SEL = '.volknop,.hulpknop,.focusknop,.sluit,.globzoek .zoek,#ik,#bw [data-bw="sluit"],.menuknop,.tour-stop,.todoknop,.grootknop,.pmknop,.afasknop';
+  const SEL = '.volknop,.hulpknop,.focusknop,.sluit,.globzoek .zoek,#ik,#bw [data-bw="sluit"],.menuknop,.tour-stop,.todoknop,.grootknop,.pmknop:not(.metdocs),.afasknop';   /* mapje met puntjes heeft een eigen checklist-kaart */
   const tip = document.createElement('div'); tip.id = 'tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
   let el = null, t = 0;
   const weg = () => { clearTimeout(t); el = null; tip.classList.remove('aan'); };
