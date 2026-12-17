@@ -3099,7 +3099,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.91', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.92', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12575,6 +12575,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.92', d: '17-12-2026', p: ['AI-hulp vult slimme velden: noemt de melder in een reactie (of jij in je update) een telefoonnummer of toestel, dan stelt de AI voor dat in Bereikbaar te zetten. Een ticketnummer van de leverancier (bijv. TF-45100) komt in Extern ticket.', 'AI-hulp handelt af als je schrijft dat het klaar is ("werkt weer", "mag dicht", "tevreden"), ook als de AI dat miste. Moet de melder iets doen (testen, sturen, akkoord), dan wordt de status wachten op melder.', 'AI rekent datums als "morgen", "donderdag" of "week 3" nu exact uit, en houdt je update aan als waarheid (spreekt die niet meer tegen).', 'Bij drukte wacht de AI kort en probeert opnieuw, in plaats van een foutmelding.']},
   {v: 'v10.91', d: '17-12-2026', p: ['AI-hulp afhandelen: de afsluitende reactie gaat naar de melder (geen interne notitie meer erbij), het statusveld toont Afgehandeld, en Opslaan handelt dan ook af.', 'AI-hulp verzint geen reden meer (zoals "op verzoek van de gebruiker"): staat zo\'n zin niet in je update, dan schrijft de AI de reactie opnieuw of valt de zin weg.']},
   {v: 'v10.90', d: '17-12-2026', p: ['Projecten: de documentpuntjes poppen één voor één kort tevoorschijn zodra ze geladen zijn.']},
   {v: 'v10.89', d: '17-12-2026', p: ['Aandacht: geen schuifbalk meer die even verschijnt, en de inhoud verspringt niet meer bij het openen.']},
@@ -13841,6 +13842,13 @@ async function bwStuur(tArg){   // tArg: de update uit het AI-veld bovenin een l
     if(alNotitie) acties = acties.filter(a => a.soort !== 'notitie' && a.soort !== 'reactie');
     const wilIntern = !alNotitie && /\b(interne?\s+notitie|notitie|intern)\b/i.test(tekst);
     if(wilIntern) acties = acties.filter(a => a.soort !== 'reactie');
+    // vaste regel: zeg je dat het klaar is of dicht mag, dan wordt het afhandelen (ook als de AI dat miste of een status 'Afgehandeld' koos)
+    if(!wilIntern && !alNotitie && BV_DICHT.test(tekst) && !BV_NIETDICHT.test(tekst) && !acties.some(a => a.soort === 'afhandelen')){
+      const re = acties.find(a => a.soort === 'reactie'); let tx = re && re.tekst && !/nog (steeds|altijd|niet)|wacht(en)? (nog )?op|defect|werkt (nog )?niet/i.test(re.tekst) ? re.tekst : '';
+      if(!tx){ try{ const j4 = await aiApi({soort: 'bijwerken', vandaag: nu.toLocaleDateString('nl-NL', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) + ' (' + tdIso(nu) + ')', punt: bwContext(p), eerder: [], gesprek: [{rol: 'gebruiker', tekst: `De melding is klaar en mag dicht. Schrijf alleen de korte afsluitende reactie (actie afhandelen) aan de melder, uitsluitend op basis van deze update van mij, zonder iets toe te voegen. Update: "${tekst}"`}]});
+        const r = bwSchoon(p, (j4 && j4.acties) || []).find(x => x.soort === 'afhandelen' || x.soort === 'reactie'); if(r && r.tekst && !bvVerzonnen(r.tekst, tekst)) tx = r.tekst; }catch(e){} }
+      acties = acties.filter(a => !['status', 'gepland', 'reactie', 'notitie'].includes(a.soort));
+      acties.push({soort: 'afhandelen', tekst: tx || tekst.charAt(0).toUpperCase() + tekst.slice(1), waarom: 'Je schrijft dat het klaar is of dicht mag: daarom afhandelen.'}); }
     // afhandelen = een afsluitende reactie aan de melder; een interne notitie hoort daar niet bij (tenzij je daar zelf om vraagt)
     if(!wilIntern && acties.some(a => a.soort === 'afhandelen')) acties = acties.filter(a => a.soort !== 'notitie' && a.soort !== 'reactie');   // gevraagd om een interne notitie: een reactie aan de melder hoort er niet bij (de notitie komt hieronder)
     // vangnet: geen tekst voor het reactieveld (reactie of notitie)? Dan de AI nog één keer alleen om die tekst vragen
@@ -13857,6 +13865,8 @@ async function bwStuur(tArg){   // tArg: de update uit het AI-veld bovenin een l
     acties.filter(a => a.soort === 'notitie').forEach(a => { a.tekst = bvNotitie(a.tekst, tekst);
       if(!bvGegrond(a.tekst, tekst)){ a.tekst = bvUitUpdate(tekst); a.waarom = 'Interne notitie op basis van jouw update (alleen jouw woorden).'; } });   // notitie: alleen de feiten, niets aan de melder
     if(wilIntern) acties = acties.map(a => a.soort === 'reactie' ? {...a, soort: 'notitie', tekst: bvNotitie(a.tekst), waarom: 'Je vraagt om een interne notitie: alleen zichtbaar voor ICT, de melder krijgt geen mail.'} : a).filter((a, i, l) => a.soort !== 'notitie' || l.findIndex(b => b.soort === 'notitie') === i);
+    // slimme velden: telefoonnummer → Bereikbaar, ticketnummer leverancier → Extern ticket (vaste regels, de AI ziet geen nummers)
+    try{ bvSlimVelden(bwX(p), tekst).forEach(a => { if(!acties.some(b => b.soort === a.soort)) acties.push(a); }); }catch(e){}
     // vaste regel: een geplande datum valt op een werkdag (weekend -> de maandag erna)
     acties.filter(a => a.soort === 'gepland' && a.datum).forEach(a => { const d = new Date(a.datum + 'T12:00:00'), w = d.getDay(); if(w === 6 || w === 0){ d.setDate(d.getDate() + (w === 6 ? 2 : 1)); a.datum = tdIso(d); a.waarom = (a.waarom ? a.waarom + ' ' : '') + 'Die dag viel in het weekend, daarom de maandag erna.'; } });
     // samenhang (vaste regels): een nieuwe planning in je update of in de voorgestelde tekst = geplande datum invullen
@@ -13882,6 +13892,12 @@ async function bwStuur(tArg){   // tArg: de update uit het AI-veld bovenin een l
         {test: /wacht(en)?\s+op\s+(de\s+)?melder|navragen\s+bij\s+(de\s+)?melder|vraag(en)?\s+(aan|bij)\s+(de\s+)?melder|melder\s+moet/i, opt: /melder/i, val: 'In afwachting melder', uit: 'Je update gaat over wachten op de melder.'}];
       if(!heeftSt && !acties.some(a => a.soort === 'gepland' && a.datum) && !/afgehandeld|gesloten/i.test(nuSt)) for(const r of regels){ if(!r.test.test(tekst)) continue; const opt = opties.find(v => r.opt.test(v)) || r.val;
         if(bwStKey(opt) !== bwStKey(nuSt)) acties.push({soort: 'status', waarde: opt, waarom: r.uit + ' Daarom deze status.'}); break; } }
+    // vaste regel: moet de melder iets doen (testen, sturen, akkoord, laten weten), dan wachten we op de melder (ook als de AI iets anders koos)
+    { const xp = bwX(p), vn = String(xp.melder || '').trim().split(/\s+/)[0], opt = bwStatusOpties().find(v => /melder/i.test(v));
+      const wie = '(de melder' + (vn && vn.length > 2 ? '|' + vn.replace(/[.*+?^${}()|[\]\\]/g, '') : '') + ')';
+      const mRe = new RegExp('\\b' + wie + '\\b[^.!?]{0,25}\\b(moet|laten testen|test (het|dit|vandaag|morgen)|gaat testen|akkoord geven|laten weten|sturen|aanleveren)\\b|\\b(vraag(en)?|navragen)\\s+(aan|bij)?\\s*' + wie + '\\b|\\b' + wie + '\\s+(vragen|laten testen)\\b', 'i');
+      if(opt && mRe.test(tekst) && !/\b(intern|notitie)\b/i.test(tekst) && !acties.some(a => a.soort === 'afhandelen' || (a.soort === 'gepland' && a.datum)) && bwStKey(opt) !== bwStKey(toonStatus(xp.status) || '')){
+        acties = acties.filter(a => a.soort !== 'status'); acties.push({soort: 'status', waarde: opt, waarom: 'Je update vraagt iets van de melder: we wachten nu op de melder.'}); } }
     // vaste regel (niet afhankelijk van de AI): een geplande datum hoort bij de status Werkzaamheden gepland
     { const xp = bwX(p), gp = acties.find(a => a.soort === 'gepland' && a.datum), heeftSt = acties.some(a => a.soort === 'status' || a.soort === 'afhandelen');
       const opt = bwStatusOpties().find(v => /gepland/i.test(v)) || 'Werkzaamheden gepland';
@@ -14048,6 +14064,8 @@ function bvJij(t){ return String(t || '')
   .replace(/\bde melder\s+(heeft|is|kan|moet|wil|gaat|krijgt)\b/gi, (m, w) => 'je ' + ({heeft: 'hebt', is: 'bent', kan: 'kunt', moet: 'moet', wil: 'wilt', gaat: 'gaat', krijgt: 'krijgt'})[w.toLowerCase()])
   .replace(/\bde melder\b/gi, 'jij'); }
 /* zinnen met een reden of afspraak die niet in je update staat ("op verzoek van de gebruiker", "zoals afgesproken", "is opgelost") */
+const BV_DICHT = /\b(mag (dicht|gesloten|afgesloten|weg)|kan (dicht|gesloten|afgesloten)|(af)?sluiten|afgehandeld|werkt (het )?weer|(het )?weer werkt|doet het weer|weer terug|(is |zijn )?opgelost|tevreden|gelukt|klaar)\b/i;
+const BV_NIETDICHT = /\b(niet|geen)\s+(meer\s+|helemaal\s+|echt\s+)?(opgelost|dicht|sluiten|gesloten|gelukt|klaar|tevreden)\b|\bnog niet\b|\b(ws|waarschijnlijk|verwacht|volgende|morgen|wordt|zal|hopelijk|bijna|voor)\b[^.!?]{0,25}\b(opgelost|klaar|gelukt)\b|klaar\s*(voor|gezet|zetten)|\?\s*$/i;
 const BV_VERZON = /op (uw|je|jouw|zijn|haar) verzoek|op verzoek van|op aanvraag van|zoals (met (je|u|jou) )?afgesproken|zoals besproken|(is|zijn|werd|werden) opgelost|naar (jouw|uw) tevredenheid|onze excuses|excuses voor/i;
 function bvVerzonnen(t, upd){ const m = String(t || '').match(new RegExp(BV_VERZON.source, 'gi')) || []; const u = norm(upd || ''); return m.some(x => !u.includes(norm(x).split(' ').sort((p, q) => q.length - p.length)[0])); }   // kernwoord (verzoek, afgesproken, opgelost …) niet in je update = verzonnen
 function bvZonder(t, upd){ return String(t || '').split(/(?<=[.!?])\s+/).filter(z => !bvVerzonnen(z, upd)).join(' ').trim(); }
@@ -14106,7 +14124,28 @@ function bvZetRisico(a){
   if(t) t.onclick = e => { e.preventDefault(); e.stopPropagation(); bx.classList.remove('aivst'); bx.querySelectorAll(':scope > .aii, :scope > .aiwas, :scope > .aiterug').forEach(i => i.remove());
     ch(dk, oud.k); ch(dd, oud.d); [[sel, oud.e], [csel, oud.c]].forEach(([f, v]) => { if(f && f.value !== v){ f.value = v; f.dispatchEvent(new Event('change', {bubbles: true})); } }); try{ zetKnoppen(); mailVooraf(); }catch(x){} };
   return true; }
-const BV_VELD = ['risico', 'reactie', 'notitie', 'status', 'gepland', 'deadline', 'type', 'locatie', 'verantwoordelijke', 'afhandelen'];
+/* Slimme velden (vaste regels in SubmIT, niet via de AI: telefoonnummers gaan geanonimiseerd naar de AI).
+   Bereikbaar: noemt de melder (of jij in je update) een telefoonnummer of toestel, dan stelt SubmIT voor dat in te vullen.
+   Extern ticket: noem je (of staat in de reacties) een ticketnummer van een leverancier, dan stelt SubmIT dat voor. */
+const BV_TELRE = /(?:\+31|0031)[\s-]?\(?0?\)?[\s-]?[1-9](?:[\s-]?\d){8}|\b0[1-9](?:[\s-]*\d){8}\b|\b(?:toestel|tst|doorkies|intern(?:\s+nummer)?|ext|tel(?:efoon)?(?:nummer|nr)?\.?|nummer|bel(?:\s+(?:mij|me))?(?:\s+(?:op|via))?|bereikbaar(?:\s+(?:op|via))?)\s*:?\s*(?:nummer\s+)?(\d{3,5})\b(?![\s-]*\d)/gi;
+function bvTels(t){ const uit = []; String(t || '').replace(BV_TELRE, (m, kort) => { const v = (kort || m).replace(/[^\d+]/g, ''); if(v.replace(/\D/g, '').length >= 3) uit.push(kort || m.trim().replace(/\s{2,}/g, ' ')); return m; }); return uit; }
+const bvTelKaal = v => { let d = String(v || '').replace(/\D/g, ''); if(d.startsWith('0031')) d = d.slice(4); else if(d.startsWith('31') && d.length >= 11) d = d.slice(2); return d.replace(/^0/, ''); };
+function bvSlimVelden(x, tekst){ const uit = [], reac = dlReacCache.get(String(x.nr)) || [], ken = /\b(bereikbaar|bel|bellen|nummer|telefoon|tel|toestel|mobiel|06)\b/i;
+  // 1. Bereikbaar: jouw update eerst, dan de laatste reactie van de melder, dan de toelichting
+  const nuT = bvTelKaal(x.tel), bron = [];
+  if(ken.test(tekst)) bron.push([bvTels(tekst), 'Je noemt dit nummer in je update.']);
+  reac.filter(r => r.tekst && !r.intern && !benIk(r.wie || '')).slice(-6).reverse().forEach(r => bron.push([bvTels(r.tekst), `De melder noemde dit nummer in de reactie${r.t ? ' van ' + fmtDatum(r.t) : ''}.`]));
+  bron.push([bvTels(x.toelichting || toelCache.get(String(x.nr)) || ''), 'Dit nummer staat in de toelichting van de melding.']);
+  const tr = bron.find(([l]) => l.length);
+  if(tr){ const v = tr[0][tr[0].length - 1]; if(bvTelKaal(v) !== nuT && !(nuT && tr[1].startsWith('Dit nummer staat in de toelichting'))) uit.push({soort: 'bereikbaar', waarde: v, waarom: tr[1] + (x.tel ? ' Het veld Bereikbaar had: ' + x.tel + '.' : ' Het veld Bereikbaar was leeg.')}); }
+  // 2. Extern ticket: een nummer van een leverancier in je update (of de laatste reacties), alleen als het nieuw is
+  const EXT = /\b([A-Z]{2,6}-\d{3,9}|(?:INC|RITM|REQ|CS|CASE|SR)\d{5,12})\b|\b(?:ticket|case|incident|melding|call|storing)(?:nummer|nr)?\s*(?:bij|van)\s+(?:timeff|kroonco|enovation|zorgdomein|afas|microsoft|dataweb|voiceworks|zebra|\w+)\s*[:#]?\s*(\d{4,10})\b|\b(?:timeff|kroonco|enovation|zorgdomein|afas|microsoft|dataweb|voiceworks|zebra)[\w\s-]{0,25}?(?:ticket|case|call|melding)(?:nummer|nr)?(?:\s+(?:aangemaakt|aangevraagd|gemaakt|geopend|gelogd|nummer|nr|is|met|onder))*\s*[:#]?\s*([A-Z]{0,5}-?\d{4,16})\b/i;
+  const kandidaat = t => { const m = String(t || '').match(EXT); const v = m && (m[1] || m[2] || m[3]); return v && v !== String(x.nr) && !/^(SUB|ISO|NEN|IEC|EN|COVID|SHA|MD|AES|RFC|WCAG|HL|USB|CVE)-?\d/i.test(v) ? v : ''; };
+  let ext = kandidaat(tekst), wx = 'Ticketnummer van de leverancier uit je update.';
+  if(!ext && !x.extern){ for(const r of reac.slice(-6).reverse()){ ext = kandidaat(r.tekst); if(ext){ wx = `Ticketnummer van de leverancier uit de ${r.intern ? 'notitie' : 'reactie'}${r.t ? ' van ' + fmtDatum(r.t) : ''}.`; break; } } }
+  if(ext && norm(ext) !== norm(x.extern || '')) uit.push({soort: 'extern', waarde: ext, waarom: wx + (x.extern ? ' Het veld had: ' + x.extern + '.' : '')});
+  return uit; }
+const BV_VELD = ['risico', 'reactie', 'notitie', 'status', 'gepland', 'deadline', 'type', 'locatie', 'verantwoordelijke', 'afhandelen', 'bereikbaar', 'extern'];
 const BV_WAAROM = {notitie: 'Interne notitie op basis van jouw update: de melder ziet dit niet en krijgt geen mail.', reactie: 'Reactie aan de melder op basis van jouw update: wat er gebeurt, de volgende stap en wanneer de melder weer iets hoort.', status: 'Volgt uit jouw update.', gepland: 'De datum die je in je update noemt.', deadline: 'De datum die je in je update noemt.', type: 'Uit de inhoud blijkt dat dit type beter past.', locatie: 'Locatie was leeg; dit is de vaste locatie van de melder.', verantwoordelijke: 'Je noemt in je update wie dit oppakt.', afhandelen: 'Je geeft aan dat het klaar is: afhandelen, met deze reactie aan de melder.'};
 const bvI = w => `<i class="aii" tabindex="0" aria-label="Waarom dit voorstel">i<span class="aitip" role="tooltip"><b>Waarom dit voorstel</b>${esc(w)}</span></i>`;
 const bvOud = el => !el ? '' : el.tagName === 'SELECT' ? ((el.selectedOptions[0] || {}).textContent || '').trim() || 'leeg' : el.type === 'date' ? (el.value ? fmtDatum(new Date(el.value + 'T00:00:00')) : 'leeg') : (String(el.value || '').trim() || 'leeg');
@@ -14150,6 +14189,8 @@ async function bwVoorstelOpen(p, acties, extra, update, zin){
     else if(a.soort === 'risico'){ for(let i = 0; i < 20 && $('#d-dlernst') && $('#d-dlernst').options.length < 2 && !$('#d-dlernst').dataset.geen; i++) await W(150); if(!bvZetRisico(a)) mis.push('Markeren'); }
     else if(a.soort === 'gepland') el = zet('#d-gepland', a.datum);
     else if(a.soort === 'deadline') el = zet('#d-peind', a.datum);
+    else if(a.soort === 'bereikbaar') el = zet('#d-tel', a.waarde);
+    else if(a.soort === 'extern') el = zet('#d-extern', a.waarde);
     else if(a.soort === 'type') el = await kies('#d-type', o => norm(o.textContent) === norm(a.waarde));
     else if(a.soort === 'locatie') el = await kies('#d-loc', o => norm(o.textContent) === norm(a.waarde));
     else if(a.soort === 'status') el = await kies('#d-status', o => norm(o.textContent) === norm(a.waarde) || bwStKey(o.textContent) === bwStKey(a.waarde));
@@ -14246,7 +14287,7 @@ function bvBar(p, mode){
   if(mode === 'voorstel'){ const v = BW.voorstel || {}, ex = v.extra || [], mis = v.mis || [];
     const vn = x && x.melder ? String(x.melder).trim().split(/\s+/)[0] : 'de melder', r = (v.acties || []).find(a => a.soort === 'risico');
     const l = (v.acties || []).map(a => a.soort === 'status' ? 'Status → ' + a.waarde : a.soort === 'gepland' ? (a.datum ? 'Gepland → ' + bwDatum(a.datum) : 'Geplande datum eraf') : a.soort === 'deadline' ? 'Deadline → ' + bwDatum(a.datum)
-      : a.soort === 'type' ? 'Type → ' + a.waarde : a.soort === 'locatie' ? 'Locatie → ' + a.waarde : a.soort === 'verantwoordelijke' ? 'Verantwoordelijke → ' + (a.naam || '') : a.soort === 'reactie' ? 'Reactie aan ' + vn
+      : a.soort === 'type' ? 'Type → ' + a.waarde : a.soort === 'locatie' ? 'Locatie → ' + a.waarde : a.soort === 'bereikbaar' ? 'Bereikbaar → ' + a.waarde : a.soort === 'extern' ? 'Extern ticket → ' + a.waarde : a.soort === 'verantwoordelijke' ? 'Verantwoordelijke → ' + (a.naam || '') : a.soort === 'reactie' ? 'Reactie aan ' + vn
       : a.soort === 'notitie' ? 'Interne notitie' : a.soort === 'afhandelen' ? 'Afhandelen met reactie aan ' + vn : '').filter(Boolean).map(t => `<i>${esc(t)}</i>`);
     const rt = r ? [r.kritiek === 'ja' ? 'kritieke storing' : r.kritiek === 'nee' ? 'kritieke storing uit' : '', r.dl && r.dl !== 'nee' ? 'datalek (' + r.dl + ')' : r.dl === 'nee' ? 'datalek uit' : '', r.cyber && r.cyber !== 'nee' ? 'cyberincident (' + r.cyber + ')' : r.cyber === 'nee' ? 'cyberincident uit' : ''].filter(Boolean) : [];
     if(rt.length) l.push(`<button type="button" class="rood" data-bv="risico" title="Bekijk het advies met de vervolgstappen">Let op: ${esc(rt.join(', '))} →</button>`);
