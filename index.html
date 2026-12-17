@@ -3083,7 +3083,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.79', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.80', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -9393,6 +9393,7 @@ async function pmLaad(){
     PM.kaart = kaart; PM.subs = subs; PM.subIds = subIds; PM.fout = ''; PM.soort = '';
   }catch(e){ PM.fout = e.message; PM.soort = e.soort || ''; if(!PM.kaart) PM.kaart = new Map(); }
   PM.t = Date.now(); PM.bezig = false;
+  if(!DEMO && PM.kaart && PM.kaart.size) setTimeout(pmOrden, 1500);   // mappen op de juiste statusplek zetten (alleen met schrijfrecht)
   document.querySelectorAll('[data-pmap]').forEach(b => { const p = (PRJ.alle || []).find(x => x.code === b.dataset.pmap) || (PRJ.lijst || []).find(x => x.code === b.dataset.pmap); if(p) b.outerHTML = pmKnop(p); });
 }
 /* projectdocumenten: staat er een Pre-DPIA, DPIA, Business Case en PRI in de projectmap? (bestanden in de map en submappen; de mapnaam telt mee) */
@@ -9627,6 +9628,26 @@ function pdKlaar(titel, naam, url, knop, uitleg){
 document.addEventListener('click', e => { const o = e.target.closest && e.target.closest('[data-pdopen]'); if(o){ window.open(o.dataset.pdopen, '_blank', 'noopener'); const k = $('#pdklaar'); if(k) k.remove(); return; } if(e.target.closest && e.target.closest('[data-pdweg]')){ const k = $('#pdklaar'); if(k) k.remove(); } });
 // terug in SubmIT (bv. na het slepen in de map): opnieuw kijken wat er in de projectmappen staat
 document.addEventListener('visibilitychange', () => { if(document.hidden || !PM.kaart) return; PM.docs.clear(); PM.t = 0; document.querySelectorAll('[data-pmap]').forEach(b => { const p = (PRJ.alle || []).find(x => x.code === b.dataset.pmap) || (PRJ.lijst || []).find(x => x.code === b.dataset.pmap); if(p) b.outerHTML = pmKnop(p); }); });
+// ---- projectmappen automatisch op de juiste plek: lopend → 6. Lopend, on hold → 7. On hold, afgesloten → archief ----
+// Alleen met schrijfrecht (Files.ReadWrite.All); zonder blijft het bij het oranje stipje. Werkt namens jou, dus alleen voor mappen die je mag wijzigen.
+let pmOrdenBezig = false;
+async function pmOrden(){
+  if(pmOrdenBezig || PD.schrijf === false || !PM.kaart || !PM.subIds) return; pmOrdenBezig = true;
+  try{
+    const te = []; (PRJ.alle || PRJ.lijst || []).forEach(p => { const f = PM.kaart.get(pmNr(p.code)); if(!f || !f.id || !f.drive) return; const soll = pmSoll(p), doel = PM.subIds[soll], ist = f.sub ? pmSoort(f.sub) : '';
+      if(doel && ist !== soll && !te.some(x => x.f === f)) te.push({p, f, doel}); });
+    if(!te.length) return;
+    let at; try{ at = await pdSchrijfToken(); }catch(e){ return; }   // nog geen schrijfrecht: niets doen
+    const gedaan = [];
+    for(const {p, f, doel} of te.slice(0, 10)){
+      try{ const r = await fetch(`https://graph.microsoft.com/v1.0/drives/${f.drive}/items/${f.id}?@microsoft.graph.conflictBehavior=fail`, {method: 'PATCH', headers: {Authorization: 'Bearer ' + at, 'Content-Type': 'application/json'}, body: JSON.stringify({parentReference: {driveId: doel.drive, id: doel.id}})});
+        const j = await r.json().catch(() => ({})); if(!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status);
+        f.sub = doel.naam; if(j.webUrl) f.url = j.webUrl; gedaan.push(`${f.naam} → ${doel.naam}`);
+        document.querySelectorAll(`[data-pmap="${CSS.escape(p.code)}"]`).forEach(b => b.outerHTML = pmKnop(p)); }
+      catch(e){ console.warn('SubmIT: projectmap verplaatsen lukte niet', f.naam, e.message); } }
+    if(gedaan.length) pdKlaar(gedaan.length === 1 ? 'Projectmap verplaatst naar de juiste statusmap' : `${gedaan.length} projectmappen verplaatst naar de juiste statusmap`, gedaan.join(' · '), '', '');
+  } finally { pmOrdenBezig = false; }
+}
 // ---- projectmap aanmaken ----
 async function pdMapMaken(p){
   const soll = pmSoll(p), st = PM.subIds && PM.subIds[soll], naam = `${String(p.code).replace(/^P-?0*/i, '').padStart(6, '0')} ${p.onderwerp || ''}`.replace(/[\\/:*?"<>|]/g, '_').trim();
@@ -12536,6 +12557,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.80', d: '17-12-2026', p: ['Projectmappen verhuizen vanzelf naar de juiste statusmap (lopend → 6. Lopend, on hold → 7. On hold, afgesloten → archief) zodra SubmIT mag schrijven in SharePoint. Tot die tijd blijft het oranje stipje als signaal.']},
   {v: 'v10.79', d: '17-12-2026', p: ['Projecten: met de muis op de puntjes verschijnt geen grijs ovaal meer; de puntjes worden zelf iets groter.']},
   {v: 'v10.78', d: '17-12-2026', groot: true, p: ['Projectdocumenten laten maken: in de checklist staat bij een ontbrekende Pre-DPIA, DPIA, PRI of Business Case de knop Maak aan. De AI vult het vaste DC-format in met wat bekend is uit het project en de documenten die al in de map staan; wat ontbreekt staat als [aanvullen].', 'Geen projectmap? Klik op het grijze mapje: de mapnaam staat klaar en de juiste statusmap gaat open.', 'Zolang SubmIT nog niet mag schrijven in SharePoint, download je het document en opent SubmIT de map om het erin te slepen. Daarna ziet SubmIT het vanzelf.']},
   {v: 'v10.77', d: '17-12-2026', p: ['Checklist projectdocumenten: klik op een regel om het bestand te openen (ontbreekt het, dan de map); klik op de kop voor de projectmap. De kaart blijft open terwijl je er met de muis in zit.']},
