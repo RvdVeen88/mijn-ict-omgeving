@@ -1478,6 +1478,14 @@ dialog#detail.sleept .composer{outline:1.5px dashed var(--lijn);outline-offset:4
 .bijlrij{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .bijlchip{display:inline-flex;align-items:center;gap:6px;max-width:280px;border:1.5px solid var(--lijn);background:var(--vlak);color:var(--inkt);border-radius:999px;padding:4px 12px 4px 8px;font-size:12.5px;cursor:default}
 .bijlchip:hover{border-color:var(--blauw-2);color:var(--blauw)}
+.bijlchip.klaar[data-klaarzie],.bijlchip.klaar[data-nieuwzie]{cursor:pointer}
+#vraag .plak-voorbeeld{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0;padding:10px;border-radius:12px;background:var(--vlak);max-height:58vh;overflow:auto}
+#vraag .plak-voorbeeld img{max-width:min(760px,100%);max-height:54vh;object-fit:contain;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+#vraag .plak-naam{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+#vraag .plak-naam input{flex:1;min-width:0}
+#vraag:has(.plak-voorbeeld){width:min(820px,92vw);max-width:92vw}
+#vraag:has(.plak-voorbeeld) .dlg-in{width:100%;box-sizing:border-box}
+#vraag .plak-naam input{border:1.5px solid var(--lijn);border-radius:10px;padding:8px 12px;background:var(--vlak);color:var(--inkt);font:inherit}
 .bijlchip b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bijlchip small{color:var(--grijs);white-space:nowrap}
 .bijlchip.klaar{border-style:dashed;cursor:default;background:var(--lichtblauw-2)}
@@ -2963,7 +2971,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.60', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.61', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -6977,6 +6985,7 @@ document.addEventListener('click', e => { const k = e.target.closest('[data-bijl
     w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(nm)}</title><body style="margin:0;background:#0E1626;min-height:100vh;display:grid;place-items:center"><img src="${f.dataset.url}" alt="${esc(nm)}" style="max-width:none">`); w.document.close(); }
   else toast('Het voorbeeld wordt nog geladen', true); }, true);
 async function haalBestand(b){
+  if(b.lokaal) return b.lokaal;   // klaargezet bestand (nog niet in AFAS): gewoon het bestand zelf tonen
   const pad = id => `/SubjectConnector/${encodeURIComponent(id)}/${encodeURIComponent(b.file)}`;
   let r;
   try{ r = await afas(pad(b.sbid)); }
@@ -7086,7 +7095,7 @@ function zetKlaar(files, soort){
 }
 function tekenKlaar(){
   if(!huidig || !huidig.klaar) return;
-  ['ticket', 'reactie'].forEach(s => { const el = $('#klaar-' + s); if(el) el.innerHTML = huidig.klaar[s].map((f, i) => `<span class="bijlchip klaar" title="${esc(f.name)}"><span>${bestIcoon(f.name)}</span><b>${esc(f.name)}</b><small>${fmtGrootte(f.size)}</small><button type="button" class="weg" data-klaarweg="${s}:${i}" aria-label="Weghalen">×</button></span>`).join(''); });
+  ['ticket', 'reactie'].forEach(s => { const el = $('#klaar-' + s); if(el) el.innerHTML = huidig.klaar[s].map((f, i) => `<span class="bijlchip klaar" data-klaarzie="${s}:${i}" title="Bekijk ${esc(f.name)}"><span>${bestIcoon(f.name)}</span><b>${esc(f.name)}</b><small>${fmtGrootte(f.size)}</small><button type="button" class="weg" data-klaarweg="${s}:${i}" aria-label="Weghalen">×</button></span>`).join(''); });
 }
 const naarBase64 = f => new Promise((ok, nok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => nok(new Error('Bestand ' + f.name + ' kon niet worden gelezen.')); r.readAsDataURL(f); });
 const bijlElementen = async files => Promise.all(files.map(async f => ({Fields: {FileName: f.name.replace(/[\\/:*?"<>|]/g, '_'), FileStream: await naarBase64(f)}})));
@@ -7098,6 +7107,7 @@ async function voegBijlagenToe(x, files){
 }
 document.addEventListener('click', e => {
   const c = e.target.closest('[data-bijl]'); if(c && huidig && huidig.bijl){ toonBestand(huidig.bijl.lijst[+c.dataset.bijl]); return; }
+  const zk = !e.target.closest('[data-klaarweg]') && e.target.closest('[data-klaarzie]'); if(zk && huidig){ const [s, i] = zk.dataset.klaarzie.split(':'), f = huidig.klaar[s][+i]; if(f) toonBestand({naam: f.name, grootte: f.size, _echt: true, lokaal: f}); return; }
   const w = e.target.closest('[data-klaarweg]'); if(w && huidig){ const [s, i] = w.dataset.klaarweg.split(':'); huidig.klaar[s].splice(+i, 1); tekenKlaar(); mailVooraf(); pbResSync(); return; }
   if(e.target.closest('#k-clip')){ $('#f-reactie').click(); return; }
 });
@@ -7126,12 +7136,27 @@ document.addEventListener('drop', e => {
 // plakken (Ctrl+V) van een schermafbeelding of gekopieerd bestand
 const plakNamen = f => { const n = new Date(), tw = v => String(v).padStart(2, '0'), stempel = `${n.getFullYear()}${tw(n.getMonth() + 1)}${tw(n.getDate())}-${tw(n.getHours())}${tw(n.getMinutes())}${tw(n.getSeconds())}`;
   return f.map((b, i) => /^image\.\w+$/i.test(b.name) || !b.name ? new File([b], `schermafbeelding-${stempel}${f.length > 1 ? '-' + (i + 1) : ''}.${(b.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, {type: b.type}) : b); };
+/* geplakte afbeelding: eerst laten zien (met bestandsnaam), dan OK of Annuleren */
+function plakBevestig(files){
+  if(!files.length || !files.every(f => /^image\//.test(f.type))) return Promise.resolve(files);
+  return new Promise(klaar => { const d = $('#vraag'), urls = files.map(f => URL.createObjectURL(f)), een = files.length === 1;
+    const ext = f => (f.name.match(/\.\w+$/) || ['.png'])[0];
+    d.innerHTML = `<div class="dlg-in"><h2>${een ? 'Afbeelding geplakt' : files.length + ' afbeeldingen geplakt'}</h2><div class="plak-voorbeeld">${urls.map(u => `<img src="${u}" alt="">`).join('')}</div>${een ? `<label class="plak-naam"><span>Bestandsnaam</span><input type="text" id="plak-naam" value="${esc(files[0].name.replace(/\.\w+$/, ''))}" autocomplete="off" spellcheck="false"></label>` : ''}<div class="vraag-knoppen"><button type="button" class="knop" data-v="nee">Annuleren</button><button type="button" class="knop vol" data-v="ok">OK</button></div></div>`;
+    const af = ok => { let uit = null;
+      if(ok){ const n = een && $('#plak-naam') ? $('#plak-naam').value.trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\.\w+$/, '') : '';
+        uit = een && n ? [new File([files[0]], n + ext(files[0]), {type: files[0].type})] : files; }
+      d.onclick = null; d.oncancel = null; d.onkeydown = null; d.close(); urls.forEach(u => URL.revokeObjectURL(u)); klaar(uit); };
+    d.onclick = e => { const b = e.target.closest('[data-v]'); if(b) af(b.dataset.v === 'ok'); };
+    d.oncancel = e => { e.preventDefault(); af(false); };
+    d.onkeydown = e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); af(true); } };
+    d.showModal(); const i = $('#plak-naam'); if(i){ i.focus(); i.select(); } else d.querySelector('.knop.vol').focus(); }); }
 document.addEventListener('paste', e => {
   if(!e.clipboardData) return; const f = [...e.clipboardData.files]; if(!f.length) return;
-  if($('#nieuw').open && $('#n-bijl')){ e.preventDefault(); zetNieuwBijl(plakNamen(f)); return; }
+  if($('#vraag').open) return;
+  if($('#nieuw').open && $('#n-bijl')){ e.preventDefault(); plakBevestig(plakNamen(f)).then(g => g && zetNieuwBijl(g)); return; }
   if(!$('#detail').open || !huidig) return;
-  if(isTekstVeld(e.target)){ e.preventDefault(); zetKlaar(plakNamen(f), 'reactie'); return; }
-  if(magTicketBijl()){ e.preventDefault(); zetKlaar(plakNamen(f), 'ticket'); }
+  if(isTekstVeld(e.target)){ e.preventDefault(); const t = e.target; plakBevestig(plakNamen(f)).then(g => { if(g) zetKlaar(g, 'reactie'); try{ t.focus(); }catch(x){} }); return; }
+  if(magTicketBijl()){ e.preventDefault(); plakBevestig(plakNamen(f)).then(g => g && zetKlaar(g, 'ticket')); }
 });
 // Nieuwe melding: bijlagen klaarzetten
 let nieuwBijl = [];
@@ -7189,9 +7214,10 @@ function zetNieuwBijl(files){
   const mail = [...files].find(f => /\.(msg|eml)$/i.test(f.name) && f.size <= MAXB());
   if(mail) mailNaarMelding(mail);
 }
-function tekenNieuwBijl(){ const nb = $('#n-bijl'); if(nb) nb.classList.toggle('nietsdaar', !nieuwBijl.length); const el = $('#n-bijl-lijst'); if(el) el.innerHTML = nieuwBijl.map((f, i) => `<span class="bijlchip klaar" title="${esc(f.name)}"><span>${bestIcoon(f.name)}</span><b>${esc(f.name)}</b><small>${fmtGrootte(f.size)}</small><button type="button" class="weg" data-nieuwweg="${i}" aria-label="Weghalen">×</button></span>`).join(''); }
+function tekenNieuwBijl(){ const nb = $('#n-bijl'); if(nb) nb.classList.toggle('nietsdaar', !nieuwBijl.length); const el = $('#n-bijl-lijst'); if(el) el.innerHTML = nieuwBijl.map((f, i) => `<span class="bijlchip klaar" data-nieuwzie="${i}" title="Bekijk ${esc(f.name)}"><span>${bestIcoon(f.name)}</span><b>${esc(f.name)}</b><small>${fmtGrootte(f.size)}</small><button type="button" class="weg" data-nieuwweg="${i}" aria-label="Weghalen">×</button></span>`).join(''); }
 document.addEventListener('click', e => {
   if(e.target.closest('#k-nbijl')){ $('#f-nieuw').click(); return; }
+  const zn = !e.target.closest('[data-nieuwweg]') && e.target.closest('[data-nieuwzie]'); if(zn){ const f = nieuwBijl[+zn.dataset.nieuwzie]; if(f) toonBestand({naam: f.name, grootte: f.size, _echt: true, lokaal: f}); return; }
   const w = e.target.closest('[data-nieuwweg]'); if(w){ nieuwBijl.splice(+w.dataset.nieuwweg, 1); tekenNieuwBijl(); }
 });
 document.addEventListener('change', e => { if(e.target.id === 'f-nieuw'){ zetNieuwBijl(e.target.files); e.target.value = ''; } });
@@ -12158,6 +12184,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.61', d: '17-12-2026', p: ['Afbeelding plakken: je ziet hem eerst (met bestandsnaam) en kiest OK of Annuleren.', 'Klik op een klaargezette bijlage om hem te bekijken voordat je opslaat (ook bij Nieuwe melding).']},
   {v: 'v10.60', d: '17-12-2026', p: ['Aandacht met AI: de AI kent al bij je eerste vraag het hele ticket. Toelichting en alle reacties worden opgehaald zodra je de melding opent, en de AI wacht daarop (voorheen max. 4 seconden, daarna zonder reacties).']},
   {v: 'v10.59', d: '17-12-2026', p: ['Aandacht met AI: vraag je de geplande datum te verwijderen, dan wordt Gepland leeg (en Werkzaamheden gepland wordt In behandeling).', 'Aandacht met AI: de reactie spreekt de melder aan ("we wachten op jouw update"), niet over de melder.']},
   {v: 'v10.58', d: '17-12-2026', p: ['Aandacht met AI: schrijf je dat iets al in een interne notitie staat ("dit in interne notitie geplaatst"), dan maakt de AI geen nieuwe notitie of reactie, alleen een voorstel voor status en planning.']},
