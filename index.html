@@ -1946,6 +1946,7 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
 .bw-mu{margin:4px 0}
 .bw-alles{margin-left:30px;display:flex;justify-content:flex-start}
 #bw .bw-gesprek{margin-top:20px;border-top:1px solid var(--lijn);padding-top:16px}
+#bw .bw-gesprek.boven{margin:12px 0 16px;border-top:0;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,#1FB8E6 9%,var(--vlak))}#bw .bw-gesprek.boven .bw-inv{background:var(--vlak)}
 #bw .bw-gesprek .bw-cb{flex:none;overflow:visible;padding:0 0 12px}
 #bw .bw-gesprek .bw-chips{padding:0 0 10px}
 #bw .bw-gesprek .bw-inv{margin:0;border:1.5px solid color-mix(in srgb,var(--blauw-2) 45%,transparent);background:color-mix(in srgb,var(--vlak) 85%,transparent)}
@@ -2942,7 +2943,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.28', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.29', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12121,6 +12122,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.29', d: '17-12-2026', p: ['Aandacht met AI: bij projecten en to-do’s staat de vraag van de AI met het invoerveld nu ook bovenin, onder de titel, op dezelfde plek als bij meldingen.']},
   {v: 'v10.28', d: '17-12-2026', p: ['Aandacht met AI: in de lijst links staan bij elke melding de signalen met icoontje, zoals in de kolom Signaal van een meldingenoverzicht (bijv. ⏱ 21 werkdagen geen reactie). Muis erop = uitleg.']},
   {v: 'v10.27', d: '17-12-2026', p: ['Aandacht met AI toont een melding nu meteen precies zoals wanneer je hem gewoon opent: alle velden, toelichting, bijlagen en reacties. Bovenin staan de vraag van de AI, de snelle keuzes en het invoerveld voor je update; daarna vult de AI het voorstel in dezelfde weergave in.']},
   {v: 'v10.26', d: '17-12-2026', p: ['Aandacht: Lijst | Met AI is nu een schuifje Standaard ⟷ Met AI. Staat hij rechts (in de AI-kleuren), dan werk je met AI.', 'Aandacht opent altijd Met AI, ook via Mij/Alle in het menu; met het schuifje ga je naar Standaard.']},
@@ -13094,9 +13096,10 @@ function bwTeken(){
   else if(!p && !BW.tdNu && !BW.tdGevraagd && bwUit().has('todo') && (BW.alle || []).some(q => q.k === 't')){ const nt = (BW.alle || []).filter(q => q.k === 't').length;
     body = `<div class="bw-leeg"><b>Alles wat aandacht vroeg is doorgelopen</b>${BW.log.length ? `${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd.` : ''}<div class="bw-tdvraag">${AI_ICO(18)}<div>Wil je ook nog even je eigen to-do’s langs? Hoeft niet, ze tellen nergens mee.<small>${nt} to-do${nt === 1 ? '' : '’s'} met een verstreken datum of al even stil</small></div></div><p class="bw-tdknop"><button type="button" class="knop vol" data-bw="tdja">Ja, even langs</button> <button type="button" class="knop" data-bw="tdnee">Nee, klaar</button></p></div>`; }
   else if(!p) body = `<div class="bw-leeg"><b>Klaar, alles is doorgelopen</b>${BW.log.length ? `${BW.log.length} wijziging${BW.log.length === 1 ? '' : 'en'} doorgevoerd:<ul class="bw-sam" style="text-align:left">${BW.log.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : 'Er is niets gewijzigd.'}${BW.meer > 0 ? `<p>Er stonden nog ${BW.meer} punten na de eerste ${BW_MAX}; open (Bij)werken met AI nog een keer om verder te gaan.</p>` : ''}</div>`;
-  else body = `<div class="bw-body"><section class="bw-kaart" id="bw-kaart">${bwKaart(p)}<div class="bw-gesprek"><div class="bw-cb" id="bw-cb">${bwGesprek(p)}</div>
+  else { const gs = `<div class="bw-gesprek boven"><div class="bw-cb" id="bw-cb">${bwGesprek(p)}</div>
     <div class="bw-chips">${bwMetLos(p, p.k === 'm' && bwS(p).chips ? bwS(p).chips : p.k === 'p' ? (bwPL(bwP(p) || {}) ? ['Loopt op schema', 'Loopt achter', 'Datum gereed…', 'Overslaan'] : ['Update vragen', 'Loopt goed', 'Overslaan']) : p.k === 'm' ? ['Moet nog', 'Kan dicht', heeftProjDatums(bwX(p) || {}) ? 'Deadline…' : 'Gepland op…', 'Doorzetten naar…', 'Overslaan'] : ['Moet nog', 'Kan dicht', 'Deadline…', 'Belangrijk', 'Overslaan']).map(c => `<button type="button" data-bwchip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-    <div class="bw-inv"><textarea id="bw-in" rows="1" placeholder="${esc(bwVoorbeeld(p))}"></textarea><button type="button" id="bw-stuur" data-bw="stuur" disabled aria-label="Versturen"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></section></div>`;
+    <div class="bw-inv"><textarea id="bw-in" rows="1" placeholder="${esc(bwVoorbeeld(p))}"></textarea><button type="button" id="bw-stuur" data-bw="stuur" disabled aria-label="Versturen"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>`, kh = bwKaart(p), knip = kh.search(/<div class="(bw-vel|bw-hist|pb-)/);
+    body = `<div class="bw-body"><section class="bw-kaart" id="bw-kaart">${knip > 0 ? kh.slice(0, knip) + gs + kh.slice(knip) : gs + kh}</section></div>`; }   // invoer voor de AI altijd bovenin, onder de titel (zoals in de melding)
   const oud = $('#bw-in'), waarde = oud ? oud.value : '', foc = document.activeElement === oud;
   if((BW.alle || []).length){ if(!n) body = `<div class="bw-leeg"><b>Alles staat uit</b>Vink links aan wat je wilt bijwerken.</div>`;
     body = body.startsWith('<div class="bw-body">') ? body.replace('<div class="bw-body">', '<div class="bw-body">' + bwLijstHtml()) : `<div class="bw-body">${bwLijstHtml()}<section class="bw-kaart bw-mid">${body}</section></div>`; }
@@ -13104,7 +13107,7 @@ function bwTeken(){
   s.innerHTML = kop + body + sluit; bwSegPlek();
   const wl = $('#bw .bw-wl'); if(wl){ wl.scrollTop = wlS; const nu = wl.querySelector('.nu'); if(nu && (nu.offsetTop < wl.scrollTop || nu.offsetTop > wl.scrollTop + wl.clientHeight - 40)) nu.scrollIntoView({block: 'nearest'}); }
   const ni = $('#bw-in'); if(ni){ ni.value = waarde; if(foc) ni.focus(); $('#bw-stuur').disabled = !waarde.trim() || BW.bezig; }
-  const kk = $('#bw-kaart'); if(kk && BW.naarOnder){ kk.scrollTop = kk.scrollHeight; BW.naarOnder = false; }
+  const kk = $('#bw-kaart'); if(kk && BW.naarOnder){ const gi = $('#bw-in'); if(gi) gi.scrollIntoView({block: 'nearest'}); BW.naarOnder = false; }
   bwTyp();
 }
 function bwKaart(p){
