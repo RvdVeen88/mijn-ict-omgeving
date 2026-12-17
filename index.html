@@ -2963,7 +2963,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.45', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.46', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12157,6 +12157,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.46', d: '17-12-2026', p: ['Aandacht met AI: sluit je de melding (kruisje of Escape), dan sluit Aandacht ook. Je ziet niet meer de oude kaart met het gesprek eronder.']},
   {v: 'v10.45', d: '17-12-2026', p: ['Aandacht met AI: met Update aanpassen vervangt je nieuwe update de oude. De AI houdt geen oude informatie meer vast (zoals een eerder genoemde datum).']},
   {v: 'v10.44', d: '17-12-2026', p: ['Aandacht met AI: bij een melding staat er nu altijd een voorstel in het reactieveld (reactie aan de melder, of een notitie als je iets intern vraagt). Vergeet de AI de reactie, dan vraagt SubmIT er automatisch nog één keer om.']},
   {v: 'v10.43', d: '17-12-2026', p: ['De tip “Gebruik AI om deze meldingen te verwerken!” is weg: Aandacht opent nu altijd Met AI, en de tip viel vaak achter andere vensters.']},
@@ -13583,10 +13584,10 @@ async function bwVoorstelOpgeslagen(gedaan){
   else { if(d.open){ d.dataset.gewijzigd = ''; d.close(); } bvOpruimen(); }
 }
 // het venster ging dicht zonder opslaan (kruisje of Escape): terug naar het gesprek
-setTimeout(() => { const d = $('#detail'); if(!d) return; d.addEventListener('close', async () => { if(d.classList.contains('bwvoorstel') && !BW.voorstel) setTimeout(() => { if(!d.open) bvOpruimen(); }, 0); const v = BW.voorstel; if(!v || v.opgeslagen) return;
+setTimeout(() => { const d = $('#detail'); if(!d) return; d.addEventListener('close', async () => { if(d.classList.contains('bwvoorstel') && !BW.voorstel) setTimeout(() => { if(d.open) return; bvOpruimen(); if(BW.open && Date.now() - bvIntern > 500) bwSluit(); }, 60);   // melding zelf gesloten (kruisje/Escape): Aandacht sluit mee const v = BW.voorstel; if(!v || v.opgeslagen) return;
   for(let i = 0; i < 200 && v.bezig && !v.opgeslagen; i++) await new Promise(r => setTimeout(r, 300));   // afhandelen loopt op de achtergrond door
   setTimeout(() => { if(BW.voorstel !== v || v.opgeslagen) return; BW.voorstel = null; bvOpruimen();
-    if(!v.stil && BW.open) bwTeken(); }, 400); }); }, 0);
+    if(!v.stil && BW.open && !d.open) bwSluit(); }, 400); }); }, 0);
 async function bvKlik(e){
   const b = e.target.closest('[data-bv]'); if(!b || !BW.voorstel) return; const v = BW.voorstel, d = $('#detail'), w = b.dataset.bv;
   const s = bwS(v.p);
@@ -13611,7 +13612,8 @@ async function bvToon(p, fris = false){
 function bvVolg(){ const p = bwPunt(); if(!BW.open) return;
   if(p && p.k === 'm' && BW.modus !== 'pb' && bwX(p)){ if(!(BW.voorstel && BW.voorstel.p === p)) bvToon(p); }
   else bvDicht(); }
-function bvDicht(){ bvRonde++; const d = $('#detail'); if(d && d.classList.contains('bwvoorstel')){ if(BW.voorstel) BW.voorstel.stil = true; BW.voorstel = null; if(d.open){ d.dataset.gewijzigd = ''; d.close(); } bvOpruimen(); } }
+let bvIntern = 0;
+function bvDicht(){ bvRonde++; const d = $('#detail'); if(d && d.classList.contains('bwvoorstel')){ bvIntern = Date.now(); if(BW.voorstel) BW.voorstel.stil = true; BW.voorstel = null; if(d.open){ d.dataset.gewijzigd = ''; d.close(); } bvOpruimen(); } }
 function bvBar(p, mode){
   const kop = $('#detail-in .dlg-kop'); if(!kop) return; const oud = $('#bv-upd'), waarde = oud && $('#bv-in') ? $('#bv-in').value : ''; if(oud) oud.remove();
   const s = bwS(p); let h;
