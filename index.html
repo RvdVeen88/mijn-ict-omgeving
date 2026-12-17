@@ -1113,6 +1113,10 @@ p.ov-km{margin:0 -8px}.ov-kd{font-size:12px;color:var(--grijs);white-space:nowra
 .pmdocs i.ja{box-shadow:none}.pmdocs i.d-pre.ja{background:#8FB8FF}.pmdocs i.d-dpia.ja{background:#4F7DF0}.pmdocs i.d-bc.ja{background:#2FB67A}.pmdocs i.d-pri.ja{background:#B284B2}
 .pmdocs.laad i{animation:pmLaad 1.2s ease-in-out infinite}.pmdocs.laad i:nth-child(2){animation-delay:.15s}.pmdocs.laad i:nth-child(3){animation-delay:.3s}.pmdocs.laad i:nth-child(4){animation-delay:.45s}
 @keyframes pmLaad{50%{opacity:.35}}
+/* net geladen: elk puntje popt kort op, één voor één */
+.pmdocs.pop i{animation:pmPop .42s cubic-bezier(.3,1.6,.5,1) both}.pmdocs.pop i:nth-child(2){animation-delay:.07s}.pmdocs.pop i:nth-child(3){animation-delay:.14s}.pmdocs.pop i:nth-child(4){animation-delay:.21s}
+@keyframes pmPop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.35);opacity:1}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.pmdocs.pop i{animation:none}}
 .pmknop.leeg{opacity:.75}.pmknop.leeg:hover{opacity:.6}
 .pmknop.let::after{content:'';position:absolute;right:2px;top:2px;width:7px;height:7px;border-radius:50%;background:var(--oranje,#d98c1f);box-shadow:0 0 0 1.5px var(--vlak)}
 .dlg-kop > .pmknop{margin-left:auto;width:32px;height:32px}.dlg-kop > .pmknop svg{width:21px;height:21px}.dlg-kop > .pmknop + .afasknop{margin-left:0}
@@ -3095,7 +3099,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.89', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.90', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -9427,7 +9431,9 @@ async function pmDocsLaad(f){
       await lijst(f.id, '', 0); }
     PM.docs.set(k, {t: Date.now(), gevonden});
   }catch(e){ PM.docs.set(k, {t: Date.now(), fout: e.message, gevonden}); }
+  PM.popNu = k;   // net binnen: de puntjes poppen één keer tevoorschijn
   document.querySelectorAll(`[data-pmap]`).forEach(b => { const p = (PRJ.alle || []).find(x => x.code === b.dataset.pmap) || (PRJ.lijst || []).find(x => x.code === b.dataset.pmap); const g = p && PM.kaart && PM.kaart.get(pmNr(p.code)); if(g && g.id === k) b.outerHTML = pmKnop(p); });
+  PM.popNu = null;
 }
 function pmDocsRij(){ while(PM.docBezig < 3 && PM.docRij.length){ const f = PM.docRij.shift(); PM.docBezig++; pmDocsLaad(f).finally(() => { PM.docBezig--; pmDocsRij(); }); } }
 function pmDocsHtml(f){
@@ -9436,7 +9442,7 @@ function pmDocsHtml(f){
   if(!d || (d.t && Date.now() - d.t > 15 * 60e3)){ if(!PM.docRij.some(x => x.id === f.id) && !(d && d.bezig)){ if(d) PM.docs.delete(f.id); PM.docRij.push(f); setTimeout(pmDocsRij); } }
   const g = (d && d.gevonden) || {}, laad = !d || d.bezig;
   const tip = laad ? 'Documenten in de projectmap bekijken…' : d.fout ? 'Documenten bekijken lukte niet: ' + d.fout : PM_DOCS.map(([k, t]) => `${g[k] ? '✓' : '–'} ${t}${g[k] ? ' (' + g[k].slice(0, 2).join(', ') + (g[k].length > 2 ? ' …' : '') + ')' : ''}`).join('\n');
-  return { html: `<span class="pmdocs${laad ? ' laad' : ''}" aria-hidden="true">${PM_DOCS.map(([k, t]) => `<i class="d-${k}${g[k] ? ' ja' : ''}"></i>`).join('')}</span>`, tip };
+  return { html: `<span class="pmdocs${laad ? ' laad' : ''}${!laad && PM.popNu === f.id ? ' pop' : ''}" aria-hidden="true">${PM_DOCS.map(([k, t]) => `<i class="d-${k}${g[k] ? ' ja' : ''}"></i>`).join('')}</span>`, tip };
 }
 /* muis op het mapje met puntjes: een nette checklist van de projectdocumenten */
 function pmPopHtml(p){
@@ -12569,6 +12575,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.90', d: '17-12-2026', p: ['Projecten: de documentpuntjes poppen één voor één kort tevoorschijn zodra ze geladen zijn.']},
   {v: 'v10.89', d: '17-12-2026', p: ['Aandacht: geen schuifbalk meer die even verschijnt, en de inhoud verspringt niet meer bij het openen.']},
   {v: 'v10.88', d: '17-12-2026', p: ['Aandacht openen: geen flits meer van de oude lijst; het werkvlak is meteen leeg en Aandacht verschijnt.']},
   {v: 'v10.87', d: '17-12-2026', p: ['Aandacht opent nu in het werkvlak, net als een gewone pagina: de iconenbalk en het menu blijven staan, zonder schuifanimatie.', 'Menu: naast het getal van Aandacht staat klein en grijs het andere getal ("team 23" of "jij 3"). Klik erop om te wisselen tussen jouw meldingen en die van het hele team.']},
