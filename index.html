@@ -1092,6 +1092,13 @@ p.ov-km{margin:0 -8px}.ov-kd{font-size:12px;color:var(--grijs);white-space:nowra
 #pmpop li.klik{margin:0 -6px;padding:3px 6px}
 #pmpop .klik:hover{background:color-mix(in srgb,var(--blauw) 9%,transparent)}
 #pmpop .pmp-kop.klik{margin:-4px -6px 6px;padding:4px 6px 9px}
+#pmpop .pmp-maak{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:5px;border:1.5px solid transparent;border-radius:999px;padding:3px 10px;font:600 11.5px var(--font);color:var(--inkt);background:linear-gradient(var(--vlak),var(--vlak)) padding-box,linear-gradient(115deg,#2B7FFF,#1FB8E6,#5FCB7A,#F5BE45,#EE6A8C) border-box;cursor:pointer}
+#pmpop .pmp-maak:hover{background:linear-gradient(color-mix(in srgb,#1FB8E6 10%,var(--vlak)),color-mix(in srgb,#1FB8E6 10%,var(--vlak))) padding-box,linear-gradient(115deg,#2B7FFF,#1FB8E6,#5FCB7A,#F5BE45,#EE6A8C) border-box}
+#pmpop .pmp-maak.bezig{border:0;background:none;color:var(--grijs);font-weight:500;cursor:default}#pmpop .pmp-maak .spin{width:11px;height:11px}
+.pdklaar{position:fixed;right:20px;bottom:20px;z-index:500;display:flex;align-items:center;gap:12px;max-width:440px;padding:12px 12px 12px 14px;border-radius:12px;background:var(--vlak);color:var(--inkt);border:1px solid var(--lijn);box-shadow:0 14px 36px rgba(10,20,50,.3);font-size:12.5px;animation:pmpIn .18s ease-out}
+.pdklaar > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pdklaar b{font-weight:600}.pdklaar small{color:var(--grijs);font-size:11.5px;overflow:hidden;text-overflow:ellipsis}.pdklaar .pdk-uit{white-space:normal;color:var(--inkt)}
+.pdklaar .pdk-ok{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#2FB67A;color:#fff;font-weight:700}
+.pdklaar .sluit{flex:none;border:0;background:none;color:var(--grijs);font-size:18px;cursor:pointer}
 #pmpop .pmp-laad{margin:6px 0;color:var(--grijs)}#pmpop .pmp-let{margin:8px 0 0;padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--oranje,#d98c1f) 14%,var(--vlak));color:var(--inkt);font-size:11.5px}
 #pmpop .pmp-voet{margin:9px 0 0;padding-top:7px;border-top:1px solid var(--lijn);font-size:11px;color:var(--grijs)}
 .pmdocs{display:inline-flex;gap:3px;align-items:center}
@@ -3070,7 +3077,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.77', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.78', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -9362,10 +9369,11 @@ async function pmLaad(){
   if(PM.bezig || (PM.kaart && Date.now() - PM.t < 10 * 60e3)) return;
   PM.bezig = true;
   try{
-    const kaart = new Map(), subs = {};
+    const kaart = new Map(), subs = {}, subIds = {};
     if(DEMO){
       (PRJ.alle || []).forEach((p, i) => { if(i > 1) return; const s = i === 0 ? pmSoll(p) : (pmSoll(p) === 'lopend' ? 'archief' : 'lopend');
         kaart.set(pmNr(p.code), {naam: `${p.code} ${p.onderwerp}`, url: 'https://dcklinieken.sharepoint.com/sites/Werksite', sub: PM_SUB[s], id: 'demo' + i}); });
+      Object.entries(PM_SUB).forEach(([s, n]) => { subs[s] = n; subIds[s] = {id: 'demo-' + s, drive: 'demo', url: 'https://dcklinieken.sharepoint.com/sites/Werksite', naam: n}; });
     } else {
       const enc = 'u!' + btoa(unescape(encodeURIComponent(INST.projectmappen))).replace(/=+$/, '').replace(/\//g, '_').replace(/\+/g, '-');
       const root = await graph(`/shares/${enc}/driveItem?$select=id,name,parentReference`, {}, kbGeldig), drive = root.parentReference.driveId;
@@ -9373,10 +9381,10 @@ async function pmLaad(){
         while(url){ const j = await graph(url, {}, kbGeldig); l.push(...(j.value || [])); url = j['@odata.nextLink'] || ''; } return l.filter(x => x.folder); };
       const voeg = (f, sub) => { const n = pmNr(f.name); if(n && !kaart.has(n)) kaart.set(n, {naam: f.name, url: f.webUrl, sub, id: f.id, drive}); };
       const top = await mappen(root.id);
-      top.forEach(f => { const s = pmSoort(f.name); if(s && !pmNr(f.name)) subs[s] = f.name; voeg(f, ''); });
+      top.forEach(f => { const s = pmSoort(f.name); if(s && !pmNr(f.name)){ subs[s] = f.name; subIds[s] = {id: f.id, drive, url: f.webUrl, naam: f.name}; } voeg(f, ''); });
       await pool(top.filter(f => !pmNr(f.name)), 4, async s => (await mappen(s.id)).forEach(f => voeg(f, s.name)));
     }
-    PM.kaart = kaart; PM.subs = subs; PM.fout = ''; PM.soort = '';
+    PM.kaart = kaart; PM.subs = subs; PM.subIds = subIds; PM.fout = ''; PM.soort = '';
   }catch(e){ PM.fout = e.message; PM.soort = e.soort || ''; if(!PM.kaart) PM.kaart = new Map(); }
   PM.t = Date.now(); PM.bezig = false;
   document.querySelectorAll('[data-pmap]').forEach(b => { const p = (PRJ.alle || []).find(x => x.code === b.dataset.pmap) || (PRJ.lijst || []).find(x => x.code === b.dataset.pmap); if(p) b.outerHTML = pmKnop(p); });
@@ -9417,19 +9425,21 @@ function pmPopHtml(p){
   const d = PM.docs.get(f.id), g = (d && d.gevonden) || {}, laad = !d || d.bezig, n = PM_DOCS.filter(([k]) => g[k]).length;
   const soll = pmSoll(p), ist = f.sub ? pmSoort(f.sub) : '', fout = !!(ist && ist !== soll), hoort = PM.subs[soll] || PM_SUB[soll];
   const VINK = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  const rij = ([k, t]) => { const l = g[k] || [], u = ((g._url || {})[k] || [])[0] || ''; return `<li class="${l.length ? 'ja' : 'nee'}${u || !l.length ? ' klik' : ''}" data-pmpurl="${esc(u || f.url || '')}" title="${l.length ? 'Bestand openen' : 'Map openen'}"><span class="pmp-v d-${k}">${l.length ? VINK : ''}</span><span class="pmp-t"><b>${esc(t)}</b>${l.length ? `<small>${esc(l[0])}${l.length > 1 ? ` <em>+${l.length - 1}</em>` : ''}</small>` : '<small>Niet gevonden</small>'}</span></li>`; };
+  const rij = ([k, t]) => { const l = g[k] || [], u = ((g._url || {})[k] || [])[0] || ''; return `<li class="${l.length ? 'ja' : 'nee'}${u || !l.length ? ' klik' : ''}" data-pmpurl="${esc(u || f.url || '')}" title="${l.length ? 'Bestand openen' : 'Map openen'}"><span class="pmp-v d-${k}">${l.length ? VINK : ''}</span><span class="pmp-t"><b>${esc(t)}</b>${l.length ? `<small>${esc(l[0])}${l.length > 1 ? ` <em>+${l.length - 1}</em>` : ''}</small>` : '<small>Niet gevonden</small>'}</span>${l.length ? '' : PD.bezig[p.code + ':' + k] ? '<span class="pmp-maak bezig"><span class="spin"></span>AI maakt…</span>' : `<button type="button" class="pmp-maak" data-pdmaak="${k}" title="${esc(t)} laten maken in het vaste DC-format; AI vult in wat bekend is">${AI_ICO(13)} Maak aan</button>`}</li>`; };
   return `<div class="pmp-kop klik" data-pmpurl="${esc(f.url || '')}" title="Map openen">${ICO_MAP}<div><b>${esc(f.naam)}</b><small>${esc(f.sub || 'Projecten')}</small></div><span class="pmp-n">${laad ? '…' : n + '/4'}</span></div>
     ${laad ? '<p class="pmp-laad">Documenten in de map bekijken…</p>' : d.fout ? `<p class="pmp-laad">Bekijken lukte niet: ${esc(d.fout)}</p>` : `<ul>${PM_DOCS.map(rij).join('')}</ul>`}
     ${fout ? `<p class="pmp-let">Let op: bij deze status hoort de map in ${esc(hoort)}</p>` : ''}<p class="pmp-voet">Klik op een regel om het bestand te openen · op de kop voor de map</p>`; }
 (() => { let pop = null, voor = null, tmr = 0;
-  const weg = () => { clearTimeout(tmr); if(pop){ pop.remove(); pop = null; } voor = null; };
+  const weg = () => { clearTimeout(tmr); if(pop){ pop.remove(); pop = null; } voor = null; }; if(!window.pmPopVers) window.pmPopVers = () => {};
   let dicht = 0; const later = () => { clearTimeout(dicht); dicht = setTimeout(weg, 260); };
   document.addEventListener('mouseover', e => { const b = e.target.closest && e.target.closest('.pmknop.metdocs'); if(e.target.closest && e.target.closest('#pmpop')){ clearTimeout(dicht); return; } if(!b){ if(pop) later(); else if(voor){ clearTimeout(tmr); voor = null; } return; } clearTimeout(dicht); if(b === voor) return;
     weg(); voor = b; tmr = setTimeout(() => { const p = (PRJ.alle || []).find(x => x.code === b.dataset.pmap) || (PRJ.lijst || []).find(x => x.code === b.dataset.pmap); const h = p && pmPopHtml(p); if(!h || !b.isConnected) return;
-      pop = document.createElement('div'); pop.id = 'pmpop'; pop.setAttribute('role', 'tooltip'); pop.innerHTML = h; document.body.appendChild(pop);
+      pop = document.createElement('div'); pop.id = 'pmpop'; pop.dataset.code = p.code; pop.setAttribute('role', 'tooltip'); pop.innerHTML = h; document.body.appendChild(pop);
       const r = b.getBoundingClientRect(), w = pop.offsetWidth, hh = pop.offsetHeight; let x = r.left + r.width / 2 - w / 2, y = r.bottom + 8;
       x = Math.max(8, Math.min(x, innerWidth - w - 8)); if(y + hh > innerHeight - 8) y = r.top - hh - 8; pop.style.left = x + 'px'; pop.style.top = y + 'px'; }, 180); });
-  document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('#pmpop [data-pmpurl]'); if(!r) return; e.preventDefault(); e.stopPropagation(); const u = r.dataset.pmpurl; if(u) window.open(u, '_blank', 'noopener'); weg(); }, true);
+  window.pmPopVers = () => { if(!pop) return; const p = (PRJ.alle || []).find(x => x.code === pop.dataset.code) || (PRJ.lijst || []).find(x => x.code === pop.dataset.code); if(p) pop.innerHTML = pmPopHtml(p); };
+  document.addEventListener('click', e => { const m = e.target.closest && e.target.closest('#pmpop [data-pdmaak]'); if(m){ e.preventDefault(); e.stopPropagation(); const p = (PRJ.alle || []).find(x => x.code === pop.dataset.code) || (PRJ.lijst || []).find(x => x.code === pop.dataset.code); if(p) pdMaak(p, m.dataset.pdmaak); return; }
+    const r = e.target.closest && e.target.closest('#pmpop [data-pmpurl]'); if(!r) return; e.preventDefault(); e.stopPropagation(); const u = r.dataset.pmpurl; if(u) window.open(u, '_blank', 'noopener'); weg(); }, true);
   addEventListener('scroll', e => { if(!(e.target.closest && e.target.closest('#pmpop'))) weg(); }, true); addEventListener('keydown', e => { if(e.key === 'Escape') weg(); }, true);
   addEventListener('mousedown', e => { if(!(e.target.closest && e.target.closest('#pmpop'))) weg(); }, true); })();
 function pmKnop(p){
@@ -9444,10 +9454,187 @@ function pmKnop(p){
     : PM.fout ? 'Projectmappen ophalen lukte niet: ' + PM.fout
     : `Geen projectmap gevonden in Werksite › Staf › ICT › 10. Projecten (een map die met ${p.code} begint, bv. "${p.code} ${p.onderwerp}" in ${hoort})`;
   const dc = url && f ? pmDocsHtml(f) : {html: '', tip: ''}, tt = titel + (dc.tip ? '\n\nDocumenten:\n' + dc.tip : '');
-  return `<button type="button" class="pmknop${url ? '' : ' leeg'}${fout ? ' let' : ''}${dc.html ? ' metdocs' : ''}" data-pmap="${esc(p.code)}"${url ? ` data-url="${esc(url)}"` : ' aria-disabled="true"'} ${dc.html ? '' : `title="${esc(tt)}"`} aria-label="${esc(tt)}">${dc.html || (url ? ICO_MAP : ICO_GEENMAP)}</button>`;   /* puntjes = de map is er; geen map = grijs mapje met streep */
+  return `<button type="button" class="pmknop${url ? '' : ' leeg'}${fout ? ' let' : ''}${dc.html ? ' metdocs' : ''}" data-pmap="${esc(p.code)}"${url ? ` data-url="${esc(url)}"` : ''} ${dc.html ? '' : `title="${esc(tt)}"`} aria-label="${esc(tt)}">${dc.html || (url ? ICO_MAP : ICO_GEENMAP)}</button>`;   /* puntjes = de map is er; geen map = grijs mapje met streep */
+}
+/* ================= Projectdocumenten maken: Pre-DPIA, DPIA, PRI en Business Case in het vaste DC-format =================
+   SubmIT haalt het sjabloon op (alleen lezen), de AI (Azure, soort projectdoc) vult de vakken in op basis van het project
+   en de documenten die al in de map staan. Met schrijfrechten (Files.ReadWrite.All) zet SubmIT het bestand meteen in de
+   projectmap; zonder schrijfrechten download je het en opent SubmIT de juiste map. */
+const PD_SJ = Object.assign({
+  pre: 'https://dcklinieken.sharepoint.com/sites/Privacyeninformatiebeveiliging/Gedeelde%20documenten/Privacy%20AVG/9.%20DPIA/Concept%20format%20DPIA%20DC%20klinieken.xlsx',
+  dpia: 'https://dcklinieken.sharepoint.com/sites/Privacyeninformatiebeveiliging/Gedeelde%20documenten/Privacy%20AVG/9.%20DPIA/Concept%20format%20DPIA%20DC%20klinieken.xlsx',
+  pri: 'https://dcklinieken.sharepoint.com/sites/Organisatie/Gedeelde%20documenten/Staf/Kwaliteit/PRI/Templates/PRI%20Template%20algemeen.xlsx',
+  bc: 'https://dcklinieken.sharepoint.com/sites/Werksite/Gedeelde%20documenten/Staf/Projectbureau/Afdeling%20Projectbureau%20%26%20Innovaties/Beleid%20PBI/Archief/Businesscase%20project%20versie%203.docx'
+}, INST.projectSjablonen || {});
+const PD = {bezig: {}, schrijf: undefined};
+const PD_NAAM = {pre: 'Pre-DPIA', dpia: 'DPIA', pri: 'PRI', bc: 'Businesscase'};
+const PD_X = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', PD_W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const pdEnc = u => 'u!' + btoa(unescape(encodeURIComponent(u))).replace(/=+$/, '').replace(/\//g, '_').replace(/\+/g, '-');
+async function pdZip(){ if(!window.JSZip) await laadScript('lib/jszip-3.10.1.min.js'); return window.JSZip; }
+async function pdBytes(itemUrlOfPad){   // bestand binnen halen via een eenmalige download-link (alleen lezen)
+  const it = await graph(itemUrlOfPad, {}, kbGeldig), u = it['@microsoft.graph.downloadUrl']; if(!u) throw new Error('Geen downloadlink voor ' + (it.name || 'bestand'));
+  const r = await fetch(u); if(!r.ok) throw new Error('Downloaden lukte niet (' + r.status + ')'); return r.arrayBuffer(); }
+async function pdSjabloon(k){ if(window.PD_TEST && PD_TEST[k]) return PD_TEST[k].slice(0); return pdBytes(`/shares/${pdEnc(PD_SJ[k])}/driveItem?$select=name,@microsoft.graph.downloadUrl`); }
+// ---- xlsx: lezen en schrijven met behoud van opmaak (alleen de cellen die we invullen veranderen) ----
+async function pdXlsx(buf){
+  const JSZip = await pdZip(), zip = await JSZip.loadAsync(buf), lees = async p => zip.file(p) ? await zip.file(p).async('string') : '';
+  const P = new DOMParser(), S = new XMLSerializer();
+  const ssDoc = P.parseFromString(await lees('xl/sharedStrings.xml') || '<sst xmlns="' + PD_X + '"/>', 'application/xml');
+  const ss = [...ssDoc.getElementsByTagNameNS(PD_X, 'si')].map(si => [...si.getElementsByTagNameNS(PD_X, 't')].map(t => t.textContent).join(''));
+  const wb = P.parseFromString(await lees('xl/workbook.xml'), 'application/xml'), rels = P.parseFromString(await lees('xl/_rels/workbook.xml.rels'), 'application/xml');
+  const relMap = Object.fromEntries([...rels.getElementsByTagName('Relationship')].map(r => [r.getAttribute('Id'), r.getAttribute('Target')]));
+  const bladen = {}; [...wb.getElementsByTagNameNS(PD_X, 'sheet')].forEach(sh => { const id = sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'); bladen[sh.getAttribute('name')] = 'xl/' + String(relMap[id] || '').replace(/^\/?xl\//, ''); });
+  const docs = {}, blad = async n => { const p = bladen[n]; if(!p) return null; if(!docs[n]) docs[n] = P.parseFromString(await lees(p), 'application/xml'); return docs[n]; };
+  const kolNr = r => r.replace(/\d+/g, '').split('').reduce((a, c) => a * 26 + c.charCodeAt(0) - 64, 0), rijNr = r => +r.replace(/\D+/g, '');
+  const cel = (d, ref) => [...d.getElementsByTagNameNS(PD_X, 'c')].find(c => c.getAttribute('r') === ref);
+  const waarde = async (n, ref) => { const d = await blad(n); if(!d) return ''; const c = cel(d, ref); if(!c) return ''; const v = c.getElementsByTagNameNS(PD_X, 'v')[0], t = c.getAttribute('t');
+    if(t === 's' && v) return ss[+v.textContent] || ''; if(t === 'inlineStr') return [...c.getElementsByTagNameNS(PD_X, 't')].map(x => x.textContent).join(''); return v ? v.textContent : ''; };
+  const heeftFormule = async (n, ref) => { const d = await blad(n), c = d && cel(d, ref); return !!(c && c.getElementsByTagNameNS(PD_X, 'f')[0]); };
+  const zet = async (n, ref, tekst) => { const d = await blad(n); if(!d) return; const sd = d.getElementsByTagNameNS(PD_X, 'sheetData')[0], rn = rijNr(ref);
+    let rij = [...sd.getElementsByTagNameNS(PD_X, 'row')].find(r => +r.getAttribute('r') === rn);
+    if(!rij){ rij = d.createElementNS(PD_X, 'row'); rij.setAttribute('r', rn); const na = [...sd.getElementsByTagNameNS(PD_X, 'row')].find(r => +r.getAttribute('r') > rn); sd.insertBefore(rij, na || null); }
+    let c = [...rij.getElementsByTagNameNS(PD_X, 'c')].find(x => x.getAttribute('r') === ref);
+    if(!c){ c = d.createElementNS(PD_X, 'c'); c.setAttribute('r', ref); const na = [...rij.getElementsByTagNameNS(PD_X, 'c')].find(x => kolNr(x.getAttribute('r')) > kolNr(ref)); rij.insertBefore(c, na || null); }
+    if(c.getElementsByTagNameNS(PD_X, 'f')[0]) return;   // formules laten we staan
+    while(c.firstChild) c.removeChild(c.firstChild); c.setAttribute('t', 'inlineStr');
+    const is = d.createElementNS(PD_X, 'is'), t = d.createElementNS(PD_X, 't'); t.setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve'); t.textContent = String(tekst); is.appendChild(t); c.appendChild(is); };
+  // keuzelijsten (gegevensvalidatie) per cel: letterlijke lijst of een verwijzing naar cellen
+  const opties = async (n, ref) => { const d = await blad(n); if(!d) return []; const k = kolNr(ref), r = rijNr(ref);
+    for(const dv of [...d.getElementsByTagNameNS(PD_X, 'dataValidation')]){ if(dv.getAttribute('type') !== 'list') continue;
+      const raak = (dv.getAttribute('sqref') || '').split(/\s+/).some(z => { const [a, b = a] = z.split(':'); return k >= kolNr(a) && k <= kolNr(b) && r >= rijNr(a) && r <= rijNr(b); }); if(!raak) continue;
+      let f = (dv.getElementsByTagNameNS(PD_X, 'formula1')[0] || dv.getElementsByTagName('formula1')[0] || {}).textContent || '';
+      if(/^".*"$/.test(f)) return f.slice(1, -1).split(',').map(x => x.trim()).filter(Boolean);
+      const m = f.match(/^(?:'?([^'!]+)'?!)?\$?([A-Z]+)\$?(\d+):\$?([A-Z]+)\$?(\d+)$/); if(!m) return [];
+      const sh = m[1] || n, uit = []; for(let rr = +m[3]; rr <= +m[5]; rr++) for(let kk = kolNr(m[2]); kk <= kolNr(m[4]); kk++){ const ref2 = String.fromCharCode(64 + kk) + rr, w = await waarde(sh, ref2); if(w) uit.push(w); } return uit; }
+    return []; };
+  const tekstAlles = async (max = 3500) => { let o = ''; for(const n of Object.keys(bladen)){ const d = await blad(n); if(!d) continue; const rijen = {};
+      for(const c of [...d.getElementsByTagNameNS(PD_X, 'c')]){ const ref = c.getAttribute('r'), w = (await waarde(n, ref)).trim(); if(w && !/^[\d.]+$/.test(w)) (rijen[rijNr(ref)] = rijen[rijNr(ref)] || []).push(w); }
+      const t = Object.values(rijen).map(l => l.join(' | ')).join('\n'); if(t) o += `\n# ${n}\n${t}`; if(o.length > max) break; } return o.slice(0, max); };
+  const opslaan = async () => { for(const [n, d] of Object.entries(docs)) zip.file(bladen[n], S.serializeToString(d));
+    let w = await lees('xl/workbook.xml'); if(!/fullCalcOnLoad/.test(w)){ w = /<calcPr\b/.test(w) ? w.replace(/<calcPr\b/, '<calcPr fullCalcOnLoad="1"') : w.replace(/<\/workbook>/, '<calcPr fullCalcOnLoad="1"/></workbook>'); zip.file('xl/workbook.xml', w); }
+    return zip.generateAsync({type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', compression: 'DEFLATE'}); };
+  return {bladen, waarde, zet, opties, heeftFormule, tekstAlles, opslaan};
+}
+// ---- docx: [invulvakken] in tabellen vervangen ----
+async function pdDocx(buf){
+  const JSZip = await pdZip(), zip = await JSZip.loadAsync(buf), d = new DOMParser().parseFromString(await zip.file('word/document.xml').async('string'), 'application/xml');
+  const tekst = n => [...n.getElementsByTagNameNS(PD_W, 't')].map(t => t.textContent).join('');
+  const vakken = [];
+  [...d.getElementsByTagNameNS(PD_W, 'tbl')].forEach((tbl, ti) => { const kop = tbl.getElementsByTagNameNS(PD_W, 'tr')[0];
+    [...tbl.getElementsByTagNameNS(PD_W, 'tr')].forEach((tr, ri) => { const cellen = [...tr.getElementsByTagNameNS(PD_W, 'tc')]; if(cellen.length < 2) return;
+      cellen.forEach((tc, ci) => { const t = tekst(tc).trim(); if(ci === 0 || !/\[[^\]]+\]/.test(t)) return;
+        vakken.push({id: `t${ti}r${ri}c${ci}`, el: tc, vraag: `${tekst(cellen[0]).trim()}${kop && ri ? ' — ' + tekst([...kop.getElementsByTagNameNS(PD_W, 'tc')][ci] || kop).trim() : ''}`, voorbeeld: t}); }); }); });
+  const zet = (v, waarde) => { const ps = [...v.el.getElementsByTagNameNS(PD_W, 'p')], p = ps[0]; if(!p) return; ps.slice(1).forEach(x => x.parentNode.removeChild(x));
+    const runs = [...p.getElementsByTagNameNS(PD_W, 'r')], r = runs[0] || p.appendChild(d.createElementNS(PD_W, 'w:r')); runs.slice(1).forEach(x => x.parentNode.removeChild(x));
+    [...r.childNodes].forEach(n => { if(n.localName !== 'rPr') r.removeChild(n); });
+    String(waarde).split('\n').forEach((regel, i) => { if(i){ r.appendChild(d.createElementNS(PD_W, 'w:br')); } const t = d.createElementNS(PD_W, 'w:t'); t.setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve'); t.textContent = regel; r.appendChild(t); }); };
+  const opslaan = async () => { zip.file('word/document.xml', new XMLSerializer().serializeToString(d)); return zip.generateAsync({type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', compression: 'DEFLATE'}); };
+  return {vakken, zet, opslaan, tekst: () => tekst(d.documentElement).slice(0, 3500)};
+}
+// ---- context: projectgegevens + bestaande documenten in de map ----
+function pdProject(p){ const o = {}; Object.entries(p || {}).forEach(([k, v]) => { if(v == null || typeof v === 'object' && !(v instanceof Date)) return; const s = v instanceof Date ? tdIso(v) : String(v); if(s.trim() && s.length < 1500 && !/^_/.test(k)) o[k] = s; }); return o; }
+async function pdContext(f, behalve){
+  const d = PM.docs.get(f.id), g = (d && d.gevonden) || {}, u = g._url || {}; let o = '';
+  for(const [k, t] of PM_DOCS){ if(k === behalve || !g[k]) continue; const naam = g[k][0];
+    o += `\n\n## Bestaande ${t}: ${naam}`;
+    if(!/\.(xlsx|xlsm|docx)$/i.test(naam) || !f.drive) continue;
+    try{ const it = await graph(`/drives/${f.drive}/items/${f.id}/search(q='${encodeURIComponent(naam.replace(/'/g, "''"))}')?$select=id,name,@microsoft.graph.downloadUrl`, {}, kbGeldig);
+      const hit = (it.value || []).find(x => x.name === naam); if(!hit || !hit['@microsoft.graph.downloadUrl']) continue;
+      const buf = await (await fetch(hit['@microsoft.graph.downloadUrl'])).arrayBuffer();
+      o += '\n' + (/\.docx$/i.test(naam) ? (await pdDocx(buf)).tekst() : await (await pdXlsx(buf)).tekstAlles()); }catch(e){} }
+  return o.slice(0, 9000); }
+// ---- per documentsoort: welke vakken en lijsten ----
+async function pdVulXlsx(k, wbk, p, f){
+  const velden = [], lijsten = [], vast = {}, vandaag = fmtDatum(new Date());
+  const vraagVeld = async (blad, ref, vraagRef, id = ref) => { if(await wbk.heeftFormule(blad, ref)) return; velden.push({id: blad + '!' + id, vraag: (await wbk.waarde(blad, vraagRef)).trim(), voorbeeld: (await wbk.waarde(blad, ref)).trim(), opties: await wbk.opties(blad, ref)}); };
+  if(k === 'pre'){ for(let r = 3; r <= 24; r++){ if(r === 19) continue; const v = (await wbk.waarde('Pre-DPIA', 'B' + r)).trim(); if(v) await vraagVeld('Pre-DPIA', 'C' + r, 'B' + r); }
+    vast['Pre-DPIA!C32'] = vandaag; vast['Pre-DPIA!C33'] = (profiel && profiel.naam ? profiel.naam : '') + ', [functie aanvullen]'; }
+  if(k === 'dpia'){ for(let r = 3; r <= 20; r++){ if(r === 15) continue; const v = (await wbk.waarde('DPIA', 'B' + r)).trim(); if(v) await vraagVeld('DPIA', 'C' + r, 'B' + r); }
+    const kol = async ref => ({kans: await wbk.opties('DPIA', 'D' + ref), impact: await wbk.opties('DPIA', 'E' + ref), status: await wbk.opties('DPIA', 'I' + ref)});
+    const o = await kol(22);
+    [['g1', 22, 'Wat kan er misgaan voor patiënten of andere betrokkenen van wie gegevens worden verwerkt?'], ['g2', 27, 'Wat kan er misgaan voor DC Klinieken?']].forEach(([id, , uitleg]) => lijsten.push({id, uitleg, max: 5, kolommen: [{id: 'risico', naam: 'Risico en gevolg'}, {id: 'kans', naam: 'Kans', opties: o.kans}, {id: 'impact', naam: 'Impact', opties: o.impact}, {id: 'maatregel', naam: 'Beheersmaatregel'}, {id: 'status', naam: 'Status maatregel', opties: o.status}, {id: 'eigenaar', naam: 'Eigenaar (rol)'}]}));
+    vast._dpiaRijen = {g1: 22, g2: 27}; }
+  if(k === 'pri'){ for(const [ref, vr] of [['C6', 'B6'], ['C7', 'B7'], ['C8', 'B8'], ['C12', 'B12'], ['C13', 'B13']]) await vraagVeld('Voorblad PRI', ref, vr);
+    vast['Voorblad PRI!C5'] = vandaag;
+    const imp = await wbk.opties('PRI', 'E6'), fr = await wbk.opties('PRI', 'F6'), aanpak = await wbk.opties('PRI', 'H6'), st = await wbk.opties('PRI', 'O6');
+    const kop = []; for(let r = 5; r <= 120; r++){ const v = (await wbk.waarde('PRI', 'B' + r)).trim(); if(/onderwerp invullen/i.test(v)) kop.push(r); }
+    vast._priKoppen = kop;
+    lijsten.push({id: 'risicos', uitleg: `Risico's per processtap van het project (max. ${kop.length} processtappen, max. 4 risico's per stap). Begin bij de stappen met het grootste risico voor patiëntveiligheid en continuïteit van zorg.`, max: Math.min(40, kop.length * 4),
+      kolommen: [{id: 'stap', naam: 'Processtap'}, {id: 'risico', naam: 'Risico'}, {id: 'gevolgen', naam: 'Mogelijke gevolgen'}, {id: 'impact', naam: 'Impact', opties: imp}, {id: 'frequentie', naam: 'Frequentie', opties: fr}, {id: 'aanpak', naam: 'Elimineren, beheersen of accepteren', opties: aanpak}, {id: 'actie', naam: 'Beschrijving van actie'}, {id: 'verantwoordelijke', naam: 'Verantwoordelijke (rol)'}, {id: 'status', naam: 'Status', opties: st}]}); }
+  return {velden, lijsten, vast};
+}
+async function pdMaak(p, k){
+  const f = PM.kaart && PM.kaart.get(pmNr(p.code)); if(!f) throw new Error('Geen projectmap gevonden.');
+  const sleutel = p.code + ':' + k; if(PD.bezig[sleutel]) return; PD.bezig[sleutel] = true; pmPopVers();
+  try{
+    let buf;
+    // DPIA: bouw verder op de Pre-DPIA die er al staat (zelfde werkmap), anders het lege format
+    const g = (PM.docs.get(f.id) || {}).gevonden || {};
+    if(k === 'dpia' && g.pre && /\.xls[xm]$/i.test(g.pre[0]) && f.drive){ try{ const it = await graph(`/drives/${f.drive}/items/${f.id}/search(q='${encodeURIComponent(g.pre[0].replace(/'/g, "''"))}')?$select=id,name,@microsoft.graph.downloadUrl`, {}, kbGeldig); const hit = (it.value || []).find(x => x.name === g.pre[0]); if(hit) buf = await (await fetch(hit['@microsoft.graph.downloadUrl'])).arrayBuffer(); }catch(e){} }
+    if(!buf) buf = await pdSjabloon(k);
+    const context = await pdContext(f, k), project = pdProject(p), vandaag = new Date().toLocaleDateString('nl-NL', {day: 'numeric', month: 'long', year: 'numeric'});
+    let blob, ext;
+    if(k === 'bc'){ const dx = await pdDocx(buf), vakken = dx.vakken;
+      vakken.forEach(v => { if(/^\[?naam project\]?$/i.test(v.voorbeeld.replace(/[[\]]/g, '').trim()) || /^projectnaam/i.test(v.vraag)) v.vast = p.onderwerp; else if(/projectnummer/i.test(v.vraag)) v.vast = p.code; else if(/^datum/i.test(v.vraag)) v.vast = fmtDatum(new Date()); else if(/^versie/i.test(v.vraag)) v.vast = '0.1'; });
+      const j = await aiApi({soort: 'projectdoc', doc: k, vandaag, project, context, velden: vakken.filter(v => !v.vast).map(v => ({id: v.id, vraag: v.vraag, voorbeeld: v.voorbeeld}))});
+      vakken.forEach(v => { const w = v.vast != null ? v.vast : ((j && j.waarden) || {})[v.id]; if(w != null && String(w).trim()) dx.zet(v, w); });
+      blob = await dx.opslaan(); ext = 'docx'; }
+    else { const wbk = await pdXlsx(buf), def = await pdVulXlsx(k, wbk, p, f);
+      const j = await aiApi({soort: 'projectdoc', doc: k, vandaag, project, context, velden: def.velden, lijsten: def.lijsten});
+      const w = (j && j.waarden) || {}, L = (j && j.lijsten) || {};
+      for(const v of def.velden){ const x = w[v.id]; if(x != null && String(x).trim()){ const [bl, ref] = v.id.split('!'); await wbk.zet(bl, ref, x); } }
+      for(const [id, x] of Object.entries(def.vast)){ if(id.startsWith('_')) continue; const [bl, ref] = id.split('!'); await wbk.zet(bl, ref, x); }
+      if(k === 'dpia') for(const [id, r0] of Object.entries(def.vast._dpiaRijen)){ const rs = (L[id] || []).slice(0, 5); for(let i = 0; i < rs.length; i++){ const r = rs[i], rr = r0 + i;
+        for(const [c, kk] of [['C', 'risico'], ['D', 'kans'], ['E', 'impact'], ['G', 'maatregel'], ['I', 'status'], ['J', 'eigenaar']]) if(r[kk]) await wbk.zet('DPIA', c + rr, r[kk]); } }
+      if(k === 'pri'){ await wbk.zet('PRI', 'C4', p.onderwerp || ''); const koppen = def.vast._priKoppen, perStap = [];
+        (L.risicos || []).forEach(r => { const s = String(r.stap || 'Algemeen').trim(); let b = perStap.find(x => x.stap === s); if(!b){ b = {stap: s, l: []}; perStap.push(b); } b.l.push(r); });
+        for(let i = 0; i < Math.min(koppen.length, perStap.length); i++){ const r0 = koppen[i]; await wbk.zet('PRI', 'B' + r0, perStap[i].stap);
+          for(let j2 = 0; j2 < Math.min(4, perStap[i].l.length); j2++){ const r = perStap[i].l[j2], rr = r0 + 1 + j2;
+            for(const [c, kk] of [['C', 'risico'], ['D', 'gevolgen'], ['E', 'impact'], ['F', 'frequentie'], ['H', 'aanpak'], ['K', 'actie'], ['M', 'verantwoordelijke'], ['O', 'status']]) if(r[kk]) await wbk.zet('PRI', c + rr, r[kk]); } } }
+      blob = await wbk.opslaan(); ext = /\.xlsm$/i.test(PD_SJ[k]) ? 'xlsm' : 'xlsx'; }
+    const d = new Date(), tw = v => String(v).padStart(2, '0'), naam = `${d.getFullYear()}${tw(d.getMonth() + 1)}${tw(d.getDate())} ${PD_NAAM[k]} ${String(f.naam).replace(/[\\/:*?"<>|]/g, '_')}.${ext}`;
+    await pdPlaats(f, naam, blob, PD_NAAM[k]);
+    PM.docs.delete(f.id); pmDocsHtml(f);   // opnieuw kijken wat er in de map staat
+  }catch(e){ toast(`${PD_NAAM[k]} maken lukte niet: ${e.message}`, true); }
+  finally{ delete PD.bezig[sleutel]; pmPopVers(); }
+}
+// ---- plaatsen: met schrijfrecht direct in de map, anders downloaden + map openen ----
+const PD_SCOPE = 'openid offline_access Files.ReadWrite.All', pdSleutel = () => 'mict-mspm-' + (sub || 'demo');
+async function pdSchrijfToken(){
+  if(PD.schrijf === false) throw new Error('geen schrijfrecht');
+  const t = opslag.get(pdSleutel()); if(t && Date.now() < t.tot) return t.at;
+  const rt = (t && t.rt) || ((opslag.get(KB.sleutel()) || {}).rt) || (msOpgeslagen() || {}).rt;
+  try{ const r = (await msVers(PD_SCOPE, pdSleutel(), rt)).at; PD.schrijf = true; return r; }catch(e){ PD.schrijf = false; throw e; } }
+async function pdPlaats(f, naam, blob, soort){
+  if(!DEMO && f.drive){ try{ const at = await pdSchrijfToken();
+      const r = await fetch(`https://graph.microsoft.com/v1.0/drives/${f.drive}/items/${f.id}:/${encodeURIComponent(naam)}:/content?@microsoft.graph.conflictBehavior=rename`, {method: 'PUT', headers: {Authorization: 'Bearer ' + at, 'Content-Type': 'application/octet-stream'}, body: blob});
+      const j = await r.json().catch(() => ({})); if(!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status);
+      pdKlaar(`${soort} staat in de projectmap`, j.name || naam, j.webUrl, 'Openen'); return; }catch(e){ if(PD.schrijf !== false) throw e; } }
+  // zonder schrijfrecht: downloaden en de map openen, jij sleept hem erin
+  const u = URL.createObjectURL(blob), a = Object.assign(document.createElement('a'), {href: u, download: naam}); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  pdKlaar(`${soort} is gemaakt en staat in je Downloads`, naam, f.url, 'Open de projectmap', 'Sleep het bestand uit je Downloads in de map. SubmIT ziet hem daarna vanzelf.');
+}
+function pdKlaar(titel, naam, url, knop, uitleg){
+  const o = $('#pdklaar'); if(o) o.remove();
+  document.body.insertAdjacentHTML('beforeend', `<div id="pdklaar" class="pdklaar" role="status"><span class="pdk-ok">✓</span><div><b>${esc(titel)}</b><small>${esc(naam)}</small>${uitleg ? `<small class="pdk-uit">${esc(uitleg)}</small>` : ''}</div>${url ? `<button type="button" class="knop vol klein" data-pdopen="${esc(url)}">${esc(knop)}</button>` : ''}<button type="button" class="sluit" data-pdweg aria-label="Sluiten">×</button></div>`);
+  setTimeout(() => { const e = $('#pdklaar'); if(e && !e.matches(':hover')) e.remove(); }, 30000); }
+document.addEventListener('click', e => { const o = e.target.closest && e.target.closest('[data-pdopen]'); if(o){ window.open(o.dataset.pdopen, '_blank', 'noopener'); const k = $('#pdklaar'); if(k) k.remove(); return; } if(e.target.closest && e.target.closest('[data-pdweg]')){ const k = $('#pdklaar'); if(k) k.remove(); } });
+// terug in SubmIT (bv. na het slepen in de map): opnieuw kijken wat er in de projectmappen staat
+document.addEventListener('visibilitychange', () => { if(document.hidden || !PM.kaart) return; PM.docs.clear(); PM.t = 0; document.querySelectorAll('[data-pmap]').forEach(b => { const p = (PRJ.alle || []).find(x => x.code === b.dataset.pmap) || (PRJ.lijst || []).find(x => x.code === b.dataset.pmap); if(p) b.outerHTML = pmKnop(p); }); });
+// ---- projectmap aanmaken ----
+async function pdMapMaken(p){
+  const soll = pmSoll(p), st = PM.subIds && PM.subIds[soll], naam = `${String(p.code).replace(/^P-?0*/i, '').padStart(6, '0')} ${p.onderwerp || ''}`.replace(/[\\/:*?"<>|]/g, '_').trim();
+  if(!st){ toast('De statusmap voor dit project is niet gevonden in 10. Projecten.', true); return; }
+  if(!DEMO){ try{ const at = await pdSchrijfToken();
+      const r = await fetch(`https://graph.microsoft.com/v1.0/drives/${st.drive}/items/${st.id}/children`, {method: 'POST', headers: {Authorization: 'Bearer ' + at, 'Content-Type': 'application/json'}, body: JSON.stringify({name: naam, folder: {}, '@microsoft.graph.conflictBehavior': 'fail'})});
+      const j = await r.json().catch(() => ({})); if(!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status);
+      PM.kaart.set(pmNr(p.code), {naam: j.name, url: j.webUrl, sub: st.naam, id: j.id, drive: st.drive}); document.querySelectorAll(`[data-pmap="${CSS.escape(p.code)}"]`).forEach(b => b.outerHTML = pmKnop(p));
+      pdKlaar('Projectmap aangemaakt', `${st.naam} › ${j.name}`, j.webUrl, 'Openen'); return; }catch(e){ if(PD.schrijf !== false){ toast('Map aanmaken lukte niet: ' + e.message, true); return; } } }
+  try{ await navigator.clipboard.writeText(naam); }catch(e){}
+  pdKlaar('Mapnaam gekopieerd', naam, st.url, `Open ${st.naam}`, 'Kies in de map Nieuw › Map en plak de naam (Ctrl+V). SubmIT ziet de map daarna vanzelf.');
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pmap]'); if(!b) return; e.stopPropagation(); e.preventDefault();
-  if(b.dataset.url) window.open(b.dataset.url, '_blank', 'noopener'); else toast(b.title); }, true);
+  if(b.dataset.url) window.open(b.dataset.url, '_blank', 'noopener'); else if(PM.kaart){ const p = (PRJ.alle || []).find(x => x.code === b.dataset.pmap) || (PRJ.lijst || []).find(x => x.code === b.dataset.pmap); if(p) pdMapMaken(p); else toast(b.title); } else toast(b.title); }, true);
 document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.closest && e.target.closest('[data-pmap]')) e.stopPropagation(); }, true);
 
 const kbLinkTekst = d => `${kbTitel(d)}: ${d.webUrl}`;
@@ -10433,6 +10620,8 @@ async function aiInstLaad(){
 }
 // demo: voorbeeldantwoorden, zodat alles zonder Azure te bekijken en te testen is
 const AI_DEMO = {
+  projectdoc: b => ({waarden: Object.fromEntries((b.velden || []).map(v => [v.id, v.opties && v.opties.length ? v.opties[0] : 'Demo-antwoord voor ' + (v.vraag || v.id).slice(0, 40) + ' [aanvullen]'])),
+    lijsten: Object.fromEntries((b.lijsten || []).map(l => [l.id, Array.from({length: Math.min(3, l.max)}, (_, i) => Object.fromEntries(l.kolommen.map(k => [k.id, k.opties && k.opties.length ? k.opties[i % k.opties.length] : (k.id === 'stap' ? 'Stap ' + (1 + (i >> 1)) : 'Demo ' + k.naam + ' ' + (i + 1))])))]))}),
   trends: b => { const l = b.meldingen || [], pak = re => l.filter(m => re.test(m.o + ' ' + m.a)).map(m => m.i);
     return {themas: [{titel: 'Wifi valt weg op locaties', wat: 'Medewerkers verliezen steeds de wifi-verbinding, vooral op drukke momenten.', aanpak: 'leverancier', advies: 'Laat de netwerkleverancier de access points op de genoemde locaties doormeten en maak een afspraak over capaciteit.', ids: pak(/wifi|netwerk|internet/i)},
       {titel: 'Wachtwoord resetten', wat: 'Steeds dezelfde vraag om een wachtwoord te resetten.', aanpak: 'kennis', advies: 'Maak een korte instructie voor zelf resetten via Microsoft en stuur die mee bij elke reset.', ids: pak(/wachtwoord|resetten|inlog/i)},
@@ -12341,6 +12530,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.78', d: '17-12-2026', groot: true, p: ['Projectdocumenten laten maken: in de checklist staat bij een ontbrekende Pre-DPIA, DPIA, PRI of Business Case de knop Maak aan. De AI vult het vaste DC-format in met wat bekend is uit het project en de documenten die al in de map staan; wat ontbreekt staat als [aanvullen].', 'Geen projectmap? Klik op het grijze mapje: de mapnaam staat klaar en de juiste statusmap gaat open.', 'Zolang SubmIT nog niet mag schrijven in SharePoint, download je het document en opent SubmIT de map om het erin te slepen. Daarna ziet SubmIT het vanzelf.']},
   {v: 'v10.77', d: '17-12-2026', p: ['Checklist projectdocumenten: klik op een regel om het bestand te openen (ontbreekt het, dan de map); klik op de kop voor de projectmap. De kaart blijft open terwijl je er met de muis in zit.']},
   {v: 'v10.76', d: '17-12-2026', p: ['Projecten: het mapje is weg als er puntjes staan (de puntjes laten al zien dat de map er is; klik erop om de map te openen). Geen projectmap = grijs mapje met een streep erdoor.']},
   {v: 'v10.75', d: '17-12-2026', p: ['Projecten: muis op het mapje met puntjes toont nu een nette checklist (Pre-DPIA, DPIA, Business Case, PRI) met per document of het er is en welk bestand het is.']},
