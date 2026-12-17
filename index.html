@@ -1928,7 +1928,8 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
 .bw-grp .vk{width:16px;height:16px;border-radius:5px;background:var(--blauw);color:var(--opaccent);display:grid;place-items:center;font-size:10px;flex:none}
 .bw-grp i{margin-left:auto;font-style:normal;font-weight:400;font-size:12px;color:var(--grijs)}
 .bw-grp.uit{color:var(--grijs)}.bw-grp.uit .vk{background:none;border:1.5px solid var(--grijs)}
-.bw-it{padding:6px 8px 6px 32px;font-size:12.5px;white-space:nowrap}.bw-it span{overflow:hidden;text-overflow:ellipsis}
+.bw-it{padding:6px 8px 6px 32px;font-size:12.5px;white-space:nowrap}.bw-it span{overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.bw-it .bw-sg{flex:none;display:inline-flex;margin-left:4px;font-weight:700}.bw-it .bw-sg .sgi{margin-right:6px;font-size:11.5px}.bw-it .bw-sg .sgi:last-child{margin-right:0}.bw-it .bw-sg .sgi svg{width:15px;height:15px}.bw-it.af .bw-sg{display:none}
 .bw-it em{width:7px;height:7px;border-radius:50%;background:var(--oranje);flex:none}
 .bw-it.nu{background:var(--lichtblauw-2);font-weight:600}.bw-it.nu em{background:var(--blauw-2)}
 .bw-it.af{color:var(--groen)}.bw-it.af span{text-decoration:line-through;opacity:.75}.bw-it.af em{background:var(--groen)}
@@ -2941,7 +2942,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.27', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.28', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12120,6 +12121,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.28', d: '17-12-2026', p: ['Aandacht met AI: in de lijst links staan bij elke melding de signalen met icoontje, zoals in de kolom Signaal van een meldingenoverzicht (bijv. ⏱ 21 werkdagen geen reactie). Muis erop = uitleg.']},
   {v: 'v10.27', d: '17-12-2026', p: ['Aandacht met AI toont een melding nu meteen precies zoals wanneer je hem gewoon opent: alle velden, toelichting, bijlagen en reacties. Bovenin staan de vraag van de AI, de snelle keuzes en het invoerveld voor je update; daarna vult de AI het voorstel in dezelfde weergave in.']},
   {v: 'v10.26', d: '17-12-2026', p: ['Aandacht: Lijst | Met AI is nu een schuifje Standaard ⟷ Met AI. Staat hij rechts (in de AI-kleuren), dan werk je met AI.', 'Aandacht opent altijd Met AI, ook via Mij/Alle in het menu; met het schuifje ga je naar Standaard.']},
   {v: 'v10.25', d: '17-12-2026', p: ['Aandacht met AI werkt bij meldingen nu altijd in twee stappen: je typt je update, de AI vult de melding in zoals je hem normaal ziet (reactie en alle velden die moeten veranderen). Wat de AI invult heeft een draaiende rand in de AI-kleuren; met de muis op de i zie je waarom. Pas aan wat niet klopt en klik op Opslaan; daarna ga je door naar het volgende punt.', 'Bovenin het voorstel: je eigen update, met Wijzig update, Opnieuw voorstellen en Overslaan.', 'Velden in een melding zonder stippellijn: aanpasbare velden staan in een zacht vak, vaste gegevens zonder vak.']},
@@ -12969,7 +12971,7 @@ function bwLijstHtml(){
     const uit = u.has(g);
     return (g === (['ch', 'proj'].find(h => (BW.alle || []).some(q => bwGroep(q) === h)) || 'ch') ? '<p class="bw-sub">Eigen werk</p>' : g === 'todo' ? '<p class="bw-sub">Telt niet mee · zet aan als je wilt</p>' : '') + `<button type="button" class="bw-grp${uit ? ' uit' : ''}" data-bwgrp="${g}" aria-pressed="${!uit}" title="${uit ? 'Aanzetten' : 'Uitzetten'}"><span class="vk">${uit ? '' : '✓'}</span>${t}<i>${l.length}</i></button>`
       + (uit && g === 'todo' ? [] : l).map(q => { const k = q.k + ':' + q.id, s = BW.punten[k] || {}, nu = p && p.k === q.k && p.id === q.id, af = s.klaar && !nu;
-        return `<button type="button" class="bw-it${nu ? ' nu' : ''}${af ? ' af' : ''}${uit ? ' uit' : ''}" ${uit ? 'disabled' : `data-bwnaar="${esc(k)}"`} title="${esc(naam(q))}"><em></em><span>${esc(naam(q))}</span></button>`; }).join(''); }).join('')}</aside><div class="bw-schuif" role="separator" aria-orientation="vertical" aria-label="Breedte van Wat je doorloopt" tabindex="0" title="Sleep om de breedte aan te passen (dubbelklik: standaard)"></div>`;
+        return `<button type="button" class="bw-it${nu ? ' nu' : ''}${af ? ' af' : ''}${uit ? ' uit' : ''}" ${uit ? 'disabled' : `data-bwnaar="${esc(k)}"`} title="${esc(naam(q))}"><em></em><span>${esc(naam(q))}</span>${(() => { const x = bwX(q); if(!x) return ''; if(!x._sg) x._sg = signalen(x); const l = x._sg.filter(g => g.ernst >= 1).slice(0, 2); return l.length ? `<b class="bw-sg">${l.map(g => sgIco(g)).join('')}</b>` : ''; })()}</button>`; }).join(''); }).join('')}</aside><div class="bw-schuif" role="separator" aria-orientation="vertical" aria-label="Breedte van Wat je doorloopt" tabindex="0" title="Sleep om de breedte aan te passen (dubbelklik: standaard)"></div>`;
 }
 const bwP = p => p && p.k === 'p' ? (PRJ.lijst || []).find(y => String(y.code) === p.id) : null;
 const bwPL = q => projRolRang(q) === 1;   // projectleider (anders opdrachtgever)
