@@ -3084,7 +3084,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.81', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.82', VERSIE_DATUM = '17-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12558,6 +12558,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.82', d: '17-12-2026', p: ['Aandacht heeft geen AI-icoon meer, in het menu en bovenin het scherm: AI zit nu overal in SubmIT.']},
   {v: 'v10.81', d: '17-12-2026', p: ['Checklist projectdocumenten: de knop Maken is rustiger (geen gekleurde rand meer); hij licht op als je met de muis over de regel gaat.']},
   {v: 'v10.80', d: '17-12-2026', p: ['Projectmappen verhuizen vanzelf naar de juiste statusmap (lopend → 6. Lopend, on hold → 7. On hold, afgesloten → archief) zodra SubmIT mag schrijven in SharePoint. Tot die tijd blijft het oranje stipje als signaal.']},
   {v: 'v10.79', d: '17-12-2026', p: ['Projecten: met de muis op de puntjes verschijnt geen grijs ovaal meer; de puntjes worden zelf iets groter.']},
@@ -13591,7 +13592,7 @@ function bwTeken(){
   if(!BW.open && BW.los && $('#detail').open) return;   // bijwerken in een losse melding: het Aandacht-paneel is dicht
   const s = $('#bw'); if(!s) return; const n = BW.lijst.length, p = bwPunt();
   const stp = n ? `<span class="bw-stp" aria-hidden="true">${BW.lijst.map((q, i) => `<i class="${i < BW.i || (BW.punten[q.k + ':' + q.id] || {}).klaar ? 'd' : i === BW.i ? 'n' : ''}"></i>`).join('')}</span>` : '';
-  let kop = `<div class="bw-kop">${AI_ICO(22)}<span class="bw-titel">Aandacht</span><span class="aw-seg bw-seg bw-wie" role="group" aria-label="Wiens meldingen"><button type="button" data-bw="wie-mij" aria-pressed="${!werkOns}" title="Alleen jouw meldingen die aandacht nodig hebben">Mij</button><button type="button" data-bw="wie-alle" aria-pressed="${werkOns}" title="Alle meldingen die aandacht nodig hebben">Alle</button></span>${n ? `<span>· ${p ? `punt ${BW.i + 1} van ${n}` : 'klaar'}</span>` : ''}${stp}<span class="bw-stapnav">${n && BW.i > 0 ? '<button type="button" class="knop klein" data-bw="vorige">‹ Vorige</button>' : ''}${p ? `<button type="button" class="knop klein" data-bw="volgende">${BW.i + 1 < n ? 'Volgende ›' : 'Afronden ›'}</button>` : ''}</span><span class="bw-nav"><button type="button" class="knop" data-bw="sluit" title="Sluiten (Esc)" aria-label="Sluiten">✕</button></span></div>`;
+  let kop = `<div class="bw-kop"><span class="bw-titel">Aandacht</span><span class="aw-seg bw-seg bw-wie" role="group" aria-label="Wiens meldingen"><button type="button" data-bw="wie-mij" aria-pressed="${!werkOns}" title="Alleen jouw meldingen die aandacht nodig hebben">Mij</button><button type="button" data-bw="wie-alle" aria-pressed="${werkOns}" title="Alle meldingen die aandacht nodig hebben">Alle</button></span>${n ? `<span>· ${p ? `punt ${BW.i + 1} van ${n}` : 'klaar'}</span>` : ''}${stp}<span class="bw-stapnav">${n && BW.i > 0 ? '<button type="button" class="knop klein" data-bw="vorige">‹ Vorige</button>' : ''}${p ? `<button type="button" class="knop klein" data-bw="volgende">${BW.i + 1 < n ? 'Volgende ›' : 'Afronden ›'}</button>` : ''}</span><span class="bw-nav"><button type="button" class="knop" data-bw="sluit" title="Sluiten (Esc)" aria-label="Sluiten">✕</button></span></div>`;
   if(BW.modus === 'pb') kop = kop.replace('<span class="bw-titel">Aandacht</span>', '<span class="bw-titel">P&amp;B met AI</span>').replace(/<span class="aw-seg bw-seg[^"]*"[\s\S]*?<\/span>/g, '');
   const sluit = '';
   let body;
@@ -14312,7 +14313,7 @@ AI_DEMO.bijwerken = b => {
 /* ---- D4: Aandacht met AI in het menu — AI-icoon, "met AI", getallen per soort eronder ---- */
 function awMenu(){
   const b = document.querySelector('#nav [data-weergave="norm"]'); if(!b) return; b.classList.add('aw');
-  const svg = b.querySelector(':scope > svg'); if(svg) svg.outerHTML = `<span class="aw-ico">${AI_ICO(17)}</span>`;
+  { const svg = b.querySelector(':scope > svg'), ai = b.querySelector(':scope > .aw-ico'); if(svg) svg.remove(); if(ai) ai.remove(); }   /* geen AI-icoon meer: AI zit overal in */
   { const m = b.querySelector('.aw-met'); if(m) m.remove(); }   // alles heeft nu AI: "met AI" hoeft er niet meer bij
   let ch = 0, pr = 0, td = 0; try{ const u = bwUitOpgeslagen(); (bwVerzamel().l || []).forEach(q => { const g = bwGroep(q); if(g === 'ch') ch++; else if(g === 'proj') pr++; else if(g === 'todo') td++; }); BW.awUit = u; }catch(e){}
   const u = BW.awUit || new Set(['todo']), ik = p => `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
