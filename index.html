@@ -3111,7 +3111,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.07', VERSIE_DATUM = '18-12-2026';
+const VERSIE = 'v11.08', VERSIE_DATUM = '18-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3339,7 +3339,8 @@ async function afasKaal(pad, opties = {}, opnieuw = true){
   let j = null; try{ j = JSON.parse(t); }catch(e){}
   if(!r.ok){ let detail = (j && (j.externalMessage || j.message)) || '';
     try{ const h = r.headers.get('X-Profit-Error'); if(h && !detail) detail = new TextDecoder().decode(Uint8Array.from(atob(h), c => c.charCodeAt(0))); }catch(e){}
-    throw new Error(`AFAS gaf HTTP ${r.status}${detail ? ': ' + detail : ''}`); }
+    const ref = j && j.profitLogReference ? ` (AFAS-logreferentie ${j.profitLogReference})` : '';   // daarmee kan AFAS de echte oorzaak opzoeken
+    throw new Error(`AFAS gaf HTTP ${r.status}${detail ? ': ' + detail : ''}${ref}`); }
   return j || {};
 }
 // alle regels in pagina's. AFAS geeft bij grote opvragingen soms even HTTP 500 of een time-out:
@@ -12648,6 +12649,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.08', d: '18-12-2026', p: ['Geeft AFAS een algemene fout ("Er is een onverwachte fout opgetreden"), dan staat de logreferentie van AFAS erbij, zodat de oorzaak in AFAS terug te vinden is.']},
   {v: 'v11.07', d: '18-12-2026', p: ['Status van Werkzaamheden gepland terug naar In behandeling (Informatie toevoegen) gaf een AFAS-fout. Wis je tegelijk de planning, dan gaat eerst de status om en daarna pas de datum eraf. Wil AFAS bij de stap een reactie en heb je niets geschreven, dan zet SubmIT er zelf een korte interne notitie bij (en onthoudt dat voor de volgende keer).']},
   {v: 'v11.06', d: '18-12-2026', p: ['AI-voorstel: status volgt beter bij wie de volgende stap ligt (melder, leverancier, gepland).', 'Interne notitie noemt de melder weer bij naam in plaats van "de melder".', 'Geen voorstel met alleen je eigen update als tekst; de AI vraagt dan wat je bedoelt.']},
   {v: 'v11.05', d: '18-12-2026', p: ['AI-hulp opgeschoond: in plaats van tientallen vaste regels begrijpt de AI zelf wat je update bedoelt (zoals een collega dat zou doen). Er blijven alleen vangrails: niets verzinnen (elk voorstel onderbouwd met jouw update), nooit iets uit een interne notitie naar de melder, nooit in het verkeerde ticket.']},
