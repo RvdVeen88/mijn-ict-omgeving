@@ -3099,7 +3099,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.95', VERSIE_DATUM = '18-12-2026';
+const VERSIE = 'v10.96', VERSIE_DATUM = '18-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12575,6 +12575,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.96', d: '18-12-2026', p: ['AI-hulp: zet de AI een planning, dag of datum in de reactie terwijl je update geen moment noemt, dan wordt die reactie opnieuw opgevraagd (of de zin eruit gehaald). Een uitleg ("het kwam hierdoor, er gaat niets fout") wordt doorgegeven zoals je hem schreef.', 'Bereikbaar: alleen een nummer uit een zin die erover gaat (bel me, bereikbaar op, toestel), niet uit een handtekening, en nooit een algemeen 088-nummer.']},
   {v: 'v10.95', d: '18-12-2026', p: ['AI-hulp: noem je een nieuw ticketnummer van de leverancier naast het oude ("TF-44812 gesloten, nieuw ticket TF-45120"), dan stelt SubmIT het nieuwe voor in Extern ticket.']},
   {v: 'v10.94', d: '18-12-2026', p: ['AI-hulp: "ja" op de vraag "Is het gelukt?" handelt de melding af.', 'AI-hulp: een geplande datum die de AI verzint terwijl je update geen moment noemt, wordt niet meer voorgesteld.', 'AI-capaciteit verhoogd (250.000 tokens per minuut): ook als het hele team tegelijk werkt geen wachttijd meer.']},
   {v: 'v10.93', d: '17-12-2026', p: ['AI-hulp na een test met 200 updates: vage invoer ("?", "ok", "regel jij het maar") gaat niet meer naar de AI maar krijgt een wedervraag; de AI gokte dan een status of reactie.', 'Datums uit je update rekent SubmIT zelf uit (morgen, donderdag, week 3, half januari, over twee weken) en die gaan voor; de datum in de reactie loopt mee, ook als een weekenddag naar maandag schuift.', 'De AI weet nu wie de melder is (in je update heet de melder ook "de melder"); een vraag aan een collega ("vraag Glenn hoe ver hij is") wordt een interne notitie, wachten op melder alleen als je iets van de melder vraagt.', 'Eigen melding: een notitie in plaats van een reactie aan jezelf. Iets dat nog gebeurt ("wordt donderdag geplaatst") wordt niet meer afgehandeld. Er komt altijd een voorstel, ook als de AI alleen een overbodige status gaf.']},
@@ -14105,7 +14106,12 @@ const BV_VAAG = /^\s*(\?+|!+|\.+|-+|ok[eé]?|okay|idem|zelfde( als (vorige|de vo
 const BV_DICHT = /\b(mag (dicht|gesloten|afgesloten|weg)|kan (dicht|gesloten|afgesloten)|(af)?sluiten|afgehandeld|werkt (het )?weer|(het )?weer werkt|doet het weer|weer terug|(is |zijn )?opgelost|tevreden|gelukt|klaar)\b/i;
 const BV_NIETDICHT = /\b(niet|geen)\s+(meer\s+|helemaal\s+|echt\s+)?(opgelost|dicht|sluiten|gesloten|gelukt|klaar|tevreden)\b|\bnog niet\b|\b(ws|waarschijnlijk|verwacht|volgende|morgen|wordt|zal|hopelijk|bijna|voor)\b[^.!?]{0,25}\b(opgelost|klaar|gelukt)\b|klaar\s*(voor|gezet|zetten)|\?\s*$/i;
 const BV_VERZON = /op (uw|je|jouw|zijn|haar) verzoek|op verzoek van|op aanvraag van|zoals (met (je|u|jou) )?afgesproken|zoals besproken|(is|zijn|werd|werden) opgelost|naar (jouw|uw) tevredenheid|onze excuses|excuses voor/i;
-function bvVerzonnen(t, upd){ const m = String(t || '').match(new RegExp(BV_VERZON.source, 'gi')) || []; const u = norm(upd || ''); return m.some(x => !u.includes(norm(x).split(' ').sort((p, q) => q.length - p.length)[0])); }   // kernwoord (verzoek, afgesproken, opgelost …) niet in je update = verzonnen
+/* een moment in je update (dag, datum, week, maand, planwoord)? Zo niet, dan mag de AI ook geen planning in de reactie zetten */
+const BV_MOMENT = /\b(plan\w*|gepland|ingepland|morgen|overmorgen|vandaag|week|maand|sprint|kwartaal|q[1-4]|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag|januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december|jan|feb|mrt|apr|jun|jul|aug|sep|okt|nov|dec|volgende|straks|later|binnenkort|feestdagen|kerst|nieuwjaar|schuift|verschuift|verzet)\b|\d{1,2}[-/]\d{1,2}/i;
+const BV_PLANZIN = /\b(ingepland|gepland|inplannen|plannen we|pakken (het|dit|we)\b[^.!?]{0,40}\bop\b|gaan we[^.!?]{0,30}\b(op|aan de slag)|maandag|dinsdag|woensdag|donderdag|vrijdag|morgen|overmorgen|volgende week|deze week|binnenkort|na het weekend|\d{1,2}\s+(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december))\b/i;
+function bvVerzonnen(t, upd){ const m = String(t || '').match(new RegExp(BV_VERZON.source, 'gi')) || []; const u = norm(upd || '');
+  if(m.some(x => !u.includes(norm(x).split(' ').sort((p, q) => q.length - p.length)[0]))) return true;   // kernwoord (verzoek, afgesproken, opgelost …) niet in je update = verzonnen
+  return BV_PLANZIN.test(String(t || '')) && !BV_MOMENT.test(String(upd || '')); }   // planning of dag in de reactie terwijl je update geen moment noemt = verzonnen   // kernwoord (verzoek, afgesproken, opgelost …) niet in je update = verzonnen
 function bvZonder(t, upd){ return String(t || '').split(/(?<=[.!?])\s+/).filter(z => !bvVerzonnen(z, upd)).join(' ').trim(); }
 const bvKaal = t => String(t || '').replace(/^\s*(beste|hoi|hallo|dag|goedemorgen|goedemiddag)\s+[^,\n]{1,40},\s*/i, '').replace(/\s*(met vriendelijke groet|vriendelijke groet|groet(en)?)\s*,?[\s\S]{0,120}$/i, '').trim();
 // interne notitie: aanhef en groet eraf, en zinnen die tegen de melder praten ("we houden je op de hoogte") eruit
@@ -14186,12 +14192,16 @@ function bvZetRisico(a){
 const BV_TELRE = /(?:\+31|0031)[\s-]?\(?0?\)?[\s-]?[1-9](?:[\s-]?\d){8}|\b0[1-9](?:[\s-]*\d){8}\b|\b(?:toestel|tst|doorkies|intern(?:\s+nummer)?|ext|tel(?:efoon)?(?:nummer|nr)?\.?|nummer|bel(?:\s+(?:mij|me))?(?:\s+(?:op|via))?|bereikbaar(?:\s+(?:op|via))?)\s*:?\s*(?:nummer\s+)?(\d{3,5})\b(?![\s-]*\d)/gi;
 function bvTels(t){ const uit = []; String(t || '').replace(BV_TELRE, (m, kort) => { const v = (kort || m).replace(/[^\d+]/g, ''); if(v.replace(/\D/g, '').length >= 3) uit.push(kort || m.trim().replace(/\s{2,}/g, ' ')); return m; }); return uit; }
 const bvTelKaal = v => { let d = String(v || '').replace(/\D/g, ''); if(d.startsWith('0031')) d = d.slice(4); else if(d.startsWith('31') && d.length >= 11) d = d.slice(2); return d.replace(/^0/, ''); };
+/* telefoonnummers alleen uit een zin die er echt over gaat (bel me, bereikbaar op, mijn nummer, toestel), niet uit een handtekening, en geen 088-nummers (algemene nummers van organisaties) */
+function bvTelsKen(t, ken){ const kern = String(t || '').split(/\n\s*(met vriendelijke groet|vriendelijke groet|groet(en)?|mvg)\b/i)[0];
+  return kern.split(/(?<=[.!?])\s+|\n+/).filter(z => ken.test(z)).flatMap(bvTels).filter(v => !/^(\+31|0031|0)[\s-]*\(?0?\)?[\s-]*88/.test(String(v).replace(/\s/g, ''))); }
 function bvSlimVelden(x, tekst){ const uit = [], reac = dlReacCache.get(String(x.nr)) || [], ken = /\b(bereikbaar|bel|bellen|nummer|telefoon|tel|toestel|mobiel|06)\b/i;
   // 1. Bereikbaar: jouw update eerst, dan de laatste reactie van de melder, dan de toelichting
   const nuT = bvTelKaal(x.tel), bron = [];
-  if(ken.test(tekst)) bron.push([bvTels(tekst), 'Je noemt dit nummer in je update.']);
-  reac.filter(r => r.tekst && !r.intern && !benIk(r.wie || '')).slice(-6).reverse().forEach(r => bron.push([bvTels(r.tekst), `De melder noemde dit nummer in de reactie${r.t ? ' van ' + fmtDatum(r.t) : ''}.`]));
-  bron.push([bvTels(x.toelichting || toelCache.get(String(x.nr)) || ''), 'Dit nummer staat in de toelichting van de melding.']);
+  const kenStrak = /\b(bel(len)?|bereikbaar|(mijn|m'n|het) (tel(efoon)?)?nummer|mobiel|toestel|doorkies|tel\.?|telefoon)\b/i;
+  bron.push([bvTelsKen(tekst, kenStrak), 'Je noemt dit nummer in je update.']);
+  reac.filter(r => r.tekst && !r.intern && !benIk(r.wie || '')).slice(-6).reverse().forEach(r => bron.push([bvTelsKen(r.tekst, kenStrak), `De melder noemde dit nummer in de reactie${r.t ? ' van ' + fmtDatum(r.t) : ''}.`]));
+  bron.push([bvTelsKen(x.toelichting || toelCache.get(String(x.nr)) || '', kenStrak), 'Dit nummer staat in de toelichting van de melding.']);
   const tr = bron.find(([l]) => l.length);
   if(tr){ const v = tr[0][tr[0].length - 1]; if(bvTelKaal(v) !== nuT && !(nuT && tr[1].startsWith('Dit nummer staat in de toelichting'))) uit.push({soort: 'bereikbaar', waarde: v, waarom: tr[1] + (x.tel ? ' Het veld Bereikbaar had: ' + x.tel + '.' : ' Het veld Bereikbaar was leeg.')}); }
   // 2. Extern ticket: een nummer van een leverancier in je update (of de laatste reacties), alleen als het nieuw is
