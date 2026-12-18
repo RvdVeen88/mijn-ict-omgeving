@@ -3099,7 +3099,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.93', VERSIE_DATUM = '17-12-2026';
+const VERSIE = 'v10.94', VERSIE_DATUM = '18-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12575,6 +12575,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.94', d: '18-12-2026', p: ['AI-hulp: "ja" op de vraag "Is het gelukt?" handelt de melding af.', 'AI-hulp: een geplande datum die de AI verzint terwijl je update geen moment noemt, wordt niet meer voorgesteld.', 'AI-capaciteit verhoogd (250.000 tokens per minuut): ook als het hele team tegelijk werkt geen wachttijd meer.']},
   {v: 'v10.93', d: '17-12-2026', p: ['AI-hulp na een test met 200 updates: vage invoer ("?", "ok", "regel jij het maar") gaat niet meer naar de AI maar krijgt een wedervraag; de AI gokte dan een status of reactie.', 'Datums uit je update rekent SubmIT zelf uit (morgen, donderdag, week 3, half januari, over twee weken) en die gaan voor; de datum in de reactie loopt mee, ook als een weekenddag naar maandag schuift.', 'De AI weet nu wie de melder is (in je update heet de melder ook "de melder"); een vraag aan een collega ("vraag Glenn hoe ver hij is") wordt een interne notitie, wachten op melder alleen als je iets van de melder vraagt.', 'Eigen melding: een notitie in plaats van een reactie aan jezelf. Iets dat nog gebeurt ("wordt donderdag geplaatst") wordt niet meer afgehandeld. Er komt altijd een voorstel, ook als de AI alleen een overbodige status gaf.']},
   {v: 'v10.92', d: '17-12-2026', p: ['AI-hulp vult slimme velden: noemt de melder in een reactie (of jij in je update) een telefoonnummer of toestel, dan stelt de AI voor dat in Bereikbaar te zetten. Een ticketnummer van de leverancier (bijv. TF-45100) komt in Extern ticket.', 'AI-hulp handelt af als je schrijft dat het klaar is ("werkt weer", "mag dicht", "tevreden"), ook als de AI dat miste. Moet de melder iets doen (testen, sturen, akkoord), dan wordt de status wachten op melder.', 'AI rekent datums als "morgen", "donderdag" of "week 3" nu exact uit, en houdt je update aan als waarheid (spreekt die niet meer tegen).', 'Bij drukte wacht de AI kort en probeert opnieuw, in plaats van een foutmelding.']},
   {v: 'v10.91', d: '17-12-2026', p: ['AI-hulp afhandelen: de afsluitende reactie gaat naar de melder (geen interne notitie meer erbij), het statusveld toont Afgehandeld, en Opslaan handelt dan ook af.', 'AI-hulp verzint geen reden meer (zoals "op verzoek van de gebruiker"): staat zo\'n zin niet in je update, dan schrijft de AI de reactie opnieuw of valt de zin weg.']},
@@ -13858,7 +13859,10 @@ async function bwStuur(tArg){   // tArg: de update uit het AI-veld bovenin een l
       // een "notitie" over de melder zonder dat je om intern vraagt: dat hoort een reactie aan de melder te zijn (de vangnetvraag hieronder maakt die)
       if(!wilIntern && /\bde melder\b/i.test(neu) && !acties.some(a => a.soort === 'reactie')) acties = acties.filter(a => a.soort !== 'notitie'); }
     // vaste regel: zeg je dat het klaar is of dicht mag, dan wordt het afhandelen (ook als de AI dat miste of een status 'Afgehandeld' koos)
-    if(!wilIntern && !alNotitie && BV_DICHT.test(tekst) && !BV_NIETDICHT.test(tekst) && !acties.some(a => a.soort === 'afhandelen')){
+    // "ja" / "klopt" op de vraag van de AI "Is het gelukt?" telt ook als klaar
+    const vorigeVraag = String(((alle || []).slice(0, -1).filter(b => b.rol === 'ai').slice(-1)[0] || {}).tekst || '');
+    const jaKlaar = /^\s*(ja|jep|jazeker|klopt|yes|zeker)\b[\s.!,]*$/i.test(tekst) && /\b(gelukt|opgelost|klaar|werkt|afgerond)\b/i.test(vorigeVraag);
+    if(!wilIntern && !alNotitie && (jaKlaar || BV_DICHT.test(tekst) && !BV_NIETDICHT.test(tekst)) && !acties.some(a => a.soort === 'afhandelen')){
       let tx = '';   // altijd een nieuwe afsluittekst: een reactie die de AI voor iets anders schreef (planning, wachten) past hier niet
       if(!tx){ try{ const j4 = await aiApi({soort: 'bijwerken', vandaag: nu.toLocaleDateString('nl-NL', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) + ' (' + tdIso(nu) + ')', punt: bwContext(p), eerder: [], gesprek: [{rol: 'gebruiker', tekst: `De melding is klaar en mag dicht. Schrijf alleen de korte afsluitende reactie (actie afhandelen) aan de melder, uitsluitend op basis van deze update van mij, zonder iets toe te voegen. Update: "${bvMelderAI(bwX(p), tekst)}"`}]});
         const r = bwSchoon(p, (j4 && j4.acties) || []).find(x => x.soort === 'afhandelen' || x.soort === 'reactie'); if(r && r.tekst && !bvVerzonnen(r.tekst, tekst)) tx = r.tekst; }catch(e){} }
@@ -13888,6 +13892,9 @@ async function bwStuur(tArg){   // tArg: de update uit het AI-veld bovenin een l
     { const planUpd = /\b(gepland|ingepland|inplannen|schuift|verschuift|verzet|verzetten|nieuwe datum|uitgesteld|plannen (op|voor)|gepland (op|voor))\b/i.test(tekst) && !/\bgeen\s+(nieuwe\s+)?(geplande?|datum|planning)/i.test(tekst);
       if(planUpd && !acties.some(a => a.soort === 'gepland' || a.soort === 'afhandelen')){ const tx = acties.filter(a => ['reactie', 'notitie'].includes(a.soort)).map(a => a.tekst).join(' ');
         const dt = bvDatumNL(tekst, true) || bvDatumNL(tx, true); if(dt) acties.push({soort: 'gepland', datum: dt, waarom: 'Nieuwe planning uit je update: ' + bwDatum(dt) + '.'}); } }
+    // een geplande datum zonder enig moment in je update is verzonnen: weg ermee (behalve als je om planning vraagt of een datum noemt)
+    if(acties.some(a => a.soort === 'gepland' && a.datum) && !bvDatumNL(tekst, true) && !/\b(plan\w*|morgen|overmorgen|week|maand|sprint|maandag|dinsdag|woensdag|donderdag|vrijdag|januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december|volgende|over \w+ (dag|dagen|week|weken)|na de|schuift|verschuift|verzet|later)\b/i.test(tekst))
+      acties = acties.filter(a => !(a.soort === 'gepland' && a.datum) && !(a.soort === 'status' && /gepland/i.test(a.waarde || '')));
     // jouw datum gaat voor: noemt je update een moment dat SubmIT zelf kan uitrekenen (morgen, donderdag, week 3, half januari, 22 dec),
     // dan is dat de geplande datum, ook als de AI anders rekende; de datum in de reactie loopt mee
     { const dt = bvDatumNL(tekst, true), wisP = /\b(geplande?\s+datum|planning)\b.{0,20}\b(verwijder\w*|weg|eraf|wis\w*)\b/i.test(tekst);
