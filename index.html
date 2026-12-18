@@ -3111,7 +3111,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.09', VERSIE_DATUM = '18-12-2026';
+const VERSIE = 'v11.10', VERSIE_DATUM = '18-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -5992,7 +5992,10 @@ async function mijnFunctie(){
 }
 // variabele invullen; een regel die alleen uit een lege variabele bestond (bv. geen functie bekend) valt weg
 const vulBrief = (t, w) => String(t || '').split('\n').map(r => { const leeg = /\{\w+\}/.test(r) && r.replace(/\{(\w+)\}/g, (m, k) => w[k] ?? m).trim() === ''; return leeg ? null : vulIn(r, w); }).filter(r => r !== null).join('\n').trim();
+// melder is een ICT-collega (niet jijzelf): informeel, zonder aanhef en afsluiting
+const melderIsCollega = x => !!(x && x.melder && !benIk(x.melder) && isIctCollega(x.melder));
 async function maakBrief(x, delen){
+  if(melderIsCollega(x)) return delen.filter(Boolean).join('\n\n');
   // roepnaam uit de medewerkerslijst (AFAS geeft bij de melder de officiële voornaam)
   let voornaam = String(x.melder || '').trim().split(/\s+/)[0] || '';
   try{ const m = await zoekMedewerker(x.melder); if(m && m.roep) voornaam = m.roep; }catch(e){}
@@ -12649,6 +12652,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.10', d: '18-12-2026', p: ['Is de melder een ICT-collega, dan krijgt je reactie geen aanhef en geen afsluiting (ook bij standaardteksten), en schrijft de AI informeler, zoals een berichtje aan een collega.']},
   {v: 'v11.09', d: '18-12-2026', p: ['AI-hulp begrijpt korte updates beter: de AI schrijft eerst voor zichzelf op wat je bedoelt (wie deed wat, wat moet de melder weten) en maakt daarna de tekst namens jou. Zo komt "gesproken met Damian" ook echt in de reactie.', 'Een telefoonnummer of e-mailadres uit je update staat weer gewoon in de tekst (de AI zelf krijgt ze niet te zien). Lange ticketnummers worden niet meer voor een telefoonnummer aangezien.', 'Een geplande datum uit je update (ook met typfout of afgekort, zoals "maandg" of "14 jan") mag in de reactie voluit staan.']},
   {v: 'v11.08', d: '18-12-2026', p: ['Geeft AFAS een algemene fout ("Er is een onverwachte fout opgetreden"), dan staat de logreferentie van AFAS erbij, zodat de oorzaak in AFAS terug te vinden is.']},
   {v: 'v11.07', d: '18-12-2026', p: ['Status van Werkzaamheden gepland terug naar In behandeling (Informatie toevoegen) gaf een AFAS-fout. Wis je tegelijk de planning, dan gaat eerst de status om en daarna pas de datum eraf. Wil AFAS bij de stap een reactie en heb je niets geschreven, dan zet SubmIT er zelf een korte interne notitie bij (en onthoudt dat voor de volgende keer).']},
@@ -13883,7 +13887,7 @@ function bwContext0(p){
   const x = bwX(p), t = bwT(p);
   if(x) return {soort: 'melding', nummer: nrT(x), type: x.type || '', onderwerp: anoniem(x.onderwerp, x), toelichting: anoniem(kort(kaal(x.toelichting || toelCache.get(String(x.nr)) || ''), 1500), x),
     status: toonStatus(x.status), verantwoordelijke: !x.verantw ? 'niemand' : benIk(x.verantw) ? 'de gebruiker zelf' : x.verantw, gepland: x.gepland ? tdIso(x.gepland) : '',
-    signalen: (x._sg || []).map(g => g.tekst), laatsteActiviteit: anoniem(laatsteActiviteit(x), x), eigenMelding: eigenMelding(x), isChange: isChange(x), heeftDeadline: heeftProjDatums(x), deadline: x.projEind ? tdIso(x.projEind) : '', typeOpties: BW.typen || [], statusOpties: bwStatusOpties(), afdeling: x.afdeling || '', locatie: locVan(x) || '', controle: bwS(p).controle || [],
+    signalen: (x._sg || []).map(g => g.tekst), laatsteActiviteit: anoniem(laatsteActiviteit(x), x), eigenMelding: eigenMelding(x), melderCollega: melderIsCollega(x), isChange: isChange(x), heeftDeadline: heeftProjDatums(x), deadline: x.projEind ? tdIso(x.projEind) : '', typeOpties: BW.typen || [], statusOpties: bwStatusOpties(), afdeling: x.afdeling || '', locatie: locVan(x) || '', controle: bwS(p).controle || [],
     laatsteReacties: (dlReacCache.get(String(x.nr)) || []).filter(r => r.tekst).slice(-12).map(r => ({wie: benIk(r.wie || '') ? 'de gebruiker zelf' : anoniem(r.wie || '', x, 'de melder'), datum: r.t ? tdIso(r.t) : '', intern: !!r.intern, tekst: anoniem(kort(kaal(r.tekst), 700), x, 'de melder')})),   // het hele verloop (max. 12), zodat voorstel en reactie aansluiten
     externTicket: x.extern || '', sprint: x.sprint || ''};
   const pr = bwP(p);
