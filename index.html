@@ -3099,7 +3099,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.97', VERSIE_DATUM = '18-12-2026';
+const VERSIE = 'v10.98', VERSIE_DATUM = '18-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -9409,7 +9409,7 @@ async function pmLaad(){
     PM.kaart = kaart; PM.subs = subs; PM.subIds = subIds; PM.fout = ''; PM.soort = '';
   }catch(e){ PM.fout = e.message; PM.soort = e.soort || ''; if(!PM.kaart) PM.kaart = new Map(); }
   PM.t = Date.now(); PM.bezig = false;
-  if(!DEMO && PM.kaart && PM.kaart.size) setTimeout(pmOrden, 1500);   // mappen op de juiste statusplek zetten (alleen met schrijfrecht)
+  if(!DEMO && PM.kaart && PM.kaart.size && PM_ORDEN_AUTO) setTimeout(pmOrden, 1500);   // mappen op de juiste statusplek zetten (alleen met schrijfrecht; staat uit tot Robert akkoord geeft)
   document.querySelectorAll('[data-pmap]').forEach(b => { const p = (PRJ.alle || []).find(x => x.code === b.dataset.pmap) || (PRJ.lijst || []).find(x => x.code === b.dataset.pmap); if(p) b.outerHTML = pmKnop(p); });
 }
 /* projectdocumenten: staat er een Pre-DPIA, DPIA, Business Case en PRI in de projectmap? (bestanden in de map en submappen; de mapnaam telt mee) */
@@ -9648,6 +9648,7 @@ document.addEventListener('click', e => { const o = e.target.closest && e.target
 document.addEventListener('visibilitychange', () => { if(document.hidden || !PM.kaart) return; PM.docs.clear(); PM.t = 0; document.querySelectorAll('[data-pmap]').forEach(b => { const p = (PRJ.alle || []).find(x => x.code === b.dataset.pmap) || (PRJ.lijst || []).find(x => x.code === b.dataset.pmap); if(p) b.outerHTML = pmKnop(p); }); });
 // ---- projectmappen automatisch op de juiste plek: lopend → 6. Lopend, on hold → 7. On hold, afgesloten → archief ----
 // Alleen met schrijfrecht (Files.ReadWrite.All); zonder blijft het bij het oranje stipje. Werkt namens jou, dus alleen voor mappen die je mag wijzigen.
+const PM_ORDEN_AUTO = false;   // automatisch verplaatsen van projectmappen naar de statusmap: uit (echte wijziging in SharePoint), eerst indeling bevestigen
 let pmOrdenBezig = false;
 async function pmOrden(){
   if(pmOrdenBezig || PD.schrijf === false || !PM.kaart || !PM.subIds) return; pmOrdenBezig = true;
@@ -12575,6 +12576,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.98', d: '18-12-2026', p: ['Projecten: nu SubmIT mag schrijven in SharePoint, worden ontbrekende documenten (Pre-DPIA, DPIA, Business case, PRI) en projectmappen direct op de juiste plek gezet. Het automatisch verplaatsen van projectmappen naar hun statusmap staat voorlopig uit.']},
   {v: 'v10.97', d: '18-12-2026', p: ['AI-hulp bij updates werkt nu met een sterker model (gpt-4.1, verwerking binnen de EU) en een nieuwe, strengere werkwijze: de AI moet elk voorstel (afhandelen, wachten op melder of leverancier, planning, type) onderbouwen met een letterlijk stukje uit jouw update, anders vervalt het. De reactie aan de melder is jouw update netjes herschreven; zinnen met een dag, datum of belofte die niet in je update staan, worden eruit gehaald.']},
   {v: 'v10.96', d: '18-12-2026', p: ['AI-hulp: zet de AI een planning, dag of datum in de reactie terwijl je update geen moment noemt, dan wordt die reactie opnieuw opgevraagd (of de zin eruit gehaald). Een uitleg ("het kwam hierdoor, er gaat niets fout") wordt doorgegeven zoals je hem schreef.', 'Bereikbaar: alleen een nummer uit een zin die erover gaat (bel me, bereikbaar op, toestel), niet uit een handtekening, en nooit een algemeen 088-nummer.']},
   {v: 'v10.95', d: '18-12-2026', p: ['AI-hulp: noem je een nieuw ticketnummer van de leverancier naast het oude ("TF-44812 gesloten, nieuw ticket TF-45120"), dan stelt SubmIT het nieuwe voor in Extern ticket.']},
