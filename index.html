@@ -2684,6 +2684,13 @@ body.bw-sleept{cursor:col-resize;user-select:none}
 @property --aih{syntax:'<angle>';initial-value:0deg;inherits:false}
 .aivst{position:relative;border-radius:9px;padding:2px 4px 2px 6px!important;display:flex!important;align-items:center;gap:6px;border:1.5px solid transparent;background:linear-gradient(var(--vlak),var(--vlak)) padding-box,conic-gradient(from var(--aih),#2B7FFF,#1FB8E6,#5FCB7A,#F5BE45,#EE6A8C,#2B7FFF) border-box;animation:aiDraai 3.2s linear infinite}
 .kaart2 b.aivst{display:inline-flex!important;width:fit-content;max-width:100%;justify-self:start}
+/* risico gevonden door de AI: veld knippert 3x rood en blijft rood omrand, met toelichting eronder (geen gloed) */
+.airisico{border:1.5px solid #d92d20!important;border-radius:9px;background:rgba(217,45,32,.07)!important;flex-wrap:wrap;animation:aiRisico .9s ease-in-out 3}
+@keyframes aiRisico{0%,100%{background:rgba(217,45,32,.07)}50%{background:rgba(217,45,32,.26)}}
+.airisico-tx{flex-basis:100%;display:block;font-size:11.5px;line-height:1.35;font-weight:500;color:#b42318!important;margin:2px 0 1px;white-space:normal}
+:root[data-thema="donker"] .airisico-tx{color:#f97066!important}
+@media (prefers-color-scheme: dark){:root:not([data-thema="licht"]) .airisico-tx{color:#f97066!important}}
+@media (prefers-reduced-motion: reduce){.airisico{animation:none}}
 .aivst > select,.aivst > input{background-color:transparent!important;box-shadow:none!important;min-width:0;font-weight:600!important;padding-left:2px!important}
 .tekstvak.aivst{padding:0!important;display:block!important}.tekstvak.aivst > .aii{position:absolute;right:42px;bottom:10px;z-index:2}
 .tekstvak.aivst textarea{background:transparent}
@@ -3099,7 +3106,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.99', VERSIE_DATUM = '18-12-2026';
+const VERSIE = 'v11.00', VERSIE_DATUM = '18-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12576,6 +12583,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.00', d: '18-12-2026', p: ['AI-hulp sneller: de controle op kritieke storing, datalek en cyberincident loopt nu tegelijk met het bijwerken van je update, in plaats van erna.', 'Ziet de AI een risico (kritieke storing, datalek of cyberincident), dan knippert het veld Markeren rood en staat eronder waarom, zodat je het niet mist.']},
   {v: 'v10.99', d: '18-12-2026', p: ['AI-hulp: oorzaak van "spookantwoorden" opgelost. Een niet-opgeslagen AI-voorstel bleef bewaard; een latere update in hetzelfde ticket werd dan als bijsturing van dat oude voorstel gezien, waardoor oude inhoud (bijv. een planning) in de nieuwe reactie kwam. Nu begint elk geopend ticket met een schoon AI-gesprek, kan bijsturen alleen op het voorstel dat in beeld is, en wordt een AI-antwoord weggegooid als je intussen een ander ticket opende.']},
   {v: 'v10.98', d: '18-12-2026', p: ['Projecten: nu SubmIT mag schrijven in SharePoint, worden ontbrekende documenten (Pre-DPIA, DPIA, Business case, PRI) en projectmappen direct op de juiste plek gezet. Het automatisch verplaatsen van projectmappen naar hun statusmap staat voorlopig uit.']},
   {v: 'v10.97', d: '18-12-2026', p: ['AI-hulp bij updates werkt nu met een sterker model (gpt-4.1, verwerking binnen de EU) en een nieuwe, strengere werkwijze: de AI moet elk voorstel (afhandelen, wachten op melder of leverancier, planning, type) onderbouwen met een letterlijk stukje uit jouw update, anders vervalt het. De reactie aan de melder is jouw update netjes herschreven; zinnen met een dag, datum of belofte die niet in je update staan, worden eruit gehaald.']},
@@ -13836,6 +13844,8 @@ async function bwStuur(tArg){   // tArg: de update uit het AI-veld bovenin een l
   let j = null, fout = '';
   // eerst het hele ticket binnen (toelichting + alle reacties), anders is de eerste vraag zwakker dan de tweede
   { const xr = bwX(p); if(xr) await Promise.race([bwVoorbereid(xr), new Promise(r => setTimeout(r, 20000))]); }
+  // risicobeoordeling (kritiek, datalek, cyber) tegelijk met de AI-update starten in plaats van erna: scheelt seconden wachttijd
+  const risP = p.k === 'm' && BW.modus !== 'pb' && bwX(p) ? bvRisico(bwX(p), tekst).catch(() => null) : null;
   try{ const punt = bwContext(p), xp = bwX(p), pb = BW.modus === 'pb' && xp ? {datalek: pbIsDl(xp) ? 'ja' : 'nee', cyber: pbCyNu(xp) || 'nee'} : undefined;
     if(pb) punt.toelichting = await dlTekst(xp);   // P&B: toelichting en reacties mee, zodat "ja, pas aan en zet in de reactie dat …" goed begrepen wordt
     j = await aiApi({soort: 'bijwerken', vandaag: nu.toLocaleDateString('nl-NL', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) + ' (' + tdIso(nu) + ')', punt, gesprek: gesprek.slice(-12), eerder, ...(pb ? {pb} : {})}); }
@@ -13942,7 +13952,7 @@ async function bwStuur(tArg){   // tArg: de update uit het AI-veld bovenin een l
       if(gp && !heeftSt && opt && !/gepland/i.test(toonStatus(xp.status) || '') && !/afgehandeld|gesloten/i.test(toonStatus(xp.status) || '')) acties.push({soort: 'status', waarde: opt, waarom: `Er komt een geplande datum (${bwDatum(gp.datum)}), dus de status wordt ${opt}.`}); }
     s.kaarten.filter(k => k.st === 'open' && k.a.soort === 'locatie').forEach(k => { if(!acties.some(a => a.soort === 'locatie')) acties.push({...k.a, waarom: k.a.waarom || 'Locatie was leeg; dit is de vaste locatie van de melder.'}); k.st = 'over'; });
     // bij elke update: kritieke storing, datalek en cyberincident beoordelen (vaste regels + AI) op het hele ticket plus je update
-    try{ const r = await bvRisico(bwX(p), tekst); if(r) acties.push(r); }catch(e){}
+    try{ const r = await (risP || bvRisico(bwX(p), tekst)); if(r) acties.push(r); }catch(e){}
     const zv = String((j && (j.zin || j.vraag)) || '').trim();
     bwTeken();
     return bwVoorstelOpen(p, acties, extra, tekst, zv); }
@@ -14187,9 +14197,17 @@ function bvZetRisico(a){
   if(a.cyber && cyl && !cyl.hidden){ if(a.cyber === 'nee') ch(cv, false); else dlZetCyber(csel, a.cyber === 'ernstig' ? 'J2' : 'J1'); }
   const el = dd || dk; if(!el) return false;
   bvMarkeer(el, a.waarom, '', oud.d);
+  // risico gevonden: het betreffende veld knippert rood en krijgt een korte toelichting eronder
+  const reden = String(a.waarom || '').replace(/\s+/g, ' ').trim(), kortR = reden.length > 150 ? reden.slice(0, 147).replace(/\s+\S*$/, '') + '…' : reden;
+  const risVelden = [[a.kritiek === 'ja', dk, 'Kritieke storing'], [a.dl && a.dl !== 'nee', dd, 'Mogelijk datalek' + (a.dl === 'ernstig' ? ' (ernstig)' : '')], [a.cyber && a.cyber !== 'nee' && cyl && !cyl.hidden, cyl, 'Mogelijk cyberincident' + (a.cyber === 'ernstig' ? ' (ernstig)' : '')]];
+  const risBoxen = [];
+  risVelden.forEach(([aan, f, label]) => { if(!aan || !f) return; const b = f.closest('b') || f; if(risBoxen.includes(b)){ const tx = b.querySelector(':scope > .airisico-tx'); if(tx) tx.textContent = tx.textContent.replace(/:.*$/, '') + ' · ' + label + (kortR ? ': ' + kortR : ''); return; }
+    risBoxen.push(b); b.classList.remove('airisico'); void b.offsetWidth; b.classList.add('airisico');
+    let tx = b.querySelector(':scope > .airisico-tx'); if(!tx){ tx = document.createElement('span'); tx.className = 'airisico-tx'; b.appendChild(tx); } tx.textContent = label + (kortR ? ': ' + kortR : ''); });
   // terugdraaien zet alle markeringen terug zoals ze waren
   const bx = el.closest('b'), t = bx && bx.querySelector(':scope > .aiterug');
   if(t) t.onclick = e => { e.preventDefault(); e.stopPropagation(); bx.classList.remove('aivst'); bx.querySelectorAll(':scope > .aii, :scope > .aiwas, :scope > .aiterug').forEach(i => i.remove());
+    risBoxen.forEach(b => { b.classList.remove('airisico'); b.querySelectorAll(':scope > .airisico-tx').forEach(i => i.remove()); });
     ch(dk, oud.k); ch(dd, oud.d); [[sel, oud.e], [csel, oud.c]].forEach(([f, v]) => { if(f && f.value !== v){ f.value = v; f.dispatchEvent(new Event('change', {bubbles: true})); } }); try{ zetKnoppen(); mailVooraf(); }catch(x){} };
   return true; }
 /* Slimme velden (vaste regels in SubmIT, niet via de AI: telefoonnummers gaan geanonimiseerd naar de AI).
