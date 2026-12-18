@@ -2684,6 +2684,11 @@ body.bw-sleept{cursor:col-resize;user-select:none}
 @property --aih{syntax:'<angle>';initial-value:0deg;inherits:false}
 .aivst{position:relative;border-radius:9px;padding:2px 4px 2px 6px!important;display:flex!important;align-items:center;gap:6px;border:1.5px solid transparent;background:linear-gradient(var(--vlak),var(--vlak)) padding-box,conic-gradient(from var(--aih),#2B7FFF,#1FB8E6,#5FCB7A,#F5BE45,#EE6A8C,#2B7FFF) border-box;animation:aiDraai 3.2s linear infinite}
 .kaart2 b.aivst{display:inline-flex!important;width:fit-content;max-width:100%;justify-self:start}
+/* Beheer › AI-voorstellen */
+.aimon-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 14px;padding:0 8px}.aimon-kpi>div{border:1px solid var(--lijn);border-radius:12px;padding:10px 14px;background:var(--vlak)}.aimon-kpi b{display:block;font-size:22px;line-height:1.2}.aimon-kpi span{font-size:12px;color:var(--grijs)}
+.aimon-velden{display:grid;gap:4px;margin-bottom:14px}.aimon-veld{display:grid;grid-template-columns:140px 1fr 300px;gap:12px;align-items:center;border:0;background:none;text-align:left;padding:5px 8px;border-radius:8px;cursor:pointer;font:inherit;color:inherit}.aimon-veld:hover,.aimon-veld.aan{background:var(--hover,rgba(0,0,0,.04))}
+.aimon-balk{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--lijn)}.aimon-balk i{display:block;height:100%}.aimon-balk .ok{background:#12b76a}.aimon-balk .aan{background:#f79009}.aimon-balk .weg{background:#d92d20}.aimon-n{font-size:12px;color:var(--grijs)}
+.aimon-tab{width:100%;border-collapse:collapse;font-size:13px}.aimon-tab th{text-align:left;font-weight:600;font-size:12px;color:var(--grijs);padding:6px 8px;border-bottom:1px solid var(--lijn)}.aimon-tab td{padding:7px 8px;border-bottom:1px solid var(--lijn);vertical-align:top}.aimon-tab small.weg{color:#d92d20}.aimon-tab small.aan{color:#b54708}
 /* risico gevonden door de AI: veld knippert 3x rood en blijft rood omrand, met toelichting eronder (geen gloed) */
 .airisico{border:1.5px solid #d92d20!important;border-radius:9px;background:rgba(217,45,32,.07)!important;flex-wrap:wrap;animation:aiRisico .9s ease-in-out 3}
 @keyframes aiRisico{0%,100%{background:rgba(217,45,32,.07)}50%{background:rgba(217,45,32,.26)}}
@@ -3106,7 +3111,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.01', VERSIE_DATUM = '18-12-2026';
+const VERSIE = 'v11.03', VERSIE_DATUM = '18-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -4952,6 +4957,7 @@ function tekenLijst(){
   if(tab === 'controle'){ if(isBeheerder()) return tekenControle(); tab = 'mij'; return teken(); }
   if(tab === 'werkverdeling'){ if(isBeheerder()) return tekenWerkverdeling(); tab = 'mij'; return teken(); }
   if(tab === 'beoordelingen'){ if(isBeheerder()) return tekenBeoordelingen(); tab = 'mij'; return teken(); }
+  if(tab === 'aimon'){ if(isBeheerder()) return tekenAiMon(); tab = 'mij'; return teken(); }
   if(tab === 'mailbox') return tekenMailbox();
   if(tab === 'projecten') return tekenProjLijst();
   const v = weergave(tab), w = norm(filt.zoek), kanDicht = dichtVan(tab) !== null, dicht = kanDicht && toonDicht();
@@ -6182,6 +6188,7 @@ function tekenBeheer(){
   <h3 class="bh-kop">Bewaken</h3><div class="bh-raster">
     ${tegel('data-weergave="controle"', CTRL_ICO, 'Controle', 'Staat elke open melding bij een ICT-collega?', nC == null ? 'Bezig met controleren…' : nC ? `${nC} bevinding${nC === 1 ? '' : 'en'}` : '✓ Alles in orde', !!nC)}
     ${tegel('data-weergave="beoordelingen"', PB_ICO, 'Periodieke taken', 'Controles en onderhoud die vast terugkomen, zoals een NEN 7510-beoordeling of een SSL-certificaat', nA == null ? (PB.fout ? 'Ophalen lukte niet' : 'Ophalen…') : `${nA} actief` + (nP ? ` · ${nP} achter` : ''), !!nP)}
+    ${tegel('data-weergave="aimon"', '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>', AI_ICO(14) + 'AI-voorstellen', 'Wat collega’s met de voorstellen van de AI doen: overgenomen, aangepast of weggeklikt', AIMON.rijen ? `${AIMON.rijen.length} voorstellen (90 dagen)` : '')}
     ${tegel('data-weergave="werkverdeling"', WV_ICO, 'Werkverdeling', 'Wie handelt wat af, en lost iemand zelf op of zet hij door?', '')}</div>
   <h3 class="bh-kop">Instellen</h3><div class="bh-raster">
     ${tegel('data-ikm="sjab"', '<path d="M4 5h16M4 10h16M4 15h10"/><path d="M17 14l3 3-5 5h-3v-3z"/>', 'Standaardteksten', 'Teksten in de keuzelijst onder het reactievak', [sjAangepast && `${sjAangepast} aangepast`, sjEigen && `${sjEigen} eigen`].filter(Boolean).join(' · '))}
@@ -6189,6 +6196,36 @@ function tekenBeheer(){
     ${tegel('data-ikm="ai"', '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>', 'AI-instellingen', 'Aanspreekvorm, lengte en aanwijzingen voor de AI-knop en Instructie maken', '')}
     ${tegel('data-ikm="conn"', '<path d="M8 3v4M16 3v4M6 7h12v4a6 6 0 0 1-12 0zM12 17v4"/>', 'Connectoren &amp; velden', 'Welke AFAS-connectoren en velden SubmIT gebruikt, en of ze werken', '')}</div>`;
 }
+/* ================= Beheer › AI-voorstellen: monitoring (alleen de beheerder) ================= */
+const AIMON = {rijen: null, bezig: false, fout: '', veld: ''};
+const AIMON_NAAM = {status: 'Status', gepland: 'Planning', deadline: 'Deadline', bereikbaar: 'Bereikbaar', extern: 'Extern ticket', type: 'Type', locatie: 'Locatie', verantwoordelijke: 'Verantwoordelijke', reactie: 'Reactie', afhandelen: 'Afhandelen', notitie: 'Interne notitie', risico: 'Risico'};
+async function aiMonLaad(){ if(AIMON.bezig) return; AIMON.bezig = true; AIMON.fout = '';
+  try{ const j = await aiApi({soort: 'ailogoverzicht'}); if(j.error) throw new Error(j.error); AIMON.rijen = j.rijen || []; }catch(e){ AIMON.fout = e.message; }
+  AIMON.bezig = false; if(tab === 'aimon') tekenAiMon(); }
+function tekenAiMon(){
+  if(!AIMON.rijen && !AIMON.bezig && !AIMON.fout) aiMonLaad();
+  $('#lijst-titel').textContent = 'AI-voorstellen'; $('#lijst-n').hidden = !AIMON.rijen; $('#lijst-n').textContent = (AIMON.rijen || []).length;
+  $('#titel').textContent = ''; $('#subtitel').textContent = ''; $('#lijst-sub').textContent = ''; $('#lijst-kol').innerHTML = '';
+  ['#f-mijn', '#f-mijalles', '#f-soort', '#f-changes', '#f-weergave', '#f-zoom'].forEach(sel => { const e = $(sel); if(e) e.hidden = true; });
+  const R = AIMON.rijen || [], kop = beheerTerug() + `<p class="ctrl-uitleg" style="margin-top:4px">Wat collega’s doen met de voorstellen van de AI-hulp, de laatste 90 dagen. Een aangepast of weggeklikt voorstel is een signaal dat de AI het mis had. Zonder namen of meldingnummers; ouder dan 90 dagen wordt verwijderd.</p>`;
+  if(!AIMON.rijen){ $('#lijst').innerHTML = kop + `<p class="ctrl-uitleg">${AIMON.fout ? '<span class="fout">Ophalen lukte niet: ' + esc(AIMON.fout) + '</span>' : 'Ophalen…'}</p>`; return; }
+  const opg = R.filter(r => r.opgeslagen), per = {};
+  opg.forEach(r => (r.velden || []).forEach(v => { const k = v.soort; per[k] = per[k] || {overgenomen: 0, aangepast: 0, weggeklikt: 0}; if(per[k][v.uitkomst] != null) per[k][v.uitkomst]++; }));
+  const pct = (a, n) => n ? Math.round(100 * a / n) + '%' : '–';
+  const alleV = opg.flatMap(r => r.velden || []), nOver = alleV.filter(v => v.uitkomst === 'overgenomen').length;
+  const tegels = `<div class="aimon-kpi"><div><b>${R.length}</b><span>voorstellen</span></div><div><b>${pct(opg.length, R.length)}</b><span>opgeslagen</span></div><div><b>${pct(nOver, alleV.length)}</b><span>velden ongewijzigd overgenomen</span></div><div><b>${R.length - opg.length}</b><span>niet opgeslagen</span></div></div>`;
+  const veldRij = Object.entries(per).sort((a, b) => (b[1].aangepast + b[1].weggeklikt) - (a[1].aangepast + a[1].weggeklikt)).map(([k, c]) => { const n = c.overgenomen + c.aangepast + c.weggeklikt;
+    return `<button type="button" class="aimon-veld${AIMON.veld === k ? ' aan' : ''}" data-aimonveld="${esc(k)}"><span>${esc(AIMON_NAAM[k] || k)}</span><span class="aimon-balk"><i style="width:${100 * c.overgenomen / n}%" class="ok"></i><i style="width:${100 * c.aangepast / n}%" class="aan"></i><i style="width:${100 * c.weggeklikt / n}%" class="weg"></i></span><span class="aimon-n">${pct(c.overgenomen, n)} overgenomen · ${c.aangepast} aangepast · ${c.weggeklikt} weggeklikt</span></button>`; }).join('');
+  const fouten = opg.flatMap(r => (r.velden || []).filter(v => v.uitkomst !== 'overgenomen' && (!AIMON.veld || v.soort === AIMON.veld)).map(v => ({r, v}))).slice(0, 60);
+  const lijst = fouten.length ? `<table class="aimon-tab"><thead><tr><th>Wanneer</th><th>Veld</th><th>Update van de collega</th><th>AI stelde voor</th><th>Opgeslagen</th></tr></thead><tbody>${fouten.map(({r, v}) => `<tr><td>${esc(fmtDatum(new Date(r.d)))}</td><td>${esc(AIMON_NAAM[v.soort] || v.soort)}<br><small class="${v.uitkomst === 'weggeklikt' ? 'weg' : 'aan'}">${esc(v.uitkomst)}</small></td><td>${esc(r.update)}</td><td>${esc(v.voorstel)}</td><td>${esc(v.definitief || '(leeg)')}</td></tr>`).join('')}</tbody></table>` : `<p class="ctrl-uitleg">${opg.length ? 'Niets aangepast of weggeklikt' + (AIMON.veld ? ' bij dit veld' : '') + '. 👍' : 'Nog geen opgeslagen voorstellen.'}</p>`;
+  $('#lijst').innerHTML = kop + `<div class="ctrl-kop"><span>${AIMON.bezig ? 'Ophalen…' : ''}</span><span class="pb-knoppen"><button type="button" class="linkknop" data-aimonexport>Kopieer als testgevallen</button> <button type="button" class="linkknop" data-aimonnu>Vernieuwen</button></span></div>` + tegels
+    + `<h3 class="bh-kop">Per veld${AIMON.veld ? ` <button type="button" class="linkknop" data-aimonveld="">alle velden</button>` : ''}</h3><div class="aimon-velden">${veldRij || '<p class="ctrl-uitleg">Nog geen gegevens.</p>'}</div>`
+    + `<h3 class="bh-kop">Aangepast of weggeklikt${AIMON.veld ? ' · ' + esc(AIMON_NAAM[AIMON.veld] || AIMON.veld) : ''}</h3>` + lijst; }
+document.addEventListener('click', e => { const v = e.target.closest('[data-aimonveld]'); if(v){ AIMON.veld = AIMON.veld === v.dataset.aimonveld ? '' : v.dataset.aimonveld; return tekenAiMon(); }
+  if(e.target.closest('[data-aimonnu]')){ AIMON.rijen = null; return aiMonLaad(); }
+  if(e.target.closest('[data-aimonexport]')){ const g = (AIMON.rijen || []).filter(r => r.opgeslagen && (r.velden || []).some(x => x.uitkomst !== 'overgenomen')).map(r => ({update: r.update, situatie: r.situatie, velden: r.velden}));
+    navigator.clipboard.writeText(JSON.stringify(g, null, 1)).then(() => toast(`${g.length} voorstellen gekopieerd: plak ze in de chat met Claude om er testgevallen van te maken.`), () => toast('Kopiëren lukte niet.', true)); } });
+
 /* ================= Beheer › Werkverdeling: wie handelt wat af (alleen de beheerder) ================= */
 // Nu: afgehandeld, per werkdag, in- en uitdiensten, doorlooptijd. First time right, doorgezet, ontvangen en binnen de norm volgen met de connector op de workflowhistorie.
 const WV_PERIODES = [['week', 'Deze week'], ['vweek', 'Vorige week'], ['maand', 'Deze maand'], ['vmaand', 'Vorige maand'], ['d90', 'Laatste 90 dagen'], ['eigen', 'Eigen periode']];
@@ -8280,7 +8317,8 @@ function bevestigOpslaan(k = $('#k-opslaan'), tekst = 'Opgeslagen'){
 function volgendeNr(x){ const i = navLijst.indexOf(String(x.nr)); if(i < 0) return null;
   for(let k = i + 1; k < navLijst.length; k++) if(items.some(y => String(y.nr) === navLijst[k])) return navLijst[k];
   return null; }
-async function opslaanAlles(knopActie = null, sluiten = true){   // sluiten: true | false | 'volgende' (opslaan en de volgende melding openen, anders sluiten)
+async function opslaanAlles(knopActie = null, sluiten = true){
+  try{ if(BW.voorstel && huidig && String(BW.voorstel.nr) === String(huidig.x.nr) && BW.voorstel.monVoor) BW.voorstel.monDef = monLees(BW.voorstel.acties); }catch(e){}   // monitoring: wat je uiteindelijk opslaat   // sluiten: true | false | 'volgende' (opslaan en de volgende melding openen, anders sluiten)
   const volgNr = sluiten === 'volgende' ? volgendeNr(huidig.x) : null;
   const {x} = huidig, sel = $('#d-afd'), notitie = !!($('#notitie') && $('#notitie').checked);
   const bvV = BW.voorstel && String(BW.voorstel.nr) === String(x.nr) ? BW.voorstel : null; if(bvV) bvV.bezig = true;   // Aandacht met AI: wordt opgeslagen
@@ -8446,7 +8484,7 @@ async function opslaanAlles(knopActie = null, sluiten = true){   // sluiten: tru
     if(achter) toast(`Melding ${nrT(x)} is afgehandeld ✓`);
     else if(sluiten && !volgNr){ const k = laatsteKnop && laatsteKnop.isConnected ? laatsteKnop : null; if(k){ bevestigOpslaan(k, bevestigTekst(k)); await wacht(matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 800); } $('#detail').close(); }
     logHistorie(x, gedaan.join(' · '));
-    if(BW.voorstel && String(BW.voorstel.nr) === String(x.nr)) setTimeout(() => bwVoorstelOpgeslagen(gedaan), 0);   // Aandacht met AI: voorstel opgeslagen -> door naar het volgende punt
+    if(BW.voorstel && String(BW.voorstel.nr) === String(x.nr)){ aiMonitor(BW.voorstel, true); setTimeout(() => bwVoorstelOpgeslagen(gedaan), 0); }   // Aandacht met AI: voorstel opgeslagen -> door naar het volgende punt
     if(nieuwKritiek === true) meldKritiekAanAllen(x);
     const mail = viaActie.length ? ` · ✉ via AFAS-actie: ${[...new Set(viaActie)].join(', ')}` : '';
     const waarsch = zonderMail.length ? ` · geen AFAS-actie gevonden voor ${zonderMail.join(', ')} (geen mail verstuurd)` : '';
@@ -9655,7 +9693,7 @@ document.addEventListener('click', e => { const o = e.target.closest && e.target
 document.addEventListener('visibilitychange', () => { if(document.hidden || !PM.kaart) return; PM.docs.clear(); PM.t = 0; document.querySelectorAll('[data-pmap]').forEach(b => { const p = (PRJ.alle || []).find(x => x.code === b.dataset.pmap) || (PRJ.lijst || []).find(x => x.code === b.dataset.pmap); if(p) b.outerHTML = pmKnop(p); }); });
 // ---- projectmappen automatisch op de juiste plek: lopend → 6. Lopend, on hold → 7. On hold, afgesloten → archief ----
 // Alleen met schrijfrecht (Files.ReadWrite.All); zonder blijft het bij het oranje stipje. Werkt namens jou, dus alleen voor mappen die je mag wijzigen.
-const PM_ORDEN_AUTO = false;   // automatisch verplaatsen van projectmappen naar de statusmap: uit (echte wijziging in SharePoint), eerst indeling bevestigen
+const PM_ORDEN_AUTO = true;   // automatisch verplaatsen van projectmappen naar de statusmap (akkoord Robert 18-12-2026)
 let pmOrdenBezig = false;
 async function pmOrden(){
   if(pmOrdenBezig || PD.schrijf === false || !PM.kaart || !PM.subIds) return; pmOrdenBezig = true;
@@ -9664,16 +9702,33 @@ async function pmOrden(){
       if(doel && ist !== soll && !te.some(x => x.f === f)) te.push({p, f, doel}); });
     if(!te.length) return;
     let at; try{ at = await pdSchrijfToken(); }catch(e){ return; }   // nog geen schrijfrecht: niets doen
-    const gedaan = [];
+    const gedaan = [], vast = [];
     for(const {p, f, doel} of te.slice(0, 10)){
       try{ const r = await fetch(`https://graph.microsoft.com/v1.0/drives/${f.drive}/items/${f.id}?@microsoft.graph.conflictBehavior=fail`, {method: 'PATCH', headers: {Authorization: 'Bearer ' + at, 'Content-Type': 'application/json'}, body: JSON.stringify({parentReference: {driveId: doel.drive, id: doel.id}})});
-        const j = await r.json().catch(() => ({})); if(!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status);
+        const j = await r.json().catch(() => ({}));
+        if(!r.ok && (r.status === 423 || /lock|vergrendel|in gebruik|in use|checked out|uitgecheckt/i.test(JSON.stringify(j.error || {})))){ vast.push({f, doel, wie: await pmWieOpen(at, f)}); continue; }   // een bestand staat open: later opnieuw
+        if(!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status);
         f.sub = doel.naam; if(j.webUrl) f.url = j.webUrl; gedaan.push(`${f.naam} → ${doel.naam}`);
         document.querySelectorAll(`[data-pmap="${CSS.escape(p.code)}"]`).forEach(b => b.outerHTML = pmKnop(p)); }
       catch(e){ console.warn('SubmIT: projectmap verplaatsen lukte niet', f.naam, e.message); } }
     if(gedaan.length) pdKlaar(gedaan.length === 1 ? 'Projectmap verplaatst naar de juiste statusmap' : `${gedaan.length} projectmappen verplaatst naar de juiste statusmap`, gedaan.join(' · '), '', '');
+    if(vast.length){   // melding: wat wacht op wie; elke 10 minuten opnieuw proberen zolang SubmIT openstaat
+      const regels = vast.map(({f, doel, wie}) => `${f.naam} → ${doel.naam}: wordt verplaatst zodra ${wie && wie.bestand ? `"${wie.bestand}"` : 'het geopende bestand'} gesloten is${wie && wie.naam ? (wie.zeker ? ` (uitgecheckt door ${wie.naam})` : ` (waarschijnlijk open bij ${wie.naam})`) : ''}`);
+      const sleutel = regels.join('|'); if(sleutel !== PM.vastMelding){ PM.vastMelding = sleutel; pdKlaar(vast.length === 1 ? 'Projectmap nog niet verplaatst: er staat een bestand open' : `${vast.length} projectmappen nog niet verplaatst: er staan bestanden open`, regels.join(' · ') + '. SubmIT probeert het automatisch opnieuw.', '', ''); }
+      clearTimeout(PM.vastTimer); PM.vastTimer = setTimeout(pmOrden, 10 * 60e3); }
+    else { PM.vastMelding = ''; clearTimeout(PM.vastTimer); }
   } finally { pmOrdenBezig = false; }
 }
+/* wie heeft (waarschijnlijk) een bestand in deze map open? Microsoft geeft dat niet direct; we nemen het bestand dat het laatst bewerkt is (afgelopen 8 uur) */
+async function pmWieOpen(at, f){
+  try{ const r = await fetch(`https://graph.microsoft.com/v1.0/drives/${f.drive}/items/${f.id}/children?$select=name,file,folder,lastModifiedBy,lastModifiedDateTime,publication&$top=200`, {headers: {Authorization: 'Bearer ' + at}});
+    const j = await r.json().catch(() => ({})); const l = (j.value || []).filter(x => x.file);
+    const uit = l.find(x => x.publication && x.publication.checkedOutBy);   // uitgecheckt: dan weten we het zeker
+    if(uit) return {naam: ((uit.publication.checkedOutBy.user || {}).displayName) || '', bestand: uit.name, zeker: true};
+    const recent = l.filter(x => Date.now() - new Date(x.lastModifiedDateTime) < 8 * 3600e3).sort((a, b) => new Date(b.lastModifiedDateTime) - new Date(a.lastModifiedDateTime))[0];
+    if(recent) return {naam: ((recent.lastModifiedBy || {}).user || {}).displayName || '', bestand: recent.name, zeker: false};
+  }catch(e){}
+  return null; }
 // ---- projectmap aanmaken ----
 async function pdMapMaken(p){
   const soll = pmSoll(p), st = PM.subIds && PM.subIds[soll], naam = `${String(p.code).replace(/^P-?0*/i, '').padStart(6, '0')} ${p.onderwerp || ''}`.replace(/[\\/:*?"<>|]/g, '_').trim();
@@ -12583,6 +12638,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.03', d: '18-12-2026', p: ['Projecten: mappen worden weer automatisch naar de juiste statusmap verplaatst. Staat er een bestand open, dan zie je welke map wacht, op welk bestand en bij wie het waarschijnlijk openstaat; SubmIT probeert het elke 10 minuten opnieuw.', 'Beheer › AI-voorstellen (alleen beheerder): per veld hoe vaak collega’s een AI-voorstel overnemen, aanpassen of wegklikken, met de voorbeelden erbij. Zonder namen of meldingnummers, 90 dagen bewaard.']},
   {v: 'v11.01', d: '18-12-2026', p: ['AI-hulp: een status die de AI met een citaat uit je update onderbouwt (wachten op melder of leverancier) wordt niet meer door oudere controles weggehaald. Dagen met een typfout ("maandg") worden herkend.']},
   {v: 'v11.00', d: '18-12-2026', p: ['AI-hulp sneller: de controle op kritieke storing, datalek en cyberincident loopt nu tegelijk met het bijwerken van je update, in plaats van erna.', 'Ziet de AI een risico (kritieke storing, datalek of cyberincident), dan knippert het veld Markeren rood en staat eronder waarom, zodat je het niet mist.']},
   {v: 'v10.99', d: '18-12-2026', p: ['AI-hulp: oorzaak van "spookantwoorden" opgelost. Een niet-opgeslagen AI-voorstel bleef bewaard; een latere update in hetzelfde ticket werd dan als bijsturing van dat oude voorstel gezien, waardoor oude inhoud (bijv. een planning) in de nieuwe reactie kwam. Nu begint elk geopend ticket met een schoon AI-gesprek, kan bijsturen alleen op het voorstel dat in beeld is, en wordt een AI-antwoord weggegooid als je intussen een ander ticket opende.']},
@@ -13857,7 +13913,7 @@ async function bwStuur(tArg){   // tArg: de update uit het AI-veld bovenin een l
   if(!BW.open && p.k === 'm' && (!huidig || String(huidig.x.nr) !== String(p.id) || BW.los !== p)) return;
   let acties = bwSchoon(p, (j && j.acties) || []);
   // nieuwe AI-route: elke status is onderbouwd met een citaat uit je update (door de functie gecontroleerd); oude statuscontroles in SubmIT dan niet meer toepassen
-  const aiBewijs = !!(j && j.situatie);
+  const aiBewijs = !!(j && j.situatie); BW.aiSituatie = (j && j.situatie) || '';
   // melding: altijd in twee stappen. De AI vult de melding in zoals je hem normaal ziet; jij past aan en slaat op
   // melding: altijd een voorstel, ook als de AI niets bruikbaars gaf (de vangnetten hieronder maken dan de reactie); alleen een echte wedervraag van de AI blijft een vraag
   if(p.k === 'm' && BW.modus !== 'pb' && bwX(p) && (acties.some(a => BV_VELD.includes(a.soort)) || !/\?\s*$/.test(String((j && (j.zin || j.vraag)) || '').trim()))){
@@ -14271,6 +14327,7 @@ async function bwVoorstelOpen(p, acties, extra, update, zin){
   const zet = (sel, v) => { const f = $(sel); if(!f) return null; oudW = bvOud(f); oudV = f.value; f.value = v; f.dispatchEvent(new Event('input', {bubbles: true})); f.dispatchEvent(new Event('change', {bubbles: true})); return f; };
   const kies = async (sel, pas) => { let f = $(sel); for(let i = 0; i < 30 && f && (f.disabled || f.options.length < 2); i++){ await W(150); f = $(sel); } const o = f && f.options && [...f.options].find(o => o.value && pas(o)); if(!o) return null; oudW = bvOud(f); oudV = f.value; f.value = o.value; f.dispatchEvent(new Event('change', {bubbles: true})); return f; };
   const mis = [];
+  BW.voorstel.monOud = monLees(acties);   // monitoring: wat er stond vóór het voorstel
   if($('#notitie')) $('#notitie').checked = false;
   bvFlits = 0;
   for(const a of acties){ const w = a.waarom || BV_WAAROM[a.soort] || 'Volgt uit jouw update.'; let el = null;
@@ -14299,7 +14356,7 @@ async function bwVoorstelOpen(p, acties, extra, update, zin){
   { const r = acties.find(a => a.soort === 'risico'); if(r && r.b) dlDetailInit(x, false, r.b); }   // adviesblok met de beoordeling inclusief je update
   // bovenin: jouw update, wat er verder nog gebeurt en de knoppen van Aandacht
   const ex = (extra || []).filter(a => a.soort === 'todo' || a.soort === 'losmaken');
-  BW.voorstel.extra = ex; BW.voorstel.mis = mis; bvBar(p, 'voorstel');
+  BW.voorstel.extra = ex; BW.voorstel.mis = mis; BW.voorstel.monVoor = monLees(acties); BW.voorstel.situatie = BW.aiSituatie || ''; bvBar(p, 'voorstel');
   try{ zetKnoppen(); mailVooraf(); }catch(e){}
   { const sc = $('#detail-in'); if(sc){ const t = BW.voorstel.top || 0; sc.scrollTop = t; requestAnimationFrame(() => { sc.scrollTop = t; }); } }   // blijven staan waar je was
 }
@@ -14307,6 +14364,27 @@ function bvPlek(){ const d = $('#detail'), k = $('#bw-kaart') || $('#bw .bw-kaar
   let dx = 0; try{ dx = new DOMMatrix(getComputedStyle($('#bw')).transform).m41 || 0; }catch(e){}   // Aandacht schuift bij openen in: rekenen met de eindpositie
   d.style.setProperty('--bvx', Math.round(r.left - dx) + 'px'); d.style.setProperty('--bvy', Math.round(r.top) + 'px'); d.style.setProperty('--bvw', Math.round(r.width) + 'px'); d.style.setProperty('--bvh', Math.round(r.height) + 'px'); }
 function bvOpruimen(){ const d = $('#detail'); d.classList.remove('bwvoorstel'); ['--bvx', '--bvy', '--bvw', '--bvh'].forEach(v => d.style.removeProperty(v)); }
+/* ===== Monitoring AI-voorstellen: per veld vastleggen wat de AI voorstelde en wat er uiteindelijk mee gebeurde =====
+   Geen namen, geen ticketnummer, geen gebruiker; teksten geanonimiseerd en ingekort. Overzicht: Instellingen (alleen beheerder). */
+const AIMON_VELD = {status: () => monSel('#d-status'), gepland: () => monVal('#d-gepland'), deadline: () => monVal('#d-peind'), bereikbaar: () => monVal('#d-tel'), extern: () => monVal('#d-extern'),
+  type: () => monSel('#d-type'), locatie: () => monSel('#d-loc'), verantwoordelijke: () => monSel('#d-verantw'), reactie: () => monTekst(), afhandelen: () => monTekst() + (monSel('#d-status') === 'Afgehandeld' ? ' [afhandelen]' : ''), notitie: () => monTekst(),
+  risico: () => ['#d-kritiek', '#d-datalek'].map(q => $(q) && $(q).checked ? q.slice(3) : '').filter(Boolean).join(',') + '|' + monSel('#d-cyber')};
+function monVal(q){ const f = $(q); return f ? String(f.value || '').trim() : ''; }
+function monSel(q){ const f = $(q); return f ? (f.tagName === 'SELECT' ? ((f.selectedOptions[0] || {}).textContent || '') : String(f.value || '')).trim() : ''; }
+function monTekst(){ try{ return bvKaal(monVal('#tekst')).replace(/\s+/g, ' ').trim(); }catch(e){ return monVal('#tekst'); } }
+function monLees(acties){ const o = {}; (acties || []).forEach(a => { const f = AIMON_VELD[a.soort]; if(f && !(a.soort in o)) try{ o[a.soort] = f(); }catch(e){ o[a.soort] = ''; } }); return o; }
+const monGelijk = (a, b) => { const w = t => String(t || '').toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter(x => x.length > 2), A = w(a), B = new Set(w(b)); if(!A.length && !B.size) return 1; return A.filter(x => B.has(x)).length / Math.max(A.length, B.size, 1); };
+function aiMonitor(v, opgeslagen){   // één keer per voorstel versturen
+  try{ if(!v || v.gelogd || DEMO || !v.monVoor) return; v.gelogd = true; const x = bwX(v.p), anon = t => { try{ return anoniem(String(t || ''), x); }catch(e){ return ''; } };
+    const nu = opgeslagen ? (v.monDef || monLees(v.acties)) : {};
+    const velden = (v.acties || []).filter(a => AIMON_VELD[a.soort]).map(a => { const voorstel = v.monVoor[a.soort] || '', oud = (v.monOud || {})[a.soort] || '', def = nu[a.soort];
+      let uitkomst = 'niet opgeslagen';
+      if(opgeslagen){ const tekst = /reactie|afhandelen|notitie/.test(a.soort); if(tekst){ const g = monGelijk(voorstel, def); uitkomst = !def ? 'weggeklikt' : g >= 0.9 ? 'overgenomen' : 'aangepast'; }
+        else uitkomst = def === voorstel ? 'overgenomen' : def === oud ? 'weggeklikt' : 'aangepast'; }
+      return {soort: a.soort, uitkomst, voorstel: anon(voorstel).slice(0, 300), definitief: opgeslagen ? anon(def).slice(0, 300) : ''}; });
+    if(!velden.length) return;
+    aiApi({soort: 'ailog', versie: VERSIE, situatie: v.situatie || '', update: anon(bvMelderAI(x, v.update)).slice(0, 300), opgeslagen: !!opgeslagen, velden}).catch(() => {}); }catch(e){} }
+
 async function bwVoorstelOpgeslagen(gedaan){
   const v = BW.voorstel; if(!v) return; v.opgeslagen = gedaan || []; const p = v.p;
   for(const [i, a] of (v.extra || []).entries()){ const c = document.querySelector(`[data-bvextra="${i}"]`); if(c && !c.checked) continue;
@@ -14331,7 +14409,7 @@ async function bvKlik(e){
   if(w === 'risico'){ const t = $('#dl-tip'); if(t && !t.hidden) t.scrollIntoView({block: 'center', behavior: 'smooth'}); return; }
   if(w === 'over'){ v.stil = true; BW.voorstel = null; s.klaar = true; return bwNaar(BW.i + 1); }
   if(w === 'door'){ const k = (v.acties || []).some(a => a.soort === 'afhandelen') ? $('#k-afhandel') : $('#k-opslaan'); if(k){ laatsteKnop = k; k.click(); } return; }
-  if(w === 'annuleer'){ v.stil = true; BW.voorstel = null; s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); s.ber.push({rol: 'ai', id: bwMid(), pos: null, tekst: 'Voorstel geannuleerd. Wat is de stand van zaken?'}); await bvToon(v.p, true); return; }
+  if(w === 'annuleer'){ aiMonitor(v, false); v.stil = true; BW.voorstel = null; s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); s.ber.push({rol: 'ai', id: bwMid(), pos: null, tekst: 'Voorstel geannuleerd. Wat is de stand van zaken?'}); await bvToon(v.p, true); return; }
   // wijzig / opnieuw: de melding opnieuw openen zonder de voorstellen, met je update terug in het invoerveld
   v.stil = true; BW.voorstel = null; await bvToon(v.p, true);
   const i = $('#bv-in'); if(!i) return; i.value = v.update; pasHoogteAan(i); bvInv();
@@ -14348,7 +14426,7 @@ document.addEventListener('click', e => { const k = e.target.closest && e.target
 const BW_LOS = new Map();
 function bvLosStart(x){ const id = String(x.nr), p = BW_LOS.get(id) || {k: 'm', id}; BW_LOS.set(id, p); BW.los = p;
   // elk geopend ticket begint met een schoon AI-gesprek: geen oude (niet-opgeslagen) updates of voorstellen die meelopen in een nieuwe update
-  if(!BW.bezig){ delete BW.punten['m:' + id]; BW.voorstel = null; }
+  if(!BW.bezig){ delete BW.punten['m:' + id]; if(BW.voorstel && !BW.voorstel.opgeslagen) aiMonitor(BW.voorstel, false); BW.voorstel = null; }
   bwVoorbereid(x); bvBar(p, BW.bezig && BW.voorstel == null ? 'denk' : 'vraag'); }
 /* dezelfde melding? Op nummer vergelijken: na het verversen van de gegevens (elke paar minuten) is het een nieuw object, maar wel dezelfde melding.
    Anders werd de melding onnodig gesloten en opnieuw geopend (even weg en terug), bv. bij het aan- of uitzetten van Eigen to-do's */
