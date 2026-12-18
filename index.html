@@ -3099,7 +3099,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v10.98', VERSIE_DATUM = '18-12-2026';
+const VERSIE = 'v10.99', VERSIE_DATUM = '18-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12576,6 +12576,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v10.99', d: '18-12-2026', p: ['AI-hulp: oorzaak van "spookantwoorden" opgelost. Een niet-opgeslagen AI-voorstel bleef bewaard; een latere update in hetzelfde ticket werd dan als bijsturing van dat oude voorstel gezien, waardoor oude inhoud (bijv. een planning) in de nieuwe reactie kwam. Nu begint elk geopend ticket met een schoon AI-gesprek, kan bijsturen alleen op het voorstel dat in beeld is, en wordt een AI-antwoord weggegooid als je intussen een ander ticket opende.']},
   {v: 'v10.98', d: '18-12-2026', p: ['Projecten: nu SubmIT mag schrijven in SharePoint, worden ontbrekende documenten (Pre-DPIA, DPIA, Business case, PRI) en projectmappen direct op de juiste plek gezet. Het automatisch verplaatsen van projectmappen naar hun statusmap staat voorlopig uit.']},
   {v: 'v10.97', d: '18-12-2026', p: ['AI-hulp bij updates werkt nu met een sterker model (gpt-4.1, verwerking binnen de EU) en een nieuwe, strengere werkwijze: de AI moet elk voorstel (afhandelen, wachten op melder of leverancier, planning, type) onderbouwen met een letterlijk stukje uit jouw update, anders vervalt het. De reactie aan de melder is jouw update netjes herschreven; zinnen met een dag, datum of belofte die niet in je update staan, worden eruit gehaald.']},
   {v: 'v10.96', d: '18-12-2026', p: ['AI-hulp: zet de AI een planning, dag of datum in de reactie terwijl je update geen moment noemt, dan wordt die reactie opnieuw opgevraagd (of de zin eruit gehaald). Een uitleg ("het kwam hierdoor, er gaat niets fout") wordt doorgegeven zoals je hem schreef.', 'Bereikbaar: alleen een nummer uit een zin die erover gaat (bel me, bereikbaar op, toestel), niet uit een handtekening, en nooit een algemeen 088-nummer.']},
@@ -13841,6 +13842,8 @@ async function bwStuur(tArg){   // tArg: de update uit het AI-veld bovenin een l
   catch(e){ fout = /onbekende soort|400/i.test(e.message) ? 'De AI-functie in Azure (ai-concept) kent "(Bij)werken met AI" nog niet. Werk de functie bij; tot die tijd kun je de punten wel doorlopen en zelf aanpassen via Melding openen.' : 'De AI gaf geen antwoord: ' + e.message; }
   BW.bezig = false; s.ber = s.ber.filter(b => b.rol !== 'denk');
   if(fout){ s.ber.push({rol: 'ai', id: bwMid(), pos: BW_STIL ? null : 0, tekst: fout}); return bwTeken(); }
+  // inmiddels een ander ticket geopend? Dan hoort dit antwoord nergens meer bij: weggooien (nooit in het verkeerde ticket invullen)
+  if(!BW.open && p.k === 'm' && (!huidig || String(huidig.x.nr) !== String(p.id) || BW.los !== p)) return;
   let acties = bwSchoon(p, (j && j.acties) || []);
   // melding: altijd in twee stappen. De AI vult de melding in zoals je hem normaal ziet; jij past aan en slaat op
   // melding: altijd een voorstel, ook als de AI niets bruikbaars gaf (de vangnetten hieronder maken dan de reactie); alleen een echte wedervraag van de AI blijft een vraag
@@ -14322,7 +14325,10 @@ document.addEventListener('click', e => { const k = e.target.closest && e.target
   if(!k || !ss || ss.value !== 'sluit') return; const af = $('#k-afhandel'); if(!af || af.disabled) return; e.preventDefault(); e.stopPropagation(); af.click(); }, true);   // status Afgehandeld + Opslaan = afhandelen
 /* bijwerken met AI in elke melding (ook buiten Aandacht): hetzelfde AI-veld bovenin, dezelfde voorstellen in de velden */
 const BW_LOS = new Map();
-function bvLosStart(x){ const id = String(x.nr), p = BW_LOS.get(id) || {k: 'm', id}; BW_LOS.set(id, p); BW.los = p; bwVoorbereid(x); bvBar(p, BW.bezig && BW.voorstel == null ? 'denk' : 'vraag'); }
+function bvLosStart(x){ const id = String(x.nr), p = BW_LOS.get(id) || {k: 'm', id}; BW_LOS.set(id, p); BW.los = p;
+  // elk geopend ticket begint met een schoon AI-gesprek: geen oude (niet-opgeslagen) updates of voorstellen die meelopen in een nieuwe update
+  if(!BW.bezig){ delete BW.punten['m:' + id]; BW.voorstel = null; }
+  bwVoorbereid(x); bvBar(p, BW.bezig && BW.voorstel == null ? 'denk' : 'vraag'); }
 /* dezelfde melding? Op nummer vergelijken: na het verversen van de gegevens (elke paar minuten) is het een nieuw object, maar wel dezelfde melding.
    Anders werd de melding onnodig gesloten en opnieuw geopend (even weg en terug), bv. bij het aan- of uitzetten van Eigen to-do's */
 const bvZelfde = x => !!(huidig && huidig.x && x && String(huidig.x.nr) === String(x.nr));
@@ -14381,7 +14387,8 @@ function bvInv(){ const i = $('#bv-in'), k = $('#bv-stuur'); if(i && k) k.disabl
 async function bvStuur(){
   const i = $('#bv-in'), p = BW.open ? bwPunt() : BW.los; if(!i || !p || BW.bezig) return; const t = i.value.trim(); if(!t) return;
   // bijsturen op een voorstel: dezelfde update met jouw aanwijzing erbij, opnieuw laten invullen
-  if(BW.voorstel && BW.voorstel.p === p){ const v = BW.voorstel, s = bwS(p), nieuw = v.update + '. Bijsturen: ' + t; s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); v.stil = true; BW.voorstel = null;
+  // bijsturen alleen op het voorstel dat nu in beeld is (bij dit ticket); anders is het een nieuwe update
+  if(BW.voorstel && BW.voorstel.p === p && $('#bv-sam') && (!huidig || String(huidig.x.nr) === p.id)){ const v = BW.voorstel, s = bwS(p), nieuw = v.update + '. Bijsturen: ' + t; s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); v.stil = true; BW.voorstel = null;
     await bvToon(p, true); const j = $('#bv-in'); if(!j) return; j.value = nieuw; return bvStuur(); }
   if(!BW.open){ bvBar(p, 'denk'); await bwStuur(t); if(!BW.voorstel && $('#detail').open && huidig && String(huidig.x.nr) === p.id) bvBar(p, 'vraag'); return; }   // losse melding
   const b = $('#bw-in'); if(!b) return; b.value = t; bvBar(p, 'denk');
