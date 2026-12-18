@@ -3111,7 +3111,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.05', VERSIE_DATUM = '18-12-2026';
+const VERSIE = 'v11.06', VERSIE_DATUM = '18-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12638,6 +12638,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.06', d: '18-12-2026', p: ['AI-voorstel: status volgt beter bij wie de volgende stap ligt (melder, leverancier, gepland).', 'Interne notitie noemt de melder weer bij naam in plaats van "de melder".', 'Geen voorstel met alleen je eigen update als tekst; de AI vraagt dan wat je bedoelt.']},
   {v: 'v11.05', d: '18-12-2026', p: ['AI-hulp opgeschoond: in plaats van tientallen vaste regels begrijpt de AI zelf wat je update bedoelt (zoals een collega dat zou doen). Er blijven alleen vangrails: niets verzinnen (elk voorstel onderbouwd met jouw update), nooit iets uit een interne notitie naar de melder, nooit in het verkeerde ticket.']},
   {v: 'v11.04', d: '18-12-2026', p: ['AI-hulp: bijsturen werkt weer (de verzendknop bleef grijs doordat er na een voorstel twee invoervelden stonden). Een AI-voorstel dat je niet opslaat wordt bij het sluiten van de melding nu echt opgeruimd. Een collega noemen ("opgepakt door Erik") is geen interne notitie meer.']},
   {v: 'v11.03', d: '18-12-2026', p: ['Projecten: mappen worden weer automatisch naar de juiste statusmap verplaatst. Staat er een bestand open, dan zie je welke map wacht, op welk bestand en bij wie het waarschijnlijk openstaat; SubmIT probeert het elke 10 minuten opnieuw.', 'Beheer › AI-voorstellen (alleen beheerder): per veld hoe vaak collega’s een AI-voorstel overnemen, aanpassen of wegklikken, met de voorbeelden erbij. Zonder namen of meldingnummers, 90 dagen bewaard.']},
@@ -13926,6 +13927,8 @@ async function bwStuur(tArg){   // tArg: de update uit het AI-veld bovenin een l
     if(acties.some(a => a.soort === 'afhandelen')) acties = acties.filter(a => a.soort !== 'reactie');
     // 3. gegevens uitlezen (geen gedrag): telefoonnummer → Bereikbaar, ticketnummer leverancier → Extern ticket (de AI ziet geen nummers)
     try{ bvSlimVelden(bwX(p), tekst).forEach(a => { if(!acties.some(b => b.soort === a.soort)) acties.push(a); }); }catch(e){}
+    // 5. de AI kreeg de naam van de melder als "de melder" (privacy); in een interne notitie gewoon weer de naam
+    try{ const vn = String(bwX(p).melder || '').split(/\s+/)[0]; if(vn && !eigenMelding(bwX(p))) acties.filter(a => a.soort === 'notitie' && a.tekst).forEach(a => { a.tekst = a.tekst.replace(/\b[Dd]e melder\b/g, vn); }); }catch(e){}
     // 4. een geplande datum valt op een werkdag (weekend -> de maandag erna)
     acties.filter(a => a.soort === 'gepland' && a.datum).forEach(a => { const d = new Date(a.datum + 'T12:00:00'), w = d.getDay(); if(w === 6 || w === 0){ const was = a.datum; d.setDate(d.getDate() + (w === 6 ? 2 : 1)); a.datum = tdIso(d); acties.filter(b => ['reactie', 'notitie'].includes(b.soort) && b.tekst).forEach(b => { b.tekst = bvDatumTekst(b.tekst, was, a.datum); }); a.waarom = (a.waarom ? a.waarom + ' ' : '') + 'Die dag viel in het weekend, daarom de maandag erna.'; } });
     s.kaarten.filter(k => k.st === 'open' && k.a.soort === 'locatie').forEach(k => { if(!acties.some(a => a.soort === 'locatie')) acties.push({...k.a, waarom: k.a.waarom || 'Locatie was leeg; dit is de vaste locatie van de melder.'}); k.st = 'over'; });
