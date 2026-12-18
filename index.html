@@ -3111,7 +3111,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.03', VERSIE_DATUM = '18-12-2026';
+const VERSIE = 'v11.04', VERSIE_DATUM = '18-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12638,6 +12638,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.04', d: '18-12-2026', p: ['AI-hulp: bijsturen werkt weer (de verzendknop bleef grijs doordat er na een voorstel twee invoervelden stonden). Een AI-voorstel dat je niet opslaat wordt bij het sluiten van de melding nu echt opgeruimd. Een collega noemen ("opgepakt door Erik") is geen interne notitie meer.']},
   {v: 'v11.03', d: '18-12-2026', p: ['Projecten: mappen worden weer automatisch naar de juiste statusmap verplaatst. Staat er een bestand open, dan zie je welke map wacht, op welk bestand en bij wie het waarschijnlijk openstaat; SubmIT probeert het elke 10 minuten opnieuw.', 'Beheer › AI-voorstellen (alleen beheerder): per veld hoe vaak collega’s een AI-voorstel overnemen, aanpassen of wegklikken, met de voorbeelden erbij. Zonder namen of meldingnummers, 90 dagen bewaard.']},
   {v: 'v11.01', d: '18-12-2026', p: ['AI-hulp: een status die de AI met een citaat uit je update onderbouwt (wachten op melder of leverancier) wordt niet meer door oudere controles weggehaald. Dagen met een typfout ("maandg") worden herkend.']},
   {v: 'v11.00', d: '18-12-2026', p: ['AI-hulp sneller: de controle op kritieke storing, datalek en cyberincident loopt nu tegelijk met het bijwerken van je update, in plaats van erna.', 'Ziet de AI een risico (kritieke storing, datalek of cyberincident), dan knippert het veld Markeren rood en staat eronder waarom, zodat je het niet mist.']},
@@ -14399,9 +14400,10 @@ async function bwVoorstelOpgeslagen(gedaan){
   else { if(d.open){ d.dataset.gewijzigd = ''; d.close(); } bvOpruimen(); }
 }
 // het venster ging dicht zonder opslaan (kruisje of Escape): terug naar het gesprek
-setTimeout(() => { const d = $('#detail'); if(!d) return; d.addEventListener('close', async () => { if(d.classList.contains('bwvoorstel') && !BW.voorstel) setTimeout(() => { if(d.open) return; bvOpruimen(); if(BW.open && Date.now() - bvIntern > 500) bwSluit(); }, 60);   // melding zelf gesloten (kruisje/Escape): Aandacht sluit mee const v = BW.voorstel; if(!v || v.opgeslagen) return;
+setTimeout(() => { const d = $('#detail'); if(!d) return; d.addEventListener('close', async () => { if(d.classList.contains('bwvoorstel') && !BW.voorstel) setTimeout(() => { if(d.open) return; bvOpruimen(); if(BW.open && Date.now() - bvIntern > 500) bwSluit(); }, 60);   /* melding zelf gesloten (kruisje/Escape): Aandacht sluit mee */
+  const v = BW.voorstel; if(!v || v.opgeslagen) return;
   for(let i = 0; i < 200 && v.bezig && !v.opgeslagen; i++) await new Promise(r => setTimeout(r, 300));   // afhandelen loopt op de achtergrond door
-  setTimeout(() => { if(BW.voorstel !== v || v.opgeslagen) return; BW.voorstel = null; bvOpruimen();
+  setTimeout(() => { if(BW.voorstel !== v || v.opgeslagen) return; aiMonitor(v, false); BW.voorstel = null; bvOpruimen();
     if(!v.stil && BW.open && !d.open) bwSluit(); }, 400); }); }, 0);
 async function bvKlik(e){
   const b = e.target.closest('[data-bv]'); if(!b || !BW.voorstel) return; const v = BW.voorstel, d = $('#detail'), w = b.dataset.bv;
@@ -14453,7 +14455,8 @@ function bvDicht(){ bvRonde++; const d = $('#detail'); if(d && d.classList.conta
 function bvBar(p, mode){
   // R3: de AI-regel zit ín het reactieveld (zoals Copilot in Outlook); na het invullen wordt het "Bijsturen", met eronder wat er verandert
   ['#bv-upd', '#bv-sam'].forEach(q => { const e = $(q); if(e && q === '#bv-upd') e.dataset.waarde = $('#bv-in') ? $('#bv-in').value : ''; });
-  const oud = $('#bv-upd'), waarde = oud && mode !== 'voorstel' ? oud.dataset.waarde || '' : '';   // na het invullen is het veld leeg voor bijsturen if(oud) oud.remove(); { const o = $('#bv-sam'); if(o) o.remove(); }
+  const oud = $('#bv-upd'), waarde = oud && mode !== 'voorstel' ? oud.dataset.waarde || '' : '';   /* na het invullen is het veld leeg voor bijsturen */
+  document.querySelectorAll('#bv-upd, #bv-sam').forEach(e => e.remove());   // altijd maar één AI-regel en één samenvatting (nooit dubbele id's)
   const tv = $('#detail .composer .tekstvak'), kop = $('#detail-in .dlg-kop'); if(!tv && !kop) return; if(tv) tv.classList.remove('metai');
   const s = bwS(p), x = bwX(p);
   const STUUR = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -14487,7 +14490,7 @@ async function bvStuur(){
   const i = $('#bv-in'), p = BW.open ? bwPunt() : BW.los; if(!i || !p || BW.bezig) return; const t = i.value.trim(); if(!t) return;
   // bijsturen op een voorstel: dezelfde update met jouw aanwijzing erbij, opnieuw laten invullen
   // bijsturen alleen op het voorstel dat nu in beeld is (bij dit ticket); anders is het een nieuwe update
-  if(BW.voorstel && BW.voorstel.p === p && $('#bv-sam') && (!huidig || String(huidig.x.nr) === p.id)){ const v = BW.voorstel, s = bwS(p), nieuw = v.update + '. Bijsturen: ' + t; s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); v.stil = true; BW.voorstel = null;
+  if(BW.voorstel && BW.voorstel.p === p && $('#bv-sam') && (!huidig || String(huidig.x.nr) === p.id)){ const v = BW.voorstel, s = bwS(p), nieuw = String(v.update).replace(/[\s.]+$/, '') + '. Bijsturen: ' + t; s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); v.stil = true; BW.voorstel = null;
     await bvToon(p, true); const j = $('#bv-in'); if(!j) return; j.value = nieuw; return bvStuur(); }
   if(!BW.open){ bvBar(p, 'denk'); await bwStuur(t); if(!BW.voorstel && $('#detail').open && huidig && String(huidig.x.nr) === p.id) bvBar(p, 'vraag'); return; }   // losse melding
   const b = $('#bw-in'); if(!b) return; b.value = t; bvBar(p, 'denk');
