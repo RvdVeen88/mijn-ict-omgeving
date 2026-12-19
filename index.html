@@ -1027,7 +1027,9 @@ table.tabel tbody tr.kopvast > td{padding:9px 12px 3px 20px!important;height:aut
 .ov-kl{all:unset;cursor:default;display:flex;flex-direction:column;border-radius:4px}.ov-kl b{font-size:36px;font-weight:200;color:var(--inkt);line-height:1}.ov-kl span{font-size:12.5px;color:var(--grijs);margin-top:8px}
 .ov-kl.nul b{color:var(--lijn)}.ov-kl.rood b{color:var(--p-rood-t)}.ov-kl.groen b{color:var(--p-prj-t)}.ov-kl.laadt b{color:var(--lijn);animation:rsPuls 1.4s ease-in-out infinite}
 .ov-kl:hover span{color:var(--blauw)}.ov-hoofd:focus-visible,.ov-kl:focus-visible{outline:2px solid var(--blauw);outline-offset:4px}
-@media (max-width:1440px){.ov-kpi{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1180px){.ov-kpi{grid-template-columns:repeat(3,minmax(0,1fr))}}   /* tot een laptopscherm (1366) blijven de vijf cijfers op één rij */
+/* Overzicht op een lager scherm (laptop): minder witruimte, zodat alles zonder schuifbalk op één scherm past */
+@media (max-height:860px){#v-mij .voorblad{padding-bottom:0}#v-mij .ov-pg{margin:8px auto 0}.ov-kop{margin-bottom:22px}#v-mij .ov-ai{margin-bottom:24px}.ov-kpi{margin-bottom:36px}#v-mij .vb-kritiek,#v-mij .vb-storing{margin-bottom:12px}}
 @media (max-width:760px){.ov-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-hoofd{grid-column:1 / -1}}
 .ov-strip{flex:none;display:flex;gap:14px;align-items:flex-end;align-self:flex-end;padding-bottom:4px}
 .ov-sd{all:unset;cursor:default;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 2px;border-radius:8px}.ov-sd:not(.ov-leeg):hover,.ov-sd:focus-visible{background:var(--rail-hover);outline:0}
@@ -2192,6 +2194,7 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
   body.kn-in-blok .werk .bovenbalk{display:none}
   body.kn-in-blok .werk > main{padding-top:0;padding-bottom:0}
   body:not(.kn-in-blok) #v-todo{padding-top:44px}
+  body:not(.kn-in-blok) #v-mij .voorblad{padding-top:52px}   /* de zwevende zoek-/volledig-schermknoppen rechtsboven niet over de storingsbalk */
   body.kn-in-blok .werk main .blok.hoofdblok{margin-top:12px!important;min-height:calc(100vh - 24px - var(--voet-h,36px))}
   /* werkbalk zoals macOS: titel + knoppen op de achtergrond, daaronder de kaart; de kaart scrolt zelf, de pagina niet */
   body.kn-in-blok .werk main .blok.hoofdblok:has(> #lijst){background:none;box-shadow:none;overflow:visible;border-radius:0;display:flex;flex-direction:column;height:auto;max-height:calc(100vh - 12px - var(--voet-h,34px));min-height:0;padding-bottom:0}
@@ -3111,7 +3114,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.11', VERSIE_DATUM = '18-12-2026';
+const VERSIE = 'v11.12', VERSIE_DATUM = '18-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12652,6 +12655,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.12', d: '19-12-2026', p: ['Overzicht: de zoek- en volledig-schermknoppen rechtsboven vallen niet meer over de storingsbalk.', 'Overzicht past op een laptopscherm (1366×768) weer op één scherm zonder schuifbalk; de vijf cijfers blijven op één rij.']},
   {v: 'v11.11', d: '19-12-2026', p: ['AI-hulp twijfelt niet meer stilletjes: weet de AI een status, type, planning of afhandelen niet zeker, dan vult hij het veld niet zelf in maar zet hij er "Misschien: …" onder. Met ✓ neem je het over, met × laat je het weg.', 'De AI schrijft meer zoals het team: hij krijgt als voorbeeld mee hoe ICT eerder schreef bij vergelijkbare meldingen en vergelijkbare updates. Alleen voor de tekst; status, type en planning leert hij bewust niet van eerdere meldingen.', 'Monitoring ziet nu ook wat de AI miste: velden die je zelf aanpaste terwijl de AI er niets over voorstelde.']},
   {v: 'v11.10', d: '18-12-2026', p: ['Is de melder een ICT-collega, dan krijgt je reactie geen aanhef en geen afsluiting (ook bij standaardteksten), en schrijft de AI informeler, zoals een berichtje aan een collega.']},
   {v: 'v11.09', d: '18-12-2026', p: ['AI-hulp begrijpt korte updates beter: de AI schrijft eerst voor zichzelf op wat je bedoelt (wie deed wat, wat moet de melder weten) en maakt daarna de tekst namens jou. Zo komt "gesproken met Damian" ook echt in de reactie.', 'Een telefoonnummer of e-mailadres uit je update staat weer gewoon in de tekst (de AI zelf krijgt ze niet te zien). Lange ticketnummers worden niet meer voor een telefoonnummer aangezien.', 'Een geplande datum uit je update (ook met typfout of afgekort, zoals "maandg" of "14 jan") mag in de reactie voluit staan.']},
