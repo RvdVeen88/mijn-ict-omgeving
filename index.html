@@ -3121,7 +3121,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.16', VERSIE_DATUM = '18-12-2026';
+const VERSIE = 'v11.17', VERSIE_DATUM = '18-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -7626,6 +7626,11 @@ async function laadHeropen(x){
     zet(!!a, a ? `Zet de melding terug op In behandeling ICT (AFAS-actie "${a.naam}")` : 'Heropenen kan niet meer: de workflow van deze melding is in AFAS volledig afgerond.');
   }catch(e){ zet(false, 'Workflow ophalen lukte niet: ' + e.message); }
 }
+/* AFAS-workflowstappen die mislukken (algemene AFAS-fout) worden onthouden; in de statuskeuze staat dan "lukte laatst niet", zodat je het niet pas bij opslaan merkt. Lukt de stap weer, dan verdwijnt het. */
+const WF_FOUT = 'mict-wf-fout';
+const wfFoutZet = naam => { const m = opslag.get(WF_FOUT) || {}; const k = norm(naam); m[k] = {n: ((m[k] || {}).n || 0) + 1, t: Date.now()}; opslag.set(WF_FOUT, m); };
+const wfFoutWeg = naam => { const m = opslag.get(WF_FOUT) || {}; if(m[norm(naam)]){ delete m[norm(naam)]; opslag.set(WF_FOUT, m); } };
+const wfFoutIs = naam => { const f = (opslag.get(WF_FOUT) || {})[norm(naam)]; return f && Date.now() - f.t < 14 * DAG ? f : null; };
 async function laadWorkflow(x){
   const el = $('#actiebalk');
   if(!DEMO) await zorgSbId(x).catch(() => null);
@@ -7648,7 +7653,7 @@ async function laadWorkflow(x){
       ss.dataset.wf = '1';
       const keuzes = statusKeuzes(wf, x).filter(k => norm(toonStatus(k.st)) !== norm(toonStatus(x.status)));
       if(keuzes.some(k => k.a)){ ss.disabled = false; ss.title = 'Kies de nieuwe status; dit voert de bijbehorende workflowstap uit (met de mail die daarbij hoort)';
-        ss.innerHTML = `<option value="">${esc(toonStatus(x.status) || '–')}</option>` + keuzes.map(k => k.a ? `<option value="a:${wf.acties.indexOf(k.a)}" title="via de actie '${esc(k.a.naam)}'">${esc(toonStatus(k.st))}</option>` : `<option disabled title="Niet mogelijk vanuit de open workflowtaak${(wf.taken || []).length > 1 ? 'en' : ''}: ${esc((wf.taken || [wf.taak]).filter(Boolean).join(', ') || 'geen')}">${esc(toonStatus(k.st))} (niet vanuit deze stap)</option>`).join('');
+        ss.innerHTML = `<option value="">${esc(toonStatus(x.status) || '–')}</option>` + keuzes.map(k => k.a ? `<option value="a:${wf.acties.indexOf(k.a)}" title="via de actie '${esc(k.a.naam)}'${wfFoutIs(k.a.naam) ? ' · lukte laatst niet in AFAS: AFAS gaf een algemene fout bij deze stap' : ''}">${esc(toonStatus(k.st))}${wfFoutIs(k.a.naam) ? ' (lukte laatst niet)' : ''}</option>` : `<option disabled title="Niet mogelijk vanuit de open workflowtaak${(wf.taken || []).length > 1 ? 'en' : ''}: ${esc((wf.taken || [wf.taak]).filter(Boolean).join(', ') || 'geen')}">${esc(toonStatus(k.st))} (niet vanuit deze stap)</option>`).join('');
         ss.dataset.oud = ''; ss.onchange = () => { ss.classList.toggle('gewijzigd', !!ss.value); if(ss.value) ss.classList.remove('mist'); }; }
       else ss.outerHTML = `<span>${esc(toonStatus(x.status) || '–')}</span> <span class="hint" title="De huidige workflowtaak van deze melding heeft geen stappen die de status wijzigen${wf.taak ? ' (taak: ' + esc(wf.taak) + ')' : ''}." style="cursor:default">ⓘ</span>`;
     }
@@ -8517,7 +8522,7 @@ async function opslaanAlles(knopActie = null, sluiten = true){
         opslag.set(REGEL, [...new Set([...(opslag.get(REGEL) || []), norm(act.naam)])]);
         await losseReactie(); n = await wfActie(x, kies, {}, null, !viaActie.length ? wfCache : null); } }
       if(!n) throw new Error(`De actie "${act.naam}" is niet (meer) beschikbaar bij deze melding.`);
-      viaActie.push(n); reactieGedaan = !!tekst; gedaan.push(n); if(tekst && bijlR.length){ klaar.reactie = []; gedaan.push(`${bijlR.length} bijlage${bijlR.length === 1 ? '' : 'n'} bij de reactie`); }
+      viaActie.push(n); wfFoutWeg(act.naam); reactieGedaan = !!tekst; gedaan.push(n); if(tekst && bijlR.length){ klaar.reactie = []; gedaan.push(`${bijlR.length} bijlage${bijlR.length === 1 ? '' : 'n'} bij de reactie`); }
       if(tekst && !notitie) logMail(x, x.melder || 'melder', (sluitActie(act) ? 'afhandelmail' : `statusmail "${toonStatus(statusNa(act)) || n}"`) + ' met je reactie erin', n);
       else logMail(x, 'volgens AFAS-sjabloon', 'stap "' + n + '"', n);
       if(sluitActie(act)) lok.afgesloten = true;
@@ -8547,7 +8552,12 @@ async function opslaanAlles(knopActie = null, sluiten = true){
     const al = gedaan.length ? `Al doorgevoerd: ${gedaan.join(', ')}. ` : '';
     if(achter){ onthoudLokaal(x, {...lok, afgesloten: false}); tekenMetTelling(); h0.bezig = false;
       toast(`Afhandelen van melding ${nrT(x)} lukte niet: ${al}${e.message}`, true); return; }
-    $('#d-fout').textContent = `${al}Mislukt bij ${stap}: ${e.message}`;
+    // een algemene AFAS-fout bij een workflowstap: begrijpelijk uitleggen en onthouden (de keuzelijst waarschuwt de volgende keer)
+    const afasFout = /HTTP 5\d\d/.test(e.message) && !/^(gepland|reactie|bijlage)/i.test(stap);
+    if(afasFout) wfFoutZet(stap);
+    $('#d-fout').textContent = afasFout
+      ? `${al}AFAS weigert de stap "${stap}" bij deze melding. Dat is een fout in AFAS zelf, niet in wat je invulde${(e.message.match(/\(AFAS-logreferentie [^)]+\)/) || [''])[0] ? ' ' + e.message.match(/\(AFAS-logreferentie [^)]+\)/)[0] : ''}. Probeer de stap in AFAS zelf; lukt het daar ook niet, dan zit het in de inrichting van de workflow.`
+      : `${al}Mislukt bij ${stap}: ${e.message}`;
     if(gedaan.length) onthoudLokaal(x, lok);
     huidig.bezig = false; document.querySelectorAll('#detail button, #detail select, #detail input').forEach(b => b.disabled = false);
   }
@@ -12708,6 +12718,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.17', d: '19-12-2026', p: ['Weigert AFAS een statusstap met een algemene fout, dan legt SubmIT uit dat het aan AFAS ligt (niet aan wat je invulde), met de AFAS-logreferentie. De keuzelijst Status zet bij die stap daarna "(lukte laatst niet)", zodat je het niet pas bij opslaan merkt; lukt de stap weer, dan verdwijnt dat.']},
   {v: 'v11.16', d: '19-12-2026', p: ['Nieuwe melding openen (nog zonder verantwoordelijke): bovenaan staat nu wat SubmIT al weet. Lijkt hij op een lopende storing, dan zie je dat meteen en kun je hem met één klik bekijken of als kritieke storing markeren. Past er een instructie uit de kennisbank, dan maak je met één klik een concept-antwoord met die instructie. Voorstellen voor afdeling en type staan zoals altijd bij de velden.', 'Twijfelt de AI over een datalek, dan vinkt hij niets aan maar zet hij er "Misschien: datalek" onder; je kiest zelf ✓ of ×. De AI gebruikt "Misschien" alleen bij echte twijfel.']},
   {v: 'v11.15', d: '19-12-2026', p: ['Alle AI in SubmIT werkt nu volgens één standaard: hetzelfde sterkere model, dezelfde schrijfregels en dezelfde controle dat er niets verzonnen wordt (geen data, afspraken of excuses die niet uit de melding komen) in alles wat naar de melder of leverancier gaat.', 'Beheer › AI-voorstellen toont per AI-functie hoe vaak hij gebruikt wordt, hoe vaak het misgaat, hoe snel hij is en hoe vaak de tekst ongewijzigd wordt overgenomen (ook voor concept-antwoorden, vragen aan de melder en persoonlijk maken).']},
   {v: 'v11.14', d: '19-12-2026', p: ['Overzicht past altijd op één scherm: zijn Vastgezet of Komende dagen te lang, dan staat er "Nog N ›" onder in plaats van een schuifbalk.', 'Achter de schermen: bij elke wijziging test GitHub automatisch of SubmIT nog goed werkt (schermen, melding openen, AI-voorstel, nieuwe melding) op twee schermformaten.']},
