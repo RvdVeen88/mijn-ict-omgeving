@@ -3117,7 +3117,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.14', VERSIE_DATUM = '18-12-2026';
+const VERSIE = 'v11.15', VERSIE_DATUM = '18-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -6095,7 +6095,7 @@ async function sjPersoonlijk(x, delen, brief){
   try{ const j = await aiApi({soort: 'persoonlijk', kern: delen.join('\n\n'), melding: aiMelding(x)});
     if(!j.tekst || !huidig || huidig.x !== x || t.value !== brief){ lab(''); return; }
     const nieuw = await maakBrief(x, [j.tekst]); if(t.value !== brief){ lab(''); return; }
-    t._sjOrig = brief; t.value = nieuw; if(huidig.autoTekst === brief) huidig.autoTekst = nieuw; t.classList.add('voorstel'); pasHoogteAan(t); mailVooraf();
+    t._sjOrig = brief; t.value = nieuw; aiTekstMerk('persoonlijk', nieuw, x); if(huidig.autoTekst === brief) huidig.autoTekst = nieuw; t.classList.add('voorstel'); pasHoogteAan(t); mailVooraf();
     const oud = $('#vst-pers'); if(oud) oud.remove();
     $('#d-sjabloon').insertAdjacentHTML('afterend', '<span class="vstel" id="vst-pers"><span class="vst-l" title="Standaardtekst, door AI iets persoonlijker gemaakt. × zet de originele tekst terug.">' + AI_ICO(13) + 'Persoonlijk</span><button type="button" class="vst-weg" data-persweg aria-label="Originele tekst terug" title="Originele tekst terug">×</button></span>'); }
   catch(e){ lab(''); if(!sessie.get('mict-sjai-fout')){ sessie.set('mict-sjai-fout', '1'); toast('Persoonlijk maken lukte niet: ' + (/onbekende soort/i.test(e.message) ? 'de Azure-functie ai-concept is nog niet bijgewerkt' : e.message), true); } }
@@ -6227,7 +6227,7 @@ function tekenBeheer(){
 const AIMON = {rijen: null, bezig: false, fout: '', veld: ''};
 const AIMON_NAAM = {status: 'Status', gepland: 'Planning', deadline: 'Deadline', bereikbaar: 'Bereikbaar', extern: 'Extern ticket', type: 'Type', locatie: 'Locatie', verantwoordelijke: 'Verantwoordelijke', reactie: 'Reactie', afhandelen: 'Afhandelen', notitie: 'Interne notitie', risico: 'Risico', tekstsoort: 'Reactie of notitie', 'status?': 'Status (suggestie)', 'type?': 'Type (suggestie)', 'gepland?': 'Gepland (suggestie)', 'afhandelen?': 'Afhandelen (suggestie)'};
 async function aiMonLaad(){ if(AIMON.bezig) return; AIMON.bezig = true; AIMON.fout = '';
-  try{ const j = await aiApi({soort: 'ailogoverzicht'}); if(j.error) throw new Error(j.error); AIMON.rijen = j.rijen || []; }catch(e){ AIMON.fout = e.message; }
+  try{ const j = await aiApi({soort: 'ailogoverzicht'}); if(j.error) throw new Error(j.error); AIMON.rijen = j.rijen || []; AIMON.gebruik = j.gebruik || []; }catch(e){ AIMON.fout = e.message; }
   AIMON.bezig = false; if(tab === 'aimon') tekenAiMon(); }
 function tekenAiMon(){
   if(!AIMON.rijen && !AIMON.bezig && !AIMON.fout) aiMonLaad();
@@ -6247,7 +6247,13 @@ function tekenAiMon(){
   const lijst = fouten.length ? `<table class="aimon-tab"><thead><tr><th>Wanneer</th><th>Veld</th><th>Update van de collega</th><th>AI stelde voor</th><th>Opgeslagen</th></tr></thead><tbody>${fouten.map(({r, v}) => `<tr><td>${esc(fmtDatum(new Date(r.d)))}</td><td>${esc(AIMON_NAAM[v.soort] || v.soort)}<br><small class="${v.uitkomst === 'weggeklikt' ? 'weg' : 'aan'}">${esc(v.uitkomst)}</small></td><td>${esc(r.update)}</td><td>${esc(v.voorstel)}</td><td>${esc(v.definitief || '(leeg)')}</td></tr>`).join('')}</tbody></table>` : `<p class="ctrl-uitleg">${opg.length ? 'Niets aangepast of weggeklikt' + (AIMON.veld ? ' bij dit veld' : '') + '. 👍' : 'Nog geen opgeslagen voorstellen.'}</p>`;
   $('#lijst').innerHTML = kop + `<div class="ctrl-kop"><span>${AIMON.bezig ? 'Ophalen…' : ''}</span><span class="pb-knoppen"><button type="button" class="linkknop" data-aimonexport>Kopieer als testgevallen</button> <button type="button" class="linkknop" data-aimonnu>Vernieuwen</button></span></div>` + tegels
     + `<h3 class="bh-kop">Per veld${AIMON.veld ? ` <button type="button" class="linkknop" data-aimonveld="">alle velden</button>` : ''}</h3><div class="aimon-velden">${veldRij || '<p class="ctrl-uitleg">Nog geen gegevens.</p>'}</div>`
+    + aiMonFuncties(R)
     + `<h3 class="bh-kop">Aangepast of weggeklikt${AIMON.veld ? ' · ' + esc(AIMON_NAAM[AIMON.veld] || AIMON.veld) : ''}</h3>` + lijst; }
+// alle AI-functies op één standaard: per functie hoe vaak gebruikt, hoe vaak mislukt, hoe snel, en (waar het tekst oplevert) hoe vaak ongewijzigd overgenomen
+const AI_FUNCTIE_NAAM = {bijwerken: 'Bijwerken met AI', concept: 'Concept-antwoord', vragen: 'Vragen aan melder', persoonlijk: 'Persoonlijk maken', leverancier: 'Overdracht leverancier', mail: 'Mail naar melding', samenvatting: 'Samenvatting', tips: 'Meelezen', datalek: 'Risico-inschatting', instructie: 'Instructie maken', briefing: 'Briefing overzicht', trends: 'Trends', cluster: 'Clusters', kbgaten: 'Kennisbank-gaten', verslag: 'Verslag', audit: 'Audit', acties: 'Acties overleg', projectdoc: 'Projectdocument'};
+function aiMonFuncties(R){ const g = AIMON.gebruik || []; if(!g.length) return '';
+  const tekst = {}; R.filter(r => r.opgeslagen).forEach(r => { const f = r.functie || 'bijwerken'; const t = tekst[f] || (tekst[f] = {n: 0, ok: 0}); (r.velden || []).forEach(v => { t.n++; if(v.uitkomst === 'overgenomen') t.ok++; }); });
+  return `<h3 class="bh-kop">Per AI-functie</h3><table class="aimon-tab"><thead><tr><th>Functie</th><th>Gebruikt</th><th>Mislukt</th><th>Gem. duur</th><th>Ongewijzigd overgenomen</th></tr></thead><tbody>${g.map(x => `<tr><td>${esc(AI_FUNCTIE_NAAM[x.functie] || x.functie)}</td><td>${x.n}</td><td>${x.fout ? `<b class="fout">${x.fout}</b>` : '0'}</td><td>${(x.ms / 1000).toFixed(1).replace('.', ',')} s</td><td>${tekst[x.functie] && tekst[x.functie].n ? Math.round(100 * tekst[x.functie].ok / tekst[x.functie].n) + '%' : '–'}</td></tr>`).join('')}</tbody></table>`; }
 document.addEventListener('click', e => { const v = e.target.closest('[data-aimonveld]'); if(v){ AIMON.veld = AIMON.veld === v.dataset.aimonveld ? '' : v.dataset.aimonveld; return tekenAiMon(); }
   if(e.target.closest('[data-aimonnu]')){ AIMON.rijen = null; return aiMonLaad(); }
   if(e.target.closest('[data-aimonexport]')){ const g = (AIMON.rijen || []).filter(r => r.opgeslagen && (r.velden || []).some(x => x.uitkomst !== 'overgenomen')).map(r => ({update: r.update, situatie: r.situatie, velden: r.velden}));
@@ -8345,6 +8351,7 @@ function volgendeNr(x){ const i = navLijst.indexOf(String(x.nr)); if(i < 0) retu
   for(let k = i + 1; k < navLijst.length; k++) if(items.some(y => String(y.nr) === navLijst[k])) return navLijst[k];
   return null; }
 async function opslaanAlles(knopActie = null, sluiten = true){
+  try{ if(AITEKST && huidig && String(AITEKST.nr) === String(huidig.x.nr)) AITEKST.def = ($('#tekst') || {}).value || ''; }catch(e){}
   try{ if(BW.voorstel && huidig && String(BW.voorstel.nr) === String(huidig.x.nr) && BW.voorstel.monVoor) { BW.voorstel.monDef = monLees(BW.voorstel.acties); BW.voorstel.monAlleDef = monAlle(); } }catch(e){}   // monitoring: wat je uiteindelijk opslaat   // sluiten: true | false | 'volgende' (opslaan en de volgende melding openen, anders sluiten)
   const volgNr = sluiten === 'volgende' ? volgendeNr(huidig.x) : null;
   const {x} = huidig, sel = $('#d-afd'), notitie = !!($('#notitie') && $('#notitie').checked);
@@ -8521,6 +8528,7 @@ async function opslaanAlles(knopActie = null, sluiten = true){
     if(achter) toast(`Melding ${nrT(x)} is afgehandeld ✓`);
     else if(sluiten && !volgNr){ const k = laatsteKnop && laatsteKnop.isConnected ? laatsteKnop : null; if(k){ bevestigOpslaan(k, bevestigTekst(k)); await wacht(matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 800); } $('#detail').close(); }
     logHistorie(x, gedaan.join(' · '));
+    if(AITEKST && String(AITEKST.nr) === String(x.nr)) aiTekstLog(true, x);
     if(BW.voorstel && String(BW.voorstel.nr) === String(x.nr)){ aiMonitor(BW.voorstel, true); setTimeout(() => bwVoorstelOpgeslagen(gedaan), 0); }   // Aandacht met AI: voorstel opgeslagen -> door naar het volgende punt
     if(nieuwKritiek === true) meldKritiekAanAllen(x);
     const mail = viaActie.length ? ` · ✉ via AFAS-actie: ${[...new Set(viaActie)].join(', ')}` : '';
@@ -10808,7 +10816,7 @@ async function aiVragen(){
   const anker = aiAnker(k); anker.disabled = true;
   try{ aiVoortgang(anker, 1, 1, 'AI bepaalt welke informatie nog ontbreekt');
     const j = await aiApi({soort: 'vragen', melding: aiMelding(x)}); if(!j.tekst) throw new Error('geen antwoord');
-    t._vstelVoor = t.value; await zetVoorstel(await maakBrief(x, [j.tekst]), true); if(!t.classList.contains('voorstel')) return;
+    t._vstelVoor = t.value; await zetVoorstel(await maakBrief(x, [j.tekst]), true); if(!t.classList.contains('voorstel')) return; aiTekstMerk('vragen', t.value, x);
     let l = $('#vst-tekst'); if(l) l.remove();
     $('.ai-wrap').insertAdjacentHTML('afterend', `<span class="vstel" id="vst-tekst" data-vstel="tekst"><span class="vst-l" title="Vragen om ontbrekende informatie, opgesteld door AI. Lees het na; × haalt het weg.">${AI_ICO(13)}AI-vragen</span><button type="button" class="vst-ok" data-vstok aria-label="Overnemen" title="Overnemen">✓</button><button type="button" class="vst-weg" data-vstweg aria-label="Weghalen" title="Weghalen">×</button></span>`);
     t.focus(); }
@@ -12233,6 +12241,7 @@ async function maakConcept(){
     t._vstelVoor = t.value;
     await zetVoorstel(await maakBrief(x, delen), true);
     if(!t.classList.contains('voorstel')) return;   // niet vervangen (jij koos Annuleren)
+    if(ai) aiTekstMerk('concept', t.value, x);
     const uitleg = (ai ? 'AI, op basis van de melding' + (voorbeelden.length ? ' en ' : '') : '') + [voorbeelden.length && (ai ? voorbeelden.map(v => nrT(v.y)).join(', ') : `oplossing van melding ${nrT(bron)} (${bron.onderwerp})`), kb && `instructie "${kb.name}" uit de kennisbank`].filter(Boolean).join(' en ');
     let l = $('#vst-tekst'); if(l) l.remove();
     $('.ai-wrap').insertAdjacentHTML('afterend', `<span class="vstel" id="vst-tekst" data-vstel="tekst"><span class="vst-l" title="Concept op basis van ${esc(uitleg)}. Lees het na en pas aan; × haalt het weer weg.">${AI_ICO(13)}${ai ? 'AI-concept' : 'Concept' + (bron ? ' o.b.v. ' + esc(nrT(bron)) : '')}</span><button type="button" class="vst-ok" data-vstok aria-label="Concept overnemen" title="Overnemen">✓</button><button type="button" class="vst-weg" data-vstweg aria-label="Concept weghalen" title="Weghalen">×</button></span>`);
@@ -12675,6 +12684,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.15', d: '19-12-2026', p: ['Alle AI in SubmIT werkt nu volgens één standaard: hetzelfde sterkere model, dezelfde schrijfregels en dezelfde controle dat er niets verzonnen wordt (geen data, afspraken of excuses die niet uit de melding komen) in alles wat naar de melder of leverancier gaat.', 'Beheer › AI-voorstellen toont per AI-functie hoe vaak hij gebruikt wordt, hoe vaak het misgaat, hoe snel hij is en hoe vaak de tekst ongewijzigd wordt overgenomen (ook voor concept-antwoorden, vragen aan de melder en persoonlijk maken).']},
   {v: 'v11.14', d: '19-12-2026', p: ['Overzicht past altijd op één scherm: zijn Vastgezet of Komende dagen te lang, dan staat er "Nog N ›" onder in plaats van een schuifbalk.', 'Achter de schermen: bij elke wijziging test GitHub automatisch of SubmIT nog goed werkt (schermen, melding openen, AI-voorstel, nieuwe melding) op twee schermformaten.']},
   {v: 'v11.13', d: '19-12-2026', p: ['De herinnering over verlopen meldingen valt niet meer over een geopende melding (hij dekte de AI-balk en de verzendknop af); na sluiten staat hij er weer.', 'Kennisbank-paneel sluit netjes aan op de zijbalk (er stak een randje boven uit).']},
   {v: 'v11.12', d: '19-12-2026', p: ['Overzicht: de zoek- en volledig-schermknoppen rechtsboven vallen niet meer over de storingsbalk.', 'Overzicht past op een laptopscherm (1366×768) weer op één scherm zonder schuifbalk; de vijf cijfers blijven op één rij.']},
@@ -14365,6 +14375,14 @@ function monTekst(){ try{ return bvKaal(monVal('#tekst')).replace(/\s+/g, ' ').t
 const monAlle = () => { const o = {}; ['status', 'type', 'gepland', 'tekstsoort'].forEach(k => { try{ o[k] = AIMON_VELD[k](); }catch(e){ o[k] = ''; } }); return o; };
 function monLees(acties){ const o = {}; (acties || []).forEach(a => { const f = AIMON_VELD[a.soort]; if(f && !(a.soort in o)) try{ o[a.soort] = f(); }catch(e){ o[a.soort] = ''; } }); return o; }
 const monGelijk = (a, b) => { const w = t => String(t || '').toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter(x => x.length > 2), A = w(a), B = new Set(w(b)); if(!A.length && !B.size) return 1; return A.filter(x => B.has(x)).length / Math.max(A.length, B.size, 1); };
+/* Eén standaard voor alle AI-tekst: ook concept-antwoorden, vragen aan de melder en "persoonlijk maken" komen in Beheer › AI-voorstellen
+   (overgenomen / aangepast / weggehaald), met de functie erbij. Zonder namen. */
+let AITEKST = null;
+function aiTekstMerk(functie, tekst, x){ AITEKST = {functie, voorstel: String(tekst || ''), nr: String(x.nr)}; }
+function aiTekstLog(opgeslagen, x){ const v = AITEKST; AITEKST = null; try{ if(!v || DEMO) return; const anon = t => { try{ return anoniem(String(t || ''), x); }catch(e){ return ''; } };
+  const def = opgeslagen ? String(v.def || '') : '', g = monGelijk(v.voorstel, def);
+  const uitkomst = !opgeslagen ? 'niet opgeslagen' : !def.trim() || g < 0.15 ? 'weggeklikt' : g >= 0.9 ? 'overgenomen' : 'aangepast';
+  aiApi({soort: 'ailog', functie: v.functie, versie: VERSIE, situatie: v.functie, update: '', opgeslagen: !!opgeslagen, velden: [{soort: 'reactie', uitkomst, voorstel: anon(v.voorstel).slice(0, 300), definitief: anon(def).slice(0, 300)}]}).catch(() => {}); }catch(e){} }
 function aiMonitor(v, opgeslagen){   // één keer per voorstel versturen
   try{ if(!v || v.gelogd || DEMO || !v.monVoor) return; v.gelogd = true; const x = bwX(v.p), anon = t => { try{ return anoniem(String(t || ''), x); }catch(e){ return ''; } };
     const nu = opgeslagen ? (v.monDef || monLees(v.acties)) : {};
