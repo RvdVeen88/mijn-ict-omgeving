@@ -1592,6 +1592,11 @@ dialog#detail .tijdlijn{min-height:120px}
 dialog#detail .composer textarea#tekst{min-height:190px;max-height:460px;resize:vertical;line-height:1.5;box-sizing:border-box;padding-bottom:38px}
 .linkveld mark.aanvul{background:#FFE58F;color:inherit;border-radius:4px;padding:0 3px;box-shadow:0 0 0 1px #F5C542;cursor:text}
 .tekstvak{position:relative}#n-form .tekstvak textarea{padding-bottom:38px}.tekstvak textarea{width:100%;display:block}
+.micknop{width:30px;height:30px;flex:none;border:0;border-radius:8px;background:transparent;color:var(--grijs);display:grid;place-items:center;cursor:default;padding:0}
+.micknop svg{width:17px;height:17px}.micknop:hover{color:var(--blauw);background:color-mix(in srgb,var(--blauw) 8%,transparent)}
+.micknop.neemop{color:#fff;background:var(--rood,#C0392B);border-radius:50%}.micknop.neemop svg{width:12px;height:12px}
+.micknop.bezig{opacity:.5}.micknop.bezig svg{animation:micDenk 1s ease-in-out infinite}@keyframes micDenk{50%{opacity:.3}}
+.tekstvak > .micknop{position:absolute;left:40px;bottom:8px;border-radius:8px}
 .clipin{position:absolute;left:8px;bottom:8px;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--grijs);display:grid;place-items:center;cursor:default}
 .clipin:hover,.clipin:focus-visible{background:var(--lichtblauw-2);color:var(--blauw)}.clipin svg{width:17px;height:17px}
 
@@ -3121,7 +3126,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.18', VERSIE_DATUM = '18-12-2026';
+const VERSIE = 'v11.19', VERSIE_DATUM = '18-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -6996,7 +7001,7 @@ function openDetailEcht(nr){
     <div class="tijdlijn" id="tijdlijn"><h3>Reacties</h3></div>` : `
     ${pbIs(x) ? '<div class="pbres" id="d-pbres"><h3>Resultaat vastleggen</h3><p class="hint">Ophalen…</p></div>' : ''}
     <div class="composer">
-      <div class="tekstvak"><textarea id="tekst" placeholder="Schrijf een reactie aan de melder…"></textarea><button type="button" class="clipin" id="k-clip" title="Bijlage toevoegen (je kunt ook een bestand op het reactievak slepen of een schermafbeelding plakken met Ctrl+V)" aria-label="Bijlage toevoegen">${CLIP}</button></div>
+      <div class="tekstvak"><textarea id="tekst" placeholder="Schrijf een reactie aan de melder…"></textarea><button type="button" class="clipin" id="k-clip" title="Bijlage toevoegen (je kunt ook een bestand op het reactievak slepen of een schermafbeelding plakken met Ctrl+V)" aria-label="Bijlage toevoegen">${CLIP}</button>${micKnop('tekst')}</div>
       <div class="klaarzet" id="klaar-reactie"></div><div class="ai-tips" id="ai-tips" hidden></div>
       <div class="onder"><input type="file" id="f-reactie" multiple hidden><label class="vink notitie" data-uitleg="Alleen zichtbaar voor de afdeling ICT. De melder ziet deze notitie niet en krijgt geen mail."><input type="checkbox" id="notitie"> Interne notitie</label>
         <span class="sjgroep"><select id="d-sjabloon" class="sjabloonkeuze" title="Standaardtekst invoegen"><option value="">Standaardtekst…</option>${SJABLOON_LIJST.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select></span>
@@ -7099,6 +7104,47 @@ async function haalToelichting(x){
     return (x.toelichting = rows[0] ? kaal(rows[0][b.veld]) : ''); }catch(e){ return ''; }
 }
 /* ================= bijlagen: bekijken en toevoegen ================= */
+/* ================= Spraak naar tekst: microfoon in het AI-veld, het reactieveld en de toelichting van een nieuwe melding (één knop, overal hetzelfde) =================
+   Klik = opnemen, nog eens klikken (of Enter) = stoppen; de tekst komt waar de cursor staat. De opname gaat via de eigen Azure OpenAI
+   in de EU (zelfde route als de AI-hulp) en wordt niet bewaard. Maximaal 2 minuten per keer. Esc = opname weggooien. */
+const MIC_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const MIC_STOP = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
+const micKnop = veld => (navigator.mediaDevices && window.MediaRecorder) ? `<button type="button" class="micknop" data-mic="${veld}" title="Inspreken (klik, praat, klik nog eens)" aria-label="Inspreken">${MIC_ICO}</button>` : '';
+const MIC = {rec: null, knop: null, veld: null, delen: [], tijd: null, weg: false};
+async function micStart(knop){
+  const veld = document.getElementById(knop.dataset.mic); if(!veld) return;
+  let stroom; try{ stroom = await navigator.mediaDevices.getUserMedia({audio: true}); }catch(e){ toast('Geen toegang tot de microfoon. Sta de microfoon toe voor SubmIT in je browser.', true); return; }
+  const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+  const rec = new MediaRecorder(stroom, type ? {mimeType: type} : {});
+  Object.assign(MIC, {rec, knop, veld, delen: [], weg: false});
+  rec.ondataavailable = e => { if(e.data && e.data.size) MIC.delen.push(e.data); };
+  rec.onstop = () => micKlaar(rec, stroom);
+  rec.start(); knop.classList.add('neemop'); knop.innerHTML = MIC_STOP; knop.title = 'Stoppen met inspreken (Esc = weggooien)';
+  MIC.tijd = setTimeout(() => micStop(), 120000);
+}
+function micStop(weg = false){ if(!MIC.rec || MIC.rec.state === 'inactive') return; MIC.weg = weg; clearTimeout(MIC.tijd); MIC.rec.stop(); }
+async function micKlaar(rec, stroom){
+  stroom.getTracks().forEach(t => t.stop());
+  const {knop, veld, delen, weg} = MIC; MIC.rec = null;
+  const herstel = () => { if(knop && knop.isConnected){ knop.classList.remove('neemop', 'bezig'); knop.innerHTML = MIC_ICO; knop.title = 'Inspreken (klik, praat, klik nog eens)'; knop.disabled = false; } };
+  if(weg || !delen.length){ herstel(); return; }
+  knop.classList.remove('neemop'); knop.classList.add('bezig'); knop.disabled = true; knop.title = 'Tekst wordt gemaakt…';
+  try{
+    const blob = new Blob(delen, {type: rec.mimeType || 'audio/webm'});
+    const b64 = await new Promise((ok, nee) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(',')[1] || ''); f.onerror = nee; f.readAsDataURL(blob); });
+    const j = await aiApi({soort: 'spraak', audio: b64, mime: blob.type});
+    const tekst = String(j.tekst || '').trim(); if(!tekst){ toast('Er is niets verstaan. Probeer het nog eens.'); return; }
+    if(!veld.isConnected) return;
+    const a = veld.selectionStart ?? veld.value.length, z = veld.selectionEnd ?? veld.value.length, voor = veld.value.slice(0, a), na = veld.value.slice(z);
+    const tussen = voor && !/\s$/.test(voor) ? ' ' : '';
+    veld.value = voor + tussen + tekst + (na && !/^\s/.test(na) ? ' ' : '') + na; const pos = (voor + tussen + tekst).length;
+    veld.focus(); veld.setSelectionRange(pos, pos); veld.dispatchEvent(new Event('input', {bubbles: true}));
+    if(veld.id === 'tekst' && $('#detail')) $('#detail').dataset.gewijzigd = '1';
+  }catch(e){ toast(/spraakmodel/.test(e.message) ? 'Inspreken is nog niet ingericht (spraakmodel ontbreekt in Azure).' : 'Inspreken lukte niet: ' + e.message, true); }
+  finally{ herstel(); }
+}
+document.addEventListener('click', e => { const k = e.target.closest('[data-mic]'); if(!k) return; e.preventDefault(); if(MIC.rec && MIC.knop === k) micStop(); else if(!MIC.rec) micStart(k); });
+document.addEventListener('keydown', e => { if(!MIC.rec) return; if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); micStop(true); } else if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); e.stopPropagation(); micStop(); } }, true);
 const CLIP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg>';
 const MAXB = () => (INST.maxBijlageMB || 75) * 1048576;
 const fmtGrootte = b => { if(b && opslag.get('mict-bijl-kb')) b *= 1024; return fmtGrootteB(b); };
@@ -7947,7 +7993,7 @@ async function nieuweMelding(opt = {}){
       </div>
     </div>
     <div class="toelblok"><h3>Onderwerp<i class="verpl" data-verpl="#n-form [name=ond]" title="Verplicht">*</i></h3><input name="ond" class="lang toelinvoer ondveld" required maxlength="80" spellcheck="true" aria-label="Onderwerp" placeholder="Kort en duidelijk, bv. Printer balie Almere print niet" autocomplete="off">
-      <h3 style="margin-top:6px">Toelichting</h3><div class="tekstvak"><textarea name="tx" class="lang toelinvoer" rows="4" aria-label="Toelichting" placeholder="Sinds wanneer, welke werkplek, wat is al geprobeerd?"></textarea><button type="button" class="clipin" id="k-nbijl" title="Bijlage toevoegen (je kunt ook bestanden of een mail hierheen slepen, of een schermafbeelding plakken met Ctrl+V)" aria-label="Bijlage toevoegen">${CLIP}</button></div></div>
+      <h3 style="margin-top:6px">Toelichting</h3><div class="tekstvak"><textarea name="tx" id="n-tx" class="lang toelinvoer" rows="4" aria-label="Toelichting" placeholder="Sinds wanneer, welke werkplek, wat is al geprobeerd?"></textarea><button type="button" class="clipin" id="k-nbijl" title="Bijlage toevoegen (je kunt ook bestanden of een mail hierheen slepen, of een schermafbeelding plakken met Ctrl+V)" aria-label="Bijlage toevoegen">${CLIP}</button>${micKnop('n-tx')}</div></div>
     <div id="n-dl-tip" class="dl-tip" hidden></div>
     <div class="bijlbalk nietsdaar" id="n-bijl" title="Sleep bestanden of een mail hierheen, of plak een schermafbeelding met Ctrl+V"><span class="bijltitel">${CLIP}<b>Bijlagen</b></span><span class="bijlrij" id="n-bijl-lijst"></span><input type="file" id="f-nieuw" multiple hidden></div>
     <div class="fout" id="n-fout">${m.stId ? '' : `Het type dossieritem "Aanvraag ICT" is niet gevonden in AFAS (gevonden: ${esc(m.typen.map(t => t.naam).join(', ') || 'geen')}). Zet nieuwStId in mijn-ict-config.js.`}</div>
@@ -10787,6 +10833,7 @@ async function aiInstLaad(){
 }
 // demo: voorbeeldantwoorden, zodat alles zonder Azure te bekijken en te testen is
 const AI_DEMO = {
+  spraak: () => ({tekst: 'Driver opnieuw geïnstalleerd, melder moet even testen'}),
   projectdoc: b => ({waarden: Object.fromEntries((b.velden || []).map(v => [v.id, v.opties && v.opties.length ? v.opties[0] : 'Demo-antwoord voor ' + (v.vraag || v.id).slice(0, 40) + ' [aanvullen]'])),
     lijsten: Object.fromEntries((b.lijsten || []).map(l => [l.id, Array.from({length: Math.min(3, l.max)}, (_, i) => Object.fromEntries(l.kolommen.map(k => [k.id, k.opties && k.opties.length ? k.opties[i % k.opties.length] : (k.id === 'stap' ? 'Stap ' + (1 + (i >> 1)) : 'Demo ' + k.naam + ' ' + (i + 1))])))]))}),
   trends: b => { const l = b.meldingen || [], pak = re => l.filter(m => re.test(m.o + ' ' + m.a)).map(m => m.i);
@@ -12718,6 +12765,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.19', d: '19-12-2026', groot: true, p: ['Inspreken: in het AI-veld, het reactieveld en de toelichting van een nieuwe melding staat een microfoon. Klik, praat, klik nog eens (of Enter): de tekst komt waar je cursor staat. Esc gooit de opname weg. De spraak gaat via onze eigen Azure-omgeving in de EU en wordt niet bewaard.']},
   {v: 'v11.18', d: '19-12-2026', p: ['Beheer › AI-voorstellen: bij een aangepast of weggeklikt voorstel staat nu ook hoe de AI de update begreep. Zo is elk voorstel achteraf uit te leggen. In het werkscherm verandert niets.']},
   {v: 'v11.17', d: '19-12-2026', p: ['Weigert AFAS een statusstap met een algemene fout, dan legt SubmIT uit dat het aan AFAS ligt (niet aan wat je invulde), met de AFAS-logreferentie. De keuzelijst Status zet bij die stap daarna "(lukte laatst niet)", zodat je het niet pas bij opslaan merkt; lukt de stap weer, dan verdwijnt dat.']},
   {v: 'v11.16', d: '19-12-2026', p: ['Nieuwe melding openen (nog zonder verantwoordelijke): bovenaan staat nu wat SubmIT al weet. Lijkt hij op een lopende storing, dan zie je dat meteen en kun je hem met één klik bekijken of als kritieke storing markeren. Past er een instructie uit de kennisbank, dan maak je met één klik een concept-antwoord met die instructie. Voorstellen voor afdeling en type staan zoals altijd bij de velden.', 'Twijfelt de AI over een datalek, dan vinkt hij niets aan maar zet hij er "Misschien: datalek" onder; je kiest zelf ✓ of ×. De AI gebruikt "Misschien" alleen bij echte twijfel.']},
@@ -14523,7 +14571,7 @@ function bvBar(p, mode){
   const tv = $('#detail .composer .tekstvak'), kop = $('#detail-in .dlg-kop'); if(!tv && !kop) return; if(tv) tv.classList.remove('metai');
   const s = bwS(p), x = bwX(p);
   const STUUR = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  const regel = (ph, lab, uit, vraag) => `<div class="bv-regel${vraag ? ' metvraag' : ''}" id="bv-upd">${AI_ICO(16)}${vraag ? `<span class="bv-ai bv-vraagtx">${esc(vraag)}</span>` : `<span class="bv-ai" hidden>${esc(lab)}</span>`}<textarea id="bv-in" rows="1" placeholder="${esc(ph)}" title="${esc(lab)}" aria-label="${esc(lab)}"${uit ? ' disabled' : ''}></textarea><button type="button" id="bv-stuur" data-bvstuur aria-label="Versturen" disabled>${STUUR}</button>${uit ? '<span class="bv-laad" role="progressbar" aria-label="AI is bezig"><i></i></span>' : ''}</div>`;
+  const regel = (ph, lab, uit, vraag) => `<div class="bv-regel${vraag ? ' metvraag' : ''}" id="bv-upd">${AI_ICO(16)}${vraag ? `<span class="bv-ai bv-vraagtx">${esc(vraag)}</span>` : `<span class="bv-ai" hidden>${esc(lab)}</span>`}<textarea id="bv-in" rows="1" placeholder="${esc(ph)}" title="${esc(lab)}" aria-label="${esc(lab)}"${uit ? ' disabled' : ''}></textarea>${uit ? '' : micKnop('bv-in')}<button type="button" id="bv-stuur" data-bvstuur aria-label="Versturen" disabled>${STUUR}</button>${uit ? '<span class="bv-laad" role="progressbar" aria-label="AI is bezig"><i></i></span>' : ''}</div>`;
   let h, sam = '';
   if(mode === 'voorstel'){ const v = BW.voorstel || {}, ex = v.extra || [], mis = v.mis || [];
     const vn = x && x.melder ? String(x.melder).trim().split(/\s+/)[0] : 'de melder', r = (v.acties || []).find(a => a.soort === 'risico');
@@ -14544,7 +14592,7 @@ function bvBar(p, mode){
   if(tv){ tv.insertAdjacentHTML('beforeend', h); tv.classList.add('metai');
     { const rg = $('#bv-upd'), ruim = () => { const lv = tv.querySelector('.linkveld[data-voor="tekst"]') || $('#tekst'); if(lv && rg && rg.isConnected) lv.style.setProperty('padding-bottom', (rg.offsetHeight + 12) + 'px', 'important'); };
       ruim(); if(window.ResizeObserver && rg){ const ro = new ResizeObserver(ruim); ro.observe(rg); } }
-    { const k = $('#k-clip'), o = tv.closest('.composer') && tv.closest('.composer').querySelector('.onder'); if(k && o && k.parentElement !== o){ k.classList.add('clipon'); o.prepend(k); } } tv.classList.toggle('aiopen', mode === 'denk' || (mode === 'vraag' && document.activeElement && document.activeElement.id === 'bv-in')); if(sam) tv.closest('.composer').insertAdjacentHTML('afterend', sam); try{ pasHoogteAan($('#tekst')); }catch(e){} }
+    { const k = $('#k-clip'), o = tv.closest('.composer') && tv.closest('.composer').querySelector('.onder'); if(k && o && k.parentElement !== o){ k.classList.add('clipon'); o.prepend(k); } const m = $('.tekstvak > [data-mic="tekst"]'); if(m && o){ o.insertBefore(m, k && k.parentElement === o ? k.nextSibling : o.firstChild); } } tv.classList.toggle('aiopen', mode === 'denk' || (mode === 'vraag' && document.activeElement && document.activeElement.id === 'bv-in')); if(sam) tv.closest('.composer').insertAdjacentHTML('afterend', sam); try{ pasHoogteAan($('#tekst')); }catch(e){} }
   else kop.insertAdjacentHTML('afterend', h + sam);
   if(sc) sc.scrollTop = top;   // niet verspringen
   const i = $('#bv-in'); if(i){ i.value = waarde; bvInv(); if(mode === 'vraag' && BW.open) setTimeout(() => { const f = document.activeElement; if(i.isConnected && (!f || f === document.body || f.id === 'detail-in' || f.closest('#bw') || (f.closest('#detail') && !/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)))) i.focus({preventScroll: true}); }, 120); }   // in Aandacht meteen typen
