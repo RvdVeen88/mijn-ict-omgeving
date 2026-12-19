@@ -3126,7 +3126,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.19', VERSIE_DATUM = '18-12-2026';
+const VERSIE = 'v11.20', VERSIE_DATUM = '18-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -8456,6 +8456,8 @@ async function opslaanAlles(knopActie = null, sluiten = true){
   huidig.bezig = true; document.querySelectorAll('#detail button:not(.navpijl), #detail select, #detail input').forEach(b => b.disabled = true); $('#d-fout').textContent = '';
   const voor = {afd:x.afdeling, wie:x.verantw, dicht:x.afgesloten, mijn:isMijn(x), nr:x.nr, ond:x.onderwerp, rect:$('#detail').getBoundingClientRect()};
   const lok = {}, gedaan = [], viaActie = [], zonderMail = []; let toewijsFout = '';
+  // afhandelen op de achtergrond: eerst vastleggen wat je invulde, zodat het bij een AFAS-fout terugkomt
+  const terug = achter ? {tekst: ($('#tekst') || {}).value || '', notitie, status: ss ? ss.value : null} : null;
   if(achter){ $('#detail').dataset.gewijzigd = ''; $('#detail').close(); onthoudLokaal(x, {afgesloten: true}, 60e3); tekenMetTelling(); toonVerplaatsing(voor);
     toast(`Melding ${nrT(x)} wordt afgehandeld…`); }
   let gok = false, stap = '';
@@ -8597,7 +8599,20 @@ async function opslaanAlles(knopActie = null, sluiten = true){
     if(bvV) bvV.bezig = false;
     const al = gedaan.length ? `Al doorgevoerd: ${gedaan.join(', ')}. ` : '';
     if(achter){ onthoudLokaal(x, {...lok, afgesloten: false}); tekenMetTelling(); h0.bezig = false;
-      toast(`Afhandelen van melding ${nrT(x)} lukte niet: ${al}${e.message}`, true); return; }
+      toast(`Afhandelen van melding ${nrT(x)} lukte niet; de melding staat weer open.`, true);
+      // de melding gaat weer open met wat je invulde en de fout in beeld (blijft staan), zodat niets ongemerkt terug in de lijst valt
+      const fout = /HTTP 5\d\d/.test(e.message) && stap && !/^(gepland|reactie|bijlage)/i.test(stap)
+        ? `${al}Afhandelen is niet gelukt: AFAS weigert de stap "${stap}" bij deze melding. Dat is een fout in AFAS zelf, niet in wat je invulde${(e.message.match(/\(AFAS-logreferentie [^)]+\)/) || [''])[0] ? ' ' + e.message.match(/\(AFAS-logreferentie [^)]+\)/)[0] : ''}. Je tekst staat er nog; probeer het opnieuw of handel de melding af in AFAS.`
+        : `${al}Afhandelen is niet gelukt${stap ? ' bij ' + stap : ''}: ${e.message}. Je tekst staat er nog; probeer het opnieuw.`;
+      if(/HTTP 5\d\d/.test(e.message) && stap) wfFoutZet(stap);
+      try{ if(!($('#detail').open && huidig && String(huidig.x.nr) === String(x.nr))) await openDetail(x.nr);
+        for(let i = 0; i < 40 && !$('#tekst'); i++) await new Promise(r => setTimeout(r, 100));
+        if(terug){ const t = $('#tekst'); if(t && terug.tekst && !t.value){ t.value = terug.tekst; t.dispatchEvent(new Event('input', {bubbles: true})); }
+          const nt = $('#notitie'); if(nt && terug.notitie) nt.checked = true;
+          const s2 = $('#d-status'); if(s2 && terug.status != null && [...s2.options].some(o => o.value === terug.status)){ s2.value = terug.status; s2.dispatchEvent(new Event('change', {bubbles: true})); } }
+        const fe = $('#d-fout'); if(fe){ fe.textContent = fout; fe.scrollIntoView({block: 'center', behavior: 'smooth'}); }
+      }catch(e2){ toast(fout, true); }
+      return; }
     // een algemene AFAS-fout bij een workflowstap: begrijpelijk uitleggen en onthouden (de keuzelijst waarschuwt de volgende keer)
     const afasFout = /HTTP 5\d\d/.test(e.message) && !/^(gepland|reactie|bijlage)/i.test(stap);
     if(afasFout) wfFoutZet(stap);
@@ -12765,6 +12780,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.20', d: '19-12-2026', p: ['Afhandelen dat op de achtergrond mislukt, gaat niet meer ongemerkt terug in je lijst: de melding gaat vanzelf weer open, met je reactie, notitie en status nog ingevuld en de fout van AFAS in beeld.']},
   {v: 'v11.19', d: '19-12-2026', groot: true, p: ['Inspreken: in het AI-veld, het reactieveld en de toelichting van een nieuwe melding staat een microfoon. Klik, praat, klik nog eens (of Enter): de tekst komt waar je cursor staat. Esc gooit de opname weg. De spraak gaat via onze eigen Azure-omgeving in de EU en wordt niet bewaard.']},
   {v: 'v11.18', d: '19-12-2026', p: ['Beheer › AI-voorstellen: bij een aangepast of weggeklikt voorstel staat nu ook hoe de AI de update begreep. Zo is elk voorstel achteraf uit te leggen. In het werkscherm verandert niets.']},
   {v: 'v11.17', d: '19-12-2026', p: ['Weigert AFAS een statusstap met een algemene fout, dan legt SubmIT uit dat het aan AFAS ligt (niet aan wat je invulde), met de AFAS-logreferentie. De keuzelijst Status zet bij die stap daarna "(lukte laatst niet)", zodat je het niet pas bij opslaan merkt; lukt de stap weer, dan verdwijnt dat.']},
