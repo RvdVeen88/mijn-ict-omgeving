@@ -366,6 +366,10 @@ body:has(#detail[open]) #herinnerbox,body:has(#nieuw[open]) #herinnerbox{display
 @keyframes kkSchud{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
 @media (prefers-reduced-motion: reduce){.vb-kritiek,.kk-kop svg,.kritiekkaart{animation:none}}
 /* mogelijke storing: zelfde blok als kritiek, in oranje */
+.triage{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin:0 0 14px;padding:10px 14px;border-radius:8px;background:var(--p-mel);font-size:13px;line-height:1.4}
+.triage > b{font-size:12px;font-weight:600;color:var(--p-mel-t)}
+.tr-deel{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.tr-deel svg{width:14px;height:14px;flex:none}
+.tr-storing{color:var(--oranje-d, #a3442f);font-weight:500}
 .vb-storing{background:var(--oranje-licht);border:1.5px solid var(--oranje);border-radius:8px;padding:14px 18px 10px;margin-bottom:26px}
 .vb-storing h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:15px;color:var(--oranje)}
 .vb-storing h3 svg{width:20px;height:20px}.vb-storing h3 small{font-size:12px;font-weight:500;opacity:.85;margin-left:6px}
@@ -3117,7 +3121,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.15', VERSIE_DATUM = '18-12-2026';
+const VERSIE = 'v11.16', VERSIE_DATUM = '18-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12407,11 +12411,31 @@ function zoekVoorstellen(x){
 const voorstelUitleg = s => `Voorstel op basis van ${s.steun.length} vergelijkbare meldingen, o.a. ${s.steun.slice(0, 3).map(y => nrT(y)).join(', ')}`;
 function stelVoorBijBinnenkomst(x){
   if(!huidig || huidig.x !== x || x.afgesloten || x.inuit || pbIs(x) || String(x.verantw || '').trim() || !$('#detail').open) return;
-  const v = zoekVoorstellen(x); if(!v) return;
-  if(v.afd) zetVeldVoorstel($('#d-afd'), v.afd.waarde, voorstelUitleg(v.afd));
-  if(v.type) zetVeldVoorstel($('#d-type'), v.type.waarde, voorstelUitleg(v.type));
-  zetKnoppen(); mailVooraf();
+  const v = zoekVoorstellen(x);
+  if(v && v.afd) zetVeldVoorstel($('#d-afd'), v.afd.waarde, voorstelUitleg(v.afd));
+  if(v && v.type) zetVeldVoorstel($('#d-type'), v.type.waarde, voorstelUitleg(v.type));
+  zetKnoppen(); mailVooraf(); triageKaart(x, v);
 }
+/* Triagekaart bij een nieuwe melding (nog zonder verantwoordelijke): in één oogopslag wat SubmIT al weet.
+   - voorstellen voor afdeling en type staan bij de velden zelf (✦ Voorstel ✓ ×), hier alleen genoemd;
+   - lijkt de melding op een lopende storing (meerdere vergelijkbare meldingen in korte tijd)? dan meteen bekijken of als kritieke storing markeren;
+   - past er een instructie uit de kennisbank? dan met één klik een concept-antwoord met die instructie.
+   Alleen wat er echt is; is er niets, dan geen kaart. */
+async function triageKaart(x, v){
+  const oud = $('#triage'); if(oud) oud.remove();
+  const g = STORING_NR.get(String(x.nr)), gi = g ? STORINGEN.indexOf(g) : -1, delen = [];
+  if(g) delen.push(`<span class="tr-deel tr-storing">${KRIT_ICO}Lijkt op een lopende storing: ${g.nrs.length} meldingen over “${esc(g.woord)}”${g.loc ? ' · ' + esc(g.loc) : ''} sinds ${fmtTijd(g.sinds)} <button type="button" class="linkknop" data-storingnr="${esc(g.nrs.find(n => n !== String(x.nr)) || g.nrs[0])}" data-groep="${gi}">bekijken</button> · <button type="button" class="linkknop" data-storingkrit="${gi}">kritieke storing</button></span>`);
+  const vel = [v && v.afd && 'afdeling', v && v.type && 'type'].filter(Boolean);
+  if(vel.length) delen.push(`<span class="tr-deel">${AI_ICO(12)}Voorstel voor ${vel.join(' en ')} staat bij ${vel.length > 1 ? 'de velden' : 'het veld'} (op basis van vergelijkbare meldingen)</span>`);
+  let kb = null;
+  try{ if(opslag.get(KB.sleutel()) || msOpgeslagen() || DEMO){ const w = woordenVan(x.onderwerp).slice(0, 3); if(w.length){ const l = await kbZoek(w.join(' ')); kb = l[0] || (w.length > 1 ? (await kbZoek(w[0]))[0] : null); } } }catch(e){}
+  if(!huidig || huidig.x !== x) return;
+  if(kb) delen.push(`<span class="tr-deel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Instructie: ${kb.webUrl ? `<a href="${esc(kb.webUrl)}" target="_blank" rel="noopener">${esc(String(kb.name || '').replace(/\.(docx?|pdf)$/i, ''))}</a>` : esc(kb.name || '')} <button type="button" class="linkknop" data-triageconcept>concept-antwoord hiermee</button></span>`);
+  if(!delen.length) return;
+  const html = `<div id="triage" class="triage" role="note"><b>Al bekend</b>${delen.join('')}</div>`, ck = $('#d-check'), anker = $('#d-ond') && $('#d-ond').closest('.toelblok');
+  if(ck) ck.insertAdjacentHTML('afterend', html); else if(anker) anker.insertAdjacentHTML('beforebegin', html);   // direct onder "Nieuwe melding compleet maken
+}
+document.addEventListener('click', e => { if(e.target.closest('[data-triageconcept]')) maakConcept(); });
 document.addEventListener('click', e => {
   const ng = e.target.closest('[data-storingnegeer]'); if(ng){ const g = STORINGEN[+ng.dataset.storingnegeer]; if(g){ const l = opslag.get(negeerSleutel()) || []; g.nrs.forEach(n => { if(!l.includes(n)) l.push(n); }); opslag.set(negeerSleutel(), l.slice(-300)); teken(); toast('Genegeerd: komt alleen terug als er nieuwe vergelijkbare meldingen bij komen'); } return; }
   const sk = e.target.closest('[data-storingkrit]'); if(sk){ const g = STORINGEN[+sk.dataset.storingkrit]; if(g) kritiekVanStoring(g); return; }
@@ -12684,6 +12708,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.16', d: '19-12-2026', p: ['Nieuwe melding openen (nog zonder verantwoordelijke): bovenaan staat nu wat SubmIT al weet. Lijkt hij op een lopende storing, dan zie je dat meteen en kun je hem met één klik bekijken of als kritieke storing markeren. Past er een instructie uit de kennisbank, dan maak je met één klik een concept-antwoord met die instructie. Voorstellen voor afdeling en type staan zoals altijd bij de velden.', 'Twijfelt de AI over een datalek, dan vinkt hij niets aan maar zet hij er "Misschien: datalek" onder; je kiest zelf ✓ of ×. De AI gebruikt "Misschien" alleen bij echte twijfel.']},
   {v: 'v11.15', d: '19-12-2026', p: ['Alle AI in SubmIT werkt nu volgens één standaard: hetzelfde sterkere model, dezelfde schrijfregels en dezelfde controle dat er niets verzonnen wordt (geen data, afspraken of excuses die niet uit de melding komen) in alles wat naar de melder of leverancier gaat.', 'Beheer › AI-voorstellen toont per AI-functie hoe vaak hij gebruikt wordt, hoe vaak het misgaat, hoe snel hij is en hoe vaak de tekst ongewijzigd wordt overgenomen (ook voor concept-antwoorden, vragen aan de melder en persoonlijk maken).']},
   {v: 'v11.14', d: '19-12-2026', p: ['Overzicht past altijd op één scherm: zijn Vastgezet of Komende dagen te lang, dan staat er "Nog N ›" onder in plaats van een schuifbalk.', 'Achter de schermen: bij elke wijziging test GitHub automatisch of SubmIT nog goed werkt (schermen, melding openen, AI-voorstel, nieuwe melding) op twee schermformaten.']},
   {v: 'v11.13', d: '19-12-2026', p: ['De herinnering over verlopen meldingen valt niet meer over een geopende melding (hij dekte de AI-balk en de verzendknop af); na sluiten staat hij er weer.', 'Kennisbank-paneel sluit netjes aan op de zijbalk (er stak een randje boven uit).']},
@@ -14233,6 +14258,8 @@ function bvZetRisico(a){
   const oud = {k: !!(dk && dk.checked), d: !!(dd && dd.checked), e: sel ? sel.value : '', c: csel ? csel.value : ''};
   const ch = (el, v) => { if(el && el.checked !== v){ el.checked = v; el.dispatchEvent(new Event('change', {bubbles: true})); } };
   if(a.kritiek) ch(dk, a.kritiek === 'ja');
+  // twijfelt de AI over een datalek ('onzeker'), dan niet zelf aanvinken maar "Misschien: datalek" onder het veld (één standaard voor twijfel)
+  if(a.dl === 'onzeker' && dd && !dd.checked && BW.voorstel){ const sg = {soort: 'datalek', waarde: 'Mogelijk datalek', waarom: a.waarom}; (BW.voorstel.sugg = BW.voorstel.sugg || []).push(sg); bvSuggestie(sg); a = {...a, dl: ''}; }
   if(a.dl){ ch(dd, a.dl !== 'nee'); if(a.dl !== 'nee') dlZetErnst(sel, a.dl); }
   if(a.cyber && cyl && !cyl.hidden){ if(a.cyber === 'nee') ch(cv, false); else dlZetCyber(csel, a.cyber === 'ernstig' ? 'J2' : 'J1'); }
   const el = dd || dk; if(!el) return false;
@@ -14346,7 +14373,7 @@ async function bwVoorstelOpen(p, acties, extra, update, zin){
   try{ zetKnoppen(); mailVooraf(); }catch(e){}
   { const sc = $('#detail-in'); if(sc){ const t = BW.voorstel.top || 0; sc.scrollTop = t; requestAnimationFrame(() => { sc.scrollTop = t; }); } }   // blijven staan waar je was
 }
-const BV_SUGVELD = {status: '#d-status', type: '#d-type', gepland: '#d-gepland', afhandelen: '#d-status'};
+const BV_SUGVELD = {status: '#d-status', type: '#d-type', gepland: '#d-gepland', afhandelen: '#d-status', datalek: '#d-datalek'};
 const bvSugLabel = a => a.soort === 'afhandelen' ? 'Afgehandeld' : a.soort === 'gepland' ? fmtDatum(new Date(a.datum + 'T00:00:00')) : a.waarde;
 function bvSuggestie(a){ const f = $(BV_SUGVELD[a.soort]); const w = f && (f.closest('b') || f.parentElement); if(!w) return;
   const i = (BW.voorstel.sugg || []).indexOf(a);
@@ -14354,6 +14381,7 @@ function bvSuggestie(a){ const f = $(BV_SUGVELD[a.soort]); const w = f && (f.clo
 document.addEventListener('click', async e => { const b = e.target.closest('[data-aisugok], [data-aisugweg]'); if(!b) return; const l = b.closest('[data-aisug]'), v = BW.voorstel, a = v && (v.sugg || [])[+l.dataset.aisug]; l.remove(); if(!a) return;
   a.genomen = !!b.closest('[data-aisugok]'); if(!a.genomen) return;
   const f = $(BV_SUGVELD[a.soort]); if(!f) return; const oudW = bvOud(f), oudV = f.value;
+  if(a.soort === 'datalek'){ if(!f.checked){ f.checked = true; f.dispatchEvent(new Event('change', {bubbles: true})); } bvMarkeer(f, a.waarom || 'Suggestie van AI, door jou overgenomen.', '', false); try{ zetKnoppen(); mailVooraf(); }catch(e){} return; }
   if(a.soort === 'gepland') f.value = a.datum;
   else if(a.soort === 'afhandelen'){ if(![...f.options].some(o => o.value === 'sluit')) f.add(new Option('Afgehandeld', 'sluit')); f.value = 'sluit'; }
   else { const o = [...f.options].find(o => o.value && (norm(o.textContent) === norm(a.waarde) || (a.soort === 'status' && bwStKey(o.textContent) === bwStKey(a.waarde)))); if(!o) return; f.value = o.value; }
