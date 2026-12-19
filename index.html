@@ -3121,7 +3121,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.17', VERSIE_DATUM = '18-12-2026';
+const VERSIE = 'v11.18', VERSIE_DATUM = '18-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -6248,7 +6248,7 @@ function tekenAiMon(){
   const veldRij = Object.entries(per).sort((a, b) => (b[1].aangepast + b[1].weggeklikt) - (a[1].aangepast + a[1].weggeklikt)).map(([k, c]) => { const n = c.overgenomen + c.aangepast + c.weggeklikt;
     return `<button type="button" class="aimon-veld${AIMON.veld === k ? ' aan' : ''}" data-aimonveld="${esc(k)}"><span>${esc(AIMON_NAAM[k] || k)}</span><span class="aimon-balk"><i style="width:${100 * c.overgenomen / n}%" class="ok"></i><i style="width:${100 * c.aangepast / n}%" class="aan"></i><i style="width:${100 * c.weggeklikt / n}%" class="weg"></i></span><span class="aimon-n">${pct(c.overgenomen, n)} overgenomen · ${c.aangepast} aangepast · ${c.weggeklikt} weggeklikt</span></button>`; }).join('');
   const fouten = opg.flatMap(r => (r.velden || []).filter(v => v.uitkomst !== 'overgenomen' && (!AIMON.veld || v.soort === AIMON.veld)).map(v => ({r, v}))).slice(0, 60);
-  const lijst = fouten.length ? `<table class="aimon-tab"><thead><tr><th>Wanneer</th><th>Veld</th><th>Update van de collega</th><th>AI stelde voor</th><th>Opgeslagen</th></tr></thead><tbody>${fouten.map(({r, v}) => `<tr><td>${esc(fmtDatum(new Date(r.d)))}</td><td>${esc(AIMON_NAAM[v.soort] || v.soort)}<br><small class="${v.uitkomst === 'weggeklikt' ? 'weg' : 'aan'}">${esc(v.uitkomst)}</small></td><td>${esc(r.update)}</td><td>${esc(v.voorstel)}</td><td>${esc(v.definitief || '(leeg)')}</td></tr>`).join('')}</tbody></table>` : `<p class="ctrl-uitleg">${opg.length ? 'Niets aangepast of weggeklikt' + (AIMON.veld ? ' bij dit veld' : '') + '. 👍' : 'Nog geen opgeslagen voorstellen.'}</p>`;
+  const lijst = fouten.length ? `<table class="aimon-tab"><thead><tr><th>Wanneer</th><th>Veld</th><th>Update van de collega</th><th>AI stelde voor</th><th>Opgeslagen</th></tr></thead><tbody>${fouten.map(({r, v}) => `<tr><td>${esc(fmtDatum(new Date(r.d)))}</td><td>${esc(AIMON_NAAM[v.soort] || v.soort)}<br><small class="${v.uitkomst === 'weggeklikt' ? 'weg' : 'aan'}">${esc(v.uitkomst)}</small></td><td>${esc(r.update)}${r.begrip ? `<br><small class="hint" title="Hoe de AI de update begreep (alleen hier zichtbaar)">AI begreep: ${esc(r.begrip)}</small>` : ''}</td><td>${esc(v.voorstel)}</td><td>${esc(v.definitief || '(leeg)')}</td></tr>`).join('')}</tbody></table>` : `<p class="ctrl-uitleg">${opg.length ? 'Niets aangepast of weggeklikt' + (AIMON.veld ? ' bij dit veld' : '') + '. 👍' : 'Nog geen opgeslagen voorstellen.'}</p>`;
   $('#lijst').innerHTML = kop + `<div class="ctrl-kop"><span>${AIMON.bezig ? 'Ophalen…' : ''}</span><span class="pb-knoppen"><button type="button" class="linkknop" data-aimonexport>Kopieer als testgevallen</button> <button type="button" class="linkknop" data-aimonnu>Vernieuwen</button></span></div>` + tegels
     + `<h3 class="bh-kop">Per veld${AIMON.veld ? ` <button type="button" class="linkknop" data-aimonveld="">alle velden</button>` : ''}</h3><div class="aimon-velden">${veldRij || '<p class="ctrl-uitleg">Nog geen gegevens.</p>'}</div>`
     + aiMonFuncties(R)
@@ -6260,7 +6260,7 @@ function aiMonFuncties(R){ const g = AIMON.gebruik || []; if(!g.length) return '
   return `<h3 class="bh-kop">Per AI-functie</h3><table class="aimon-tab"><thead><tr><th>Functie</th><th>Gebruikt</th><th>Mislukt</th><th>Gem. duur</th><th>Ongewijzigd overgenomen</th></tr></thead><tbody>${g.map(x => `<tr><td>${esc(AI_FUNCTIE_NAAM[x.functie] || x.functie)}</td><td>${x.n}</td><td>${x.fout ? `<b class="fout">${x.fout}</b>` : '0'}</td><td>${(x.ms / 1000).toFixed(1).replace('.', ',')} s</td><td>${tekst[x.functie] && tekst[x.functie].n ? Math.round(100 * tekst[x.functie].ok / tekst[x.functie].n) + '%' : '–'}</td></tr>`).join('')}</tbody></table>`; }
 document.addEventListener('click', e => { const v = e.target.closest('[data-aimonveld]'); if(v){ AIMON.veld = AIMON.veld === v.dataset.aimonveld ? '' : v.dataset.aimonveld; return tekenAiMon(); }
   if(e.target.closest('[data-aimonnu]')){ AIMON.rijen = null; return aiMonLaad(); }
-  if(e.target.closest('[data-aimonexport]')){ const g = (AIMON.rijen || []).filter(r => r.opgeslagen && (r.velden || []).some(x => x.uitkomst !== 'overgenomen')).map(r => ({update: r.update, situatie: r.situatie, velden: r.velden}));
+  if(e.target.closest('[data-aimonexport]')){ const g = (AIMON.rijen || []).filter(r => r.opgeslagen && (r.velden || []).some(x => x.uitkomst !== 'overgenomen')).map(r => ({update: r.update, begrip: r.begrip || '', situatie: r.situatie, velden: r.velden}));
     navigator.clipboard.writeText(JSON.stringify(g, null, 1)).then(() => toast(`${g.length} voorstellen gekopieerd: plak ze in de chat met Claude om er testgevallen van te maken.`), () => toast('Kopiëren lukte niet.', true)); } });
 
 /* ================= Beheer › Werkverdeling: wie handelt wat af (alleen de beheerder) ================= */
@@ -12718,6 +12718,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.18', d: '19-12-2026', p: ['Beheer › AI-voorstellen: bij een aangepast of weggeklikt voorstel staat nu ook hoe de AI de update begreep. Zo is elk voorstel achteraf uit te leggen. In het werkscherm verandert niets.']},
   {v: 'v11.17', d: '19-12-2026', p: ['Weigert AFAS een statusstap met een algemene fout, dan legt SubmIT uit dat het aan AFAS ligt (niet aan wat je invulde), met de AFAS-logreferentie. De keuzelijst Status zet bij die stap daarna "(lukte laatst niet)", zodat je het niet pas bij opslaan merkt; lukt de stap weer, dan verdwijnt dat.']},
   {v: 'v11.16', d: '19-12-2026', p: ['Nieuwe melding openen (nog zonder verantwoordelijke): bovenaan staat nu wat SubmIT al weet. Lijkt hij op een lopende storing, dan zie je dat meteen en kun je hem met één klik bekijken of als kritieke storing markeren. Past er een instructie uit de kennisbank, dan maak je met één klik een concept-antwoord met die instructie. Voorstellen voor afdeling en type staan zoals altijd bij de velden.', 'Twijfelt de AI over een datalek, dan vinkt hij niets aan maar zet hij er "Misschien: datalek" onder; je kiest zelf ✓ of ×. De AI gebruikt "Misschien" alleen bij echte twijfel.']},
   {v: 'v11.15', d: '19-12-2026', p: ['Alle AI in SubmIT werkt nu volgens één standaard: hetzelfde sterkere model, dezelfde schrijfregels en dezelfde controle dat er niets verzonnen wordt (geen data, afspraken of excuses die niet uit de melding komen) in alles wat naar de melder of leverancier gaat.', 'Beheer › AI-voorstellen toont per AI-functie hoe vaak hij gebruikt wordt, hoe vaak het misgaat, hoe snel hij is en hoe vaak de tekst ongewijzigd wordt overgenomen (ook voor concept-antwoorden, vragen aan de melder en persoonlijk maken).']},
@@ -14028,7 +14029,7 @@ async function bwStuur(tArg){   // tArg: de update uit het AI-veld bovenin een l
     try{ const r = await (risP || bvRisico(bwX(p), tekst)); if(r) acties.push(r); }catch(e){}
     const zv = String((j && (j.zin || j.vraag)) || '').trim();
     bwTeken();
-    return bwVoorstelOpen(p, acties, extra, tekst, zv); }
+    BW.begrip = String((j && j.begrip) || ''); return bwVoorstelOpen(p, acties, extra, tekst, zv); }
   const aiVraagt = !!(j && j.bevestig), direct = acties.length && !BW.bevestig && !aiVraagt;   // algemene update: de AI vraagt kort of het zo mag
   let zin = String((j && (j.zin || j.vraag)) || '').trim();
   // direct uitvoeren: geen "ik stel voor"-tekst; een vervolgvraag van de AI komt pas ná het doorvoeren
@@ -14340,7 +14341,7 @@ async function bwVoorstelOpen(p, acties, extra, update, zin){
   const sugg = []; acties = acties.flatMap(a => { if(a.zekerheid !== 'middel') return [a];
     if(/^(status|type|gepland)$/.test(a.soort) && !a.wis){ sugg.push(a); return []; }
     if(a.soort === 'afhandelen'){ sugg.push({soort: 'afhandelen'}); return [{...a, soort: 'reactie'}]; } return [a]; });
-  BW.voorstel = {nr: String(x.nr), p, acties, sugg, extra, update, zin, opgeslagen: null};
+  BW.voorstel = {nr: String(x.nr), p, acties, sugg, extra, update, zin, begrip: BW.begrip || '', opgeslagen: null}; BW.begrip = '';
   const los = !BW.open, vers = d.open && (los || d.classList.contains('bwvoorstel')) && huidig && bvZelfde(x);   // stap 1 stond al open: daar vullen we in
   if(!vers){ if(d.open){ d.dataset.gewijzigd = ''; d.close(); } if(!los){ d.classList.add('bwvoorstel'); bvPlek(); navLijst = []; } openDetail(x.nr); }
   for(let i = 0; i < 60; i++){ const s = $('#d-verantw'); if($('#k-opslaan') && s && s.options.length > 1 && huidig && bvZelfde(x)) break; await W(150); }
@@ -14436,7 +14437,7 @@ function aiMonitor(v, opgeslagen){   // één keer per voorstel versturen
     if(opgeslagen && v.monAlleOud && v.monAlleDef) ['status', 'type', 'gepland', 'tekstsoort'].forEach(k => { if((v.acties || []).some(a => a.soort === k) || (v.sugg || []).some(a => a.soort === k)) return;
       const o = v.monAlleOud[k] || '', d2 = v.monAlleDef[k] || ''; if(o !== d2 && !(k === 'status' && /afgehandeld/i.test(d2) && (v.acties || []).some(a => a.soort === 'afhandelen'))) velden.push({soort: k, uitkomst: 'gemist', voorstel: '', definitief: anon(d2).slice(0, 300)}); });
     if(!velden.length) return;
-    aiApi({soort: 'ailog', versie: VERSIE, situatie: v.situatie || '', update: anon(bvMelderAI(x, v.update)).slice(0, 300), opgeslagen: !!opgeslagen, velden}).catch(() => {}); }catch(e){} }
+    aiApi({soort: 'ailog', versie: VERSIE, situatie: v.situatie || '', update: anon(bvMelderAI(x, v.update)).slice(0, 300), begrip: anon(v.begrip || '').slice(0, 400), opgeslagen: !!opgeslagen, velden}).catch(() => {}); }catch(e){} }
 
 async function bwVoorstelOpgeslagen(gedaan){
   const v = BW.voorstel; if(!v) return; v.opgeslagen = gedaan || []; const p = v.p;
