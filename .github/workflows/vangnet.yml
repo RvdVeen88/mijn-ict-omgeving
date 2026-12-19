@@ -1,0 +1,21 @@
+# Vangnet: bij elke push controleren dat SubmIT nog werkt. Blokkeert de livegang niet (Pages publiceert los),
+# maar mislukt hij, dan krijg je een mail van GitHub en zie je een rood kruisje bij de commit.
+name: Vangnet
+on: [push, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax
+        run: node tests/syntax.js
+      - name: Code achter commentaar
+        run: node tests/commentaar.js index.html
+      - name: Browser installeren
+        run: npm i --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium
+      - name: Rooktest demo (twee schermformaten)
+        run: node tests/smoke.js

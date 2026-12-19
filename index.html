@@ -1009,6 +1009,7 @@ table.tabel tbody tr.kopvast > td{padding:9px 12px 3px 20px!important;height:aut
 .ov-dots{display:flex;gap:5px}.ov-dots button{all:unset;width:6px;height:6px;border-radius:3px;background:var(--lijn);cursor:default;transition:width .3s,background .3s}.ov-dots button.aan{width:18px;background:var(--p-mel-t)}.ov-dots button:focus-visible{outline:2px solid var(--blauw)}
 .ov-tel{margin-right:4px}.ov-bron{opacity:.8}
 .ov-h{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--grijs);margin:0 0 18px;text-transform:none;letter-spacing:0}
+.ov-weg{display:none!important}
 .ov-k2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px}.ov-k2 > div{min-width:0}
 .ov-k2 .vb-focus{margin:0 0 44px;max-width:none;border:0;padding:0;background:none}
 .ov-k2 .vb-focus h3,.ov-k2 .vb-todo h3{font-size:12.5px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--grijs);margin:0 0 18px}.ov-k2 .vb-focus h3{color:var(--grijs)}.ov-k2 .vb-focus h3 svg{color:var(--focus)}
@@ -3116,7 +3117,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.13', VERSIE_DATUM = '18-12-2026';
+const VERSIE = 'v11.14', VERSIE_DATUM = '18-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -4660,8 +4661,25 @@ function voorbladTodo(){   // twee blokken: wat een deadline heeft (op datum) en
 }
 function tekenMij(){
   $('#tegels').innerHTML = ''; $('#blokken').innerHTML = voorbladHtml();
-  $('#titel').textContent = ''; $('#subtitel').textContent = ''; brfNaTekenen();
+  $('#titel').textContent = ''; $('#subtitel').textContent = ''; brfNaTekenen(); requestAnimationFrame(ovPas); setTimeout(ovPas, 450);
 }
+/* Overzicht altijd op één scherm: zijn de lijsten (Vastgezet, Komende dagen) te lang voor het scherm,
+   dan vallen de onderste rijen weg en komt er "Nog N ›" onder (klik = het volledige overzicht). Werkt bij elk schermformaat en elke hoeveelheid. */
+function ovPas(){
+  const v = $('#v-mij'); if(!v || v.hidden || !v.offsetParent) return;
+  const te = () => document.documentElement.scrollHeight - innerHeight;
+  v.querySelectorAll('.ov-weg').forEach(e => e.classList.remove('ov-weg')); v.querySelectorAll('.ov-nog').forEach(e => e.remove());
+  for(let n = 0; n < 30 && te() > 1; n++){
+    const kol = [...v.querySelectorAll('.ov-k2 > div')].map(k => ({k, r: [...k.querySelectorAll('.fo-rij, .ov-km')].filter(r => !r.classList.contains('ov-weg'))})).filter(x => x.r.length > 1).sort((a, b) => b.k.offsetHeight - a.k.offsetHeight)[0];
+    if(!kol) break;
+    kol.r[kol.r.length - 1].classList.add('ov-weg');
+    const weg = kol.k.querySelectorAll('.ov-weg').length; let nog = kol.k.querySelector('.ov-nog');
+    if(!nog){ const knop = kol.k.querySelector('.tdmeer'); if(knop){ knop.dataset.ovOud = knop.dataset.ovOud || knop.textContent; } else { kol.k.querySelector('.vb-focus, .vb-todo').insertAdjacentHTML('beforeend', '<button type="button" class="tdmeer ov-nog"></button>'); nog = kol.k.querySelector('.ov-nog'); } }
+    const knop = kol.k.querySelector('.tdmeer'); if(knop) knop.textContent = knop.classList.contains('ov-nog') ? `Nog ${weg} ›` : `Nog ${weg} · ${knop.dataset.ovOud.replace(/^Nog \d+ · /, '')}`;
+  }
+}
+addEventListener('resize', () => { clearTimeout(ovPas.t); ovPas.t = setTimeout(ovPas, 150); });
+document.addEventListener('click', e => { const b = e.target.closest('.ov-nog'); if(!b) return; const k = b.closest('.ov-k2 > div'); k.querySelectorAll('.ov-weg').forEach(r => r.classList.remove('ov-weg')); b.remove(); });   // "Nog N" bij Vastgezet: toon ze toch allemaal
 // de inhoud van het overzicht: op de pagina én in het rustscherm (één bron, dus altijd hetzelfde)
 /* ================= Overzicht: AI-briefing (één zin tegelijk), tijdlijn afgelopen 7 dagen en "Wat speelde er" =================
    Gebeurtenissen van de afdeling (afgelopen 7 dagen): kritieke storingen, datalekken en cyberincidenten, stijgers (zelfde rekenwijze als de rapportage),
@@ -12657,6 +12675,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.14', d: '19-12-2026', p: ['Overzicht past altijd op één scherm: zijn Vastgezet of Komende dagen te lang, dan staat er "Nog N ›" onder in plaats van een schuifbalk.', 'Achter de schermen: bij elke wijziging test GitHub automatisch of SubmIT nog goed werkt (schermen, melding openen, AI-voorstel, nieuwe melding) op twee schermformaten.']},
   {v: 'v11.13', d: '19-12-2026', p: ['De herinnering over verlopen meldingen valt niet meer over een geopende melding (hij dekte de AI-balk en de verzendknop af); na sluiten staat hij er weer.', 'Kennisbank-paneel sluit netjes aan op de zijbalk (er stak een randje boven uit).']},
   {v: 'v11.12', d: '19-12-2026', p: ['Overzicht: de zoek- en volledig-schermknoppen rechtsboven vallen niet meer over de storingsbalk.', 'Overzicht past op een laptopscherm (1366×768) weer op één scherm zonder schuifbalk; de vijf cijfers blijven op één rij.']},
   {v: 'v11.11', d: '19-12-2026', p: ['AI-hulp twijfelt niet meer stilletjes: weet de AI een status, type, planning of afhandelen niet zeker, dan vult hij het veld niet zelf in maar zet hij er "Misschien: …" onder. Met ✓ neem je het over, met × laat je het weg.', 'De AI schrijft meer zoals het team: hij krijgt als voorbeeld mee hoe ICT eerder schreef bij vergelijkbare meldingen en vergelijkbare updates. Alleen voor de tekst; status, type en planning leert hij bewust niet van eerdere meldingen.', 'Monitoring ziet nu ook wat de AI miste: velden die je zelf aanpaste terwijl de AI er niets over voorstelde.']},
