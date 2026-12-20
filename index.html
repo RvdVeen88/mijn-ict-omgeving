@@ -2755,10 +2755,9 @@ dialog#detail.bwvoorstel #detail-in > .stappen{display:none}   /* signalen staan
 /* geen sleephoekje rechtsonder: de AI-regel ligt daar (het vak groeit vanzelf mee) */
 .tekstvak.metai textarea#tekst,.tekstvak.metai .linkveld[data-voor="tekst"]{resize:none!important}
 /* AI-label in de regel: grijs in rust, in de AI-kleur zodra je erin klikt */
-.ai-tag{flex:none;display:block;width:23px;height:20px;overflow:visible;--ai-rand:#0B2A5B;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
-.ai-tag use{fill:url(#ai-tag-v);stroke:var(--ai-rand);stroke-width:1.3;stroke-linejoin:round;paint-order:stroke}
-:root[data-thema="donker"] .ai-tag{--ai-rand:#000}@media (prefers-color-scheme:dark){:root:not([data-thema="licht"]) .ai-tag{--ai-rand:#000}}
-/* de letters AI staan altijd in de AI-kleur met een donkere rand; in rust tikken ze eens in de ~10 s even aan, met een glans over het lijntje erboven */
+.ai-tag{flex:none;display:block;width:23px;height:20px;overflow:visible;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.ai-tag use{fill:url(#ai-tag-v);stroke:url(#ai-tag-v);stroke-width:1.5;stroke-linejoin:round}
+/* de letters AI staan altijd dik in de AI-kleur; in rust tikken ze eens in de ~10 s even aan, met een glans over het lijntje erboven */
 @keyframes aiGlansTekst{0%,80%,100%{transform:none}87%{transform:scale(1.12)}}
 @keyframes aiGlansLijn{0%,80%{background-position:130% 0}92%,100%{background-position:-30% 0}}
 #detail .tekstvak.metai:not(.aiopen) .ai-tag{animation:aiGlansTekst 10s ease-in-out infinite}
@@ -3163,7 +3162,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.33', VERSIE_DATUM = '20-12-2026';
+const VERSIE = 'v11.34', VERSIE_DATUM = '20-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -11104,7 +11103,7 @@ async function kcStatus(){
 /* ---- AI in een open melding: één knop. Is er iets eerder opgelost, dan pulseert hij (bolletje) en staat dat bovenaan het menu;
    een klik geeft advies voor jou + bronnen, en met één klik een concept voor de melder (met opening en afsluiting). ---- */
 const AI_SRC = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 26 24%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%22.4%22%3E%3Cstop offset=%220%22 stop-color=%22%231E6FD9%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%231E9EC9%22/%3E%3Cstop offset=%221%22 stop-color=%22%232DBFA6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill=%22url%28%23g%29%22 fill-rule=%22evenodd%22 d=%22M1.2 20.5 8.1 3.5h3.9l6.9 17h-3.9l-1.35-3.6H6.45L5.1 20.5zM7.6 13.8h4.9L10.05 7.2z%22/%3E%3Crect fill=%22url%28%23g%29%22 x=%2220.6%22 y=%223.5%22 width=%223.8%22 height=%2217%22 rx=%22.6%22/%3E%3C/svg%3E';   // het AI-teken: de letters AI in de AI-kleur (oceaan)   // Copilot-icoon: overal waar AI meedoet
-/* De letters AI in de AI-regel: dikker, altijd in de AI-kleur, met een donkere rand (donkerblauw in licht, zwart in donker) zodat ze opvallen */
+/* De letters AI in de AI-regel: dik (de omtrek in dezelfde kleur maakt ze voller), altijd in de AI-kleur, zonder rand */
 const AI_TAG = '<svg class="ai-tag" viewBox="-1.5 0 29 24" aria-hidden="true"><defs><linearGradient id="ai-tag-v" x1="0" y1="0" x2="1" y2=".4"><stop offset="0" stop-color="#1E6FD9"/><stop offset=".5" stop-color="#1E9EC9"/><stop offset="1" stop-color="#2DBFA6"/></linearGradient><g id="ai-tag-g"><path fill-rule="evenodd" d="M1.2 20.5 8.1 3.5h3.9l6.9 17h-3.9l-1.35-3.6H6.45L5.1 20.5zM7.6 13.8h4.9L10.05 7.2z"/><rect x="20.6" y="3.5" width="3.8" height="17" rx=".6"/></g></defs><use href="#ai-tag-g"/></svg>';
 const AI_ICO = (s = 16) => `<img class="ai-ico" src="${AI_SRC}" width="${s}" height="${s}" alt="" aria-hidden="true" style="object-fit:contain">`;
 const KI = new Map();   // per melding: {treffers, verborgen, gesprek, bezig}
@@ -12872,6 +12871,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.34', d: '20-12-2026', p: ['De donkere rand om de letters AI is weg. De letters zijn nu dik en volledig in de AI-kleur.']},
   {v: 'v11.33', d: '20-12-2026', p: ['DC Klinieken-thema: de wallpaper op rapportages en dashboards is minder vervaagd, zodat het logo herkenbaar blijft.']},
   {v: 'v11.32', d: '20-12-2026', p: ['De letters AI in de AI-regel zijn dikker en staan altijd in de AI-kleur, met een donkere rand. In rust tikken ze af en toe even aan om je op de AI-optie te wijzen.']},
   {v: 'v11.31', d: '20-12-2026', p: ['Inspreken: naast de stopknop beweegt nu een lijntje live mee op je stem, met de opnametijd erachter. Zo zie je meteen dat de microfoon je hoort. In de AI-regel heeft het lijntje de AI-kleuren.', 'DC Klinieken-thema: op rapportages en dashboards wordt de wallpaper nu ook vervaagd.']},
