@@ -2754,9 +2754,9 @@ dialog#detail.bwvoorstel #detail-in > .stappen{display:none}   /* signalen staan
 /* geen sleephoekje rechtsonder: de AI-regel ligt daar (het vak groeit vanzelf mee) */
 .tekstvak.metai textarea#tekst,.tekstvak.metai .linkveld[data-voor="tekst"]{resize:none!important}
 /* AI-label in de regel: grijs in rust, in de AI-kleur zodra je erin klikt */
-.ai-tag{flex:none;font-size:11px;font-weight:600;letter-spacing:.04em;line-height:1;padding:4px 6px;border-radius:5px;background:color-mix(in srgb,var(--grijs) 12%,var(--vlak));color:var(--grijs);transition:background-color .3s,color .3s}
-#detail .tekstvak.aiopen .ai-tag,.bv-regel.metvraag .ai-tag{background:var(--ai-verloop);color:var(--ai-inkt)}
-.bv-regel.metvraag > .ai-tag{margin-top:2px}
+.ai-tag{flex:none;display:block;width:18px;height:18px;filter:grayscale(1);opacity:.55;transition:filter .3s,opacity .3s,transform .3s cubic-bezier(.3,1.4,.5,1)}
+#detail .tekstvak.aiopen .ai-tag,.bv-regel.metvraag .ai-tag,.bv-regel:focus-within .ai-tag{filter:none;opacity:1}#detail .tekstvak.aiopen .ai-tag{transform:scale(1.1)}
+.bv-regel.metvraag > .ai-tag{margin-top:1px}
 /* aanzetten: vanaf rechtsonder tekent zich in één beweging een dunne rand in de AI-kleur om het hele reactieveld */
 .tekstvak > .ai-rand{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}
 .tekstvak > .ai-rand rect{x:.75px;y:.75px;width:calc(100% - 1.5px);height:calc(100% - 1.5px);rx:var(--r-binnen,10px);fill:none;stroke-width:1.5px;stroke-dasharray:0 1;stroke-dashoffset:-.5;transition:stroke-dasharray .65s cubic-bezier(.2,.7,.2,1),stroke-dashoffset .65s cubic-bezier(.2,.7,.2,1)}
@@ -2771,7 +2771,7 @@ dialog#detail.bwvoorstel #detail-in > .stappen{display:none}   /* signalen staan
 /* AI aan: de AI-regel schuift over het hele reactieveld (de reactie blijft eronder bewaard); bij het resultaat schuift hij terug naar één regel */
 #detail .tekstvak.aiopen .bv-regel{top:1.5px;align-items:flex-start;padding-top:9px;padding-bottom:7px;border-radius:calc(var(--r-binnen,10px) - 1.5px);border-top-color:transparent;background:color-mix(in srgb,var(--ai-2) 5%,var(--vlak))}
 #detail .tekstvak.aiopen .bv-regel > .micknop{align-self:flex-end}
-#detail .tekstvak.aiopen .bv-regel > .ai-tag{margin-top:3px}
+#detail .tekstvak.aiopen .bv-regel > .ai-tag{margin-top:2px}
 #detail .tekstvak.aiopen .bv-regel #bv-stuur{align-self:flex-end}
 #detail .tekstvak.aiopen .bv-regel textarea#bv-in{align-self:stretch;height:auto!important;min-height:0!important;max-height:none!important;overflow:auto;white-space:normal}
 #detail .tekstvak.aiopen .bv-regel.metvraag{align-content:flex-start}
@@ -3133,7 +3133,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.23', VERSIE_DATUM = '20-12-2026';
+const VERSIE = 'v11.24', VERSIE_DATUM = '20-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12787,6 +12787,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.24', d: '20-12-2026', p: ['In de AI-regel staat nu de AI-ster in plaats van het blokje “AI”: grijs in rust, in kleur zodra je erin klikt.']},
   {v: 'v11.23', d: '20-12-2026', p: ['Alles wat AI is heeft nu dezelfde zachte kleur: het AI-teken (een ster), het i-knopje bij een voorstel, de AI-knoppen en het kennisbank-antwoord. Geen regenboog en geen gloed meer.']},
   {v: 'v11.22', d: '20-12-2026', p: ['Klik je in de AI-regel, dan schuift hij over het hele reactieveld zodat je ruimte hebt om te vertellen wat je deed. Staat het voorstel klaar, dan schuift hij terug naar één regel en zie je de aangepaste reactie en velden. Je reactie blijft altijd bewaard; met Esc ga je terug naar je reactie.']},
   {v: 'v11.21', d: '20-12-2026', p: ['De AI heeft een eigen kleur gekregen: een zacht verloop van lichtblauw naar lila. Klik je in de AI-regel onder je reactie, dan tekent zich een dunne rand in die kleur om het reactieveld en kun je meteen typen of praten.', 'Velden die de AI invult krijgen een rustige rand in dezelfde kleur (draait niet meer rond).']},
@@ -14605,7 +14606,7 @@ function bvBar(p, mode){
   const tv = $('#detail .composer .tekstvak'), kop = $('#detail-in .dlg-kop'); if(!tv && !kop) return; if(tv) tv.classList.remove('metai');
   const s = bwS(p), x = bwX(p);
   const STUUR = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  const regel = (ph, lab, uit, vraag) => `<div class="bv-regel${vraag ? ' metvraag' : ''}" id="bv-upd"><span class="ai-tag" aria-hidden="true">AI</span>${vraag ? `<span class="bv-ai bv-vraagtx">${esc(vraag)}</span>` : `<span class="bv-ai" hidden>${esc(lab)}</span>`}<textarea id="bv-in" rows="1" placeholder="${esc(ph)}" title="${esc(lab)}" aria-label="${esc(lab)}"${uit ? ' disabled' : ''}></textarea>${uit ? '' : micKnop('bv-in')}<button type="button" id="bv-stuur" data-bvstuur aria-label="Versturen" disabled>${STUUR}</button>${uit ? '<span class="bv-laad" role="progressbar" aria-label="AI is bezig"><i></i></span>' : ''}</div>`;
+  const regel = (ph, lab, uit, vraag) => `<div class="bv-regel${vraag ? ' metvraag' : ''}" id="bv-upd"><img class="ai-tag" src="${AI_SRC}" alt="" aria-hidden="true">${vraag ? `<span class="bv-ai bv-vraagtx">${esc(vraag)}</span>` : `<span class="bv-ai" hidden>${esc(lab)}</span>`}<textarea id="bv-in" rows="1" placeholder="${esc(ph)}" title="${esc(lab)}" aria-label="${esc(lab)}"${uit ? ' disabled' : ''}></textarea>${uit ? '' : micKnop('bv-in')}<button type="button" id="bv-stuur" data-bvstuur aria-label="Versturen" disabled>${STUUR}</button>${uit ? '<span class="bv-laad" role="progressbar" aria-label="AI is bezig"><i></i></span>' : ''}</div>`;
   let h, sam = '';
   if(mode === 'voorstel'){ const v = BW.voorstel || {}, ex = v.extra || [], mis = v.mis || [];
     const vn = x && x.melder ? String(x.melder).trim().split(/\s+/)[0] : 'de melder', r = (v.acties || []).find(a => a.soort === 'risico');
