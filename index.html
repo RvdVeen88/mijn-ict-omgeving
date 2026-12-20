@@ -3008,6 +3008,10 @@ button,[role=button],[role=tab],[role=menuitem],label,summary,select,[data-weerg
 .onderbalk{padding-top:10px}
 .onderbalk .opslaanknoppen kbd{display:none}
 html.ctrl-vast .onderbalk .opslaanknoppen kbd{display:inline}
+
+/* Focusring alleen als je met Tab door het scherm gaat. Na Enter, een sneltoets of een klik zet de browser de focus soms zelf op
+   een knop (bijvoorbeeld als een venster opent of een deel opnieuw wordt getekend) en tekende dan een dikke ring zonder reden. */
+html:not(.toetsnav) :focus-visible{outline:none!important}
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -3170,7 +3174,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.35', VERSIE_DATUM = '20-12-2026';
+const VERSIE = 'v11.36', VERSIE_DATUM = '20-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -7233,6 +7237,9 @@ async function micKlaar(rec, stroom){
   finally{ herstel(); }
 }
 document.addEventListener('click', e => { const k = e.target.closest('[data-mic]'); if(!k) return; e.preventDefault(); if(MIC.rec && MIC.knop === k) micStop(); else if(!MIC.rec) micStart(k); });
+/* Toetsenbordnavigatie: Tab (of Shift+Tab) zet de focusringen aan, muis of aanraken zet ze weer uit */
+addEventListener('keydown', e => { if(e.key === 'Tab') document.documentElement.classList.add('toetsnav'); }, true);
+addEventListener('pointerdown', () => document.documentElement.classList.remove('toetsnav'), true);
 /* Ctrl ingedrukt: sneltoetsen op de knoppen tonen; loslaten of uit het venster gaan: weer weg */
 addEventListener('keydown', e => { if(e.key === 'Control') document.documentElement.classList.add('ctrl-vast'); });
 addEventListener('keyup', e => { if(e.key === 'Control') document.documentElement.classList.remove('ctrl-vast'); });
@@ -12883,6 +12890,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.36', d: '20-12-2026', p: ['Geen dikke blauwe kringen meer om knoppen na Enter, een sneltoets of AI-bewerken. Je ziet de kring alleen nog als je met Tab door het scherm gaat.']},
   {v: 'v11.35', d: '20-12-2026', p: ['De knoppen Opslaan, Afhandelen en de andere knoppen rechts onderin een venster zijn kleiner. De sneltoetsen zie je in de tooltip, of op de knop zolang je Ctrl ingedrukt houdt.']},
   {v: 'v11.34', d: '20-12-2026', p: ['De donkere rand om de letters AI is weg. De letters zijn nu dik en volledig in de AI-kleur.']},
   {v: 'v11.33', d: '20-12-2026', p: ['DC Klinieken-thema: de wallpaper op rapportages en dashboards is minder vervaagd, zodat het logo herkenbaar blijft.']},
