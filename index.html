@@ -3141,7 +3141,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.28', VERSIE_DATUM = '20-12-2026';
+const VERSIE = 'v11.29', VERSIE_DATUM = '20-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3191,6 +3191,12 @@ function toast(t, fout){ if(!fout && /afgehandeld|doorgevoerd|opgeslagen|geplaat
 // Persoonlijk, per AFAS-gebruiker (gaat mee met de online instellingen). Vastgezet = altijd bovenaan elke lijst en uitgeschreven op het Overzicht.
 // Sleutels: m:<meldingnr> (meldingen en changes), p:<projectcode>, t:<to-do-id>. Afgesloten of afgevinkt = vanzelf weer los.
 const FOCUS_MAX = 5;
+/* Een venster dat opengaat zet de browser de focus op de eerste knop; staat die in de kop (punaise, openen, sluiten…), dan verschijnt
+   er een focusring om die knop zonder dat je iets met het toetsenbord deed. Dan krijgt het venster zelf de focus. */
+(() => { const orig = HTMLDialogElement.prototype.showModal; if(!orig) return;
+  HTMLDialogElement.prototype.showModal = function(...a){ const r = orig.apply(this, a); const f = document.activeElement;
+    if(f && this.contains(f) && f.closest('.dlg-kop') && f.matches('button')){ if(!this.hasAttribute('tabindex')) this.setAttribute('tabindex', '-1'); this.style.outline = 'none'; this.focus({preventScroll: true}); }
+    return r; }; })();
 const PIN_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><g transform="rotate(38 12 12)"><path class="pinnaald" d="M12 15.5V23" stroke-width="1.7"/><path class="pinkop" d="M8.6 2.2h6.8a1.6 1.6 0 0 1 0 3.2h-.6l.9 5.4c1.6.5 2.6 1.5 2.6 2.7 0 .9-.7 1.5-1.6 1.5H6.7c-.9 0-1.6-.6-1.6-1.5 0-1.2 1-2.2 2.6-2.7l.9-5.4h-.6a1.6 1.6 0 0 1 0-3.2z"/><path class="pinglans" d="M10.2 5.6h1.3l-.6 5.3H9.6z"/></g></svg>';
 let FOCUS = (opslag.get('mict-focus') || []).filter(f => f && typeof f.k === 'string');
 let fHover = null;
@@ -12810,6 +12816,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.29', d: '20-12-2026', p: ['Bij het openen van een venster staat er geen blauw selectierondje meer om de punaise (of een andere knop rechtsboven). Dat rondje zie je alleen nog als je met Tab door de knoppen gaat.']},
   {v: 'v11.28', d: '20-12-2026', p: ['Inspreken: je woorden verschijnen nu al tijdens het praten (ongeveer elke 2 seconden), niet pas als je op stop drukt. Bij stoppen komt de definitieve, nette tekst. Esc gooit de opname weg en zet de tekst terug.']},
   {v: 'v11.27', d: '20-12-2026', p: ['De glans van de AI-regel is duidelijker: eens in de paar seconden kleuren de grijze letters AI even helemaal in de AI-kleur en worden dan weer grijs.']},
   {v: 'v11.26', d: '20-12-2026', p: ['De AI-regel trekt af en toe heel subtiel je aandacht: eens in de paar seconden glanst er een streep in de AI-kleuren door de letters AI en over het lijntje erboven.', 'Openen en sluiten van de AI-regel voelt zachter: de inhoud glijdt rustig in beeld.']},
