@@ -3017,6 +3017,10 @@ html:not(.toetsnav) :focus-visible{outline:none!important}
 .tdgem{font-size:12px;color:var(--grijs);white-space:nowrap;display:inline-flex;align-items:center;gap:5px}.tdgem svg{width:13px;height:13px;flex:none}
 .taak .tddl{justify-self:start}.taak.klaar .tdgem{opacity:.6}
 @media (max-width:700px){.taak{grid-template-columns:28px 1fr auto auto auto auto}.taak .tdgem{display:none}}
+
+/* Ctrl ingedrukt met de muis op het zon-/maanicoon: het icoon wordt "DC", zodat je ziet dat deze klik het DC Klinieken-thema aanzet */
+html.ctrl-vast:not([data-dc]) .rail .r.thema:hover > svg{visibility:hidden}
+html.ctrl-vast:not([data-dc]) .rail .r.thema:hover::after{content:'';position:absolute;inset:0;margin:auto;width:24px;height:13px;background:var(--blauw);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22199.6 177.1 65.4 35.3%22%3E%3Cpath fill=%22%23FFFFFF%22 d=%22M 200.085938 211.046875 L 216.40625 211.046875 C 224.882812 211.046875 231.828125 205.644531 231.828125 194.199219 C 231.828125 181.238281 222.503906 178.476562 217.941406 178.476562 L 200.085938 178.476562 Z M 208.867188 183.890625 L 213.320312 183.890625 C 221.085938 183.890625 222.542969 189.972656 222.542969 194.523438 C 222.542969 199.964844 220.628906 205.644531 213.089844 205.644531 C 211.675781 205.625 210.265625 205.515625 208.867188 205.320312 Z M 263.914062 178.734375 C 260.058594 177.957031 256.128906 177.597656 252.191406 177.652344 C 241.507812 177.652344 234.335938 183.960938 234.335938 194.769531 C 234.335938 205.574219 241.480469 211.832031 252.191406 211.832031 C 256.347656 211.914062 260.492188 211.324219 264.460938 210.09375 L 264.460938 204.109375 C 261.527344 205.546875 258.320312 206.34375 255.046875 206.449219 C 247.550781 206.449219 243.730469 201.863281 243.730469 194.5625 C 243.730469 188.667969 246.230469 183.078125 254.183594 183.078125 C 257.535156 183.140625 260.84375 183.808594 263.957031 185.042969 Z M 263.914062 178.734375 %22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22199.6 177.1 65.4 35.3%22%3E%3Cpath fill=%22%23FFFFFF%22 d=%22M 200.085938 211.046875 L 216.40625 211.046875 C 224.882812 211.046875 231.828125 205.644531 231.828125 194.199219 C 231.828125 181.238281 222.503906 178.476562 217.941406 178.476562 L 200.085938 178.476562 Z M 208.867188 183.890625 L 213.320312 183.890625 C 221.085938 183.890625 222.542969 189.972656 222.542969 194.523438 C 222.542969 199.964844 220.628906 205.644531 213.089844 205.644531 C 211.675781 205.625 210.265625 205.515625 208.867188 205.320312 Z M 263.914062 178.734375 C 260.058594 177.957031 256.128906 177.597656 252.191406 177.652344 C 241.507812 177.652344 234.335938 183.960938 234.335938 194.769531 C 234.335938 205.574219 241.480469 211.832031 252.191406 211.832031 C 256.347656 211.914062 260.492188 211.324219 264.460938 210.09375 L 264.460938 204.109375 C 261.527344 205.546875 258.320312 206.34375 255.046875 206.449219 C 247.550781 206.449219 243.730469 201.863281 243.730469 194.5625 C 243.730469 188.667969 246.230469 183.078125 254.183594 183.078125 C 257.535156 183.140625 260.84375 183.808594 263.957031 185.042969 Z M 263.914062 178.734375 %22/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -3179,7 +3183,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.37', VERSIE_DATUM = '20-12-2026';
+const VERSIE = 'v11.38', VERSIE_DATUM = '20-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12897,6 +12901,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.38', d: '20-12-2026', p: ['Houd je Ctrl ingedrukt met de muis op het zon-/maanicoon, dan staat er DC: zo zie je dat je met deze klik naar het DC Klinieken-thema gaat.']},
   {v: 'v11.37', d: '20-12-2026', p: ['To-do en Planner: per regel zie je nu ook wanneer de taak is aangemaakt. Aanmaakdatum en deadline staan in vaste kolommen, zodat ze netjes onder elkaar staan.']},
   {v: 'v11.36', d: '20-12-2026', p: ['Geen dikke blauwe kringen meer om knoppen na Enter, een sneltoets of AI-bewerken. Je ziet de kring alleen nog als je met Tab door het scherm gaat.']},
   {v: 'v11.35', d: '20-12-2026', p: ['De knoppen Opslaan, Afhandelen en de andere knoppen rechts onderin een venster zijn kleiner. De sneltoetsen zie je in de tooltip, of op de knop zolang je Ctrl ingedrukt houdt.']},
