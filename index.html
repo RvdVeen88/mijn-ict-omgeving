@@ -3141,7 +3141,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.27', VERSIE_DATUM = '20-12-2026';
+const VERSIE = 'v11.28', VERSIE_DATUM = '20-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -7120,42 +7120,57 @@ async function haalToelichting(x){
 }
 /* ================= bijlagen: bekijken en toevoegen ================= */
 /* ================= Spraak naar tekst: microfoon in het AI-veld, het reactieveld en de toelichting van een nieuwe melding (één knop, overal hetzelfde) =================
-   Klik = opnemen, nog eens klikken (of Enter) = stoppen; de tekst komt waar de cursor staat. De opname gaat via de eigen Azure OpenAI
+   Klik = opnemen, nog eens klikken (of Enter) = stoppen; de tekst komt waar de cursor staat en verschijnt al tijdens het praten
+   (elke ~2 s wordt de opname tot nu toe opnieuw uitgeschreven; bij stoppen volgt de definitieve tekst). De opname gaat via de eigen Azure OpenAI
    in de EU (zelfde route als de AI-hulp) en wordt niet bewaard. Maximaal 2 minuten per keer. Esc = opname weggooien. */
 const MIC_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const MIC_STOP = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
 const micKnop = veld => (navigator.mediaDevices && window.MediaRecorder) ? `<button type="button" class="micknop" data-mic="${veld}" title="Inspreken (klik, praat, klik nog eens)" aria-label="Inspreken">${MIC_ICO}</button>` : '';
-const MIC = {rec: null, knop: null, veld: null, delen: [], tijd: null, weg: false};
+const MIC = {rec: null, knop: null, veld: null, delen: [], tijd: null, weg: false, basis: null, live: null, bezig: false, volg: 0, laatst: 0};
+function micZet(tekst){   // tekst (tussentijds of definitief) op de plek van de cursor zetten, tussen wat er al stond
+  const {veld, basis} = MIC; if(!veld || !basis || !veld.isConnected) return; const t = String(tekst || '').trim();
+  const tussen = t && basis.voor && !/\s$/.test(basis.voor) ? ' ' : '', na = t && basis.na && !/^\s/.test(basis.na) ? ' ' : '';
+  veld.value = basis.voor + tussen + t + na + basis.na; const pos = (basis.voor + tussen + t).length;
+  try{ veld.setSelectionRange(pos, pos); }catch(e){} veld.dispatchEvent(new Event('input', {bubbles: true})); }
+async function micLive(){   // tussentijds uitschrijven: de hele opname tot nu toe, zodat woorden niet halverwege afbreken
+  if(!MIC.rec || MIC.bezig || MIC.delen.length <= MIC.laatst) return; MIC.bezig = true; MIC.laatst = MIC.delen.length; const nr = ++MIC.volg;
+  try{ const blob = new Blob(MIC.delen, {type: MIC.rec.mimeType || 'audio/webm'});
+    const b64 = await new Promise((ok, nee) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(',')[1] || ''); f.onerror = nee; f.readAsDataURL(blob); });
+    const j = await aiApi({soort: 'spraak', audio: b64, mime: blob.type});
+    if(MIC.rec && nr === MIC.volg && j && j.tekst) micZet(j.tekst); }
+  catch(e){ /* tussentijds mislukt: niet erg, bij stoppen volgt de definitieve tekst */ }
+  finally{ MIC.bezig = false; } }
 async function micStart(knop){
   const veld = document.getElementById(knop.dataset.mic); if(!veld) return;
   let stroom; try{ stroom = await navigator.mediaDevices.getUserMedia({audio: true}); }catch(e){ toast('Geen toegang tot de microfoon. Sta de microfoon toe voor SubmIT in je browser.', true); return; }
   const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported(t)) || '';
   const rec = new MediaRecorder(stroom, type ? {mimeType: type} : {});
-  Object.assign(MIC, {rec, knop, veld, delen: [], weg: false});
+  const a = veld.selectionStart ?? veld.value.length, z = veld.selectionEnd ?? veld.value.length;
+  Object.assign(MIC, {rec, knop, veld, delen: [], weg: false, basis: {voor: veld.value.slice(0, a), na: veld.value.slice(z), oud: veld.value}, bezig: false, volg: 0, laatst: 0});
+  veld.readOnly = true; veld.classList.add('dicteert');   // tijdens inspreken niet tegelijk typen
   rec.ondataavailable = e => { if(e.data && e.data.size) MIC.delen.push(e.data); };
   rec.onstop = () => micKlaar(rec, stroom);
-  rec.start(); knop.classList.add('neemop'); knop.innerHTML = MIC_STOP; knop.title = 'Stoppen met inspreken (Esc = weggooien)';
+  rec.start(1000); const t0 = Date.now(); MIC.live = setInterval(() => { if(Date.now() - t0 < 60000 || (Date.now() - t0) % 4000 < 2000) micLive(); }, 2000); knop.classList.add('neemop'); knop.innerHTML = MIC_STOP; knop.title = 'Stoppen met inspreken (Esc = weggooien)';
   MIC.tijd = setTimeout(() => micStop(), 120000);
 }
 function micStop(weg = false){ if(!MIC.rec || MIC.rec.state === 'inactive') return; MIC.weg = weg; clearTimeout(MIC.tijd); MIC.rec.stop(); }
 async function micKlaar(rec, stroom){
   stroom.getTracks().forEach(t => t.stop());
-  const {knop, veld, delen, weg} = MIC; MIC.rec = null;
+  const {knop, veld, delen, weg, basis} = MIC; MIC.rec = null; clearInterval(MIC.live); MIC.volg++;
+  if(veld){ veld.readOnly = false; veld.classList.remove('dicteert'); }
   const herstel = () => { if(knop && knop.isConnected){ knop.classList.remove('neemop', 'bezig'); knop.innerHTML = MIC_ICO; knop.title = 'Inspreken (klik, praat, klik nog eens)'; knop.disabled = false; } };
-  if(weg || !delen.length){ herstel(); return; }
+  if(weg || !delen.length){ if(weg && veld && basis && veld.isConnected){ veld.value = basis.oud; veld.dispatchEvent(new Event('input', {bubbles: true})); } herstel(); return; }
   knop.classList.remove('neemop'); knop.classList.add('bezig'); knop.disabled = true; knop.title = 'Tekst wordt gemaakt…';
   try{
     const blob = new Blob(delen, {type: rec.mimeType || 'audio/webm'});
     const b64 = await new Promise((ok, nee) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(',')[1] || ''); f.onerror = nee; f.readAsDataURL(blob); });
     const j = await aiApi({soort: 'spraak', audio: b64, mime: blob.type});
-    const tekst = String(j.tekst || '').trim(); if(!tekst){ toast('Er is niets verstaan. Probeer het nog eens.'); return; }
-    if(!veld.isConnected) return;
-    const a = veld.selectionStart ?? veld.value.length, z = veld.selectionEnd ?? veld.value.length, voor = veld.value.slice(0, a), na = veld.value.slice(z);
-    const tussen = voor && !/\s$/.test(voor) ? ' ' : '';
-    veld.value = voor + tussen + tekst + (na && !/^\s/.test(na) ? ' ' : '') + na; const pos = (voor + tussen + tekst).length;
-    veld.focus(); veld.setSelectionRange(pos, pos); veld.dispatchEvent(new Event('input', {bubbles: true}));
+    const tekst = String(j.tekst || '').trim(); if(!veld.isConnected) return;
+    if(!tekst){ if(veld.value === basis.oud) toast('Er is niets verstaan. Probeer het nog eens.'); return; }   // tussentijdse tekst blijft dan staan
+    micZet(tekst); veld.focus();
     if(veld.id === 'tekst' && $('#detail')) $('#detail').dataset.gewijzigd = '1';
-  }catch(e){ toast(/spraakmodel/.test(e.message) ? 'Inspreken is nog niet ingericht (spraakmodel ontbreekt in Azure).' : 'Inspreken lukte niet: ' + e.message, true); }
+  }catch(e){ if(veld && basis && veld.value !== basis.oud) return;   // de tussentijdse tekst staat er al
+    toast(/spraakmodel/.test(e.message) ? 'Inspreken is nog niet ingericht (spraakmodel ontbreekt in Azure).' : 'Inspreken lukte niet: ' + e.message, true); }
   finally{ herstel(); }
 }
 document.addEventListener('click', e => { const k = e.target.closest('[data-mic]'); if(!k) return; e.preventDefault(); if(MIC.rec && MIC.knop === k) micStop(); else if(!MIC.rec) micStart(k); });
@@ -12795,6 +12810,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.28', d: '20-12-2026', p: ['Inspreken: je woorden verschijnen nu al tijdens het praten (ongeveer elke 2 seconden), niet pas als je op stop drukt. Bij stoppen komt de definitieve, nette tekst. Esc gooit de opname weg en zet de tekst terug.']},
   {v: 'v11.27', d: '20-12-2026', p: ['De glans van de AI-regel is duidelijker: eens in de paar seconden kleuren de grijze letters AI even helemaal in de AI-kleur en worden dan weer grijs.']},
   {v: 'v11.26', d: '20-12-2026', p: ['De AI-regel trekt af en toe heel subtiel je aandacht: eens in de paar seconden glanst er een streep in de AI-kleuren door de letters AI en over het lijntje erboven.', 'Openen en sluiten van de AI-regel voelt zachter: de inhoud glijdt rustig in beeld.']},
   {v: 'v11.25', d: '20-12-2026', p: ['Nieuw AI-teken: de letters AI in de nieuwe AI-kleur, een verloop van blauw naar zeegroen. Overal in SubmIT hetzelfde: in de AI-regel, op het Overzicht, in Aandacht, bij voorstellen en in de kennisbank. Ook de rand, knoppen en ingevulde velden van de AI hebben deze kleur.']},
