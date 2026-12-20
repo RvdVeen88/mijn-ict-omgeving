@@ -3000,6 +3000,14 @@ button,[role=button],[role=tab],[role=menuitem],label,summary,select,[data-weerg
 .micgolf span{font-size:12px;color:var(--grijs);font-variant-numeric:tabular-nums}
 .tekstvak > .micgolf{position:absolute;bottom:8px}
 #detail .tekstvak.aiopen .bv-regel > .micgolf{align-self:flex-end;flex-direction:row-reverse}
+
+/* Opslaan/Afhandelen en de andere knoppen rechts in een onderbalk: compact (lager en smaller). De sneltoetsen staan in de tooltip
+   en verschijnen op de knop zolang je Ctrl ingedrukt houdt. */
+.onderbalk .opslaanknoppen .knop,.onderbalk .opslaanknoppen #k-opslaan{padding:5px 14px 5px 12px;font-size:13px;line-height:18px}
+.onderbalk .opslaanknoppen .knop.metico{gap:6px}.onderbalk .opslaanknoppen .knop.metico > svg{width:15px;height:15px}
+.onderbalk{padding-top:10px}
+.onderbalk .opslaanknoppen kbd{display:none}
+html.ctrl-vast .onderbalk .opslaanknoppen kbd{display:inline}
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -3162,7 +3170,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.34', VERSIE_DATUM = '20-12-2026';
+const VERSIE = 'v11.35', VERSIE_DATUM = '20-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -7225,6 +7233,10 @@ async function micKlaar(rec, stroom){
   finally{ herstel(); }
 }
 document.addEventListener('click', e => { const k = e.target.closest('[data-mic]'); if(!k) return; e.preventDefault(); if(MIC.rec && MIC.knop === k) micStop(); else if(!MIC.rec) micStart(k); });
+/* Ctrl ingedrukt: sneltoetsen op de knoppen tonen; loslaten of uit het venster gaan: weer weg */
+addEventListener('keydown', e => { if(e.key === 'Control') document.documentElement.classList.add('ctrl-vast'); });
+addEventListener('keyup', e => { if(e.key === 'Control') document.documentElement.classList.remove('ctrl-vast'); });
+addEventListener('blur', () => document.documentElement.classList.remove('ctrl-vast'));
 document.addEventListener('keydown', e => { if(!MIC.rec) return; if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); micStop(true); } else if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); e.stopPropagation(); micStop(); } }, true);
 const CLIP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg>';
 const MAXB = () => (INST.maxBijlageMB || 75) * 1048576;
@@ -12871,6 +12883,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.35', d: '20-12-2026', p: ['De knoppen Opslaan, Afhandelen en de andere knoppen rechts onderin een venster zijn kleiner. De sneltoetsen zie je in de tooltip, of op de knop zolang je Ctrl ingedrukt houdt.']},
   {v: 'v11.34', d: '20-12-2026', p: ['De donkere rand om de letters AI is weg. De letters zijn nu dik en volledig in de AI-kleur.']},
   {v: 'v11.33', d: '20-12-2026', p: ['DC Klinieken-thema: de wallpaper op rapportages en dashboards is minder vervaagd, zodat het logo herkenbaar blijft.']},
   {v: 'v11.32', d: '20-12-2026', p: ['De letters AI in de AI-regel zijn dikker en staan altijd in de AI-kleur, met een donkere rand. In rust tikken ze af en toe even aan om je op de AI-optie te wijzen.']},
