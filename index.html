@@ -2768,11 +2768,14 @@ dialog#detail.bwvoorstel #detail-in > .stappen{display:none}   /* signalen staan
 /* klik je in de AI-regel, dan schuift hij omhoog uit; klik je in de reactie, dan wordt hij weer één regel en krijgt de reactie de ruimte */
 .tekstvak.metai textarea#tekst,.tekstvak.metai .linkveld[data-voor="tekst"]{transition:padding-bottom .22s ease}
 #detail .bv-regel textarea#bv-in{height:22px!important;min-height:22px!important;max-height:22px!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:min-height .22s ease,max-height .22s ease}
-#detail .tekstvak.aiopen .bv-regel{align-items:flex-start;padding-top:7px;padding-bottom:7px}
+/* AI aan: de AI-regel schuift over het hele reactieveld (de reactie blijft eronder bewaard); bij het resultaat schuift hij terug naar één regel */
+#detail .tekstvak.aiopen .bv-regel{top:1.5px;align-items:flex-start;padding-top:9px;padding-bottom:7px;border-radius:calc(var(--r-binnen,10px) - 1.5px);border-top-color:transparent;background:color-mix(in srgb,var(--ai-2) 5%,var(--vlak))}
+#detail .tekstvak.aiopen .bv-regel > .micknop{align-self:flex-end}
 #detail .tekstvak.aiopen .bv-regel > .ai-tag{margin-top:3px}
 #detail .tekstvak.aiopen .bv-regel #bv-stuur{align-self:flex-end}
-#detail .tekstvak.aiopen .bv-regel textarea#bv-in{height:auto!important;min-height:84px!important;max-height:160px!important;overflow:auto;white-space:normal}
-.tekstvak.metai.aiopen textarea#tekst,.tekstvak.metai.aiopen .linkveld[data-voor="tekst"]{padding-bottom:118px!important}
+#detail .tekstvak.aiopen .bv-regel textarea#bv-in{align-self:stretch;height:auto!important;min-height:0!important;max-height:none!important;overflow:auto;white-space:normal}
+#detail .tekstvak.aiopen .bv-regel.metvraag{align-content:flex-start}
+#detail .tekstvak.aiopen .bv-regel.metvraag textarea#bv-in{align-self:auto;min-height:84px!important;max-height:160px!important}
 .bv-sam2{display:flex;flex-direction:column;gap:6px;margin:-2px 0 6px}
 .bv-sam2 .bv-upr{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--grijs);min-width:0}
 .bv-sam2 .bv-tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--inkt)}.bv-sam2 .bv-tx em{font-style:normal;color:var(--grijs)}
@@ -3130,7 +3133,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.21', VERSIE_DATUM = '20-12-2026';
+const VERSIE = 'v11.22', VERSIE_DATUM = '20-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12784,6 +12787,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.22', d: '20-12-2026', p: ['Klik je in de AI-regel, dan schuift hij over het hele reactieveld zodat je ruimte hebt om te vertellen wat je deed. Staat het voorstel klaar, dan schuift hij terug naar één regel en zie je de aangepaste reactie en velden. Je reactie blijft altijd bewaard; met Esc ga je terug naar je reactie.']},
   {v: 'v11.21', d: '20-12-2026', p: ['De AI heeft een eigen kleur gekregen: een zacht verloop van lichtblauw naar lila. Klik je in de AI-regel onder je reactie, dan tekent zich een dunne rand in die kleur om het reactieveld en kun je meteen typen of praten.', 'Velden die de AI invult krijgen een rustige rand in dezelfde kleur (draait niet meer rond).']},
   {v: 'v11.20', d: '19-12-2026', p: ['Afhandelen dat op de achtergrond mislukt, gaat niet meer ongemerkt terug in je lijst: de melding gaat vanzelf weer open, met je reactie, notitie en status nog ingevuld en de fout van AFAS in beeld.']},
   {v: 'v11.19', d: '19-12-2026', groot: true, p: ['Inspreken: in het AI-veld, het reactieveld en de toelichting van een nieuwe melding staat een microfoon. Klik, praat, klik nog eens (of Enter): de tekst komt waar je cursor staat. Esc gooit de opname weg. De spraak gaat via onze eigen Azure-omgeving in de EU en wordt niet bewaard.']},
@@ -14540,12 +14544,18 @@ async function bvKlik(e){
   if(w === 'wijzig'){ s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); i.focus(); i.setSelectionRange(i.value.length, i.value.length); return; }   // de aangepaste update vervangt de oude: de AI krijgt de oude niet meer mee
   if(w === 'opnieuw'){ s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); return bvStuur(); }
 }
+function bvSchuif(tv, aan, van){   // AI-regel over het reactieveld schuiven (aan) of terug naar één regel; de reactie zelf blijft onaangeroerd
+  if(!tv) return; const rg = tv.querySelector('#bv-upd'); if(van == null) van = rg ? rg.offsetTop : null;
+  tv.classList.toggle('aiopen', !!aan); if(!rg || van == null || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  const naar = rg.offsetTop; if(Math.abs(van - naar) > 2 && rg.animate) rg.animate([{top: van + 'px'}, {top: naar + 'px'}], {duration: 280, easing: 'cubic-bezier(.2,.7,.2,1)'}); }
 document.addEventListener('focusin', e => { const tv = e.target.closest && e.target.closest('#detail .tekstvak.metai'); if(!tv) return;
-  if(e.target.id === 'bv-in' || (e.target.closest && e.target.closest('#bv-upd'))) tv.classList.add('aiopen'); else if(e.target.id === 'tekst' || (e.target.closest && e.target.closest('.linkveld[data-voor="tekst"]'))) tv.classList.remove('aiopen'); });
+  if(e.target.id === 'bv-in' || (e.target.closest && e.target.closest('#bv-upd'))){ if(!tv.classList.contains('aiopen')) bvSchuif(tv, true); } else if(e.target.id === 'tekst' || (e.target.closest && e.target.closest('.linkveld[data-voor="tekst"]'))) bvSchuif(tv, false); });
+document.addEventListener('keydown', e => { if(e.key !== 'Escape' || !e.target || e.target.id !== 'bv-in') return; const tv = e.target.closest('.tekstvak.aiopen'); if(!tv) return;
+  e.preventDefault(); e.stopPropagation(); const t = $('#tekst'); if(t) t.focus(); else bvSchuif(tv, false); }, true);   // Esc: terug naar je reactie, de dialoog blijft open
 document.addEventListener('mousedown', e => { const r = e.target.closest && e.target.closest('#detail #bv-upd'); if(!r || e.target.closest('button, textarea')) return;   // klik ergens in de AI-regel: meteen typen
   const i = $('#bv-in'); if(i && !i.disabled){ e.preventDefault(); i.focus(); } });
 document.addEventListener('focusout', e => { if(e.target.id !== 'bv-in') return; const tv = e.target.closest('.tekstvak');
-  setTimeout(() => { const i = $('#bv-in'); if(tv && i && document.activeElement !== i && !i.value.trim() && !i.disabled) tv.classList.remove('aiopen'); }, 120); });   // leeg en weggeklikt: weer klein
+  setTimeout(() => { const i = $('#bv-in'), rg = $('#bv-upd'), f = document.activeElement; if(tv && i && !i.disabled && tv.classList.contains('aiopen') && !(rg && rg.contains(f))) bvSchuif(tv, false); }, 120); });   // weggeklikt: weer één regel (wat je typte blijft in de regel staan)
 document.addEventListener('click', e => { const k = e.target.closest && e.target.closest('#k-opslaan'); const ss = $('#d-status');
   if(!k || !ss || ss.value !== 'sluit') return; const af = $('#k-afhandel'); if(!af || af.disabled) return; e.preventDefault(); e.stopPropagation(); af.click(); }, true);   // status Afgehandeld + Opslaan = afhandelen
 /* bijwerken met AI in elke melding (ook buiten Aandacht): hetzelfde AI-veld bovenin, dezelfde voorstellen in de velden */
@@ -14589,7 +14599,7 @@ function bvDicht(){ bvRonde++; const d = $('#detail'); if(d && d.classList.conta
 function bvBar(p, mode){
   // R3: de AI-regel zit ín het reactieveld (zoals Copilot in Outlook); na het invullen wordt het "Bijsturen", met eronder wat er verandert
   ['#bv-upd', '#bv-sam'].forEach(q => { const e = $(q); if(e && q === '#bv-upd') e.dataset.waarde = $('#bv-in') ? $('#bv-in').value : ''; });
-  const oud = $('#bv-upd'), waarde = oud && mode !== 'voorstel' ? oud.dataset.waarde || '' : '';   /* na het invullen is het veld leeg voor bijsturen */
+  const oud = $('#bv-upd'), waarde = oud && mode !== 'voorstel' ? oud.dataset.waarde || '' : '', oudTop = oud && oud.parentElement && oud.parentElement.classList.contains('aiopen') ? oud.offsetTop : null;   /* na het invullen is het veld leeg voor bijsturen */
   document.querySelectorAll('#bv-upd, #bv-sam').forEach(e => e.remove());   // altijd maar één AI-regel en één samenvatting (nooit dubbele id's)
   const tv = $('#detail .composer .tekstvak'), kop = $('#detail-in .dlg-kop'); if(!tv && !kop) return; if(tv) tv.classList.remove('metai');
   const s = bwS(p), x = bwX(p);
@@ -14614,9 +14624,9 @@ function bvBar(p, mode){
   const sc = $('#detail-in'), top = sc ? sc.scrollTop : 0;
   if(tv){ tv.insertAdjacentHTML('beforeend', h); tv.classList.add('metai');
     if(!tv.querySelector(':scope > .ai-rand')) tv.insertAdjacentHTML('beforeend', '<svg class="ai-rand" aria-hidden="true"><defs><linearGradient id="aiRandV" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stop-color="#B5D0FF"/><stop offset=".33" stop-color="#B9B6EE"/><stop offset=".66" stop-color="#C9A8DA"/><stop offset="1" stop-color="#B284B2"/></linearGradient></defs><rect pathLength="1" stroke="url(#aiRandV)"/></svg>');   // de rand die zich tekent bij aanzetten
-    { const rg = $('#bv-upd'), ruim = () => { const lv = tv.querySelector('.linkveld[data-voor="tekst"]') || $('#tekst'); if(lv && rg && rg.isConnected) lv.style.setProperty('padding-bottom', (rg.offsetHeight + 12) + 'px', 'important'); };
+    { const rg = $('#bv-upd'), ruim = () => { const lv = tv.querySelector('.linkveld[data-voor="tekst"]') || $('#tekst'); if(lv && rg && rg.isConnected && !tv.classList.contains('aiopen')) lv.style.setProperty('padding-bottom', (rg.offsetHeight + 12) + 'px', 'important'); };
       ruim(); if(window.ResizeObserver && rg){ const ro = new ResizeObserver(ruim); ro.observe(rg); } }
-    { const k = $('#k-clip'), o = tv.closest('.composer') && tv.closest('.composer').querySelector('.onder'); if(k && o && k.parentElement !== o){ k.classList.add('clipon'); o.prepend(k); } const m = $('.tekstvak > [data-mic="tekst"]'); if(m && o){ o.insertBefore(m, k && k.parentElement === o ? k.nextSibling : o.firstChild); } } tv.classList.toggle('aiopen', mode === 'denk' || (mode === 'vraag' && document.activeElement && document.activeElement.id === 'bv-in')); if(sam) tv.closest('.composer').insertAdjacentHTML('afterend', sam); try{ pasHoogteAan($('#tekst')); }catch(e){} }
+    { const k = $('#k-clip'), o = tv.closest('.composer') && tv.closest('.composer').querySelector('.onder'); if(k && o && k.parentElement !== o){ k.classList.add('clipon'); o.prepend(k); } const m = $('.tekstvak > [data-mic="tekst"]'); if(m && o){ o.insertBefore(m, k && k.parentElement === o ? k.nextSibling : o.firstChild); } } { const open = mode === 'denk' || (mode === 'vraag' && document.activeElement && document.activeElement.id === 'bv-in'); if(open || oudTop == null) tv.classList.toggle('aiopen', open); else bvSchuif(tv, false, oudTop); }   /* na het resultaat: zichtbaar terugschuiven naar één regel */ if(sam) tv.closest('.composer').insertAdjacentHTML('afterend', sam); try{ pasHoogteAan($('#tekst')); }catch(e){} }
   else kop.insertAdjacentHTML('afterend', h + sam);
   if(sc) sc.scrollTop = top;   // niet verspringen
   const i = $('#bv-in'); if(i){ i.value = waarde; bvInv(); if(mode === 'vraag' && BW.open) setTimeout(() => { const f = document.activeElement; if(i.isConnected && (!f || f === document.body || f.id === 'detail-in' || f.closest('#bw') || (f.closest('#detail') && !/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)))) i.focus({preventScroll: true}); }, 120); }   // in Aandacht meteen typen
