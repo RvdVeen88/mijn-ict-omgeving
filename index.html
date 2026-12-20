@@ -2754,12 +2754,12 @@ dialog#detail.bwvoorstel #detail-in > .stappen{display:none}   /* signalen staan
 /* geen sleephoekje rechtsonder: de AI-regel ligt daar (het vak groeit vanzelf mee) */
 .tekstvak.metai textarea#tekst,.tekstvak.metai .linkveld[data-voor="tekst"]{resize:none!important}
 /* AI-label in de regel: grijs in rust, in de AI-kleur zodra je erin klikt */
-.ai-tag{flex:none;display:block;width:20px;height:18px;-webkit-mask:var(--ai-masker) center/contain no-repeat;mask:var(--ai-masker) center/contain no-repeat;background:linear-gradient(100deg,var(--grijs) 0 38%,#1E6FD9 44%,#1E9EC9 50%,#2DBFA6 56%,var(--grijs) 62% 100%);background-size:300% 100%;background-position:120% 0;opacity:.75;transition:opacity .3s,transform .3s cubic-bezier(.3,1.4,.5,1)}
-/* in rust trekt eens in de ~8 s een glans in de AI-kleuren door de letters en over het lijntje erboven */
-@keyframes aiGlansTekst{0%,80%{background-position:120% 0}100%{background-position:-20% 0}}
-@keyframes aiGlansLijn{0%,78%{background-position:130% 0}100%{background-position:-30% 0}}
-#detail .tekstvak.metai:not(.aiopen) .ai-tag{animation:aiGlansTekst 8s cubic-bezier(.4,0,.2,1) infinite}
-#detail .tekstvak.metai:not(.aiopen) .bv-regel::after{content:'';position:absolute;left:0;right:0;top:-1.5px;height:1.5px;pointer-events:none;background:linear-gradient(90deg,transparent 0 38%,#1E9EC9 44%,#7FE3D0 50%,#2DBFA6 56%,transparent 62% 100%);background-size:300% 100%;animation:aiGlansLijn 8s cubic-bezier(.4,0,.2,1) infinite}
+.ai-tag{flex:none;display:block;width:20px;height:18px;-webkit-mask:var(--ai-masker) center/contain no-repeat;mask:var(--ai-masker) center/contain no-repeat;background:linear-gradient(90deg,var(--grijs) 0 30%,#1E6FD9 37%,#1E9EC9 50%,#2DBFA6 63%,var(--grijs) 70% 100%);background-size:400% 100%;background-position:100% 0;opacity:.75;transition:opacity .3s,transform .3s cubic-bezier(.3,1.4,.5,1)}
+/* in rust kleuren eens in de ~10 s de letters AI even helemaal in de AI-kleur (van links naar rechts), met een glans over het lijntje erboven */
+@keyframes aiGlansTekst{0%,80%{background-position:100% 0;opacity:.75;transform:none}85%{background-position:50% 0;opacity:1;transform:scale(1.06)}95%{background-position:50% 0;opacity:1;transform:scale(1.06)}100%{background-position:0 0;opacity:.75;transform:none}}
+@keyframes aiGlansLijn{0%,80%{background-position:130% 0}92%,100%{background-position:-30% 0}}
+#detail .tekstvak.metai:not(.aiopen) .ai-tag{animation:aiGlansTekst 10s ease-in-out infinite}
+#detail .tekstvak.metai:not(.aiopen) .bv-regel::after{content:'';position:absolute;left:0;right:0;top:-1.5px;height:1.5px;pointer-events:none;background:linear-gradient(90deg,transparent 0 38%,#1E9EC9 44%,#7FE3D0 50%,#2DBFA6 56%,transparent 62% 100%);background-size:300% 100%;animation:aiGlansLijn 10s ease-in-out infinite}
 /* openen en sluiten: de inhoud van de AI-regel komt zacht in beeld */
 @keyframes aiZacht{from{opacity:0;filter:blur(3px);transform:translateY(4px)}to{opacity:1;filter:none;transform:none}}
 #detail .bv-regel.aiwissel > *{animation:aiZacht .36s cubic-bezier(.2,.7,.2,1) both}
@@ -3141,7 +3141,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.26', VERSIE_DATUM = '20-12-2026';
+const VERSIE = 'v11.27', VERSIE_DATUM = '20-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -12795,6 +12795,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.27', d: '20-12-2026', p: ['De glans van de AI-regel is duidelijker: eens in de paar seconden kleuren de grijze letters AI even helemaal in de AI-kleur en worden dan weer grijs.']},
   {v: 'v11.26', d: '20-12-2026', p: ['De AI-regel trekt af en toe heel subtiel je aandacht: eens in de paar seconden glanst er een streep in de AI-kleuren door de letters AI en over het lijntje erboven.', 'Openen en sluiten van de AI-regel voelt zachter: de inhoud glijdt rustig in beeld.']},
   {v: 'v11.25', d: '20-12-2026', p: ['Nieuw AI-teken: de letters AI in de nieuwe AI-kleur, een verloop van blauw naar zeegroen. Overal in SubmIT hetzelfde: in de AI-regel, op het Overzicht, in Aandacht, bij voorstellen en in de kennisbank. Ook de rand, knoppen en ingevulde velden van de AI hebben deze kleur.']},
   {v: 'v11.24', d: '20-12-2026', p: ['In de AI-regel staat nu de AI-ster in plaats van het blokje “AI”: grijs in rust, in kleur zodra je erin klikt.']},
