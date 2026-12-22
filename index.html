@@ -3230,7 +3230,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.47', VERSIE_DATUM = '22-12-2026';
+const VERSIE = 'v11.48', VERSIE_DATUM = '22-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -7153,7 +7153,7 @@ function openDetailEcht(nr){
   $('#detail').onchange = e => { if(/^d-(afd|verantw|status|gepland)$/.test(e.target.id)) autoReactie(); mailVooraf(); };
   huidig.klaar = {ticket: [], reactie: []}; huidig.bijl = null; tipsReset(); { const sb = $('#ai-samen'); if(sb) sb.remove(); }
   (DEMO ? Promise.resolve() : zorgSbId(x)).then(() => { laadBijlagen(x); return toonReacties(x); }).catch(e => { const el = $('#tijdlijn'); if(el) el.innerHTML = `<h3>Reacties</h3><p class="hint">Het interne nummer van deze melding kon niet worden opgezocht: ${esc(e.message)}</p>`; const bl = $('#bijl-lijst'); if(bl) bl.innerHTML = '<span class="hint">Bijlagen ophalen kan niet zonder het interne nummer van de melding.</span>'; });
-  if(!x.afgesloten){ vulStatusKeuze(x); vulLocKeuze(x); Promise.all([vulAfdKeuze(x), vulVerantwKeuze(x), vulTypeKeuze(x)]).then(() => stelVoorBijBinnenkomst(x)).catch(() => {}); setTimeout(() => markeerOntbrekend(x), 0); }
+  if(!x.afgesloten){ vulStatusKeuze(x); vulLocKeuze(x); Promise.all([vulAfdKeuze(x), vulVerantwKeuze(x), vulTypeKeuze(x)]).then(() => stelVoorBijBinnenkomst(x)).then(() => veldAdvies(x)).catch(() => {}); setTimeout(() => markeerOntbrekend(x), 0); }
   const toelKlaar = x.toelichting == null || !x.toelichting ? toonToelichting(x) : null; if(pbIs(x) && !x.afgesloten) Promise.resolve(toelKlaar).catch(() => {}).then(() => pbResInit(x)); if(toelKlaar){} else if($('#d-toel') && $('#d-toel').tagName === 'TEXTAREA') pasToelHoogte($('#d-toel'));
   if(!alleDichtGeladen) laadAlleGesloten();   // archief alvast ophalen: nodig voor voorstellen (afdeling/type) bij binnenkomst
   if(x.melder) toonMelderInfo(x);
@@ -8159,6 +8159,7 @@ async function maakMelding(){
   const zet = (veld, v) => { if(veld && v !== '') w[veldCode(veld)] = veld.dataType === 'int' && !isNaN(+v) ? +v : v; };
   { const leeg = [m.afd && f.afd && !f.afd.value ? 'Afdeling' : '', m.loc && f.loc && !f.loc.value ? 'Locatie' : ''].filter(Boolean);
     if(leeg.length){ fout.textContent = `Vul ${leeg.join(' en ')} in; ${leeg.length === 1 ? 'dit veld is' : 'deze velden zijn'} verplicht.`; (leeg[0] === 'Afdeling' ? f.afd : f.loc).focus(); return; } }
+  if(f._dlKlaar){ const k = $('#n-maak'); if(k){ if(k.disabled) return; k.disabled = true; } let door = true; try{ door = await f._dlKlaar(); }catch(e){} finally{ if(k) k.disabled = false; } if(!door || !$('#n-form')) return; }   // datalek, cyberincident of kritieke storing niet gemarkeerd? eerst vragen
   if(f.sub && !f.sub.closest('b').hidden && f.sub.value){ const d = (INST.subKeuzes || []).find(d => d.label === f.sub.dataset.def), v = d && subVeld(m.alle || [], d); if(v) zet(v, f.sub.value); }
   if(m.afd && f.afd) zet(m.afd, f.afd.value); if(m.loc && f.loc) zet(m.loc, f.loc.value); if(m.type && f.type) zet(m.type, f.type.value);
   if((f.gepland && f.gepland.value) || (f.pstart && f.pstart.value) || (f.peind && f.peind.value)){ const sm = await laadSubjMeta().catch(() => ({})), chg = !document.querySelector('#n-form .nchg[hidden]');
@@ -11131,6 +11132,8 @@ const AI_DEMO = {
   leverancier: b => ({onderwerp: 'Storing: ' + ((b.melding || {}).onderwerp || 'melding'), tekst: 'Probleem\nDe applicatie reageert traag bij het openen van dossiers.\n\nImpact\nMeerdere medewerkers op één locatie kunnen niet vlot werken.\n\nSinds wanneer / hoe vaak\nSinds vanochtend; 3 meldingen.\n\nAl geprobeerd\nWerkplek herstart, andere werkplek geprobeerd.\n\nVerzoek\nWilt u onderzoeken of er een storing is en ons laten weten wanneer dit is opgelost?'}),
   cluster: b => { const l = b.meldingen || []; return {groepen: l.length >= 3 ? [{ids: l.slice(0, 3).map(m => m.id), titel: 'Mogelijke storing (demo)', waarom: 'Drie meldingen kort na elkaar over hetzelfde probleem.'}] : []}; },
   kbgaten: b => ({gaten: (b.groepen || []).slice(0, 3).map(g => ({id: g.id, titel: 'Instructie: ' + g.id, waarom: 'Komt vaak terug en is met een instructie zelf op te lossen.'}))}),
+  veldadvies: b => { const t = (b.melding.reacties || []).filter(r => !r.intern).slice(-1)[0], l = [], wacht = (b.melding.statusOpties || []).find(o => /melder/i.test(o));
+    if(t && t.wie === 'ICT' && /\?\s*$/.test(t.tekst.trim()) && wacht && !/melder/i.test(b.melding.status)) l.push({veld: 'status', waarde: wacht, waarom: 'ICT stelde als laatste een vraag aan de melder.'}); return {adviezen: l}; },
   verslag: b => ({tekst: `## In het kort\n- **${b.cijfers.binnengekomen.nu}** meldingen binnengekomen (vorige periode ${b.cijfers.binnengekomen.vorige}).\n- **${b.cijfers.afgehandeld.nu}** afgehandeld; nu ${b.cijfers.open} open.\n- Gemiddelde doorlooptijd ${b.cijfers.doorlooptijdWerkdagen} werkdagen.\n\n## Trends\n- Dit is een voorbeeld van de AI-analyse in de demo.\n\n## Opvallend\n- Veel meldingen over ${(b.onderwerpen || ['–'])[0]}.\n\n## Aandachtspunten\n- Overweeg een instructie voor het meest gemelde onderwerp.`}),
   audit: b => ({inleiding: 'Dit verslag laat zien welke periodieke taken de afdeling ICT heeft uitgevoerd (demo).', conclusie: 'De taken zijn grotendeels volgens plan uitgevoerd.', aandachtspunten: ['Leg bij elke taak het resultaat vast.'], per: Object.fromEntries((b.beoordelingen || []).map(d => [d.id, 'Uitgevoerd volgens planning (demo).']))})
 };
@@ -12155,37 +12158,56 @@ document.addEventListener('click', async e => {
    Cyberincident (beslisboom DC Klinieken, IGJ/Cbw): aantasting van beschikbaarheid, integriteit, vertrouwelijkheid of authenticiteit van systemen of gegevens,
      ook door een technische fout (storing, foutieve update). Mogelijk significant (Ja - ernstig) als minstens één van de vier criteria ja of onbekend is:
      1 kritisch bedrijfsproces > 4 uur stil (of dreigt), 2 cruciale systemen ernstig verstoord/beschadigd/vernietigd, 3 bedrijfsgevoelige info, bijzondere
-     persoonsgegevens (medisch) of BSN gelekt, 4 blijvend letsel, ziekenhuisopname of overlijden. Dan direct escaleren naar ICT en Privacy & Informatiebeveiliging. */
+     persoonsgegevens (medisch) of BSN gelekt door een vermoedelijk kwaadwillende handeling, 4 blijvend letsel, ziekenhuisopname of overlijden. Dan direct escaleren naar ICT en Privacy & Informatiebeveiliging.
+   Termijnen: datalek met risico binnen 72 uur bij de AP; significant cyberincident binnen 24 uur via MijnNCSC (Cyberbeveiligingswet, geldt sinds 15-08-2026). */
 const dlPlat = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ');
-const CBW_CRIT = ['Kritisch bedrijfsproces langer dan 4 uur stil (of dreigt)', 'Cruciale netwerk- of informatiesystemen ernstig verstoord, beschadigd of vernietigd', 'Bedrijfsgevoelige informatie, bijzondere persoonsgegevens (medisch) of BSN gelekt', 'Blijvend letsel, ziekenhuisopname of overlijden'];
+const CBW_CRIT = ['Kritisch bedrijfsproces langer dan 4 uur stil (of dreigt)', 'Cruciale netwerk- of informatiesystemen ernstig verstoord, beschadigd of vernietigd', 'Bedrijfsgevoelige informatie, medische gegevens of BSN gelekt door een vermoedelijk kwaadwillende', 'Blijvend letsel, ziekenhuisopname of overlijden'];
 const DL_REGELS = {
   ernstig: [
     [/\b(ransomware|cryptolocker|gehackt|gehacked|hacker|hack)\b/, 'hack of ransomware: gegevens mogelijk bij kwaadwillenden'],
     [/\b(laptop|telefoon|mobiel|usb|stick|tablet|harde schijf)\b.{0,40}\b(gestolen|kwijt|verloren|vermist)\b|\b(gestolen|kwijt|verloren|vermist)\b.{0,40}\b(laptop|telefoon|mobiel|usb|stick|tablet)\b/, 'apparaat met mogelijk persoonsgegevens kwijt of gestolen'],
-    [/\b(bsn|burgerservicenummer|kopie (van )?(id|identiteitsbewijs|paspoort|rijbewijs)|id-?kopie)\b/, 'BSN of kopie identiteitsbewijs betrokken'],
+    [/\b(bsn|burgerservicenummer|kopie (van )?(id|identiteitsbewijs|paspoort|rijbewijs)|id-?kopie)\b[^!?\n]{0,80}\b(gestuurd|verstuurd|gemaild|gedeeld|gelekt|zichtbaar|openbaar|kwijt|gestolen|onbeveiligd|verkeerde|extern)\b|\b(gestuurd|verstuurd|gemaild|gedeeld|gelekt|zichtbaar|openbaar|kwijt|gestolen|onbeveiligd)\b[^!?\n]{0,60}\b(bsn|burgerservicenummer|kopie (van )?(id|identiteitsbewijs|paspoort|rijbewijs)|id-?kopie)\b/, 'BSN of kopie identiteitsbewijs gedeeld of gelekt'],
+    [/\b(iedereen|alle (medewerkers|collega['’]?s|patienten)|onbevoegden|bezoekers|patienten|voorbijgangers|anderen)\b[^.!?\n]{0,50}\b(kan|kunnen|konden|kon|liepen|zagen|zien|meelezen|meekijken|inzien)\b[^!?\n]{0,50}\b(patient(en|namen|gegevens)?|dossiers?|persoonsgegevens|bsn)\b[^.!?\n]{0,20}\b(zien|inzien|lezen|openen|bekijken)\b|\b(emma|dossiers?|patientgegevens|patientnamen)\b[^.!?\n]{0,40}\b(open|zichtbaar|onvergrendeld|te lezen|niet vergrendeld)\b[^!?\n]{0,60}\b(wachtkamer|patienten|bezoekers|balie|gang|voorbijgangers)\b|\b(wachtkamer|balie|gang)\b[^!?\n]{0,60}\b(emma|dossiers?|patientgegevens)\b[^.!?\n]{0,20}\b(open|zichtbaar|te lezen)\b/, 'patiëntgegevens zichtbaar voor onbevoegden'],
+    [/\b(ingelogd|inlog(poging)?|aangemeld|aanmelding)\b[^!?\n]{0,60}\b(vanuit|uit) (het )?(buitenland|rusland|china|nigeria|amerika|vs|india|iran|onbekende? \w+|een ander land)\b/, 'aanmelding vanaf een onverwachte plek: account mogelijk in verkeerde handen'],
+    [/\bverzonden items\b[^!?\n]{0,60}\b(niet ken|niet herken|niet (zelf )?(verstuurd|gestuurd|verzonden)|vreemde|onbekende)\b/, 'onbekende mails in Verzonden items: account mogelijk overgenomen'],
     [/\b(alle|meerdere|veel|tientallen|honderden|groep|lijst (met|van)|bestand (met|van)|export (met|van)|overzicht (met|van))\b.{0,40}\b(patienten|clienten|medewerkers|adressen|persoonsgegevens|dossiers)\b(?=[^.!?\n]*\b(verstuurd|gestuurd|gemaild|gedeeld|gelekt|uitgelekt|ingezien|bekeken|kwijt|verloren|gestolen|openbaar|zichtbaar voor|verkeerde (ontvanger|persoon|mail|adres)|naar (een )?(verkeerde|externe|onbekende))\b)|\b(verstuurd|gestuurd|gemaild|gedeeld|gelekt|uitgelekt|ingezien|kwijt|verloren|gestolen|openbaar)\b[^.!?\n]{0,60}\b(gegevens|dossiers|uitslagen|adressen) van (alle|meerdere|veel|tientallen|honderden)\b/, 'gegevens van meerdere personen gedeeld, gelekt of kwijt'],
     [/\b(openbaar|online gezet|op internet|social media|facebook|instagram|in de krant)\b.{0,40}\b(gegevens|dossier|patient|foto)/, 'gegevens mogelijk openbaar geworden'],
     [/\b(onbekende|derde partij|externe partij|onbevoegde|vreemde)\b.{0,30}\b(gegevens|dossier|patient|uitslag|toegang)/, 'gegevens bij een onbekende of onbevoegde'],
     [/\b(zonder behandelrelatie|onbevoegd\w*|uit nieuwsgierigheid|nieuwsgierig\w*|meegekeken|ingekeken|gesnuffeld)\b.{0,40}\b(dossier|epd|emma|gegevens|mailbox|applicatie)|\b(dossier|epd|mailbox)\b.{0,40}\b(onbevoegd\w*|zonder reden|zonder behandelrelatie|ingezien door (een )?(collega|medewerker|onbekende))/, 'mogelijk onbevoegde toegang tot een dossier, mailbox of applicatie'],
     [/\b(dossier|dossiers|map|papieren|documenten|brieven|uitdraai\w*|formulieren|post|tas)\b.{0,40}\b(kwijt|verloren|gestolen|vermist|zoekgeraakt|laten liggen)\b|\b(kwijt|verloren|gestolen|vermist|zoekgeraakt)\b.{0,40}\b(dossier|dossiers|map|documenten|papieren|uitdraai\w*)\b/, 'documenten of dossiers met persoonsgegevens kwijt of gestolen'],
     [/\b(phishing|phising|nep-?mail|verdachte (mail|link))\b.{0,80}\b(ingevuld|ingelogd|geklikt|inloggegevens|gegevens (gedeeld|afgegeven))|\b(ingevuld|ingelogd|geklikt)\b.{0,60}\b(phishing|phising|nep|verdachte)/, 'phishing waarbij gegevens of een account geraakt kunnen zijn'],
-    [/\b(meerdere|alle) (locaties|klinieken|vestigingen)\b.{0,60}\b(gegevens|dossiers|patienten|persoonsgegevens)/, 'meerdere locaties geraakt'],
+    [/\b(laptop|telefoon|mobiel|usb|stick|tablet|harde schijf|dossiers?|map|documenten|papieren)\b[^.!?\n]{0,50}\b(is zoek|zijn zoek|zoekgeraakt|verdwenen|ontvreemd|niet (meer )?terug te vinden|laten liggen)\b/, 'apparaat of documenten met mogelijk persoonsgegevens kwijt'],
+    [/\b(bestanden|computer|pc|laptop|documenten|alles)\b[^!?\n]{0,40}\b(versleuteld|encrypted|gegijzeld|vergrendeld door)\b|\b(losgeld|bitcoins?)\b/, 'lijkt op ransomware: gegevens mogelijk bij kwaadwillenden'],
+    [/\b(patient|client|iemand|melder|medewerker)\w*\b[^.!?\n]{0,30}\b(ziet|zag|zien|krijgt|kreeg)\b[^.!?\n]{0,50}\b(gegevens|afspraken|afspraak|uitslag(en)?|dossier|brieven|brief)\b[^.!?\n]{0,20}\bvan (een )?(iemand anders|ander(e)?|andere (patient|client|persoon|medewerker))\b/, 'iemand ziet gegevens van een ander'],
+    [/\b(foto|filmpje|video|gegevens|naam|dossier|screenshot|uitslag)\b[^.!?\n]{0,40}\b(patient|client)\w*\b[^.!?\n]{0,60}\b(whats ?app|app-?groep|facebook|instagram|tiktok|social media|prive-?mail|gmail|hotmail)\b|\b(whats ?app|app-?groep|prive-?mail|gmail|hotmail)\b[^.!?\n]{0,60}\b(patient|client)(gegevens|en|e|)\b/, 'patiëntgegevens gedeeld via een privékanaal'],
+    [/\b(iedereen|alle (adressen|ontvangers|namen|patienten)|adressen|ontvangers)\b[^.!?\n]{0,30}\bin (de |het )?(cc|aan)\b|\bcc\b[^.!?\n]{0,20}\b(in plaats van|ipv|i\.p\.v\.)[^.!?\n]{0,8}\bbcc\b/, 'mail met zichtbare adressen van meerdere ontvangers'],
+    [/\b(meerdere|alle) (locaties|klinieken|vestigingen)\b.{0,60}\b(gegevens|dossiers|persoonsgegevens)\b[^.!?\n]{0,40}\b(gelekt|openbaar|zichtbaar|kwijt|gestolen|verstuurd)/, 'meerdere locaties geraakt'],
     [/\b(journalist|pers|media-?aandacht|in het nieuws|reputatie\w*)\b/, 'mogelijk media-aandacht of reputatieschade'],
     [/\bbcc\b.{0,30}\b(niet|vergeten)|\b(aan|cc)\b.{0,20}\b(alle|meerdere) (patienten|clienten|ontvangers)/, 'mail met zichtbare adressen van meerdere ontvangers']],
   regulier: [
     [/\b(brief|brieven|uitslag|verslag|recept|verwijzing|document|formulier|ontslagbrief|correspondentie|bijlage|mail|e-mail|afspraakbevestiging|factuur)\b.{0,60}\b(verkeerde|andere|onjuiste|foute)\b.{0,20}\b(patient|client|persoon|zorgverlener|huisarts|specialist|adres|ontvanger|kliniek)/, 'document of bericht naar of bij de verkeerde persoon'],
     [/\b(verkeerde|andere|onjuiste|foute)\b.{0,20}\b(patient|client|zorgverlener|huisarts|specialist|ontvanger|adres|persoon)\b.{0,60}\b(gestuurd|verstuurd|gemaild|meegegeven|gegeven|ontvangen|gefaxt|gedeeld|terechtgekomen|beland)/, 'gegevens naar of bij de verkeerde persoon'],
     [/\b(per ongeluk|abusievelijk|onterecht|per abuis)\b.{0,40}\b(gestuurd|verstuurd|gemaild|meegegeven|gedeeld|ingezien|geopend)\b/, 'per ongeluk gedeeld, verstuurd of ingezien'],
+    [/\b(gestuurd|verstuurd|gemaild|verzonden|gefaxt|meegegeven|bezorgd|afgegeven)\b[^.!?\n]{0,40}\b(verkeerde?|onjuiste?|foute?)\b[^.!?\n]{0,15}\b(patient|client|persoon|zorgverlener|huisarts|specialist|e-?mailadres|mailadres|adres|ontvanger|praktijk|afdeling)\b/, 'gegevens naar de verkeerde ontvanger'],
+    [/\b(brief|uitslag|recept|verslag|formulier|post)\b[^.!?\n]{0,60}\b(voor|van) (een )?(andere?|iemand anders)\b[^.!?\n]{0,20}\b(patient|client|persoon|bedoeld|was)\b/, 'document van of voor iemand anders'],
     [/\b(verkeerde|ander|andere) (patient|dossier|client)\b.{0,40}\b(geopend|ingezien|bijgewerkt|vastgelegd|gekoppeld|ingevoerd|gescand|opgeslagen)/, 'gegevens in of uit het verkeerde dossier'],
     [/\b(uitslag(en)?|dossiers?|brief|verslag|documenten?|patientgegevens|gegevens van (een )?patient)\b.{0,40}\b(per ongeluk|onbedoeld|abusievelijk)\b.{0,20}\b(verwijderd|gewist|vernietigd|overschreven)\b|\b(per ongeluk|onbedoeld|abusievelijk)\b.{0,20}\b(verwijderd|gewist|vernietigd|overschreven)\b.{0,40}\b(uitslag(en)?|dossiers?|brief|verslag|documenten?|patientgegevens)\b/, 'persoonsgegevens onbedoeld verwijderd of vernietigd'],
+    [/\b(lag|lagen|liggen|ligt|gevonden|aangetroffen|slinger\w*)\b[^.!?\n]{0,50}\b(patient\w*|dossiers?|uitslag(en)?|persoonsgegevens|medische gegevens)\b[^.!?\n]{0,60}\b(wachtkamer|printer|prullenbak|container|gang|toilet|straat|parkeer\w*|balie|kantine)\b|\b(patient\w*|dossiers?|uitslag(en)?|persoonsgegevens)\b[^.!?\n]{0,40}\b(lag|lagen|gevonden|aangetroffen|slinger\w*)\b[^.!?\n]{0,40}\b(wachtkamer|printer|prullenbak|container|gang|toilet|straat|parkeer\w*|balie|kantine)\b/, 'gegevens onbeheerd achtergelaten'],
     [/\b(datalek|privacy-?incident|inbreuk op (de )?privacy)\b/, 'datalek genoemd in de melding']],
   cyber: [   // stap 1 van de beslisboom
     [/\b(phishing|phising|malware|virus|ransomware|trojan|gehackt|gehacked|hacker|ddos|dos-aanval|cyberaanval|spoofing|ceo-?fraude|cryptolocker)\b/, 'phishing, malware, hack of aanval'],
     [/\b(verdachte|vreemde|nep) (mail|e-mail|link|bijlage|inlog\w*|sms|melding)/, 'verdachte mail of link'],
     [/\b(account|mailbox)\b.{0,20}\b(overgenomen|gehackt|gecompromitteerd|misbruikt)|\b(wachtwoord|inloggegevens)\b.{0,25}\b(gelekt|gestolen|ingevuld op|afgegeven|gedeeld met)\b|\b(onbevoegde|ongeautoriseerde) toegang\b|\binlogpoging(en)?\b|\b(mfa|authenticator)\b.{0,30}\b(onverwacht|niet zelf|niet aangevraagd)/, 'onbevoegde toegang of misbruikt account'],
+    [/\b(bestanden|computer|pc|laptop|documenten|alles)\b[^!?\n]{0,40}\b(versleuteld|encrypted|gegijzeld|vergrendeld door)\b|\b(losgeld|bitcoins?)\b/, 'lijkt op ransomware'],
+    [/\b(authenticator|mfa|verificatie|goedkeuring)\w*\b[^!?\n]{0,50}\bniet (zelf )?(aanvra\w*|aangevraagd|gedaan|gevraagd)\b/, 'aanmeldverzoeken die de gebruiker niet zelf deed: iemand heeft mogelijk het wachtwoord'],
+    [/\b(microsoft|helpdesk|bank|iemand)\b[^!?\n]{0,60}\b(gebeld|belde|bellen|telefoon)\w*\b[^!?\n]{0,80}\b(overgenomen|overnemen|meegekeken|toegang gegeven|teamviewer|anydesk)\b|\b(anydesk|teamviewer)\b[^!?\n]{0,60}\b(onbekende|gebeld|microsoft)\b/, 'een onbekende kreeg via de telefoon toegang tot de pc'],
+    [/\b(nepfactuur|valse factuur|factuurfraude|spookfactuur)\b|\b(betaald|overgemaakt)\b[^!?\n]{0,60}\b(nep|zogenaamd|valse|oplichting|fraude)\w*\b/, 'factuurfraude of oplichting'],
+    [/\b(pop-?up|scherm|melding)\b[^!?\n]{0,60}\b(nummer|telefoonnummer)\b[^.!?\n]{0,20}\bbellen\b/, 'nepmelding die vraagt om te bellen'],
+    [/\b(ingelogd|inlog(poging)?|aangemeld|aanmelding)\b[^!?\n]{0,60}\b(vanuit|uit) (het )?(buitenland|rusland|china|nigeria|amerika|vs|india|iran|onbekende? \w+|een ander land)\b|\bverzonden items\b[^!?\n]{0,60}\b(niet ken|niet herken|vreemde|onbekende)\b/, 'iemand anders gebruikt mogelijk het account'],
+    [/\b(oud-?medewerker|ex-?medewerker|oud-?collega|ex-?collega|uit dienst|niet meer in dienst)\b[^.!?\n]{0,60}\b(heeft nog|kan nog|nog steeds|heeft (nog )?steeds)\b[^.!?\n]{0,40}\b(toegang|inloggen|bij|in)\b/, 'oud-medewerker heeft nog toegang'],
     [/\b(foutieve|mislukte|kapotte) update\b|\bna (de |een )?update\b.{0,60}\b(werkt niet|niet beschikbaar|plat|down|onbereikbaar|kapot|vastgelopen)|\b(gegevens|data|bestanden|documenten?|dossiers?|uitslag(en)?)\b.{0,30}\b(verdwenen|kwijt|corrupt|beschadigd|niet (meer )?terug te (halen|vinden))\b|\b(per ongeluk|onbedoeld|abusievelijk|zomaar)\b.{0,20}\b(verwijderd|gewist|overschreven)\b/, 'foutieve update of gegevens onbedoeld verdwenen of beschadigd']],
   cyberErnstig: [   // stap 2: aanwijzingen voor de criteria (de duur van een kritieke storing telt SubmIT zelf)
-    [/\b(ransomware|cryptolocker|versleuteld door)\b/, 2], [/\b(alle|meerdere) (systemen|locaties|klinieken)\b.{0,40}\b(plat|down|onbereikbaar|niet beschikbaar|uitgevallen)/, 2],
+    [/\b(ransomware|cryptolocker|versleuteld door|losgeld|bitcoins?)\b|\b(bestanden|alles|documenten)\b[^!?\n]{0,40}\b(versleuteld|encrypted|gegijzeld)\b/, 2], [/\b(alle|meerdere) (systemen|locaties|klinieken)\b.{0,40}\b(plat|down|onbereikbaar|niet beschikbaar|uitgevallen)/, 2],
     [/\b(bsn|burgerservicenummer|medische gegevens|patientgegevens|dossiers?)\b.{0,40}\b(gelekt|gestolen|buitgemaakt|openbaar|bij kwaadwillenden)/, 3], [/\b(gelekt|gestolen|buitgemaakt)\b.{0,40}\b(bsn|medische|patient|dossier)/, 3],
     [/\b(letsel|ziekenhuisopname|overleden|overlijden)\b/, 4], [/\b(emma|epd|telefonie|netwerk|internet)\b.{0,40}\b(plat|down|uitgevallen|niet beschikbaar)\b.{0,40}\b(uur|uren|hele dag|de hele ochtend)/, 1]]
 };
@@ -12199,34 +12221,40 @@ const DL_KAPING = [
   `\\b(account|mailbox|outlook|mail)\\b[^.!?\\n]{0,25}\\b(verstuurt|stuurt|verzendt|verspreidt)\\b[^.!?\\n]{0,40}\\b(${DL_RAAR.slice(1, -1)}|zelf|vanzelf|uit zichzelf)\\b`,
   `\\b(vanuit|vanaf|met|via)\\b[^.!?\\n]{0,30}\\b${DL_BOX}\\b[^.!?\\n]{0,60}\\b(alle|al (mijn|haar|zijn|onze)|honderden|tientallen|\\d{2,})\\b[^.!?\\n]{0,20}\\b(contacten|contactpersonen|relaties|leveranciers|adressen)\\b`,
   `\\b${DL_MAIL}\\b[^!?\\n]{0,60}\\b((heb|heeft|hebben) (ik|zij|ze|hij|wij|we) (zelf )?niet|(ik|zij|ze|hij|wij|we|zelf) (heb|heeft|hebben)( dit| die| deze| ze)? (zelf )?niet( zelf)?|niet door (mij|haar|hem|ons)|buiten (mij|haar|hem|ons) om|zonder (mijn|haar|zijn|ons) medeweten)\\b[^.!?\\n]{0,15}\\b${DL_STUUR}\\b`,
-  `\\b(contacten|contactpersonen|leveranciers?|relaties|klanten|huisartsen|verwijzers|collega'?s|ontvangers|mensen)\\b[^!?\\n]{0,60}\\b${DL_RAAR}\\b[^.!?\\n]{0,15}\\b${DL_MAIL}\\b[^.!?\\n]{0,12}\\bvan (mij|mijn|haar|hem|ons|onze)\\b`,
+  `\\b(contacten|contactpersonen|leveranciers?|relaties|klanten|huisartsen|verwijzers|collega['’]?s|ontvangers|mensen)\\b[^!?\\n]{0,60}\\b${DL_RAAR}\\b[^.!?\\n]{0,15}\\b${DL_MAIL}\\b[^.!?\\n]{0,12}\\bvan (mij|mijn|haar|hem|ons|onze)\\b`,
   `\\b(account|mailbox)\\b[^.!?\\n]{0,20}\\b(gekaapt|gecompromitteerd|misbruikt)\\b|\\b(account|mailbox)\\b[^.!?\\n]{0,20}\\bovergenomen door (een )?(onbekende|hacker|derde|kwaadwillende|crimineel)`].map(q => new RegExp(q));
 const dlKaping = t => !/\b(nieuwsbrief|mailing|uitnodiging|kerstkaart|enquete)\b/.test(t) && DL_KAPING.some(re => re.test(t));
 const DL_KAPING_STAPPEN = ['Blokkeer het account, trek alle actieve sessies in en reset daarna het wachtwoord en de MFA-methodes.', 'Controleer op mailboxregels, doorstuuradressen, toegevoegde MFA-methodes en apps met toegang tot het account.', 'Zoek uit welke mail naar welke ontvangers is gegaan en welke gegevens in de mailbox stonden; leg dit met tijden vast in de melding.', 'Controleer de aanmeldingen van dit account en of collega’s dezelfde mail kregen of op de link klikten.'];
 // regels: datalek {dl: nee/regulier/ernstig}, cyber {nee/regulier/ernstig} met criteria, reden en twijfel (dan ook AI vragen)
 function dlRegels(onderwerp, tekst, x){
   const t = dlPlat(onderwerp + ' \n ' + tekst), raak = l => (l.find(([re]) => re.test(t)) || [])[1] || '';
-  const e = raak(DL_REGELS.ernstig), r = raak(DL_REGELS.regulier), kap = dlKaping(t);
+  // wachtwoord ingevuld na een link: geslaagde phishing, tenzij het over een gewone activatie of inlogfout gaat
+  const link = /\b(link|qr[- ]?code)\b[^!?\n]{0,40}\b(geklikt|geopend|gescand)\b[^!?\n]{0,60}\b(wachtwoord|inloggegevens|ingelogd|ingevuld|code)\b|\b(wachtwoord|inloggegevens|gegevens)\b[^.!?\n]{0,30}\b(ingevuld|ingevoerd|afgegeven)\b[^!?\n]{0,60}\b(link|mail|site|website)\b/.test(t) && !/\b(activ\w+|kom er niet in|foutmelding|werkt niet|verlopen|registr\w+|vragenlijst)\b/.test(t);
+  const los = /\b(oplader|lader|adapter|kabel|hoes|muis|headset|oortjes)\b/.test(t) && !/\b(patient|dossier|gegevens)/.test(t);   // alleen een los accessoire kwijt
+  const e = (los ? '' : raak(DL_REGELS.ernstig)) || (link ? 'inloggegevens ingevuld na een link: account mogelijk in verkeerde handen' : ''), r = raak(DL_REGELS.regulier), kap = dlKaping(t);
   const pg = /\b(patient|client|dossier|uitslag|brief|gegevens|bsn|adres|medewerker)/.test(t);   // gaat het over persoonsgegevens?
   // verkeerde ontvanger: alleen regulier als de verwijdering aantoonbaar is (werkinstructie afhandelen datalek); anders direct P&IB
   const nietWeg = r && /\bniet (verwijderd|vernietigd|teruggebracht|teruggestuurd|terug ontvangen)\b|\bgeen (reactie|bevestiging)\b|\breageert niet\b|\bweigert\b|\bonbekende ontvanger\b/.test(t);
-  const dl = kap || e && (pg || /hack|ransomware|laptop|telefoon|usb|stick|phishing|phising|mailbox|account/.test(t)) ? 'ernstig' : nietWeg ? 'ernstig' : r ? 'regulier' : 'nee';
+  const dl = kap || e && (pg || /hack|ransomware|laptop|telefoon|mobiel|tablet|usb|stick|phishing|phising|mailbox|account|wachtwoord|inloggegevens|versleuteld|losgeld|\bb?cc\b|verzonden items|ingelogd|aanmelding/.test(t)) ? 'ernstig' : nietWeg ? 'ernstig' : r ? 'regulier' : 'nee';
   // kritieke storing: blokkeert direct de patiëntenzorg én er is geen workaround; ondersteunende systemen (financiën, HR, salaris) = hoog, niet kritiek
-  const zorg = /\b(emma|epd|patientendossier|telefonie|netwerk|internet|alle (pc|computers|werkplekken)|röntgen|rontgen|pacs|lab|zorgdomein)\b.{0,50}\b(plat|down|uitgevallen|niet beschikbaar|onbereikbaar|werkt niet|ligt eruit)\b/.test(t);
-  const geenWa = /\bgeen (workaround|alternatief|uitwijk\w*|noodprocedure)\b|\b(patienten|spreekuur|zorg|ok|operaties?)\b.{0,30}\b(kunnen niet|ligt stil|stilgelegd|geblokkeerd|niet doorgaan)\b/.test(t);
+  const kanNiet = /\b(niemand|(op )?geen enkele \w+|niet( meer)?)\b[^.!?\n]{0,30}\b(in|bij|met) (de |het )?(emma|epd|patientendossier|pacs)\b/.test(t) && /\b(niemand|geen enkele|we|wij|iedereen|hele|alle|meerdere)\b/.test(t) && !/\b(traag|langzaam)\b/.test(t);   // "we kunnen op geen enkele werkplek in Emma"
+  const zorg = /\b(emma|epd|patientendossier|telefonie|netwerk|internet|alle (pc|computers|werkplekken)|röntgen|rontgen|pacs|lab|zorgdomein)\b.{0,50}\b(plat|down|uitgevallen|niet beschikbaar|onbereikbaar|werkt niet|ligt eruit|eruit)\b/.test(t) || kanNiet;
+  const geenWa = /\bgeen (workaround|alternatief|uitwijk\w*|noodprocedure)\b|\b(patienten|spreekuur|spreekuren|poli|zorg|ok|operaties?)\b.{0,30}\b(kunnen niet|ligt stil|stilgelegd|geblokkeerd|niet doorgaan|wachten)\b/.test(t);
   const steun = /\b(afas|profit|insite|salaris|hrm?|financ\w*|boekhouding|declarat\w*)\b/.test(t) && !zorg;
   const kritiek = zorg && geenWa ? 'ja' : steun && x && x.kritiek ? 'nee' : '';
-  let cr = kap ? 'account lijkt overgenomen: er wordt mail mee verstuurd' : raak(DL_REGELS.cyber);
+  // aanval of misbruik (alleen dan telt criterium 3, het lekken van gegevens, mee: de regeling voor de zorg vraagt een vermoedelijk kwaadwillende handeling)
+  const aanval = kap ? 'account lijkt overgenomen: er wordt mail mee verstuurd' : link ? 'inloggegevens ingevuld na een link (geslaagde phishing)' : raak(DL_REGELS.cyber.slice(0, -1));
+  let cr = aanval || raak(DL_REGELS.cyber.slice(-1));
   // beslisboom stap 1: uitval of verstoring van netwerk, telefonie of een kernsysteem voor een locatie, afdeling of iedereen = cyberincident (ook zonder aanval)
-  const SYS = '(emma|epd|netwerk|internet|wifi|telefonie|telefoon(centrale)?|rdp|avd|remote|werkplekken|citrix|server(s)?|afas|insite|mail|outlook|exchange|teams|zorgdomein|pacs|rontgen|lab|printers?|vpn|sharepoint|onedrive)';
+  const SYS = '(emma|epd|netwerk|internet|wifi|telefonie|telefoon(centrale)?|rdp|avd|remote|werkplekken|citrix|server(s)?|afas|insite|mail|outlook|exchange|teams|zorgdomein|pacs|rontgen|lab|printers|vpn|sharepoint|onedrive)';
   const breed = new RegExp(`\\b(alle|iedereen|hele|heel de|meerdere|niemand|locatie|afdeling|kliniek|vestiging|landelijk|overal)\\b[^.!?\\n]{0,60}\\b${SYS}\\b|\\b${SYS}\\b[^.!?\\n]{0,60}\\b(alle|iedereen|hele|meerdere|niemand|locatie|afdeling|kliniek|vestiging|overal)\\b`).test(t);
-  const uitval = new RegExp(`\\b${SYS}\\b[^.!?\\n]{0,50}\\b(storing|verstoring|plat|down|uitgevallen|uitval|niet beschikbaar|onbereikbaar|ligt eruit|werkt niet|doet het niet|geen verbinding)\\b|\\b(storing|verstoring|uitval|geen)\\b[^.!?\\n]{0,20}\\b${SYS}\\b`).test(t);
+  const uitval = new RegExp(`\\b${SYS}\\b[^.!?\\n]{0,50}\\b(storing|verstoring|plat|down|uitgevallen|uitval|niet beschikbaar|onbereikbaar|ligt eruit|eruit|werkt niet|doet het niet|geen verbinding)\\b|\\b(storing|verstoring|uitval|geen)\\b[^.!?\\n]{0,20}\\b${SYS}\\b`).test(t);
   const sysOnd = new RegExp(`\\b(storing|verstoring|uitval)\\b`).test(dlPlat(onderwerp)) && new RegExp(`\\b${SYS}\\b`).test(dlPlat(onderwerp));   // "Emma storing", "storing telefonie"
-  if(!cr && ((uitval && breed) || sysOnd)) cr = 'uitval of verstoring van een systeem voor een locatie, afdeling of iedereen';
+  if(!cr && ((uitval && breed) || sysOnd || kanNiet)) cr = 'uitval of verstoring van een systeem voor een locatie, afdeling of iedereen';
   // een kritieke storing is een aantasting van de beschikbaarheid; langer dan 4 uur = criterium 1
   const lang = (kritiek === 'ja' || (x && x.kritiek && !steun)) && x && ((x.opgelost && x.aangemaakt && (+x.opgelost - +x.aangemaakt) > 4 * 36e5) || (!x.opgelost && x.aangemaakt && Date.now() - +x.aangemaakt > 4 * 36e5));
   if(!cr && ((x && x.kritiek && !steun) || kritiek === 'ja')) cr = 'storing waardoor systemen of gegevens niet beschikbaar zijn';
-  const crit = [...new Set(DL_REGELS.cyberErnstig.filter(([re]) => re.test(t)).map(([, n]) => n).concat(lang ? [1] : []).concat(dl === 'ernstig' && /bsn|medisch|patient|dossier/.test(t) && cr ? [3] : []).concat(kap ? [3] : []))].sort();
+  const crit = [...new Set(DL_REGELS.cyberErnstig.filter(([re]) => re.test(t)).map(([, n]) => n).concat(lang ? [1] : []).concat(dl === 'ernstig' && aanval && /bsn|medisch|patient|dossier|mailbox|wachtwoord|inloggegevens/.test(t) ? [3] : []).concat(kap ? [3] : []))].sort();
   const cyber = cr ? (crit.length ? 'ernstig' : 'regulier') : 'nee';
   return {dl, ...(kap ? {kaping: true, stappen: DL_KAPING_STAPPEN} : {}), dlReden: kap ? 'account verstuurt zelf mail: onbevoegde toegang tot de mailbox' : dl === 'ernstig' ? (e || r + ' en verwijdering niet aantoonbaar') : r, cyber, cyberReden: cr, criteria: crit, kritiek, kritiekReden: kritiek === 'ja' ? 'patiëntenzorg direct geblokkeerd en geen workaround' : kritiek === 'nee' ? 'ondersteunend systeem: classificeer als hoog, niet als kritiek' : '',
     twijfel: !!(e || r || cr || kritiek) && !(dl === 'regulier' && !e && !cr)};
@@ -12236,7 +12264,7 @@ const dlHash = s => { let h = 0; for(const c of String(s)) h = (h * 31 + c.charC
 const dlOnthoud = () => opslag.get('mict-dl-advies') || {};
 /* AI leest de melding inhoudelijk (elke open melding, één keer per inhoud; de uitkomst wordt per melding onthouden).
    Lukt AI niet, dan gelden de vaste regels als vangnet. */
-const DL_AI_V = 5;   // versie van de AI-beoordeling; oudere uitkomsten worden opnieuw beoordeeld
+const DL_AI_V = 6;   // versie van de AI-beoordeling; oudere uitkomsten worden opnieuw beoordeeld
 // tekst voor de beoordeling: toelichting + de laatste reacties (daar staat bij een storing vaak het echte verloop)
 const dlReacCache = new Map();
 async function dlTekst(x, opHalen = true){
@@ -12253,7 +12281,7 @@ async function dlBeoordeel(sleutel, onderwerp, tekst, x){
   if(!String(onderwerp + tekst).trim()) return r;
   const ken = sleutel !== 'nieuw' && dlOnthoud()[sleutel]; if(ken && ken.h === h) return ken.b;
   const k = sleutel + '|' + h; if(DL.cache.has(k)) return DL.cache.get(k);
-  const p = aiApi({soort: 'datalek', melding: {onderwerp: x ? anoniem(onderwerp, x) : mailAnoniem(onderwerp), toelichting: (x ? anoniem(tekst, x) : mailAnoniem(tekst)).slice(0, 3400)}, kritiek: !!(x && x.kritiek), ...(/^\d+$/.test(sleutel) ? {deel: true, ...(DL.vers === sleutel ? {vers: true} : {})} : {})})
+  const p = aiApi({soort: 'datalek', melding: {onderwerp: x ? anoniem(onderwerp, x) : mailAnoniem(onderwerp), toelichting: (x ? anoniem(tekst, x) : mailAnoniem(tekst)).slice(0, 3400)}, kritiek: !!(x && x.kritiek), ...(sleutel === 'nieuw' ? {concept: true} : {}), ...(/^\d+$/.test(sleutel) ? {deel: true, ...(DL.vers === sleutel ? {vers: true} : {})} : {})})
     .then(j => { const dl = j.datalek === 'onzeker' ? (r.dl === 'nee' ? 'regulier' : r.dl) : j.datalek;
       let cy = ['nee', 'regulier', 'ernstig'].includes(j.cyber) ? j.cyber : r.cyber;
       if(x && x.kritiek && cy === 'nee') cy = r.cyber;   // een kritieke storing is volgens de beslisboom altijd een cyberincident
@@ -12281,10 +12309,15 @@ function dlMail(c, x, b, soort){
   const url = REDIRECT + '#melding=' + encodeURIComponent(kaalNr(x.nr)), ik = profiel && profiel.naam ? profiel.naam : '';
   const cyb = soort === 'cyber' || soort === 'beide';
   const onderwerp = soort === 'beide' ? `Mogelijk ernstig datalek en significant cyberincident – melding ${kaalNr(x.nr)}` : cyb ? `Mogelijk significant cyberincident – melding ${kaalNr(x.nr)}` : `Mogelijk ernstig datalek – melding ${kaalNr(x.nr)}`;
-  const crit = cyb ? '\nMogelijk geraakte criteria (beslisboom, IGJ):\n' + CBW_CRIT.map((c, i) => `${b.criteria.includes(i + 1) ? '☒' : '☐'} ${i + 1}. ${c}`).join('\n') + '\n' : '';
-  const body = `Hoi ${String(c.naam).split(' ')[0]},\n\nIn SubmIT staat melding ${kaalNr(x.nr)} die mogelijk ${soort === 'beide' ? 'een ernstig datalek én een significant cyberincident (Cbw)' : cyb ? 'een significant cyberincident (Cbw)' : 'een groot of ernstig datalek'} is.\n\nOnderwerp: ${x.onderwerp || ''}\nMelder: ${x.melder || ''}\nLocatie: ${locVan(x) || '-'}\nAangemaakt: ${x.aangemaakt ? fmtDatum(x.aangemaakt) + ' ' + fmtTijd(x.aangemaakt) : '-'}\nInschatting: ${b.waarom || (cyb ? b.cyberReden : b.dlReden) || 'zie melding'}\n${crit}\nMelding openen: ${url}\n\n${soort === 'beide' ? 'Wil je beoordelen of dit binnen 72 uur bij de Autoriteit Persoonsgegevens gemeld moet worden, en samen met ons of het een significant incident onder de Cbw is (IGJ)?' : cyb ? 'Wil je samen met ons beoordelen of dit een significant incident onder de Cbw is en of het bij de IGJ gemeld moet worden?' : 'Wil je beoordelen of dit binnen 72 uur bij de Autoriteit Persoonsgegevens gemeld moet worden en of betrokkenen geïnformeerd moeten worden?'}\n\nGroet,\n${ik}`;
+  const crit = cyb ? '\nMogelijk geraakte criteria (beslisboom):\n' + CBW_CRIT.map((c, i) => `${b.criteria.includes(i + 1) ? '☒' : '☐'} ${i + 1}. ${c}`).join('\n') + '\n' : '';
+  const body = `Hoi ${String(c.naam).split(' ')[0]},\n\nIn SubmIT staat melding ${kaalNr(x.nr)} die mogelijk ${soort === 'beide' ? 'een ernstig datalek én een significant cyberincident (Cbw)' : cyb ? 'een significant cyberincident (Cbw)' : 'een groot of ernstig datalek'} is.\n\nOnderwerp: ${x.onderwerp || ''}\nMelder: ${x.melder || ''}\nLocatie: ${locVan(x) || '-'}\nAangemaakt: ${x.aangemaakt ? fmtDatum(x.aangemaakt) + ' ' + fmtTijd(x.aangemaakt) : '-'}\nInschatting: ${b.waarom || (cyb ? b.cyberReden : b.dlReden) || 'zie melding'}\n${crit}\nMelding openen: ${url}\n\n${soort === 'beide' ? 'Wil je beoordelen of dit binnen 72 uur bij de Autoriteit Persoonsgegevens gemeld moet worden, en samen met ons of het een significant cyberincident is (Cyberbeveiligingswet: dan binnen 24 uur melden via MijnNCSC)?' : cyb ? 'Wil je samen met ons beoordelen of dit een significant cyberincident is (Cyberbeveiligingswet)? Dan moet het binnen 24 uur gemeld zijn via MijnNCSC.' : 'Wil je beoordelen of dit binnen 72 uur bij de Autoriteit Persoonsgegevens gemeld moet worden en of betrokkenen geïnformeerd moeten worden?'}\n\nGroet,\n${ik}`;
   return `mailto:${encodeURIComponent(c.mail || '')}?subject=${encodeURIComponent(onderwerp)}&body=${encodeURIComponent(body)}`;
 }
+// uiterste meldtijd, gerekend vanaf het aanmaken van de melding (dan weten we het)
+const dlUiterlijk = (x, uur) => { const d = new Date(+((x && x.aangemaakt) || Date.now()) + uur * 36e5); return `${['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'][d.getDay()]} ${fmtDatum(d).slice(0, 5)} ${fmtTijd(d)}`; };
+const dlRang = b => !b ? 0 : (b.dl === 'ernstig' ? 4 : b.dl === 'regulier' ? 2 : 0) + (b.cyber === 'ernstig' ? 4 : b.cyber === 'regulier' ? 1 : 0) + (b.kritiek === 'ja' ? 3 : 0);
+// in gewone woorden wat het lijkt te zijn: "Let op: dit lijkt een ernstig datalek en een ernstig cyberincident"
+const dlWat = b => { const l = [b.kritiek === 'ja' ? 'een kritieke storing' : '', b.dl !== 'nee' ? `een ${b.dl === 'ernstig' ? 'ernstig ' : ''}datalek` : '', b.cyber !== 'nee' ? `een ${b.cyber === 'ernstig' ? 'ernstig ' : ''}cyberincident` : ''].filter(Boolean); return l.length > 1 ? l.slice(0, -1).join(', ') + ' en ' + l[l.length - 1] : l[0] || ''; };
 const dlHoofd = s => String(s || '').replace(/^./, c => c.toUpperCase());
 // welke velden wijken af van het advies (die krijgen een opvallende rand tot ze goed staan)
 function dlNodig(b, staat){
@@ -12305,7 +12338,7 @@ function dlTipHtml(b, staat, x){
   if(dlGoed && cyGoed && !krAdv && (!ernstig || staat.gemaild)) return '';   // alles staat goed en (bij ernstig) is er gemaild
   const pill = (t, k) => `<span class="dl-pill ${k}">${t}</span>`;
   const uit = (b.kritiek ? pill(`Kritieke storing: ${b.kritiek === 'ja' ? 'Ja' : 'Nee – hoog'}`, b.kritiek === 'ja' ? 'rood' : 'grijs') : '') + pill(`Datalek: ${dlJa ? 'Ja – ' + b.dl : 'Nee'}`, b.dl === 'ernstig' ? 'rood' : dlJa ? 'oranje' : 'grijs') + (staat.cyberVeld || cyJa ? pill(`Cyberincident: ${cyJa ? 'Ja – ' + b.cyber : 'Nee'}`, b.cyber === 'ernstig' ? 'rood' : cyJa ? 'oranje' : 'grijs') : '');
-  const termijn = ernstig ? `<span class="dl-termijn">${[b.dl === 'ernstig' ? 'AP binnen 72 uur' : '', b.cyber === 'ernstig' ? 'Cbw: zo snel mogelijk' : ''].filter(Boolean).join(' · ')}</span>` : '';
+  const termijn = ernstig ? `<span class="dl-termijn">${[b.cyber === 'ernstig' ? `Cyberincident melden uiterlijk ${dlUiterlijk(x, 24)}` : '', b.dl === 'ernstig' ? `Datalek melden uiterlijk ${dlUiterlijk(x, 72)}` : ''].filter(Boolean).join(' · ')}</span>` : '';
   const waarom = b.waarom || [b.kritiek ? dlHoofd(b.kritiekReden) : '', dlJa ? dlHoofd(b.dlReden) : '', cyJa ? dlHoofd(b.cyberReden) + (b.cyber === 'ernstig' && b.criteria.length ? ' (mogelijk geraakt: ' + b.criteria.map(n => CBW_CRIT[n - 1].replace(/^./, c => c.toLowerCase())).join('; ') + ')' : '') : ''].filter(Boolean).join('. ') + '.';
   const zet = [krAdv === 'aan' ? 'vink <i>Kritieke storing</i> aan' : krAdv === 'uit' ? 'zet <i>Kritieke storing</i> uit (dit is een storing met prioriteit hoog)' : '', !dlGoed ? `vink <i>Datalek</i> aan${staat.ernstVeld ? ` met ernst <i>${dlHoofd(b.dl)}</i>` : ''}` : '', !cyGoed ? `zet <i>Cyberincident</i> op <i>Ja – ${b.cyber}</i>` : ''].filter(Boolean).join(' en ');
   const stappen = [];
@@ -12317,12 +12350,12 @@ function dlTipHtml(b, staat, x){
   if(dlJa && (b.ontbreekt || []).length) stappen.push([`Leg nog vast in de melding: ${esc(b.ontbreekt.join(', '))}.`, '']);
   if(krAdv === 'aan') stappen.push(['Na opslaan krijgt iedereen in SubmIT de kritieke storing te zien; houd de melding bij met updates en vul <i>Storing opgelost</i> in zodra het weer werkt.', '']);
   if(b.cyber === 'regulier' && !ernstig) stappen.push(['Behandel het cyberincident volgens de reguliere incidentprocedure en beoordeel opnieuw als er nieuwe informatie is.', '']);
-  if(ernstig) stappen.push([dlHoofd(`${b.dl === 'ernstig' ? 'Marleen beoordeelt of het binnen 72 uur bij de AP gemeld moet worden' : ''}${b.dl === 'ernstig' && b.cyber === 'ernstig' ? ', en ' : ''}${b.cyber === 'ernstig' ? 'beoordeel samen met Marleen of het een significant incident onder de Cbw is (IGJ)' : ''}. Wacht niet tot alle gevolgen bekend zijn.`) + (b.dl === 'ernstig' ? ' Doe zelf geen toezeggingen over een AP-melding (externe communicatie via Marketing &amp; Communicatie) en sluit pas af als P&amp;IB heeft bevestigd dat het geregeld is.' : ''), '']);
-  return `<section class="dl-advies${ernstig ? ' ernstig' : ''}"><div class="dl-akop">${AI_ICO(16)}<b>${b.ai ? 'AI-advies' : 'Advies'} · ${krAdv && !dlJa && !cyJa ? 'kritieke storing' : krAdv ? 'kritieke storing, datalek en cyberincident' : 'datalek en cyberincident'}</b><span style="flex:1"></span>${x ? '<button type="button" class="linkknop" data-dlopnieuw>opnieuw beoordelen</button>' : ''}<button type="button" class="linkknop" data-dlnee>niet van toepassing</button></div>
+  if(ernstig) stappen.push([dlHoofd(`${b.dl === 'ernstig' ? 'Marleen beoordeelt of het binnen 72 uur bij de AP gemeld moet worden' : ''}${b.dl === 'ernstig' && b.cyber === 'ernstig' ? ', en ' : ''}${b.cyber === 'ernstig' ? 'beoordeel samen met Marleen of het een significant cyberincident is; zo ja, dan moet het binnen 24 uur gemeld zijn via MijnNCSC' : ''}. Wacht niet tot alle gevolgen bekend zijn.`) + (b.dl === 'ernstig' ? ' Doe zelf geen toezeggingen over een AP-melding (externe communicatie via Marketing &amp; Communicatie) en sluit pas af als P&amp;IB heeft bevestigd dat het geregeld is.' : ''), '']);
+  return `<section class="dl-advies${ernstig ? ' ernstig' : ''}"><div class="dl-akop">${AI_ICO(16)}<b>${krAdv === 'uit' && !dlJa && !cyJa ? 'Dit lijkt geen kritieke storing' : `Let op: dit lijkt ${dlWat(b)}`}</b>${b.bezig ? '<span class="hint">AI kijkt mee…</span>' : ''}<span style="flex:1"></span>${x ? '<button type="button" class="linkknop" data-dlopnieuw>opnieuw beoordelen</button>' : ''}<button type="button" class="linkknop" data-dlnee>niet van toepassing</button></div>
     <div class="dl-uit">${uit}${termijn}</div>
     <p class="dl-waarom"><b>Waarom</b>${esc(waarom)}</p>
     <div class="dl-vk">Vervolgstappen</div><ol class="dl-stappen">${stappen.map(([tx, kn], i) => `<li><span class="dl-nr">${i + 1}</span><span class="dl-st">${tx}</span>${kn ? `<span class="dl-kn">${kn}</span>` : ''}</li>`).join('')}</ol>
-    <p class="dl-voet">Op basis van de inhoud van de melding, de criteria voor een kritieke storing, de criteria van de Autoriteit Persoonsgegevens en de beslisboom cyberincidenten (IGJ) · advies, ICT beslist</p></section>`;
+    <p class="dl-voet">Op basis van de inhoud van de melding, de criteria voor een kritieke storing, de criteria van de Autoriteit Persoonsgegevens en de beslisboom cyberincidenten. De meldtijden tellen vanaf het aanmaken van de melding · advies, ICT beslist</p></section>`;
 }
 // keuzelijsten (ernst datalek, cyberincident) vullen uit AFAS en tonen als de velden bestaan
 async function dlVelden(ernstSel, cyberSel, cyberLabel, x){
@@ -12361,6 +12394,7 @@ async function dlDetailInit(x, opnieuw, bVast){
   if(DL.negeer().has(String(x.nr)) && !bVast) return;
   if(opnieuw){ const o = dlOnthoud(); delete o[String(x.nr)]; opslag.set('mict-dl-advies', o); DL.cache.clear(); DL.vers = String(x.nr); }
   const b = bVast || await dlBeoordeel(String(x.nr), x.onderwerp || '', await dlTekst(x), x);
+  if(huidig && huidig.x === x) huidig.dlB = b;
   if(!huidig || huidig.x !== x || !$('#dl-tip') || gen !== x._dlGen) return;
   const contacten = b.dl === 'ernstig' || b.cyber === 'ernstig' ? await dlContacten() : [];
   const gemaild = () => (opslag.get('mict-dl-gemaild') || []).includes(String(x.nr));
@@ -12380,24 +12414,44 @@ async function dlDetailInit(x, opnieuw, bVast){
     if(e.target.closest('[data-dlnee]')){ const s = DL.negeer(); s.add(String(x.nr)); opslag.set('mict-dl-negeer', [...s].slice(-500)); vak.hidden = true; dlMarkeer({}, {a: $('#d-kritiek') && $('#d-kritiek').closest('label'), b: dd && dd.closest('label'), c: sel, d: csel}); }
   };
 }
+// typ je in een open melding iets wat op een datalek, cyberincident of kritieke storing wijst, dan kijkt SubmIT opnieuw (zelfde adviesblok). Bevestigt AI het niet, dan blijft het advies zoals het was.
+{ let tmr = 0; document.addEventListener('input', e => { if(!isTekstVeld(e.target) || !e.isTrusted || !huidig || !huidig.x) return; clearTimeout(tmr); tmr = setTimeout(async () => {
+    const x = huidig && huidig.x, t = $('#tekst'), tx = t ? t.value.trim() : ''; if(!x || x.afgesloten || x.inuit || tx.length < 15 || DL.negeer().has(String(x.nr)) || t.closest('.aivst')) return;
+    const oud = dlRang(huidig.dlB); if(dlRang(dlRegels('', tx, x)) <= oud) return;
+    const b = await dlBeoordeel('bw:' + x.nr, x.onderwerp || '', 'Nieuwste update van ICT: ' + tx.slice(0, 1200) + '\n\n' + (await dlTekst(x, false)), x);
+    if(huidig && huidig.x === x && $('#tekst') === t && dlRang(b) > oud) dlDetailInit(x, false, b); }, 1200); }); }
 function dlNieuwInit(){
   const f = $('#n-form'), vak = $('#n-dl-tip'); if(!f || !vak) return;
   let m = {}; dlVelden(f.dlernst, f.cyber, $('#n-cyber-l'), null).then(r => { m = r; toon(); });
   const toon = () => { if(f.dlernst && m.dlErnst) f.dlernst.hidden = !f.datalek.checked; };
   f.datalek.addEventListener('change', toon);
-  let tmr = 0, nee = false;
-  let laatste = null;
-  const kijk = async () => { if(nee || !$('#n-form')) return; const b = laatste = await dlBeoordeel('nieuw', f.ond.value, f.tx.value, {kritiek: f.kritiek && f.kritiek.checked});
-    const staat = {datalek: f.datalek.checked, ernst: dlErnstVan(f.dlernst), ernstVeld: !!m.dlErnst, cyber: dlCyberVan(f.cyber), cyberVeld: !!m.cyber, kritiek: !!(f.kritiek && f.kritiek.checked)};
-    const h = dlTipHtml(b, staat, null); vak.innerHTML = h; vak.hidden = !h;
-    dlMarkeer(h ? dlNodig(b, staat) : {}, {kritiek: f.kritiek && f.kritiek.closest('label'), datalek: f.datalek.closest('label'), ernst: f.dlernst, cyber: f.cyber}); };
-  const later = () => { clearTimeout(tmr); tmr = setTimeout(kijk, 2500); };   // pas na een korte pauze in het typen
-  [f.datalek, f.dlernst, f.cyber, f.kritiek].forEach(e => e && e.addEventListener('change', () => { if(laatste) kijk(); }));
-  f.ond.addEventListener('input', later); f.tx.addEventListener('input', later); f.kritiek && f.kritiek.addEventListener('change', later); f.tx.addEventListener('blur', () => { clearTimeout(tmr); kijk(); });
+  /* Tijdens het typen: de vaste regels kijken meteen mee (een derde seconde na de laatste toets), AI leest mee bij een korte pauze en verfijnt.
+     Alleen het nieuwste antwoord telt. "Niet van toepassing" geldt tot het door nieuwe tekst ernstiger lijkt. */
+  let tmr = 0, tmrAi = 0, neeRang = -1, laatste = null, gen = 0, gezien = false, tekstNu = '';
+  const lees = () => f.ond.value + '\n' + f.tx.value, xNu = () => ({kritiek: f.kritiek && f.kritiek.checked});
+  const staatNu = () => ({datalek: f.datalek.checked, ernst: dlErnstVan(f.dlernst), ernstVeld: !!m.dlErnst, cyber: dlCyberVan(f.cyber), cyberVeld: !!m.cyber, kritiek: !!(f.kritiek && f.kritiek.checked)});
+  const zetVak = b => { laatste = b; const st = staatNu(), h = dlRang(b) > neeRang ? dlTipHtml(b, st, null) : ''; vak.innerHTML = h; vak.hidden = !h;
+    dlMarkeer(h ? dlNodig(b, st) : {}, {kritiek: f.kritiek && f.kritiek.closest('label'), datalek: f.datalek.closest('label'), ernst: f.dlernst, cyber: f.cyber});
+    if(h && !gezien){ gezien = true; vak.scrollIntoView({block: 'nearest', behavior: 'smooth'}); } };   // de eerste keer in beeld; daarna niet meer verspringen
+  const snel = () => { const r = dlRegels(f.ond.value, f.tx.value, xNu()); if(dlRang(r)) zetVak({...r, bezig: true}); else if(laatste && laatste.bezig) zetVak(r); };
+  const kijk = async () => { if(!$('#n-form')) return null; const g = ++gen, t = lees(), b = await dlBeoordeel('nieuw', f.ond.value, f.tx.value, xNu());
+    if(g !== gen || !$('#n-form')) return null; tekstNu = t; zetVak(b); return b; };
+  const later = () => { gen++; clearTimeout(tmr); clearTimeout(tmrAi); tmr = setTimeout(snel, 350); tmrAi = setTimeout(kijk, 1500); };
+  [f.datalek, f.dlernst, f.cyber, f.kritiek].forEach(e => e && e.addEventListener('change', () => { if(laatste) zetVak(laatste); }));
+  f.ond.addEventListener('input', later); f.tx.addEventListener('input', later); f.kritiek && f.kritiek.addEventListener('change', later); f.tx.addEventListener('blur', () => { if(lees() !== tekstNu && lees().trim()){ clearTimeout(tmrAi); kijk(); } });
+  // vóór het aanmaken: is de laatste tekst beoordeeld, en is overgenomen wat nodig is? Duurt AI te lang, dan gelden de vaste regels
+  f._dlKlaar = async () => { clearTimeout(tmr); clearTimeout(tmrAi);
+    if(lees() !== tekstNu){ const b = await Promise.race([kijk(), new Promise(r => setTimeout(() => r(null), 5000))]); if(!b){ gen++; zetVak(dlRegels(f.ond.value, f.tx.value, xNu())); } }
+    if(!laatste || dlRang(laatste) <= neeRang) return true;
+    const nodig = dlNodig(laatste, staatNu()); if(!nodig.datalek && !nodig.ernst && !nodig.cyber && !(nodig.kritiek && laatste.kritiek === 'ja')) return true;
+    const w = await vraagKeuze(dlHoofd(`dit lijkt ${dlWat(laatste)}`), `${laatste.waarom || dlHoofd([laatste.dlReden, laatste.cyberReden, laatste.kritiekReden].filter(Boolean).join('; ')) + '.'}\n\nDe melding is nog niet zo gemarkeerd.`, [{v: 'terug', t: 'Terug'}, {v: 'zonder', t: 'Toch aanmaken'}, {v: 'met', t: 'Markeren en aanmaken', vol: true}]);
+    if(w === 'met') neem(); return w !== 'terug'; };
+  const neem = () => { if(laatste.dl !== 'nee'){ f.datalek.checked = true; toon(); dlZetErnst(f.dlernst, laatste.dl); } if(laatste.cyber !== 'nee') dlZetCyber(f.cyber, laatste.cyber === 'ernstig' ? 'J2' : 'J1');
+    if(f.kritiek && laatste.kritiek && f.kritiek.checked !== (laatste.kritiek === 'ja')){ f.kritiek.checked = laatste.kritiek === 'ja'; document.querySelectorAll('#n-form .nopg').forEach(n => n.hidden = !f.kritiek.checked); } zetVak(laatste); };
   vak.addEventListener('click', e => {
-    const z = e.target.closest('[data-dlzet]'); if(z){ f.datalek.checked = true; toon(); dlZetErnst(f.dlernst, z.dataset.dlzet); kijk(); return; }
-    if(e.target.closest('[data-dlover]') && laatste){ if(laatste.dl !== 'nee'){ f.datalek.checked = true; toon(); dlZetErnst(f.dlernst, laatste.dl); } if(laatste.cyber !== 'nee') dlZetCyber(f.cyber, laatste.cyber === 'ernstig' ? 'J2' : 'J1'); if(f.kritiek && laatste.kritiek){ f.kritiek.checked = laatste.kritiek === 'ja'; f.kritiek.dispatchEvent(new Event('change', {bubbles: true})); } kijk(); return; }
-    if(e.target.closest('[data-dlnee]')){ nee = true; vak.hidden = true; dlMarkeer({}, {a: f.kritiek && f.kritiek.closest('label'), b: f.datalek.closest('label'), c: f.dlernst, d: f.cyber}); }
+    const z = e.target.closest('[data-dlzet]'); if(z){ f.datalek.checked = true; toon(); dlZetErnst(f.dlernst, z.dataset.dlzet); if(laatste) zetVak(laatste); return; }
+    if(e.target.closest('[data-dlover]') && laatste){ neem(); return; }
+    if(e.target.closest('[data-dlnee]')){ neeRang = dlRang(laatste); vak.hidden = true; dlMarkeer({}, {a: f.kritiek && f.kritiek.closest('label'), b: f.datalek.closest('label'), c: f.dlernst, d: f.cyber}); }
   });
 }
 
@@ -12699,6 +12753,40 @@ function stelVoorBijBinnenkomst(x){
   if(v && v.type) zetVeldVoorstel($('#d-type'), v.type.waarde, voorstelUitleg(v.type));
   zetKnoppen(); mailVooraf(); triageKaart(x, v);
 }
+/* Advies per veld in een open melding: AI leest de melding en de reacties en zegt welk veld niet (meer) klopt: status, type, afdeling, locatie, geplande datum.
+   Extern ticket en telefoonnummer haalt SubmIT zelf uit de tekst. Het advies staat onder het veld met ✓ en ×; er verandert niets tot je ✓ klikt en opslaat.
+   Eén keer per inhoud, gedeeld met collega's. In Aandacht met AI geldt je eigen update; daar staat dit uit. */
+const VA_VELD = {status: '#d-status', type: '#d-type', afdeling: '#d-afd', locatie: '#d-loc', gepland: '#d-gepland', extern: '#d-extern', bereikbaar: '#d-tel'};
+const vaWeg = () => opslag.get('mict-advies-weg') || [], vaKey = (x, a) => `${x.nr}|${a.veld}|${norm(a.waarde)}`;
+const vaOpties = sel => { const e = $(sel); return e && e.options ? [...new Set([...e.options].filter(o => o.value && !o.value.startsWith('__') && o.value !== 'sluit').map(o => o.textContent.trim()).filter(Boolean))] : []; };
+async function veldAdvies(x){
+  const kan = () => huidig && huidig.x === x && $('#detail').open && !$('#detail').classList.contains('bwvoorstel');
+  if(x.afgesloten || x.inuit || pbIs(x) || !kan()) return;
+  for(let i = 0; i < 40 && kan(); i++){ const s = $('#d-status'); if(!s || s.tagName !== 'SELECT' || (!s.disabled && s.options.length > 1)) break; await new Promise(r => setTimeout(r, 200)); }
+  await dlTekst(x); if(!kan()) return;
+  let l = bvSlimVelden(x, '').map(a => ({veld: a.soort, waarde: a.waarde, waarom: a.waarom}));
+  try{ const st = vaOpties('#d-status').filter(v => !/^nieuw/i.test(v));
+    const reac = (dlReacCache.get(String(x.nr)) || []).filter(r => r.tekst).slice(-8).map(r => ({wie: r.intern ? 'ICT, interne notitie' : anoniem(r.wie || '', x, 'de melder') === 'de melder' ? 'de melder' : 'ICT', datum: r.t ? tdIso(r.t) : '', intern: !!r.intern, tekst: anoniem(kort(kaal(r.tekst), 700), x, 'de melder')}));
+    const j = await aiApi({soort: 'veldadvies', deel: true, vandaag: tdIso(new Date()), melding: {onderwerp: anoniem(x.onderwerp || '', x), toelichting: anoniem(kort(kaal(x.toelichting || toelCache.get(String(x.nr)) || ''), 1500), x), status: toonStatus(x.status) || '', type: x.type || '', afdeling: x.afdeling || '', locatie: locVan(x) || '', gepland: x.gepland ? tdIso(x.gepland) : '',
+      statusOpties: st, typeOpties: vaOpties('#d-type'), afdelingOpties: vaOpties('#d-afd'), locatieOpties: vaOpties('#d-loc'), reacties: reac}});
+    l = l.concat((j.adviezen || []).filter(a => VA_VELD[a.veld])); }catch(e){}   // AI niet beschikbaar: alleen wat SubmIT zelf vindt
+  if(kan()) l.forEach(a => vaToon(x, a));
+}
+function vaToon(x, a){
+  const el = $(VA_VELD[a.veld]), w = el && (el.closest('b') || el.parentElement); if(!w || el.disabled || !a.waarde || vaWeg().includes(vaKey(x, a))) return;
+  if(w.querySelector('.vstel') || w.classList.contains('aivst') || (el.dataset.oud !== undefined && el.value !== el.dataset.oud)) return;   // er staat al een voorstel of je hebt het veld zelf al aangepast
+  const sluit = a.veld === 'status' && a.waarde === 'Afgehandeld', o = el.options && !sluit ? [...el.options].find(o => o.value && (norm(o.textContent) === norm(a.waarde) || (a.veld === 'status' && bwStKey(o.textContent) === bwStKey(a.waarde)))) : null;
+  if(el.options && !sluit && (!o || o.selected)) return;
+  if(a.veld === 'gepland' && (!/^\d{4}-\d\d-\d\d$/.test(a.waarde) || a.waarde < tdIso(new Date()) || a.waarde === el.value)) return;
+  const toon = a.veld === 'gepland' ? fmtDatum(new Date(a.waarde + 'T00:00:00')) : a.waarde;
+  w.insertAdjacentHTML('beforeend', `<span class="vstel aisug" data-va="${esc(a.veld)}"><span class="vst-l" title="${esc(a.waarom || '')}">${AI_ICO(12)}Advies: ${esc(toon)}</span><button type="button" data-vaok aria-label="Overnemen: ${esc(toon)}" title="Overnemen">✓</button><button type="button" class="vst-weg" data-vaweg aria-label="Niet van toepassing" title="Niet van toepassing">×</button></span>`);
+  const p = w.lastElementChild; p.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; e.preventDefault(); p.remove();
+    if(b.hasAttribute('data-vaweg')){ opslag.set('mict-advies-weg', [...vaWeg(), vaKey(x, a)].slice(-300)); return; }
+    const ow = bvOud(el), ov = el.value; if(sluit && ![...el.options].some(q => q.value === 'sluit')) el.add(new Option('Afgehandeld', 'sluit'));
+    el.value = sluit ? 'sluit' : o ? o.value : a.waarde; el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); bvMarkeer(el, a.waarom || 'Advies van AI, door jou overgenomen.', ow, ov);
+    $('#detail').dataset.gewijzigd = '1'; try{ zetKnoppen(); mailVooraf(); }catch(x){} });
+  el.addEventListener('change', e => { if(e.isTrusted) p.remove(); }, {once: true});   // zelf iets gekozen: advies weg
+}
 /* Triagekaart bij een nieuwe melding (nog zonder verantwoordelijke): in één oogopslag wat SubmIT al weet.
    - voorstellen voor afdeling en type staan bij de velden zelf (✦ Voorstel ✓ ×), hier alleen genoemd;
    - lijkt de melding op een lopende storing (meerdere vergelijkbare meldingen in korte tijd)? dan meteen bekijken of als kritieke storing markeren;
@@ -12991,6 +13079,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.48', d: '22-12-2026', groot: true, p: ['Nieuwe melding: SubmIT waarschuwt al tijdens het typen als het op een datalek, cyberincident of kritieke storing lijkt. AI leest daarna mee en verfijnt het advies. Maak je de melding aan zonder te markeren, dan vraagt SubmIT eerst of je dat zeker weet.', 'Open melding: AI zegt per veld wat niet meer klopt, zoals status, type, afdeling, locatie of geplande datum. Het advies staat onder het veld: ✓ neemt het over, × haalt het weg. Er verandert niets tot je opslaat.', 'Typ je in een reactie iets wat op een datalek of cyberincident wijst, dan komt het advies ook dan in beeld.', 'De criteria zijn nagelopen. Je ziet nu tot wanneer je kunt melden: een datalek binnen 72 uur, een ernstig cyberincident binnen 24 uur (Cyberbeveiligingswet).']},
   {v: 'v11.47', d: '22-12-2026', p: ['Verstuurt een account zelf verdachte mail, dan geeft SubmIT altijd het advies ernstig datalek en cyberincident, ook als AI niet werkt. Je ziet meteen wat je moet doen: sessies intrekken, wachtwoord en MFA resetten, en mailboxregels controleren.', 'Het menu is strakker afgewerkt: één zachte schaduw, een lichtrand die helemaal rondloopt en iconen die niet meer worden afgesneden.', 'Rapportage: onder het lijntje bij Doorlooptijd staat nu de juiste periode, de laatste 8 weken.']},
   {v: 'v11.46', d: '22-12-2026', p: ['Rapportage vergelijkt eerlijker: Deze week en Deze maand worden vergeleken met hetzelfde deel van de vorige week of maand. Op maandagochtend zie je dus niet meer het verschil met de zondag ervoor.', 'Doorlooptijd is overal in werkdagen (wd), ook in Rapportage, Trends, het overzicht en het Word-rapport. De getallen zijn daardoor lager dan voorheen; er is niet ineens sneller gewerkt.', 'Werkverdeling: Binnen norm telt nu ook meldingen mee die niemand op tijd heeft opgepakt. Het percentage kan daardoor lager uitvallen. Per collega verandert er niets.']},
   {v: 'v11.45', d: '22-12-2026', p: ['Feestdagen tellen niet meer als werkdag. Een melding van donderdagmiddag 24 december staat dus niet meteen op rood als je na Kerst begint. Dit geldt voor alle normen en signalen en voor Werkverdeling.', 'AI plant niets meer op een feestdag, maar op de eerstvolgende werkdag.']},
