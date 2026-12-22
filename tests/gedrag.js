@@ -1,0 +1,89 @@
+// Gedragstests SubmIT-demo: wat gaat er ECHT naar AFAS? Bewaakt de belangrijkste afspraken:
+// een interne notitie blijft altijd intern, tekst gaat niet dubbel of verloren, en niets gaat ongelezen naar de melder.
+// Gebruik: node tests/gedrag.js   (alles lokaal in de demostand; verzoeken naar buiten worden geblokkeerd)
+const http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+const root = path.join(__dirname, '..'), POORT = 8798;
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/, '/index.html'));
+  if(!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); }
+  r.writeHead(200, {'Content-Type': f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.png') ? 'image/png' : 'application/octet-stream'}); fs.createReadStream(f).pipe(r); });
+const fouten = []; const ok = (n, goed, extra) => { console.log((goed ? '✓ ' : '✗ ') + n + (goed || extra === undefined ? '' : ' — ' + JSON.stringify(extra))); if(!goed) fouten.push(n); };
+(async () => {
+  await new Promise(r => srv.listen(POORT, r)); const b = await chromium.launch();
+  const ctx = await b.newContext({viewport: {width: 1600, height: 900}});
+  await ctx.route('**/*', r => { const u = r.request().url(); return u.startsWith('http://localhost:' + POORT) || /^(blob|data):/.test(u) ? r.continue() : r.abort(); });
+  await ctx.addInitScript(() => { localStorage.setItem('mict-tour-gezien', 'true'); localStorage.setItem('mict-intro-v940', 'true'); localStorage.setItem('mict-awai-tip-weg', 'true'); });
+  let p, err = [], dialogen = [];
+  const vers = async () => { if(p) await p.close({runBeforeUnload: false}); p = await ctx.newPage(); err = []; dialogen = []; p.on('pageerror', e => { err.push(e.message); alleFouten.push(e.message); }); p.on('dialog', d => { dialogen.push(d.type()); d.accept().catch(() => {}); });
+    await p.goto(`http://localhost:${POORT}/index.html?demo`); await p.waitForTimeout(3500); await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); };
+  const alleFouten = [], w = ms => p.waitForTimeout(ms);
+  const open = async nr => { await p.evaluate(nr => openDetail(nr), nr); await w(2500); };
+  const typ = async t => { await p.click('#detail .linkveld[data-voor="tekst"]'); await p.keyboard.type(t); };
+  const posts = () => p.evaluate(() => (window._wfPosts || []).map(b => JSON.parse(b).KnWorkflow.Element.Fields).map(f => ({ac: f.AcNm || '', tx: f.Tx || '', zicht: f.ViRe || ''})));
+  const stand = () => p.evaluate(() => ({nr: huidig && huidig.x.nr, tekst: (document.querySelector('#tekst') || {}).value, notitie: (document.querySelector('#notitie') || {}).checked, open: document.querySelector('#detail').open, fout: (document.querySelector('#d-fout') || {}).textContent, vraag: (document.querySelector('#vraag[open]') || {}).innerText || ''}));
+  const kies = (sel, re) => p.evaluate(([sel, re]) => { const q = document.querySelector(sel), o = [...q.options].find(o => new RegExp(re, 'i').test(o.textContent) && o.value && o.value !== q.value); q.value = o.value; q.dispatchEvent(new Event('change', {bubbles: true})); document.querySelector('#detail').dataset.gewijzigd = '1'; }, [sel, re]);
+  const ai = acties => p.evaluate(a => { AI_DEMO.bijwerken = () => ({zin: 'ok', situatie: 'x', acties: a}); }, acties);
+  const vraagAI = async t => { await p.fill('#bv-in', t); await p.keyboard.press('Enter'); await w(3500); };
+  const lek = (l, tekst) => l.filter(f => f.tx.includes(tekst) && f.zicht !== 'I');
+  const stuk = (test, soort) => p.evaluate(([test, soort]) => { const o = demoAfas, re = new RegExp(test); let n = 0; window._herstel = () => { demoAfas = o; };
+    demoAfas = function(pad, opt){ const raak = opt && opt.method && re.test(opt.method + ' ' + pad + ' ' + (opt.body || ''));
+      if(raak && soort === '500') return new Promise((r, j) => setTimeout(() => j(new Error('AFAS gaf HTTP 500: gesimuleerd')), 2500));
+      if(raak && soort === 'timeout' && n++ === 0) return Promise.resolve(o(pad, opt)).then(() => { throw new Error('AFAS: time-out (geen antwoord binnen 60 seconden)'); });
+      return o(pad, opt); }; }, [test, soort]);
+
+  // 1. notitie + AI-voorstel zonder tekst
+  await vers(); await ai([{soort: 'gepland', datum: '2027-01-15', waarom: 'test'}]); await open('12602'); await p.click('#detail label.notitie'); await typ('INTERN een'); await vraagAI('inplannen op 15 januari');
+  ok('AI-voorstel zonder tekst laat het vinkje Interne notitie staan', (await stand()).notitie === true, await stand());
+  await p.click('#k-opslaan'); await w(3500); { const l = await posts(); ok('… en de notitie gaat intern naar AFAS', l.some(f => f.tx === 'INTERN een') && !lek(l, 'INTERN').length, l); }
+  // 1b. AI schrijft een reactie over de notitie heen; tekst terugdraaien met het kruisje = weer een notitie
+  await vers(); await ai([{soort: 'reactie', tekst: 'Ik kom vrijdag langs.', waarom: 'test'}]); await open('12602'); await p.click('#detail label.notitie'); await typ('INTERN twee'); await vraagAI('ik kom vrijdag langs');
+  { const s = await stand(); ok('AI-reactie: vinkje uit en tekst vervangen', !s.notitie && /vrijdag/.test(s.tekst) && !/INTERN/.test(s.tekst), s); }
+  await p.evaluate(() => document.querySelector('#detail .tekstvak > .aiterug').click()); await w(500);
+  { const s = await stand(); ok('tekst terugdraaien zet ook het vinkje terug', s.notitie && s.tekst === 'INTERN twee', s); }
+  // 1c. extra slot: vinkje door code uit, tekst nog dezelfde notitie
+  await vers(); await open('12602'); await p.click('#detail label.notitie'); await typ('INTERN drie'); await w(300); await p.evaluate(() => { document.querySelector('#notitie').checked = false; }); await p.click('#k-opslaan'); await w(1200);
+  ok('notitietekst zonder vinkje: eerst een vraag, nog niets verstuurd', /interne notitie/i.test((await stand()).vraag) && !(await posts()).length, [await stand(), await posts()]);
+  // 2. notitie + status / afhandelen: nooit in de stap die de melder mailt
+  await vers(); await open('12605'); await p.click('#detail label.notitie'); await typ('INTERN vier'); await kies('#d-status', 'leverancier'); await w(500); await p.click('#k-opslaan'); await w(3500);
+  { const l = await posts(); ok('notitie + status: notitie los en intern, stap zonder de tekst', l.some(f => f.tx === 'INTERN vier' && !f.ac && f.zicht === 'I') && !l.some(f => f.ac && f.tx.includes('INTERN')) && l.some(f => f.ac), l); }
+  await vers(); await open('12601'); await p.click('#detail label.notitie'); await typ('INTERN vijf'); await p.click('#k-afhandel'); await w(900); await p.click('#vraag [data-v=zonder]'); await w(3500);
+  { const l = await posts(); ok('notitie + afhandelen zonder reactie: notitie intern, stap zonder de tekst', l.some(f => f.tx === 'INTERN vijf' && f.zicht === 'I') && !l.some(f => f.ac && f.tx.includes('INTERN')) && l.some(f => f.ac), l); }
+  await vers(); await open('12601'); await p.click('#detail label.notitie'); await typ('INTERN zes'); await p.click('#k-afhandel'); await w(900); await p.evaluate(() => { const t = document.querySelector('#afh-tekst'); t.value = 'Het werkt weer'; t.dispatchEvent(new Event('input', {bubbles: true})); }); await p.click('#vraag [data-v=ja]'); await w(3500);
+  { const l = await posts(); ok('notitie + afhandelen met reactie: beide geplaatst, elk één keer', l.filter(f => f.tx === 'INTERN zes' && f.zicht === 'I').length === 1 && l.filter(f => /Het werkt weer/.test(f.tx) && f.zicht !== 'I').length === 1 && !lek(l, 'INTERN').length, l); }
+  // 3. fout halverwege en opnieuw proberen
+  await vers(); await open('12602'); await typ('Reactie met overdracht'); await kies('#d-verantw', '^(?!.*Robert)[A-Z]'); await stuk('^PUT .*UVer', '500'); await p.click('#k-opslaan'); await w(5000);
+  { const s = await stand(); ok('fout na de reactie: tekst is weg uit het veld, met uitleg', s.open && !s.tekst && /staat al in AFAS/.test(s.fout), s); }
+  await p.evaluate(() => _herstel()); await p.click('#k-opslaan'); await w(3500); ok('… opnieuw opslaan: de reactie gaat maar één keer weg', (await posts()).filter(f => f.tx.includes('Reactie met overdracht')).length === 1, await posts());
+  // 4. time-out: niet blind herhalen, tekst blijft staan
+  await vers(); await open('12605'); await typ('Reactie met time-out'); await kies('#d-status', 'melder'); await stuk('^POST .*WorkflowReaction', 'timeout'); await p.click('#k-opslaan'); await w(5000);
+  { const l = await posts(), s = await stand(); ok('time-out: één keer verstuurd, met waarschuwing', l.filter(f => f.tx.includes('time-out')).length === 1 && /geen antwoord/.test(s.fout) && s.tekst === 'Reactie met time-out', [l, s]); }
+  // 5. afhandelen mislukt terwijl een andere melding openstaat (breed en smal scherm)
+  for(const vp of [{width: 1600, height: 900}, {width: 1100, height: 760}]){ await vers(); await p.setViewportSize(vp); await open('12601'); await typ('Alleen voor 12601'); await stuk('^POST .*WorkflowReaction', '500'); await p.click('#k-afhandel'); await w(700);
+    await p.evaluate(() => openDetail('12603')); await w(1500); await typ('Eigen tekst 12603'); await w(8000);
+    { const s = await stand(); ok(`[${vp.width}] mislukt afhandelen laat de andere melding met rust`, String(s.nr) === '12603' && s.tekst === 'Eigen tekst 12603', s); }
+    await p.evaluate(() => { _herstel(); document.querySelector('#detail').dataset.gewijzigd = ''; document.querySelector('#detail').close(); }); await open('12601');
+    { const s = await stand(); ok(`[${vp.width}] … en de tekst staat klaar bij de juiste melding, met de reden`, s.tekst === 'Alleen voor 12601' && /niet gelukt/.test(s.fout), s); } }
+  // 6. Annuleren en Bijsturen bij een AI-voorstel
+  await vers(); await ai([{soort: 'reactie', tekst: 'Tekst van de AI.', waarom: 'test'}]); await open('12602'); await typ('Mijn eigen tekst'); await p.click('#d-extern'); await p.keyboard.type('T-99'); await p.evaluate(() => { huidig.klaar.ticket.push(new File(['x'], 'bijlage.txt')); }); await vraagAI('update');
+  ok('AI-voorstel ingevuld', /Tekst van de AI/.test((await stand()).tekst)); await p.click('[data-bv="annuleer"]'); await w(1500);
+  { const s = await stand(), e = await p.evaluate(() => [document.querySelector('#d-extern').value, huidig.klaar.ticket.length, document.querySelectorAll('#detail .aivst').length]); ok('Annuleren: eigen tekst, veld en bijlage blijven', s.tekst === 'Mijn eigen tekst' && e[0] === 'T-99' && e[1] === 1 && e[2] === 0, [s, e]); }
+  await vraagAI('update'); await vraagAI('korter graag');
+  { const e = await p.evaluate(() => [document.querySelector('#d-extern').value, huidig.klaar.ticket.length]); ok('Bijsturen: eigen veld en bijlage blijven', e[0] === 'T-99' && e[1] === 1, e); }
+  // 7. herladen
+  await vers(); await open('12602'); await p.click('#detail label.notitie'); await typ('INTERN zeven'); await w(700); await p.reload(); await w(3500); ok('herladen met tekst: de browser waarschuwt', dialogen.includes('beforeunload'), dialogen);
+  await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await open('12602'); { const s = await stand(); ok('… en tekst én vinkje komen samen terug', s.tekst === 'INTERN zeven' && s.notitie, s); }
+  // 8. alleen cyberincident wijzigen
+  await vers(); await open('12602'); { const v = await p.$('.cybervink'); if(v && await v.isVisible()){ await v.click(); await w(900); ok('alleen Cyberincident wijzigen kan worden opgeslagen', await p.evaluate(() => !document.querySelector('#k-opslaan').disabled && onopgeslagenWat(document.querySelector('#detail')).some(t => /Cyber/.test(t)))); } else ok('vinkje Cyberincident zichtbaar', false); }
+  // 9. P&B met AI: reactie niet ongelezen plaatsen
+  await vers(); await p.evaluate(() => { AI_DEMO.bijwerken = () => ({zin: 'Dit voer ik uit:', acties: [{soort: 'reactie', tekst: 'NIET GELEZEN'}], klaar: true}); tab = 'rapport'; teken(); return pbBwOpen(); }); await w(3000);
+  await p.evaluate(() => { document.querySelector('#bw-in').value = 'zet in de reactie dat het geregeld is'; bwStuur(); }); await w(6000);
+  ok('P&B met AI: reactie wacht op akkoord', !(await posts()).length && await p.evaluate(() => /NIET GELEZEN/.test(document.querySelector('#bw').innerText)), await posts());
+  await p.evaluate(() => { document.querySelector('#bw-in').value = 'akkoord'; bwStuur(); }); await w(7000); ok('… en gaat na akkoord één keer weg', (await posts()).filter(f => /NIET GELEZEN/.test(f.tx)).length === 1, await posts());
+  // 10. valse pdf
+  await vers(); await p.evaluate(() => { localStorage.setItem('proef', 'x'); const o = demoAfas; demoAfas = function(pad, opt){ if(pad.includes(INST.connBijlagen)) return {rows: [{attachment_id: 1, subject_id: 1, file_id: 'EVIL', file_name: 'factuur.pdf', file_size: 900}]};
+    if(pad.startsWith('/SubjectConnector/') && pad.endsWith('EVIL')) return {filename: 'factuur.pdf', mimetype: 'text/html', filedata: btoa('<script>parent.__gelezen = localStorage.getItem("proef")</' + 'script>')}; return o(pad, opt); }; }); await open('12602'); await w(2000);
+  ok('bijlage die zich voordoet als pdf voert niets uit', await p.evaluate(() => window.__gelezen === undefined));
+  ok('geen scriptfouten', !alleFouten.length, alleFouten.slice(0, 5));
+  await b.close(); srv.close();
+  if(fouten.length){ console.log(`\n${fouten.length} controle(s) mislukt`); process.exit(1); } console.log('\ngedragstest: alles ok');
+})().catch(e => { console.error(e); process.exit(1); });

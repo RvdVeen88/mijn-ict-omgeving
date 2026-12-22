@@ -3183,7 +3183,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.38', VERSIE_DATUM = '20-12-2026';
+const VERSIE = 'v11.39', VERSIE_DATUM = '22-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -5879,7 +5879,15 @@ async function afhandelen(knop){
     const recent = (huidig.reacties || []).some(r => r.t && +r.t >= grens && !r.intern && wie(r)) || (wachtReactie.get(nr) || []).some(w => +w.t >= grens && !w.intern);
     if(!recent){
       const keuze = await vraagAfhandelReactie(x); if(keuze === null) return;
-      if(keuze && t){ t.value = keuze; if($('#notitie')) $('#notitie').checked = false; t.dispatchEvent(new Event('input', {bubbles: true})); }
+      if(keuze && t){
+        const nt = $('#notitie'), eigenNotitie = notitie ? t.value.trim() : '';
+        if(eigenNotitie){   // je interne notitie eerst apart in de melding; lukt dat niet, dan gaat er ook niets naar de melder
+          const h = huidig; knop.disabled = true;
+          try{ if(!DEMO) await zorgSbId(x); await wfPost(x, {Tx: afasTekst(eigenNotitie)}, null, true); onthoudNotitie(x, eigenNotitie); logHistorie(x, 'interne notitie geplaatst'); }
+          catch(e){ if(huidig === h){ $('#d-fout').textContent = `Je interne notitie plaatsen lukte niet: ${e.message}. Er is nog niets naar de melder gestuurd.`; knop.disabled = false; } return; }
+          if(huidig !== h) return; knop.disabled = false; }
+        if(nt && nt.checked){ nt.checked = false; nt.dispatchEvent(new Event('change', {bubbles: true})); }
+        huidig.notitieTekst = ''; t.value = keuze; t.dispatchEvent(new Event('input', {bubbles: true})); }
     }
   }
   knop.dataset.snel = 'sluit'; laatsteKnop = knop; snelActie(knop);
@@ -6248,7 +6256,7 @@ $('#k-update').onclick = async () => {
     const nr = huidig && huidig.x ? nrT(huidig.x) : '';
     const w = await vraagKeuze('Nieuwe versie van SubmIT', `In melding ${nr} is nog niet opgeslagen:\n` + onopgeslagenWat(d).map(w => '• ' + w).join('\n') + '\n\nSla het eerst op, of werk bij zonder op te slaan (dan gaat dit verloren).',
       [{v: 'terug', t: 'Annuleren'}, {v: 'weg', t: 'Bijwerken zonder opslaan'}, {v: 'opslaan', t: 'Opslaan en bijwerken', vol: true}]);
-    if(w === 'weg'){ d.dataset.gewijzigd = ''; location.reload(); return; }
+    if(w === 'weg'){ conceptWeg(huidig.x.nr); d.dataset.gewijzigd = ''; location.reload(); return; }
     if(w !== 'opslaan') return;
     laatsteKnop = $('#k-opslaan'); await opslaanAlles(null, true);
     for(let i = 0; i < 50 && d.open && !($('#d-fout') && $('#d-fout').textContent); i++) await new Promise(r => setTimeout(r, 200));
@@ -7096,6 +7104,7 @@ function openDetailEcht(nr){
   if(x.afgesloten) huidig.wfKlaar = laadHeropen(x);
   if(!x.afgesloten){ huidig.wfKlaar = laadWorkflow(x); $('#notitie').onchange = e => { $('#tekst').classList.toggle('intern', e.target.checked); $('#tekst').placeholder = e.target.checked ? 'Interne notitie voor collega’s…' : 'Schrijf een reactie aan de melder…'; }; }
   else ($('#d-taak') || {}).textContent = '–';
+  conceptHerstel(x);
 }
 /* melder: functie, organisatorische eenheid en werklocatie als extra controle; lege Locatie krijgt een voorstel */
 // instuurder: veld Gebruiker uit Helpdesk_PowerBI (komt mee met het opzoeken van het interne nummer)
@@ -7349,6 +7358,15 @@ document.addEventListener('click', e => { const k = e.target.closest('[data-bijl
     if(isPdfNaam(nm)){ w.location.href = f.dataset.url; return; }
     w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(nm)}</title><body style="margin:0;background:#0E1626;min-height:100vh;display:grid;place-items:center"><img src="${f.dataset.url}" alt="${esc(nm)}" style="max-width:none">`); w.document.close(); }
   else toast('Het voorbeeld wordt nog geladen', true); }, true);
+/* Het bestandstype bepaalt SubmIT zelf op basis van de naam en de inhoud, nooit op wat AFAS of de afzender meegeeft: anders kan een webpagina
+   met de naam factuur.pdf als pagina (met script) binnen SubmIT draaien. Alles wat we niet zeker kennen is platte tekst of 'alleen downloaden'. */
+function veiligType(naam, u){
+  const n = String(naam || '');
+  if(isPdfNaam(n)){ const kop = String.fromCharCode(...u.slice(0, 1024)); return kop.includes('%PDF-') ? 'application/pdf' : 'text/plain'; }
+  if(isAfbeelding(n)) return raadMime(n);
+  if(/\.(txt|log|csv)$/i.test(n)) return 'text/plain';
+  return 'application/octet-stream';
+}
 async function haalBestand(b){
   if(b.lokaal) return b.lokaal;   // klaargezet bestand (nog niet in AFAS): gewoon het bestand zelf tonen
   const pad = id => `/SubjectConnector/${encodeURIComponent(id)}/${encodeURIComponent(b.file)}`;
@@ -7357,7 +7375,7 @@ async function haalBestand(b){
   catch(e){ // bij een reactie verwacht AFAS soms het reactienummer in plaats van het dossieritem
     if(b.rid && /404/.test(e.message)){ try{ r = await afas(pad(b.rid)); }catch(e2){ throw e; } } else throw e; }
   const bin = atob(r.filedata || r.FileData || ''), u = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-  return new Blob([u], {type: (r.mimetype && !/octet-stream/i.test(r.mimetype) ? r.mimetype : '') || raadMime(r.filename || b.naam)});
+  return new Blob([u], {type: veiligType(b.naam || r.filename, u)});
 }
 let bekijkUrl = null;
 /* Word-bestand (.docx) als leesbare voorvertoning: zip uitpakken in de browser (DecompressionStream), word/document.xml lezen.
@@ -7635,25 +7653,26 @@ function onopgeslagenWat(d){
   if(d.id !== 'detail') return d.dataset.gewijzigd === '1' ? ['ingevulde gegevens in dit venster'] : [];
   if(!huidig || !d.open || d.dataset.gewijzigd !== '1') return [];   // alleen na iets wat jij deed; een automatisch voorstel telt niet
   const wat = WIJZIG_VELDEN.filter(sel => { const el = $(sel); return el && !el.disabled && !el.classList.contains('voorstel') && veldGewijzigd(el); }).map(sel => veldLabel($(sel)));
-  const t = $('#tekst'); if(t && t.value.trim()) wat.push(($('#d-notitie') && $('#d-notitie').checked ? 'interne notitie' : 'reactie aan de melder') + ': “' + kortTekst(t.value.trim(), 40) + '”');
+  const t = $('#tekst'); if(t && t.value.trim()) wat.push(($('#notitie') && $('#notitie').checked ? 'interne notitie' : 'reactie aan de melder') + ': “' + kortTekst(t.value.trim(), 40) + '”');
   const k = huidig.klaar || {}, nb = (k.ticket || []).length + (k.reactie || []).length; if(nb) wat.push(`${nb} bijlage${nb === 1 ? '' : 'n'}`);
   return wat;
 }
 function veldLabel(el){
   const b = el.closest('b'), lbl = b && b.previousElementSibling && b.previousElementSibling.tagName === 'SPAN' ? b.previousElementSibling : null;
   const n = lbl ? lbl.textContent.replace(/\*/g, '').trim() : el.type === 'checkbox' ? (el.closest('label') || {}).textContent || '' : '';
-  const vast = {'d-toel': 'Toelichting', 'd-ond': 'Onderwerp', 'd-status': 'Status', 'd-opgelost': 'Opgelost'};
-  const naam = (n || vast[el.id] || el.title || el.id).trim(), w = el.tagName === 'SELECT' ? ((el.selectedOptions[0] || {}).textContent || '').trim() : el.type === 'checkbox' ? (el.checked ? 'aan' : 'uit') : el.id === 'd-toel' ? '' : String(el.value).trim();
+  const vast = {'d-toel': 'Toelichting', 'd-ond': 'Onderwerp', 'd-status': 'Status', 'd-opgelost': 'Opgelost', 'd-cyber': 'Cyberincident', 'd-dlernst': 'Ernst datalek'};
+  const naam = (/^d-(cyber|dlernst)$/.test(el.id) ? vast[el.id] : n || vast[el.id] || el.title || el.id).trim(), w = el.tagName === 'SELECT' ? ((el.selectedOptions[0] || {}).textContent || '').trim() : el.type === 'checkbox' ? (el.checked ? 'aan' : 'uit') : el.id === 'd-toel' ? '' : String(el.value).trim();
   return naam + (w ? ` → ${kortTekst(w, 30)}` : '');
 }
 const kortTekst = (t, n) => { t = String(t).replace(/\s+/g, ' '); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 // vraag bij niet-opgeslagen wijzigingen: met WAT er nog openstaat
 function vraagOnopgeslagen(d, vraagTekst, ja){
-  const wat = onopgeslagenWat(d);
-  return vraag('Wijzigingen niet opgeslagen', 'Nog niet opgeslagen:\n' + wat.map(w => '• ' + w).join('\n') + '\n\n' + vraagTekst, ja, 'Terug', true);
+  const wat = onopgeslagenWat(d), nr = d.id === 'detail' && huidig && huidig.x ? huidig.x.nr : '';
+  return vraag('Wijzigingen niet opgeslagen', 'Nog niet opgeslagen:\n' + wat.map(w => '• ' + w).join('\n') + '\n\n' + vraagTekst, ja, 'Terug', true).then(ok => { if(ok && nr) conceptWeg(nr); return ok; });
 }
 function veldGewijzigd(el){
   if(!el || !huidig) return false;
+  if((el.id === 'd-dlernst' && el.hidden) || (el.id === 'd-cyber' && ($('#d-cyber-l') || {}).hidden)) return false;   // verborgen velden gaan niet mee bij opslaan
   if(el.id === 'd-afd') return !!el.value && norm(el.value) !== norm(huidig.x.afdeling) && !/^–/.test(el.value);
   if(el.type === 'checkbox') return (el.checked ? '1' : '0') !== el.dataset.oud;
   if(el.id === 'd-status' && el.value.startsWith('a:')) return true;
@@ -7661,7 +7680,7 @@ function veldGewijzigd(el){
   const gelijk = v => String(v ?? '').replace(/\r\n?/g, '\n').replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n').trim();
   return el.dataset.oud !== undefined && gelijk(el.value) !== gelijk(el.dataset.oud);
 }
-const WIJZIG_VELDEN = ['#d-sub', '#d-type', '#d-extern', '#d-ond', '#d-opgelost', '#d-toel', '#d-afd', '#d-verantw', '#d-status', '#d-loc', '#d-gepland', '#d-cc', '#d-tel', '#d-pstart', '#d-peind', '#d-kritiek', '#d-datalek'];
+const WIJZIG_VELDEN = ['#d-sub', '#d-type', '#d-extern', '#d-ond', '#d-opgelost', '#d-toel', '#d-afd', '#d-verantw', '#d-status', '#d-loc', '#d-gepland', '#d-cc', '#d-tel', '#d-pstart', '#d-peind', '#d-kritiek', '#d-datalek', '#d-dlernst', '#d-cyber'];
 function zetKnoppen(){
   const d = $('#detail'); if(!d || !d.open || !huidig || huidig.bezig) return;
   let iets = false;
@@ -7676,9 +7695,9 @@ function zetKnoppen(){
   document.querySelectorAll('#actiebalk [data-actie]').forEach(b => {
     const a = b.dataset.actie != null ? acties[+b.dataset.actie] : null; if(b.dataset.actie != null && !(a && sluitActie(a))) return;
     if(b.classList.contains('opgeslagen') || b.querySelector('.spin')) return;
-    b.disabled = !tekst; b.title = tekst ? 'Melding afhandelen; je reactie gaat mee naar de melder' : 'Schrijf eerst een reactie aan de melder'; });
+    b.disabled = !tekst && !huidig.reactieAlGeplaatst; b.title = tekst || huidig.reactieAlGeplaatst ? 'Melding afhandelen; je reactie gaat mee naar de melder' : 'Schrijf eerst een reactie aan de melder'; });
 }
-setInterval(zetKnoppen, 400);   // vangt ook voorstellen op die de app zelf invult
+setInterval(() => { zetKnoppen(); conceptBewaar(); }, 400);   // vangt ook voorstellen op die de app zelf invult
 function mailVooraf(){
   const el = $('#mailvooraf'); if(!el || !huidig) return;
   const x = huidig.x, uit = [], nb = huidig.klaar ? huidig.klaar.reactie.length : 0, tekst = ($('#tekst') && $('#tekst').value.trim()) || (nb ? 'bijlage' : ''), notitie = !!($('#notitie') && $('#notitie').checked);
@@ -7695,7 +7714,7 @@ function mailVooraf(){
   el.classList.toggle('waarschuw', geenMail);
   el.innerHTML = eigen && !uit.length ? '<span class="mailicoon">✓</span> Geen mail: je bent zelf de melder' : geenMail ? `<span class="mailicoon">!</span> Geen mail: de actie "${notitie ? 'Interne notitie' : 'Reactie plaatsen'}" is in deze workflowstap niet beschikbaar` : uit.length ? `<span class="mailicoon">✉</span> Bij opslaan mailt AFAS: ${uit.map(esc).join(', ')}` : '';
   document.querySelectorAll('#detail .opslaanmail').forEach(k => k.hidden = !uit.length);
-  const na = $('#notitie-uitleg'); if(na) na.textContent = tekst ? (notitie ? 'Interne notitie: de melder krijgt géén mail.' : eigen ? 'Je eigen melding: geen mail aan jezelf.' : geenMail ? 'Let op: deze reactie gaat zonder mail naar AFAS.' : '✉ De melder krijgt deze reactie per mail.') : '';
+  const na = $('#notitie-uitleg'); if(na) na.textContent = tekst ? (notitie ? (stap ? 'Interne notitie: gaat apart in de melding, niet in de mail aan de melder.' : 'Interne notitie: de melder krijgt géén mail.') : eigen ? 'Je eigen melding: geen mail aan jezelf.' : geenMail ? 'Let op: deze reactie gaat zonder mail naar AFAS.' : '✉ De melder krijgt deze reactie per mail.') : '';
 }
 /* verantwoordelijke kiezen, overal hetzelfde: eerst altijd de ICT-collega's; typ je een naam, dan komen ook AFAS-gebruikers buiten ICT erbij (onderaan) */
 // alle AFAS-gebruikers die verantwoordelijke kunnen zijn: de keuzelijst van het veld (als AFAS die meegeeft), anders de connector met gebruikers
@@ -7953,80 +7972,6 @@ async function ictCollegas(){
   collegaDiag = zonder.length ? `${zonder.length} ICT-collega${zonder.length === 1 ? '' : '’s'} niet in de lijst: SubmIT kent hun AFAS-gebruikerscode niet (die komt nu alleen uit openstaande taken): ${zonder.map(t => t.naam).join(', ')}. Oplossing: GetConnector ${INST.connCollegas} met alle AFAS-gebruikers.` : '';
   return l.sort((a, b) => a.naam.localeCompare(b.naam, 'nl'));
 }
-let actieKeuze = null;   // gekozen collega of datum voor de actie
-async function toonActieExtra(a){
-  const el = $('#actie-extra'), knop = $('#k-actie') || {}; actieKeuze = null; el.innerHTML = '';
-  if(!a){ knop.disabled = true; return; }
-  const sa = soortActie(a);
-  if(sa === 'collega'){
-    knop.disabled = true; el.innerHTML = '<input id="actie-collega" class="metpijl" placeholder="Kies een ICT-collega…" autocomplete="off">';
-    const inp = $('#actie-collega'); let l = [];
-    try{ l = await ictCollegas(); }catch(e){ el.innerHTML = `<span class="fout">Collega's ophalen lukte niet: ${esc(e.message)}</span>`; return; }
-    if(!l.length){ el.innerHTML = `<span class="fout">Geen ICT-collega’s gevonden${medewerkerFout ? ' (' + esc(medewerkerFout) + ')' : ''}.</span>`; return; }
-    if(collegaDiag) inp.title = collegaDiag;
-    const alle = await alleGebruikers();
-    comboKoppel(inp, verantwItems(l, alle, inp, c => !benIk(c.naam)), k => { inp.value = k.waarde; actieKeuze = {code: k.code, naam: k.waarde}; knop.disabled = false; },
-      () => { actieKeuze = null; knop.disabled = true; });
-    inp.focus();
-  } else if(sa === 'plannen'){
-    knop.disabled = true; el.innerHTML = `<input type="date" id="actie-datum" min="${isoD(new Date())}">`;
-    $('#actie-datum').addEventListener('input', e => { actieKeuze = e.target.value ? {datum: e.target.value} : null; knop.disabled = !actieKeuze; });
-  } else knop.disabled = false;
-}
-async function voerUit(actieIdx, nieuweAfd = ''){
-  const {x, wf} = huidig, tekst = $('#tekst').value.trim(), notitie = $('#notitie').checked;
-  let a = actieIdx == null ? null : wf && wf.acties[actieIdx];
-  const sa = a ? soortActie(a) : null;
-  if(sa === 'collega' && !actieKeuze){ $('#d-fout').textContent = 'Kies eerst een collega.'; return; }
-  if(sa === 'plannen' && !actieKeuze){ $('#d-fout').textContent = 'Kies eerst een datum.'; return; }
-  if(!a && !tekst){ $('#d-fout').textContent = 'Schrijf eerst een reactie.'; return; }
-  // interne notitie: alleen plaatsen als we de zichtbaarheid zeker op intern kunnen zetten
-  if(notitie && tekst && !zichtVeld){ $('#d-fout').textContent = `Interne notitie kan niet worden geplaatst: de pagina weet niet hoe AFAS "intern" wil hebben (${zichtDiag}). Stuur deze melding door.`; return; }
-  const velden = {SbId: isNaN(+x.sbid) ? x.sbid : +x.sbid, ...(a ? {WfNm:a.wf, TkNm:a.tk, AcNm:a.ac} : {}), ...(tekst ? {Tx:afasTekst(tekst)} : {})};
-  const zv = zichtVeld;
-  if(zv && tekst) velden[zv.code] = zv.soort === 'lijst' ? (notitie ? zv.intern : zv.extern) : (zv.omgekeerd ? notitie : !notitie);
-  document.querySelectorAll('#detail button, #detail select').forEach(b => b.disabled = true); $('#d-fout').textContent = '';
-  try{
-    let waarschuwing = '';
-    // 1. eerst het dossieritem zelf bijwerken (verantwoordelijke / datum), dan de workflowstap
-    if(sa === 'mij' || sa === 'collega' || sa === 'plannen'){
-      const m = await laadSubjMeta();
-      if(sa === 'plannen'){ if(!m.gepland) throw new Error('Het veld voor de geplande datum is niet gevonden in KnSubject.'); await zetVelden(x, {[veldCode(m.gepland)]: actieKeuze.datum}); }
-      else { if(!m.verantw) throw new Error('Het veld Verantwoordelijke is niet gevonden in KnSubject.');
-        let code = actieKeuze && actieKeuze.code;
-        if(sa === 'mij'){ const w = waardenVan(m.verantw.values); code = (w.find(v => benIk(v.naam)) || {}).code || (profiel.alias || [])[0]; }
-        if(!code) throw new Error('Je gebruikerscode is onbekend; toewijzen lukt niet.');
-        await zetVelden(x, {[veldCode(m.verantw)]: code}); }
-    }
-    try{ await afas('/connectors/KnSubjectWorkflowReaction', {method:'POST', body:JSON.stringify({KnWorkflow:{Element:{Fields:velden}}})});
-      if(notitie && tekst) opslag.set(NOTITIES, [notitieSleutel(x.sbid, tekst), ...(opslag.get(NOTITIES) || [])].slice(0, 500)); }
-    catch(e){
-      if(sa === 'mij' || sa === 'collega' || sa === 'plannen'){ waarschuwing = ` (workflowstap niet uitgevoerd: ${e.message})`; }
-      else if(sa === 'status'){   // workflow weigert: status direct op het dossieritem zetten
-        const m = await laadSubjMeta(), woorden = norm(a.naam).split(' ').filter(w => w.length > 3);
-        const w = m.status && waardenVan(m.status.values).find(v => woorden.every(d => norm(v.naam).includes(d)));
-        if(!w) throw e;
-        await zetVelden(x, {[veldCode(m.status)]: w.code}); if(tekst) await afas('/connectors/KnSubjectWorkflowReaction', {method:'POST', body:JSON.stringify({KnWorkflow:{Element:{Fields:{SbId:velden.SbId, Tx: afasTekst(tekst)}}}})}).catch(() => {});
-      } else throw e;
-    }
-    const voor = (huidig && huidig.voorAlles) || {afd:x.afdeling, wie:x.verantw, dicht:x.afgesloten, mijn:isMijn(x), nr:x.nr, ond:x.onderwerp, rect:$('#detail').getBoundingClientRect()};
-    const lok = {...((huidig && huidig.lok) || {})};
-    if(sa === 'mij') lok.verantw = profiel.naam;
-    if(sa === 'collega') lok.verantw = actieKeuze.naam;
-    if(sa === 'plannen') lok.gepland = new Date(actieKeuze.datum + 'T00:00:00');
-    if(sluitActie(a)) lok.afgesloten = true;
-    if(sa === 'status' && a && subjMeta && subjMeta.status){ const woorden = norm(a.naam).split(' ').filter(w => w.length > 3);
-      const w = waardenVan(subjMeta.status.values).find(v => woorden.length && woorden.every(d => norm(v.naam).includes(d))); if(w) lok.status = w.naam; }
-    if(tekst){ lok.reactieDatum = new Date(); lok.reactieDoor = profiel.naam; }
-    // status via de workflow: de nieuwe statusnaam is een inschatting, die houden we maar kort vast (tot AFAS de echte geeft)
-    let gok = false;
-    if(sa === 'status' && a && !lok.status){ gok = true; lok.status = /melder/i.test(a.naam) ? 'Wachten op melder' : /leverancier/i.test(a.naam) ? 'Wachten op leverancier' : a.naam; }
-    $('#detail').close();
-    const wat = sa === 'collega' ? `Toegewezen aan ${actieKeuze.naam}` : sa === 'mij' ? 'Aan jou toegewezen' : sa === 'plannen' ? `Ingepland op ${fmtDatum(new Date(actieKeuze.datum))}` : a ? `${a.naam}: verwerkt in AFAS` : notitie ? 'Interne notitie geplaatst' : 'Reactie geplaatst';
-    toast((nieuweAfd ? `${nieuweAfd} · ` : '') + wat + waarschuwing, !!waarschuwing);
-    onthoudLokaal(x, lok, gok ? 20e3 : undefined); tekenMetTelling(); toonVerplaatsing(voor); naAchtergrond();
-  }catch(e){ $('#d-fout').textContent = (nieuweAfd ? `Al doorgevoerd (${nieuweAfd}), maar: ` : '') + e.message; document.querySelectorAll('#detail button, #detail select').forEach(b => b.disabled = false); }
-}
 
 /* ================= nieuwe melding aanmaken (UpdateConnector KnSubject) ================= */
 // Alles wat AFAS wil weten (type dossieritem, veld Afdeling, verplichte velden) lezen we uit /metainfo/update/KnSubject
@@ -8191,6 +8136,7 @@ async function maakMelding(){
     if(/sollicitant/i.test(e.message) && /niet mogelijk/i.test(e.message)){
       nidZet(melder || (e.message.match(/persoon\s+(\d+)/i) || [])[1]);
       fout.textContent = `AFAS accepteert ${mNaam && !/^\d+$/.test(mNaam) ? mNaam : 'deze medewerker'}${melder ? ' (' + melder + ')' : ''} niet als melder: deze medewerker heeft in AFAS geen actief dienstverband (nog niet of niet meer in dienst). Kies een andere melder.`; }
+    else if(geenAntwoord(e)) fout.textContent = 'AFAS gaf geen antwoord. De melding kan wel zijn aangemaakt. Kijk eerst in de lijst met nieuwe meldingen (ververs na een minuut) voordat je hem nog een keer aanmaakt.';
     else fout.textContent = e.message + (/sollicitant|bestemming|melder|KnSubjectLink/i.test(e.message) ? ' Vul het medewerkernummer van de melder in.' : '');
     f.querySelectorAll('button, input, select, textarea').forEach(b => b.disabled = false);
   }
@@ -8448,11 +8394,6 @@ document.addEventListener('mousedown', e => { const b = e.target.closest('#combo
 /* ================= verplaatsing zichtbaar maken: de melding vliegt naar zijn nieuwe plek in het menu ================= */
 /* ================= afdeling van een melding wijzigen (keuzelijst in de melding of slepen naar het menu) ================= */
 async function afdelingKeuzes(){ const m = await laadNieuwMeta(); if(!m.afd) throw new Error('Het veld Afdeling is niet gevonden in AFAS (KnSubject).'); return {veld: m.afd, waarden: waardenVan(m.afd.values)}; }
-async function plaatsReactie(x, tekst){
-  const zv = await zoekZichtVeld(), f = {SbId: isNaN(+x.sbid) ? x.sbid : +x.sbid, Tx: afasTekst(tekst)};
-  if(zv) f[zv.code] = zv.soort === 'lijst' ? zv.extern : (zv.omgekeerd ? false : true);
-  await afas('/connectors/KnSubjectWorkflowReaction', {method:'POST', body: JSON.stringify({KnWorkflow:{Element:{Fields:f}}})});
-}
 async function zetAfdelingVeld(x, naam){
   const {veld, waarden} = await afdelingKeuzes(), w = waarden.find(v => norm(v.naam) === norm(naam));
   if(!w) throw new Error(`Afdeling "${naam}" staat niet in de keuzelijst van AFAS.`);
@@ -8472,7 +8413,7 @@ async function toewijsActie(x, ikZelf, wie){
   const naarVeld = !ikZelf && (a.type === 2 || a.type === 3 || +a.type === 109 || /deleg|doorst|verantwoordelijk/i.test(a.typeOms)) ? (wfVelden.find(f => /^UsTa$/i.test(f.fieldId)) || wfVelden.find(f => !/^(SbId|WfNm|TkNm|AcNm|Tx)$/i.test(f.fieldId) && (!zichtVeld || f.fieldId !== zichtVeld.code) && /gebruiker|medewerker|deleg|doorst|toewij|ontvanger|naar/i.test(f.label))) || (+a.type === 109 ? {fieldId: 'UsTa'} : null) : null;
   if(naarVeld) extra[naarVeld.fieldId] = wie.code;   // UsTa = gebruikerscode van de nieuwe verantwoordelijke (bv. 88406.kgroen)
   try{
-    await afas('/connectors/KnSubjectWorkflowReaction', {method:'POST', body: JSON.stringify({KnWorkflow:{Element:{Fields:{SbId: isNaN(+x.sbid) ? x.sbid : +x.sbid, WfNm:a.wf, TkNm:a.tk, AcNm:a.ac, ...extra}}}})});
+    await wfPost(x, {WfNm:a.wf, TkNm:a.tk, AcNm:a.ac, ...extra});
   }catch(e){
     const velden = wfVelden.map(f => `${f.fieldId} (${f.label})`).join(', ');
     console.warn('Toewijzen mislukt', {actie: a, extra, velden: wfVelden});
@@ -8480,24 +8421,83 @@ async function toewijsActie(x, ikZelf, wie){
   }
   return a.naam;
 }
-async function wfActie(x, kies, extra = {}, objecten = null, cache = null){
+/* ALLE reacties, notities en workflowstappen gaan via deze ene functie naar AFAS.
+   - Gaat er tekst mee, dan MOET de aanroeper zeggen of die intern is (true) of voor de melder (false). Weet SubmIT niet hoe AFAS "intern" wil hebben, dan gaat een notitie niet weg.
+   - Geen antwoord van AFAS (time-out, verbinding weg) betekent niet dat het mislukt is: dan eerst in AFAS kijken of de tekst er al staat, en nooit blind herhalen (anders krijgt de melder twee mails). */
+const geenAntwoord = e => !!e && !/HTTP \d{3}/.test(String(e.message)) && /time-?out|abort|failed to fetch|networkerror|load failed|network/i.test(String(e.message));
+async function reactieAangekomen(x, tekst, sinds){
+  const zelfde = t => norm(kaal(String(t || ''))) === norm(kaal(String(tekst)));
+  for(let i = 0; i < 3; i++){
+    await wacht(DEMO ? 100 : 2500);
+    try{ const l = await haalReacties(x); if(l.some(r => zelfde(r.tekst) && benIk(r.wie) && (!r.t || +r.t >= sinds - 5 * 60e3))) return true; }catch(e){}
+  }
+  return false;
+}
+async function wfPost(x, velden, objecten = null, intern = null){
+  const f = {SbId: isNaN(+x.sbid) ? x.sbid : +x.sbid, ...velden}, tekst = f.Tx != null ? String(f.Tx) : '';
+  if(tekst){
+    if(typeof intern !== 'boolean') throw new Error('De tekst is niet geplaatst: SubmIT weet niet of hij intern is of voor de melder.');
+    await zoekZichtVeld();
+    if(intern && !zichtVeld) throw new Error(`Interne notitie kan niet worden geplaatst: de pagina weet niet hoe AFAS "intern" wil hebben (${zichtDiag}).`);
+    Object.assign(f, zichtVelden(intern));
+  }
+  const t0 = Date.now();
+  try{ return await afas('/connectors/KnSubjectWorkflowReaction', {method:'POST', body: JSON.stringify({KnWorkflow:{Element:{Fields: f, ...(objecten ? {Objects: objecten} : {})}}})}); }
+  catch(e){
+    if(!geenAntwoord(e)) throw e;
+    if(tekst && await reactieAangekomen(x, tekst, t0)) return {};
+    const uit = new Error(tekst ? 'AFAS gaf geen antwoord en je tekst is daar nog niet te zien. Hij kan wel zijn aangekomen. Open de melding in AFAS om dat te controleren voordat je opnieuw opslaat' : 'AFAS gaf geen antwoord. De stap kan wel zijn uitgevoerd. Open de melding in AFAS om dat te controleren voordat je opnieuw opslaat');
+    uit.onzeker = true; throw uit; }
+}
+async function wfActie(x, kies, extra = {}, objecten = null, cache = null, intern = null){
   // snel: de workflow die bij het openen al geladen is (cache); lukt de stap daarmee niet, dan de actuele taak ophalen en opnieuw
   const zoek = wf => typeof kies === 'function' ? wf.acties.find(kies) : wf.acties.find(a => kies.test(a.naam));
-  const stuur = a => afas('/connectors/KnSubjectWorkflowReaction', {method:'POST', body: JSON.stringify({KnWorkflow:{Element:{Fields:{SbId: isNaN(+x.sbid) ? x.sbid : +x.sbid, WfNm:a.wf, TkNm:a.tk, AcNm:a.ac, ...extra}, ...(objecten ? {Objects: objecten} : {})}}})});
+  const stuur = a => wfPost(x, {WfNm:a.wf, TkNm:a.tk, AcNm:a.ac, ...extra}, objecten, intern);
   const c = cache && zoek(cache);
-  if(c){ try{ await stuur(c); return c.naam; }catch(e){ if(/verplicht|required|mandatory/i.test(e.message)) throw e; } }
+  if(c){ try{ await stuur(c); return c.naam; }catch(e){ if(e.onzeker || /verplicht|required|mandatory/i.test(e.message)) throw e; } }
   const a = zoek(await workflow(x)); if(!a) return null;
   await stuur(a); return a.naam;
 }
 // reactie via de actie 'Reactie plaatsen' of 'Interne notitie' (met mail); bestaat die actie niet, dan een losse reactie (zonder mail)
 // eigen melding: jij bent de melder en er staat niemand in CC. Een reactie gaat dan zonder AFAS-actie (dus zonder mail aan jezelf), wel zichtbaar.
 const eigenMelding = x => !!x && benIk(x.melder) && !String(x.cc || '').trim();
+const onthoudNotitie = (x, tekst) => opslag.set(NOTITIES, [notitieSleutel(x.sbid, tekst), ...(opslag.get(NOTITIES) || [])].slice(0, 500));
+/* Concepten: wat je in een melding typt, blijft per melding bewaard in dit tabblad (sessionStorage: weg als je het tabblad sluit, nooit online).
+   Zo overleeft je tekst F5, opnieuw inloggen en een mislukte afhandeling. Tekst en het vinkje Interne notitie horen altijd bij elkaar. */
+const CONCEPT = 'submit-concepten';
+let opslaanLoopt = 0, opslaanFout = '';
+const concepten = () => { try{ return JSON.parse(sessie.get(CONCEPT) || '{}') || {}; }catch(e){ return {}; } };
+function conceptZet(nr, c){ const l = concepten(); l[String(nr)] = {...c, t: Date.now()}; const k = Object.keys(l); if(k.length > 20) k.sort((a, b) => l[a].t - l[b].t).slice(0, k.length - 20).forEach(n => delete l[n]); sessie.set(CONCEPT, JSON.stringify(l)); }
+function conceptWeg(nr){ const l = concepten(); if(String(nr) in l){ delete l[String(nr)]; sessie.set(CONCEPT, JSON.stringify(l)); } }
+function conceptBewaar(){
+  const d = $('#detail'), t = $('#tekst'); if(!d || !d.open || !t || !huidig || !huidig.x || huidig.bezig || d.classList.contains('bw-stil') || d.dataset.gewijzigd !== '1') return;
+  const tekst = huidig.autoTekst != null && t.value === huidig.autoTekst ? '' : t.value, notitie = !!($('#notitie') && $('#notitie').checked), sl = tekst.trim() ? tekst + '|' + notitie : '';
+  if(huidig._concept === sl) return; huidig._concept = sl;
+  if(sl) conceptZet(huidig.x.nr, {tekst, notitie}); else conceptWeg(huidig.x.nr);
+}
+function conceptHerstel(x){
+  const c = concepten()[String(x.nr)], t = $('#tekst'), n = $('#notitie'), d = $('#detail'); if(!c || !t || x.afgesloten || d.classList.contains('bw-stil')) return;
+  if(c.tekst && !t.value){
+    if(n && n.checked !== !!c.notitie){ n.checked = !!c.notitie; n.dispatchEvent(new Event('change', {bubbles: true})); }   // eerst het vinkje, dan pas de tekst
+    if(c.notitie) huidig.notitieTekst = c.tekst;
+    t.value = c.tekst; t.dispatchEvent(new Event('input', {bubbles: true})); d.dataset.gewijzigd = '1'; huidig._concept = c.tekst + '|' + !!c.notitie; }
+  if(c.geplaatst) huidig.reactieAlGeplaatst = true;
+  const h = huidig;
+  if(c.status) (async () => { for(let i = 0; i < 50; i++){ const s = $('#d-status'); if(huidig !== h) return; if(s && [...s.options].some(o => o.value === c.status)){ if(s.value !== c.status && /^a:/.test(c.status)){ s.value = c.status; s.dispatchEvent(new Event('change', {bubbles: true})); } return; } await wacht(150); } })();
+  if(c.fout){ const f = $('#d-fout'); if(f){ f.textContent = c.fout; setTimeout(() => { if(huidig === h) f.scrollIntoView({block: 'center'}); }, 300); } if(c.tekst) conceptZet(x.nr, {tekst: c.tekst, notitie: c.notitie}); else conceptWeg(x.nr); }
+  else if(c.tekst) toast('Je niet-opgeslagen tekst is teruggezet.');
+}
+// herladen of sluiten met niet-opgeslagen werk, of terwijl er nog wordt opgeslagen: de browser vraagt eerst of je het zeker weet
+addEventListener('beforeunload', e => { let open = opslaanLoopt > 0; try{ conceptBewaar(); open = open || [...document.querySelectorAll('dialog[open]')].some(onopgeslagen); }catch(x){}
+  if(open){ e.preventDefault(); e.returnValue = ''; } });
+// bijhouden welke tekst je als interne notitie typte (voor het extra slot bij opslaan); zet je het vinkje zelf uit, dan is dat jouw keuze
+document.addEventListener('input', e => { if(!huidig || !e.target.closest || !e.target.closest('#detail .composer .tekstvak') || e.target.id === 'bv-in') return; setTimeout(() => { const n = $('#notitie'), t = $('#tekst'); if(huidig && n && t && n.checked) huidig.notitieTekst = t.value.trim(); }, 0); });
+document.addEventListener('change', e => { if(e.target.id !== 'notitie' || !huidig) return; if(e.target.checked) huidig.notitieTekst = (($('#tekst') || {}).value || '').trim(); else if(e.isTrusted) huidig.notitieTekst = ''; });
 async function reactieMetMail(x, tekst, notitie = false, objecten = null){
-  if(!notitie && eigenMelding(x)){ await zoekZichtVeld(); await afas('/connectors/KnSubjectWorkflowReaction', {method:'POST', body: JSON.stringify({KnWorkflow:{Element:{Fields:{SbId: isNaN(+x.sbid) ? x.sbid : +x.sbid, Tx: afasTekst(tekst), ...zichtVelden(false)}, ...(objecten ? {Objects: objecten} : {})}}})}); return 'eigen'; }
-  await zoekZichtVeld();
-  const naam = await wfActie(x, notitie ? isNotitieActie : isReactieActie, {Tx: afasTekst(tekst), ...zichtVelden(notitie)}, objecten);
-  if(!naam) await afas('/connectors/KnSubjectWorkflowReaction', {method:'POST', body: JSON.stringify({KnWorkflow:{Element:{Fields:{SbId: isNaN(+x.sbid) ? x.sbid : +x.sbid, Tx: afasTekst(tekst), ...zichtVelden(notitie)}, ...(objecten ? {Objects: objecten} : {})}}})});
-  if(notitie) opslag.set(NOTITIES, [notitieSleutel(x.sbid, tekst), ...(opslag.get(NOTITIES) || [])].slice(0, 500));
+  if(!notitie && eigenMelding(x)){ await wfPost(x, {Tx: afasTekst(tekst)}, objecten, false); return 'eigen'; }
+  const naam = await wfActie(x, notitie ? isNotitieActie : isReactieActie, {Tx: afasTekst(tekst)}, objecten, null, !!notitie);
+  if(!naam) await wfPost(x, {Tx: afasTekst(tekst)}, objecten, !!notitie);
+  if(notitie) onthoudNotitie(x, tekst);
   return naam;
 }
 /* Opslaan in het ticket: alle wijzigingen, elk via de AFAS-actie die erbij hoort */
@@ -8559,6 +8559,8 @@ async function opslaanAlles(knopActie = null, sluiten = true){
   if(act && /reactie plaatsen/i.test(act.naam) && !tekst){ $('#d-fout').textContent = `Voor de status "${toonStatus(statusNa(act))}" schrijft AFAS een reactie aan de melder: vul eerst een reactie in.`; return; }
   if(act && soortActie(act) === 'plannen' && !(nieuwGepland && nieuwGepland.datum) && !x.gepland){ $('#d-fout').textContent = 'Kies eerst bij Gepland de datum van de werkzaamheden.'; return; }
   if(sluitActie(act) && !(laatsteKnop && laatsteKnop.dataset.afhandel !== undefined) && !(await vraag(`Melding ${nrT(x)} afhandelen?`, 'De melding wordt afgesloten' + (tekst ? ' en je reactie gaat mee naar de melder.' : '.'), 'Afhandelen', 'Annuleren'))) return;
+  // extra slot: deze tekst is getypt als interne notitie. Staat het vinkje inmiddels uit, dan gaat hij alleen naar de melder als jij dat bevestigt
+  if(!notitie && tekst && huidig.notitieTekst && norm(huidig.notitieTekst) === norm(tekst) && !(await vraag('Deze tekst typte je als interne notitie', `Het vinkje Interne notitie staat nu uit. Als je doorgaat, krijgt ${x.melder || 'de melder'} deze tekst.`, 'Naar de melder sturen', 'Terug', true))) return;
   if(notitie && tekst){ await zoekZichtVeld(); if(!zichtVeld){ $('#d-fout').textContent = `Interne notitie kan niet worden geplaatst: de pagina weet niet hoe AFAS "intern" wil hebben (${zichtDiag}).`; return; } }
   const achter = sluiten === true && !volgNr && !!act && sluitActie(act) && !bijlT.length;   // afhandelen: niet wachten op AFAS
   const h0 = huidig, wfCache = huidig.wfT && Date.now() - huidig.wfT < 5 * 6e4 ? huidig.wf : null;
@@ -8567,11 +8569,17 @@ async function opslaanAlles(knopActie = null, sluiten = true){
   const lok = {}, gedaan = [], viaActie = [], zonderMail = []; let toewijsFout = '';
   // afhandelen op de achtergrond: eerst vastleggen wat je invulde, zodat het bij een AFAS-fout terugkomt
   const terug = achter ? {tekst: ($('#tekst') || {}).value || '', notitie, status: ss ? ss.value : null} : null;
-  if(achter){ $('#detail').dataset.gewijzigd = ''; $('#detail').close(); onthoudLokaal(x, {afgesloten: true}, 60e3); tekenMetTelling(); toonVerplaatsing(voor);
+  let reactieGedaan = false, genoteerd = false, planFout = '';
+  // tekst staat in AFAS: meteen onthouden, zodat hij na een latere fout niet nog een keer meegaat
+  const geplaatst = () => { reactieGedaan = true; if(genoteerd) return; genoteerd = true; const k = String(x.nr);
+    wachtReactie.set(k, [...(wachtReactie.get(k) || []), {wie: profiel.naam, t: new Date(), tekst, intern: !!notitie, wacht: true}]);
+    if(notitie) onthoudNotitie(x, tekst); };
+  opslaanLoopt++; opslaanFout = '';
+  if(achter){ conceptWeg(x.nr); $('#detail').dataset.gewijzigd = ''; $('#detail').close(); onthoudLokaal(x, {afgesloten: true}, 60e3); tekenMetTelling(); toonVerplaatsing(voor);
     toast(`Melding ${nrT(x)} wordt afgehandeld…`); }
   let gok = false, stap = '';
   try{
-    if(!DEMO) await zorgSbId(x); if(!x.sbid) throw new Error('Het interne nummer van deze melding is onbekend.');
+    stap = 'melding opzoeken'; if(!DEMO) await zorgSbId(x); if(!x.sbid) throw new Error('Het interne nummer van deze melding is onbekend.');
     await zoekZichtVeld();
     // 1. afdeling (veld)
     if(nieuweAfd){ stap = 'afdeling'; lok.afdeling = await zetAfdelingVeld(x, nieuweAfd); gedaan.push('→ ' + lok.afdeling); }
@@ -8591,7 +8599,6 @@ async function opslaanAlles(knopActie = null, sluiten = true){
     if(nieuweStatus){ stap = 'status'; const m = await laadSubjMeta(); await zetVelden(x, {[veldCode(m.status)]: nieuweStatus});
       lok.status = (waardenVan(m.status.values).find(w => w.code === nieuweStatus) || {naam: statusNaam}).naam; gedaan.push('status ' + statusNaam); }
     const reactieObj = bijlR.length ? [{KnReactionAttachment: {Element: await bijlElementen(bijlR)}}] : null;
-    let reactieGedaan = false;
     const plaatsReactie = async () => { stap = 'reactie'; let n;
       // AFAS kan de reactie-actie (Reactie plaatsen / Interne notitie) weigeren met "reactie verplicht / jij moet de laatste zijn", bv. vlak na aanmaken of inplannen.
       // Dan na een korte pauze nog één keer, en anders de reactie los plaatsen (zonder actie: geen mail, wel zichtbaar in de melding)
@@ -8601,12 +8608,12 @@ async function opslaanAlles(knopActie = null, sluiten = true){
         await wacht(1500);
         try{ n = await reactieMetMail(x, tekst, notitie, reactieObj); }
         catch(e2){ if(!regel(e2.message)) throw e2;
-          await afas('/connectors/KnSubjectWorkflowReaction', {method:'POST', body: JSON.stringify({KnWorkflow:{Element:{Fields:{SbId: isNaN(+x.sbid) ? x.sbid : +x.sbid, Tx: afasTekst(tekst), ...zichtVelden(notitie)}, ...(reactieObj ? {Objects: reactieObj} : {})}}})});
-          n = ''; } } if(bijlR.length){ klaar.reactie = []; gedaan.push(`${bijlR.length} bijlage${bijlR.length === 1 ? '' : 'n'} bij de reactie`); }
+          await wfPost(x, {Tx: afasTekst(tekst)}, reactieObj, !!notitie);
+          n = ''; } } geplaatst(); if(bijlR.length){ klaar.reactie = []; gedaan.push(`${bijlR.length} bijlage${bijlR.length === 1 ? '' : 'n'} bij de reactie`); }
       if(n === 'eigen') gedaan.push('geen mail: je bent zelf de melder');
       else if(n){ viaActie.push(n); if(!notitie) logMail(x, x.melder || 'melder', 'nieuwe reactie', n); }
       else { zonderMail.push(notitie ? 'interne notitie' : 'reactie'); if(!notitie) logMail(x, 'GEEN mail', 'reactie zonder AFAS-actie geplaatst (actie Reactie plaatsen niet beschikbaar in deze stap)', '–'); }
-      gedaan.push(notitie ? 'interne notitie geplaatst' : 'reactie geplaatst');  reactieGedaan = true; };
+      gedaan.push(notitie ? 'interne notitie geplaatst' : 'reactie geplaatst'); };
     // eerst reageren, dan pas toewijzen: daarna ligt de AFAS-taak bij de ander en mag jij geen reactie meer plaatsen
     if(tekst && !act && nieuweVerantw) await plaatsReactie();
     // 3. verantwoordelijke: veld zetten en daarna de toewijs-actie, zodat de nieuwe verantwoordelijke de mail krijgt
@@ -8621,7 +8628,7 @@ async function opslaanAlles(knopActie = null, sluiten = true){
     const planWisNa = !!(nieuwGepland && !nieuwGepland.datum && act && !viaActie.some(v => norm(v) === norm(act.naam)));
     const doePlanning = async () => { if(!nieuwGepland) return; stap = 'gepland'; const m = await laadSubjMeta(); if(!m.gepland) throw new Error('Het veld voor de geplande datum is niet gevonden in AFAS.');
       await zetVelden(x, {[veldCode(m.gepland)]: nieuwGepland.datum || null}); lok.gepland = nieuwGepland.datum ? new Date(nieuwGepland.datum + 'T00:00:00') : null;
-      if(nieuwGepland.datum){ const n = await wfActie(x, /inplannen|plannen/i).catch(() => ''); if(n) viaActie.push(n); }
+      if(nieuwGepland.datum){ const n = await wfActie(x, /inplannen|plannen/i).catch(e => { planFout = e.message; return ''; }); if(n) viaActie.push(n); }
       gedaan.push(nieuwGepland.datum ? 'gepland op ' + fmtDatum(lok.gepland) : 'planning gewist'); };
     if(!planWisNa) await doePlanning();
     // 4a0. markeringen en CC (velden)
@@ -8653,7 +8660,12 @@ async function opslaanAlles(knopActie = null, sluiten = true){
       gedaan.push(`${bijlT.length} bijlage${bijlT.length === 1 ? '' : 'n'} toegevoegd`); }
     // 5. gekozen workflowstap (status, afhandelen, oppakken), met de reactie erbij
     if(act && viaActie.some(v => norm(v) === norm(act.naam))){ gedaan.push('status ' + toonStatus(statusNa(act))); lok.status = statusNa(act) || lok.status; gok = true; }   // al uitgevoerd bij toewijzen/inplannen
-    else if(act){ stap = act.naam;
+    else if(act){
+      // interne notitie samen met een status of afhandelen: de notitie gaat er los en vooraf in, en NIET mee in de stap zelf, want AFAS mailt bij die stap de melder
+      if(notitie && tekst && !reactieGedaan){ stap = 'interne notitie'; await wfPost(x, {Tx: afasTekst(tekst)}, reactieObj, true); geplaatst(); gedaan.push('interne notitie geplaatst');
+        if(bijlR.length){ klaar.reactie = []; gedaan.push(`${bijlR.length} bijlage${bijlR.length === 1 ? '' : 'n'} bij de notitie`); } }
+      const stapTekst = notitie || reactieGedaan ? '' : tekst, netGenoteerd = notitie && reactieGedaan;
+      stap = act.naam;
       // zonder reactie, maar AFAS eist bij deze actie een reactie: een korte interne notitie (de melder ziet die niet); onthouden, zodat het de volgende keer meteen goed gaat
       // AFAS-regel bij sommige acties (o.a. Afhandelen): jij moet de laatste zijn die een reactie gaf, vóórdat de actie mag.
       // Dan eerst de reactie los plaatsen (zonder actie = zonder mail) en daarna de actie zelf; de mail van de actie is dan de enige mail.
@@ -8662,24 +8674,26 @@ async function opslaanAlles(knopActie = null, sluiten = true){
       const eistReactie = () => (opslag.get(REGEL) || []).includes(norm(act.naam));
       const isRegel = m => /laatste persoon|laatste.*reactie/i.test(m) || (/reactie|tekst|\btx\b/i.test(m) && /verplicht|required|mandatory/i.test(m));
       const losseReactie = async () => {
-        if(!tekst && !zichtVeld) throw new Error(`AFAS wil bij "${act.naam}" eerst een reactie van jou. Schrijf een reactie (of zet Interne notitie aan) en probeer opnieuw.`);
-        await afas('/connectors/KnSubjectWorkflowReaction', {method:'POST', body: JSON.stringify({KnWorkflow:{Element:{Fields:{SbId: isNaN(+x.sbid) ? x.sbid : +x.sbid, Tx: afasTekst(tekst || ZONDER), ...zichtVelden(tekst ? notitie : true)}, ...(tekst && reactieObj ? {Objects: reactieObj} : {})}}})});
-        if(!tekst) gedaan.push('interne notitie (AFAS eist een reactie van jou)'); };
-      let n;
+        if(netGenoteerd) return;   // je notitie van zojuist is al de laatste reactie
+        if(!stapTekst && !zichtVeld) throw new Error(`AFAS wil bij "${act.naam}" eerst een reactie van jou. Schrijf een reactie (of zet Interne notitie aan) en probeer opnieuw.`);
+        await wfPost(x, {Tx: afasTekst(stapTekst || ZONDER)}, stapTekst ? reactieObj : null, !stapTekst);
+        if(stapTekst) geplaatst(); else gedaan.push('interne notitie (AFAS eist een reactie van jou)'); };
+      let n; const c5 = () => !viaActie.length ? wfCache : null;
       // sommige stappen (o.a. Informatie toevoegen) willen een reactietekst in de stap zelf; zonder tekst geeft AFAS dan alleen "HTTP 500"
-      const TXREGEL = 'mict-wf-tx-verplicht', eistTx = () => !tekst && (opslag.get(TXREGEL) || []).includes(norm(act.naam));
-      const metNotitie = () => wfActie(x, kies, {Tx: afasTekst(ZONDER), ...zichtVelden(true)}, null, !viaActie.length ? wfCache : null);
+      const TXREGEL = 'mict-wf-tx-verplicht', eistTx = () => !stapTekst && (opslag.get(TXREGEL) || []).includes(norm(act.naam));
+      const metNotitie = () => wfActie(x, kies, {Tx: afasTekst(ZONDER)}, null, c5(), true);
       if(eistTx()){ n = await metNotitie(); gedaan.push('interne notitie (AFAS eist een reactie bij deze stap)'); }
-      else if(eistReactie()){ await losseReactie(); n = await wfActie(x, kies, {}, null, !viaActie.length ? wfCache : null); }
-      else try{ n = await wfActie(x, kies, tekst ? {Tx: afasTekst(tekst), ...zichtVelden(notitie)} : {}, tekst ? reactieObj : null, !viaActie.length ? wfCache : null); }
+      else if(eistReactie()){ await losseReactie(); n = await wfActie(x, kies, {}, null, c5()); }
+      else try{ n = await wfActie(x, kies, stapTekst ? {Tx: afasTekst(stapTekst)} : {}, stapTekst ? reactieObj : null, c5(), stapTekst ? false : null); if(n && stapTekst) geplaatst(); }
       catch(e){
-        if(!tekst && /HTTP 500/.test(e.message)){ n = await metNotitie(); opslag.set(TXREGEL, [...new Set([...(opslag.get(TXREGEL) || []), norm(act.naam)])]); gedaan.push('interne notitie (AFAS eist een reactie bij deze stap)'); }
+        if(e.onzeker) throw e;
+        if(!stapTekst && /HTTP 500/.test(e.message)){ n = await metNotitie(); opslag.set(TXREGEL, [...new Set([...(opslag.get(TXREGEL) || []), norm(act.naam)])]); gedaan.push('interne notitie (AFAS eist een reactie bij deze stap)'); }
         else {
         if(!isRegel(e.message)) throw e;
         opslag.set(REGEL, [...new Set([...(opslag.get(REGEL) || []), norm(act.naam)])]);
-        await losseReactie(); n = await wfActie(x, kies, {}, null, !viaActie.length ? wfCache : null); } }
+        await losseReactie(); n = await wfActie(x, kies, {}, null, c5()); } }
       if(!n) throw new Error(`De actie "${act.naam}" is niet (meer) beschikbaar bij deze melding.`);
-      viaActie.push(n); wfFoutWeg(act.naam); reactieGedaan = !!tekst; gedaan.push(n); if(tekst && bijlR.length){ klaar.reactie = []; gedaan.push(`${bijlR.length} bijlage${bijlR.length === 1 ? '' : 'n'} bij de reactie`); }
+      viaActie.push(n); wfFoutWeg(act.naam); gedaan.push(n); if(stapTekst && bijlR.length){ klaar.reactie = []; gedaan.push(`${bijlR.length} bijlage${bijlR.length === 1 ? '' : 'n'} bij de reactie`); }
       if(tekst && !notitie) logMail(x, x.melder || 'melder', (sluitActie(act) ? 'afhandelmail' : `statusmail "${toonStatus(statusNa(act)) || n}"`) + ' met je reactie erin', n);
       else logMail(x, 'volgens AFAS-sjabloon', 'stap "' + n + '"', n);
       if(sluitActie(act)) lok.afgesloten = true;
@@ -8687,10 +8701,9 @@ async function opslaanAlles(knopActie = null, sluiten = true){
     if(planWisNa) await doePlanning();
     // 6. alleen een reactie: via 'Reactie plaatsen' / 'Interne notitie'
     if(tekst && !reactieGedaan) await plaatsReactie();
-    if(tekst){ lok.reactieDatum = new Date(); lok.reactieDoor = profiel.naam; if(notitie) opslag.set(NOTITIES, [notitieSleutel(x.sbid, tekst), ...(opslag.get(NOTITIES) || [])].slice(0, 500)); }
-    if(tekst){ const k = String(x.nr); wachtReactie.set(k, [...(wachtReactie.get(k) || []), {wie: profiel.naam, t: new Date(), tekst, intern: !!notitie, wacht: true}]); }
+    if(tekst){ lok.reactieDatum = new Date(); lok.reactieDoor = profiel.naam; geplaatst(); }
     reactieVoor.delete(String(x.nr)); berichtCache.delete(String(x.nr));
-    $('#detail').dataset.gewijzigd = '';
+    conceptWeg(x.nr); if(huidig === h0) $('#detail').dataset.gewijzigd = '';
     if(achter) toast(`Melding ${nrT(x)} is afgehandeld ✓`);
     else if(sluiten && !volgNr){ const k = laatsteKnop && laatsteKnop.isConnected ? laatsteKnop : null; if(k){ bevestigOpslaan(k, bevestigTekst(k)); await wacht(matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 800); } $('#detail').close(); }
     logHistorie(x, gedaan.join(' · '));
@@ -8698,29 +8711,27 @@ async function opslaanAlles(knopActie = null, sluiten = true){
     if(BW.voorstel && String(BW.voorstel.nr) === String(x.nr)){ aiMonitor(BW.voorstel, true); setTimeout(() => bwVoorstelOpgeslagen(gedaan), 0); }   // Aandacht met AI: voorstel opgeslagen -> door naar het volgende punt
     if(nieuwKritiek === true) meldKritiekAanAllen(x);
     const mail = viaActie.length ? ` · ✉ via AFAS-actie: ${[...new Set(viaActie)].join(', ')}` : '';
-    const waarsch = zonderMail.length ? ` · geen AFAS-actie gevonden voor ${zonderMail.join(', ')} (geen mail verstuurd)` : '';
+    const waarsch = zonderMail.length ? ` · geen AFAS-actie gevonden voor ${zonderMail.join(', ')} (geen mail verstuurd)` : planFout ? ` · de datum staat erin, maar de AFAS-stap Inplannen lukte niet (${planFout})` : '';
     if(waarsch) toast(`Melding ${nrT(x)}: ${gedaan.join(' · ')}${mail}${waarsch}`, !toewijsFout);   // gewoon gelukt: het groene vinkje op de knop is genoeg
     if(toewijsFout) await vraag('Toewijzen: alleen het veld is aangepast', `Verantwoordelijke staat nu op ${lok.verantw}, maar de AFAS-workflowactie voor toewijzen gaf een fout. ${lok.verantw} krijgt daardoor geen taak en geen mail vanuit AFAS.\n\nAFAS-melding: ${toewijsFout}\n\nMaak een screenshot van dit venster voor de beheerder.`, 'OK', '');
     onthoudLokaal(x, lok, gok ? 20e3 : undefined); tekenMetTelling();
     if(volgNr) openDetail(volgNr); else if(sluiten){ if(!achter) toonVerplaatsing(voor); } else { openDetail(x.nr); bevestigOpslaan(); }   // Opslaan: melding opnieuw tonen met de nieuwe stand
     naAchtergrond();
   }catch(e){
-    if(bvV) bvV.bezig = false;
-    const al = gedaan.length ? `Al doorgevoerd: ${gedaan.join(', ')}. ` : '';
+    opslaanFout = String(e.message || e); if(bvV) bvV.bezig = false;
+    const al = gedaan.length ? `Al doorgevoerd: ${gedaan.join(', ')}. ` : '', tx = reactieGedaan ? (notitie ? 'Je notitie staat al in AFAS en gaat niet nog een keer mee' : 'Je reactie staat al in AFAS en gaat niet nog een keer mee') : 'Je tekst staat er nog';
     if(achter){ onthoudLokaal(x, {...lok, afgesloten: false}); tekenMetTelling(); h0.bezig = false;
       toast(`Afhandelen van melding ${nrT(x)} lukte niet; de melding staat weer open.`, true);
       // de melding gaat weer open met wat je invulde en de fout in beeld (blijft staan), zodat niets ongemerkt terug in de lijst valt
       const fout = /HTTP 5\d\d/.test(e.message) && stap && !/^(gepland|reactie|bijlage)/i.test(stap)
-        ? `${al}Afhandelen is niet gelukt: AFAS weigert de stap "${stap}" bij deze melding. Dat is een fout in AFAS zelf, niet in wat je invulde${(e.message.match(/\(AFAS-logreferentie [^)]+\)/) || [''])[0] ? ' ' + e.message.match(/\(AFAS-logreferentie [^)]+\)/)[0] : ''}. Je tekst staat er nog; probeer het opnieuw of handel de melding af in AFAS.`
-        : `${al}Afhandelen is niet gelukt${stap ? ' bij ' + stap : ''}: ${e.message}. Je tekst staat er nog; probeer het opnieuw.`;
+        ? `${al}Afhandelen is niet gelukt: AFAS weigert de stap "${stap}" bij deze melding. Dat is een fout in AFAS zelf, niet in wat je invulde${(e.message.match(/\(AFAS-logreferentie [^)]+\)/) || [''])[0] ? ' ' + e.message.match(/\(AFAS-logreferentie [^)]+\)/)[0] : ''}. ${tx}; probeer het opnieuw of handel de melding af in AFAS.`
+        : `${al}Afhandelen is niet gelukt${stap ? ' bij ' + stap : ''}: ${String(e.message).replace(/\.+$/, '')}. ${tx}; probeer het opnieuw.`;
       if(/HTTP 5\d\d/.test(e.message) && stap) wfFoutZet(stap);
-      try{ if(!($('#detail').open && huidig && String(huidig.x.nr) === String(x.nr))) await openDetail(x.nr);
-        for(let i = 0; i < 40 && !$('#tekst'); i++) await new Promise(r => setTimeout(r, 100));
-        if(terug){ const t = $('#tekst'); if(t && terug.tekst && !t.value){ t.value = terug.tekst; t.dispatchEvent(new Event('input', {bubbles: true})); }
-          const nt = $('#notitie'); if(nt && terug.notitie) nt.checked = true;
-          const s2 = $('#d-status'); if(s2 && terug.status != null && [...s2.options].some(o => o.value === terug.status)){ s2.value = terug.status; s2.dispatchEvent(new Event('change', {bubbles: true})); } }
-        const fe = $('#d-fout'); if(fe){ fe.textContent = fout; fe.scrollIntoView({block: 'center', behavior: 'smooth'}); }
-      }catch(e2){ toast(fout, true); }
+      // wat je invulde blijft bij DEZE melding bewaard en komt terug zodra je hem opent. Staat er intussen iets anders open, dan blijft SubmIT daar af
+      conceptZet(x.nr, {tekst: reactieGedaan ? '' : terug.tekst, notitie: !reactieGedaan && terug.notitie, status: terug.status, fout, geplaatst: reactieGedaan});
+      const anders = [...document.querySelectorAll('dialog[open]')].length > 0 || BW.open;
+      if(anders) toast(`Afhandelen van melding ${nrT(x)} lukte niet. De melding staat weer open; je tekst staat klaar als je hem opent.`, true);
+      else openDetail(x.nr);
       return; }
     // een algemene AFAS-fout bij een workflowstap: begrijpelijk uitleggen en onthouden (de keuzelijst waarschuwt de volgende keer)
     const afasFout = /HTTP 5\d\d/.test(e.message) && !/^(gepland|reactie|bijlage)/i.test(stap);
@@ -8728,9 +8739,12 @@ async function opslaanAlles(knopActie = null, sluiten = true){
     $('#d-fout').textContent = afasFout
       ? `${al}AFAS weigert de stap "${stap}" bij deze melding. Dat is een fout in AFAS zelf, niet in wat je invulde${(e.message.match(/\(AFAS-logreferentie [^)]+\)/) || [''])[0] ? ' ' + e.message.match(/\(AFAS-logreferentie [^)]+\)/)[0] : ''}. Probeer de stap in AFAS zelf; lukt het daar ook niet, dan zit het in de inrichting van de workflow.`
       : `${al}Mislukt bij ${stap}: ${e.message}`;
+    if(reactieGedaan && tekst && huidig === h0){ const t = $('#tekst'), nt = $('#notitie');   // al geplaatst: niet nog eens meesturen
+      if(t){ t.value = ''; t.dispatchEvent(new Event('input', {bubbles: true})); } if(nt && nt.checked){ nt.checked = false; nt.dispatchEvent(new Event('change', {bubbles: true})); }
+      huidig.notitieTekst = ''; huidig.reactieAlGeplaatst = true; $('#d-fout').textContent += ` ${tx}.`; try{ tekenKlaar(); }catch(e3){} }
     if(gedaan.length) onthoudLokaal(x, lok);
     huidig.bezig = false; document.querySelectorAll('#detail button, #detail select, #detail input').forEach(b => b.disabled = false);
-  }
+  } finally { opslaanLoopt--; }
 }
 async function zetAfdeling(x, naam, van, tekst = ''){
   if(norm(naam) === norm(x.afdeling)) return;
@@ -9241,8 +9255,6 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-actie]'); if(a){ laatsteKnop = a; opslaanAlles(+a.dataset.actie); return; }
   const ah = e.target.closest('[data-afhandel]'); if(ah && huidig){ afhandelen(ah); return; }
   const sn = e.target.closest('[data-snel]'); if(sn && huidig){ laatsteKnop = sn; snelActie(sn); return; }   // bv. Afhandelen: neemt afdeling en reactie mee
-  if(e.target.closest('#k-actie') && $('#actie-keuze')){ const v = $('#actie-keuze').value; if(v !== '') voerUit(+v); return; }
-  if(e.target.closest('#k-reageer')){ voerUit(null); return; }
   if(e.target.closest('#k-heropen') && huidig){ const k = $('#k-heropen'), wf = huidig.wf, i = wf ? wf.acties.findIndex(isHeropenActie) : -1; if(i < 0) return;
     vraag(`Melding ${nrT(huidig.x)} heropenen?`, 'De melding gaat terug naar In behandeling ICT en komt weer in je open meldingen. Gewijzigde velden worden meteen mee opgeslagen.', 'Heropenen', 'Annuleren').then(ja => { if(ja){ laatsteKnop = k; opslaanAlles(i, false); } }); return; }
   if(e.target.closest('#k-opslaan')){ laatsteKnop = $('#k-opslaan'); opslaanAlles(null, false); return; }
@@ -10679,7 +10691,7 @@ async function bewaarProject(p){
   if((nieuwFase || nieuwVoort || nieuwG !== undefined) && p.rol !== 'Projectleider' && !(await vraag('Je bent niet de projectleider', `Je bent ${p.rol.toLowerCase()} van ${p.onderwerp}. Wil je de fase, voortgang of datum toch aanpassen in AFAS?`, 'Ja, aanpassen'))) return;
   fout.textContent = ''; knop.disabled = true; knop.textContent = 'Opslaan…';
   try{
-    if(tekst){
+    if(tekst && p._updGeplaatst !== tekst){   // al geplaatst bij een vorige poging die daarna mislukte: niet nog een keer
       const kandidaten = opslag.get('mict-projkenmerk') ? [opslag.get('mict-projkenmerk')] : ['FvF1=201', 'FvF1=320', ''];
       let gelukt = false, laatste = null;
       for(const kt of kandidaten){
@@ -10690,6 +10702,7 @@ async function bewaarProject(p){
         catch(e){ laatste = e; if(!/kenmerk/i.test(e.message)) throw e; }
       }
       if(!gelukt) throw laatste;
+      p._updGeplaatst = tekst;
     }
     const w = {};
     if(nieuwFase && m.fase) w[m.fase.code] = nieuwFase;
@@ -10705,8 +10718,8 @@ async function bewaarProject(p){
     if(nieuwVoort) p.voortgang = (waardeBij(m.voort.waarden, nieuwVoort) || {}).naam || p.voortgang;
     if(nieuwG !== undefined) p.gereedPlanning = nieuwG ? new Date(nieuwG + 'T00:00:00') : null;
     if(tekst){ p.laatste = tekst; p.laatsteOp = new Date(); }
-    $('#projdlg').close(); toast('Project bijgewerkt in AFAS'); teken();
-  }catch(e){ fout.textContent = e.message; knop.disabled = false; knop.textContent = 'Opslaan'; }
+    p._updGeplaatst = ''; $('#projdlg').close(); toast('Project bijgewerkt in AFAS'); teken();
+  }catch(e){ fout.textContent = geenAntwoord(e) ? 'AFAS gaf geen antwoord. De update kan wel zijn aangekomen. Kijk eerst in AFAS bij het project voordat je opnieuw opslaat.' : e.message + (tekst && p._updGeplaatst === tekst ? ' Je update staat al in AFAS en gaat niet nog een keer mee.' : ''); knop.disabled = false; knop.textContent = 'Opslaan'; }
 }
 document.addEventListener('click', e => {
   const pw = e.target.closest('[data-projw]'); if(pw){ chWeergave = pw.dataset.projw; opslag.set('mict-chweergave', chWeergave); teken(); return; }
@@ -12901,6 +12914,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.39', d: '22-12-2026', p: ['Een interne notitie blijft nu altijd intern. De AI kan het vinkje niet meer uitzetten terwijl jouw notitie er nog staat, en een notitie gaat nooit meer mee in een statusstap of afhandeling waarbij AFAS de melder mailt. Zet je het vinkje zelf uit, dan is dat jouw keuze; gebeurt het anders, dan vraagt SubmIT eerst of de tekst echt naar de melder mag.', 'P&B met AI plaatst een tekst voor de melder pas nadat jij hem hebt gelezen en akkoord hebt gegeven.', 'Lukt afhandelen of opslaan niet, dan blijft je tekst bewaard bij de juiste melding. Een andere melding die je intussen hebt geopend, blijft zoals hij is.', 'Annuleren en Bijsturen bij een AI-voorstel draaien alleen het voorstel terug. Je eigen tekst, velden en bijlagen blijven staan.', 'Geeft AFAS geen antwoord, dan verstuurt SubmIT niets vanzelf nog een keer. Een reactie die al geplaatst is, gaat bij opnieuw opslaan niet nog eens mee.', 'Herlaad of sluit je het tabblad met niet-opgeslagen werk, dan vraagt de browser of je dat zeker weet. Je tekst komt terug als je de melding weer opent in hetzelfde tabblad.', 'Alleen Cyberincident of Ernst datalek wijzigen kan weer worden opgeslagen.']},
   {v: 'v11.38', d: '20-12-2026', p: ['Houd je Ctrl ingedrukt met de muis op het zon-/maanicoon, dan staat er DC: zo zie je dat je met deze klik naar het DC Klinieken-thema gaat.']},
   {v: 'v11.37', d: '20-12-2026', p: ['To-do en Planner: per regel zie je nu ook wanneer de taak is aangemaakt. Aanmaakdatum en deadline staan in vaste kolommen, zodat ze netjes onder elkaar staan.']},
   {v: 'v11.36', d: '20-12-2026', p: ['Geen dikke blauwe kringen meer om knoppen na Enter, een sneltoets of AI-bewerken. Je ziet de kring alleen nog als je met Tab door het scherm gaat.']},
@@ -14199,8 +14213,9 @@ async function bwStuur(tArg){   // tArg: de update uit het AI-veld bovenin een l
   { const xr = bwX(p); if(xr) await Promise.race([bwVoorbereid(xr), new Promise(r => setTimeout(r, 20000))]); }
   // risicobeoordeling (kritiek, datalek, cyber) tegelijk met de AI-update starten in plaats van erna: scheelt seconden wachttijd
   const risP = p.k === 'm' && BW.modus !== 'pb' && bwX(p) ? bvRisico(bwX(p), tekst).catch(() => null) : null;
-  try{ const punt = bwContext(p), xp = bwX(p), pb = BW.modus === 'pb' && xp ? {datalek: pbIsDl(xp) ? 'ja' : 'nee', cyber: pbCyNu(xp) || 'nee'} : undefined;
-    if(pb) punt.toelichting = await dlTekst(xp);   // P&B: toelichting en reacties mee, zodat "ja, pas aan en zet in de reactie dat …" goed begrepen wordt
+  try{ let punt = bwContext(p); const xp = bwX(p), pb = BW.modus === 'pb' && xp ? {datalek: pbIsDl(xp) ? 'ja' : 'nee', cyber: pbCyNu(xp) || 'nee'} : undefined;
+    // P&B: toelichting en reacties eerst ophalen. Reacties gaan alleen mee in laatsteReacties, met het kenmerk intern erbij, en alles geanonimiseerd
+    if(pb){ await dlTekst(xp); punt = bwContext(p); }
     j = await aiApi({soort: 'bijwerken', vandaag: nu.toLocaleDateString('nl-NL', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) + ' (' + tdIso(nu) + ')', punt, gesprek: gesprek.slice(-12), eerder, ...(pb ? {pb} : {})}); }
   catch(e){ fout = /onbekende soort|400/i.test(e.message) ? 'De AI-functie in Azure (ai-concept) kent "(Bij)werken met AI" nog niet. Werk de functie bij; tot die tijd kun je de punten wel doorlopen en zelf aanpassen via Melding openen.' : 'De AI gaf geen antwoord: ' + e.message; }
   BW.bezig = false; s.ber = s.ber.filter(b => b.rol !== 'denk');
@@ -14233,12 +14248,14 @@ async function bwStuur(tArg){   // tArg: de update uit het AI-veld bovenin een l
     const zv = String((j && (j.zin || j.vraag)) || '').trim();
     bwTeken();
     BW.begrip = String((j && j.begrip) || ''); return bwVoorstelOpen(p, acties, extra, tekst, zv); }
-  const aiVraagt = !!(j && j.bevestig), direct = acties.length && !BW.bevestig && !aiVraagt;   // algemene update: de AI vraagt kort of het zo mag
+  const aiVraagt = !!(j && j.bevestig), naarMelder = p.k === 'm' && acties.some(a => a.soort === 'afhandelen' || a.soort === 'reactie' || (a.soort === 'status' && a.tekst)),   // tekst voor de melder gaat nooit weg zonder dat jij hem hebt gelezen
+    direct = acties.length && !BW.bevestig && !aiVraagt && !naarMelder;   // algemene update: de AI vraagt kort of het zo mag
   let zin = String((j && (j.zin || j.vraag)) || '').trim();
   // direct uitvoeren: geen "ik stel voor"-tekst; een vervolgvraag van de AI komt pas ná het doorvoeren
   const zinAuto = !!direct, vervolg = direct ? (String(zin).match(/[^.!?]*\?/g) || []).map(v => v.trim()).filter(Boolean).slice(-1)[0] || '' : '';
   if(zinAuto) zin = 'Bezig met doorvoeren…';   // na het doorvoeren: "Gedaan:" (of wat niet lukte)
-  if(acties.length && BW.bevestig && !aiVraagt) zin = (zin && !/stel ik voor|voorstel|voer ik uit/i.test(zin) ? zin + ' ' : '') + 'Dit stel ik voor. Typ akkoord om het door te voeren.';
+  if(acties.length && naarMelder && !BW.bevestig && !aiVraagt) zin = 'Lees de tekst voor de melder na. Typ akkoord om hem te plaatsen, of zeg wat er anders moet.';
+  else if(acties.length && BW.bevestig && !aiVraagt) zin = (zin && !/stel ik voor|voorstel|voer ik uit/i.test(zin) ? zin + ' ' : '') + 'Dit stel ik voor. Typ akkoord om het door te voeren.';
   if(!acties.length && /voer ik uit|stel ik voor/i.test(zin)) zin = 'Daar hoeft niets voor te veranderen.';
   const zinBer = zin ? {rol: 'ai', id: bwMid(), pos: zinAuto || BW_STIL ? null : 0, tekst: zin} : null; if(zinBer) s.ber.push(zinBer);
   // een nieuw voorstel vervangt het eerdere voorstel van dezelfde soort dat nog openstaat (bv. de markering na "ja, maar dan ernstig")
@@ -14350,13 +14367,14 @@ async function bwNieuweMelding(a, t){
 }
 async function bwMelding(x, a){
   const W = ms => new Promise(r => setTimeout(r, ms)), d = $('#detail');
-  if(d.open){ if(huidig && huidig.x !== x) throw new Error('Er staat al een andere melding open; sluit die eerst.'); }
+  if(d.open){ if(huidig && huidig.x !== x) throw new Error('Er staat al een andere melding open; sluit die eerst.');
+    if(onopgeslagen(d)) throw new Error('In deze melding staat nog niet-opgeslagen werk van jou. Sla dat eerst op of sluit de melding.'); }
   else { d.classList.add('bw-stil'); navLijst = []; openDetail(x.nr); }
   try{
     for(let i = 0; i < 60; i++){ const s = $('#d-verantw'); if($('#k-opslaan') && s && s.options.length > 1) break; await W(200); }
     if(!$('#k-opslaan')) throw new Error('Het ticketscherm opende niet.');
     const zet = (sel, v) => { const f = $(sel); if(!f) throw new Error('Veld ' + sel + ' niet gevonden'); f.value = v; f.dispatchEvent(new Event('input', {bubbles: true})); f.dispatchEvent(new Event('change', {bubbles: true})); };
-    if($('#notitie')) $('#notitie').checked = false;
+    if($('#notitie') && $('#notitie').checked){ $('#notitie').checked = false; $('#notitie').dispatchEvent(new Event('change', {bubbles: true})); }
     if(a.soort === 'reactie') zet('#tekst', a.tekst);
     if(a.soort === 'gepland') zet('#d-gepland', a.datum);
     if(a.soort === 'deadline') zet('#d-peind', a.datum);
@@ -14374,7 +14392,8 @@ async function bwMelding(x, a){
     if(a.soort === 'afhandelen'){ if(!a.tekst) a.tekst = SJ['Afgehandeld'];   // zonder tekst zou het afhandelen blijven hangen op de vraag 'zonder reactie?'
       zet('#tekst', a.tekst); const k = $('#k-afhandel'); if(!k) throw new Error('Afhandelen kan hier niet (geen knop Afhandelen).'); k.click(); }
     else { laatsteKnop = $('#k-opslaan'); opslaanAlles(null, true); }
-    for(let i = 0; i < 150; i++){ await W(200); const f = $('#d-fout') && $('#d-fout').textContent; if(f && d.open){ d.classList.remove('bw-stil'); throw new Error(f); } if(!d.open) return; }
+    for(let i = 0; i < 150; i++){ await W(200); const f = $('#d-fout') && $('#d-fout').textContent; if(f && d.open){ d.classList.remove('bw-stil'); throw new Error(f); }
+      if(!d.open){ for(let k = 0; k < 450 && opslaanLoopt > 0; k++) await W(200); if(opslaanFout) throw new Error(opslaanFout); return; } }   // afhandelen loopt na het sluiten nog door: pas klaar als AFAS het echt heeft gedaan
     d.classList.remove('bw-stil'); throw new Error('Opslaan duurt lang; kijk in het ticketscherm.');
   } finally { if(!d.open) d.classList.remove('bw-stil'); }
 }
@@ -14536,7 +14555,10 @@ function bvMarkeer(el, waarom, oud, oudWaarde){ if(!el) return; const w = el.id 
   w.querySelector(':scope > .aiterug').onclick = e => { e.preventDefault(); e.stopPropagation(); schoon();
     if(el.type === 'checkbox'){ el.checked = !!oudWaarde; el.dispatchEvent(new Event('change', {bubbles: true})); }
     else { el.value = oudWaarde ?? ''; el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); if(el.id === 'tekst') pasHoogteAan(el); }
-    if(el.id === 'tekst'){ const n = $('#notitie'); const nw = n && n.closest('.aivst'); if(nw){ const b = nw.querySelector(':scope > .aiterug'); if(b) b.click(); } const k = $('#k-afhandel'); if(k) k.classList.remove('aivst-knop'); }
+    if(el.id === 'tekst'){ const n = $('#notitie'); const nw = n && n.closest('.aivst'); if(nw){ const b = nw.querySelector(':scope > .aiterug'); if(b) b.click(); }
+      // je eigen tekst komt terug zoals hij was: was dat een interne notitie, dan gaat het vinkje ook weer aan
+      const sv = BW.voorstel && BW.voorstel.standVoor; if(n && sv && sv['#notitie'] !== undefined && n.checked !== sv['#notitie']){ n.checked = sv['#notitie']; n.dispatchEvent(new Event('change', {bubbles: true})); }
+      const k = $('#k-afhandel'); if(k) k.classList.remove('aivst-knop'); }
     try{ zetKnoppen(); mailVooraf(); }catch(x){} }; }
 async function bwVoorstelOpen(p, acties, extra, update, zin){
   const x = bwX(p), d = $('#detail'), W = ms => new Promise(r => setTimeout(r, ms)); if(!x) return;
@@ -14555,7 +14577,10 @@ async function bwVoorstelOpen(p, acties, extra, update, zin){
   const kies = async (sel, pas) => { let f = $(sel); for(let i = 0; i < 30 && f && (f.disabled || f.options.length < 2); i++){ await W(150); f = $(sel); } const o = f && f.options && [...f.options].find(o => o.value && pas(o)); if(!o) return null; oudW = bvOud(f); oudV = f.value; f.value = o.value; f.dispatchEvent(new Event('change', {bubbles: true})); return f; };
   const mis = [];
   BW.voorstel.monOud = monLees(acties); BW.voorstel.monAlleOud = monAlle();   // monitoring: wat er stond vóór het voorstel
-  if($('#notitie')) $('#notitie').checked = false;
+  BW.voorstel.standVoor = bvStand();
+  // het vinkje Interne notitie alleen aanpassen als het voorstel zelf een tekst heeft; anders blijft jouw eigen notitie een notitie
+  const metTekst = acties.some(a => a.tekst && /^(reactie|notitie|afhandelen)$/.test(a.soort));
+  if(metTekst && $('#notitie') && $('#notitie').checked){ $('#notitie').checked = false; $('#notitie').dispatchEvent(new Event('change', {bubbles: true})); }
   bvFlits = 0;
   for(const a of acties){ const w = a.waarom || BV_WAAROM[a.soort] || 'Volgt uit jouw update.'; let el = null;
     if(a.soort === 'notitie'){ const n = $('#notitie'); const was = n ? n.checked : false; if(n && !n.checked){ n.checked = true; n.dispatchEvent(new Event('change', {bubbles: true})); } if(n) bvMarkeer(n, 'Interne notitie: de melder ziet dit niet en krijgt geen mail.', '', was); }
@@ -14578,13 +14603,14 @@ async function bwVoorstelOpen(p, acties, extra, update, zin){
     if(a.soort === 'afhandelen'){ const k = $('#k-afhandel'); if(k){ k.classList.add('aivst-knop'); k.title = 'Voorstel van AI: ' + w + ' (Ctrl+Shift+Enter)'; }
       // ook in het statusveld zichtbaar: de melding gaat dicht (Opslaan en Afhandelen doen dan allebei het afhandelen)
       const ss = $('#d-status'); if(ss && ss.tagName === 'SELECT'){ const ow = bvOud(ss), ov = ss.value; if(![...ss.options].some(o => o.value === 'sluit')) ss.add(new Option('Afgehandeld', 'sluit')); ss.value = 'sluit'; bvMarkeer(ss, 'Je update zegt dat de melding dicht mag. Bij Opslaan of Afhandelen wordt hij afgehandeld, met de reactie aan de melder.', ow, ov); }
-      const n = $('#notitie'); if(n && n.checked){ n.checked = false; n.dispatchEvent(new Event('change', {bubbles: true})); } } }
+      const n = $('#notitie'); if(a.tekst && n && n.checked){ n.checked = false; n.dispatchEvent(new Event('change', {bubbles: true})); } } }
   sugg.forEach(a => bvSuggestie(a));
   d.dataset.gewijzigd = '1';
   { const r = acties.find(a => a.soort === 'risico'); if(r && r.b) dlDetailInit(x, false, r.b); }   // adviesblok met de beoordeling inclusief je update
   // bovenin: jouw update, wat er verder nog gebeurt en de knoppen van Aandacht
   const ex = (extra || []).filter(a => a.soort === 'todo' || a.soort === 'losmaken');
   BW.voorstel.extra = ex; BW.voorstel.mis = mis; BW.voorstel.monVoor = monLees(acties); BW.voorstel.situatie = BW.aiSituatie || ''; bvBar(p, 'voorstel');
+  BW.voorstel.standNa = bvStand();
   try{ zetKnoppen(); mailVooraf(); }catch(e){}
   { const sc = $('#detail-in'); if(sc){ const t = BW.voorstel.top || 0; sc.scrollTop = t; requestAnimationFrame(() => { sc.scrollTop = t; }); } }   // blijven staan waar je was
 }
@@ -14667,9 +14693,9 @@ async function bvKlik(e){
   if(w === 'risico'){ const t = $('#dl-tip'); if(t && !t.hidden) t.scrollIntoView({block: 'center', behavior: 'smooth'}); return; }
   if(w === 'over'){ v.stil = true; BW.voorstel = null; s.klaar = true; return bwNaar(BW.i + 1); }
   if(w === 'door'){ const k = (v.acties || []).some(a => a.soort === 'afhandelen') ? $('#k-afhandel') : $('#k-opslaan'); if(k){ laatsteKnop = k; k.click(); } return; }
-  if(w === 'annuleer'){ aiMonitor(v, false); v.stil = true; BW.voorstel = null; s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); s.ber.push({rol: 'ai', id: bwMid(), pos: null, tekst: 'Voorstel geannuleerd. Wat is de stand van zaken?'}); await bvToon(v.p, true); return; }
+  if(w === 'annuleer'){ aiMonitor(v, false); v.stil = true; BW.voorstel = null; s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); s.ber.push({rol: 'ai', id: bwMid(), pos: null, tekst: 'Voorstel geannuleerd. Wat is de stand van zaken?'}); await bvToon(v.p, !bvTerug(v)); return; }
   // wijzig / opnieuw: de melding opnieuw openen zonder de voorstellen, met je update terug in het invoerveld
-  v.stil = true; BW.voorstel = null; await bvToon(v.p, true);
+  v.stil = true; BW.voorstel = null; await bvToon(v.p, !bvTerug(v));
   const i = $('#bv-in'); if(!i) return; i.value = v.update; pasHoogteAan(i); bvInv();
   if(w === 'wijzig'){ s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); i.focus(); i.setSelectionRange(i.value.length, i.value.length); return; }   // de aangepaste update vervangt de oude: de AI krijgt de oude niet meer mee
   if(w === 'opnieuw'){ s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); return bvStuur(); }
@@ -14710,6 +14736,22 @@ function bvLosStart(x){ const id = String(x.nr), p = BW_LOS.get(id) || {k: 'm', 
 const bvZelfde = x => !!(huidig && huidig.x && x && String(huidig.x.nr) === String(x.nr));
 /* stap 1 in de melding zelf: dezelfde weergave als een melding gewoon openen, met bovenin de vraag van de AI en het invoerveld */
 let bvRonde = 0;
+/* Voorstel van de AI terugdraaien: alleen de velden die het voorstel veranderde gaan terug naar wat er stond. Je eigen tekst, velden en bijlagen blijven. */
+const bvStand = () => { const m = {}; [...WIJZIG_VELDEN, '#notitie', '#tekst'].forEach(q => { const f = $(q); if(f) m[q] = f.type === 'checkbox' ? f.checked : f.value; }); return m; };
+function bvTerug(v){
+  const voor = v && v.standVoor, na = v && v.standNa; if(!voor || !na || !huidig || !bvZelfde(bwX(v.p))) return false;
+  const gekozen = new Set((v.sugg || []).filter(a => a.genomen).map(a => BV_SUGVELD[a.soort]));
+  for(const q of Object.keys(voor)){ if(voor[q] === na[q] && !gekozen.has(q)) continue; const f = $(q); if(!f) continue;
+    if(f.type === 'checkbox'){ if(f.checked === voor[q]) continue; f.checked = voor[q]; f.dispatchEvent(new Event('change', {bubbles: true})); }
+    else if(f.value !== voor[q]){ f.value = voor[q]; f.dispatchEvent(new Event('input', {bubbles: true})); f.dispatchEvent(new Event('change', {bubbles: true})); } }
+  { const t = $('#tekst'); if(t && voor['#tekst'] !== undefined && t.value !== voor['#tekst'] && voor['#tekst'] !== na['#tekst']){ t.value = voor['#tekst']; t.dispatchEvent(new Event('input', {bubbles: true})); } if(t) pasHoogteAan(t); }
+  document.querySelectorAll('#detail .aivst').forEach(w => { w.classList.remove('aivst', 'aiflits'); w.querySelectorAll(':scope > .aii, :scope > .aiwas, :scope > .aiterug').forEach(i => i.remove()); });
+  document.querySelectorAll('#detail [data-aisug], #detail .airisico-tx').forEach(i => i.remove()); document.querySelectorAll('#detail .airisico').forEach(b => b.classList.remove('airisico'));
+  { const k = $('#k-afhandel'); if(k && k.classList.contains('aivst-knop')){ k.classList.remove('aivst-knop'); k.title = 'Status op Afgehandeld; je reactie (als je die schreef) gaat mee naar de melder (Ctrl+Shift+Enter)'; } }
+  if((v.acties || []).some(a => a.soort === 'risico')) dlDetailInit(huidig.x);
+  try{ zetKnoppen(); mailVooraf(); }catch(e){}
+  return true;
+}
 async function bvToon(p, fris = false){
   const x = bwX(p), d = $('#detail'), W = ms => new Promise(r => setTimeout(r, ms)), ronde = ++bvRonde; if(!x) return;
   if(!BW.open){ if(BW.los !== p) return;   // losse melding: opnieuw openen zonder de voorstellen, met het AI-veld bovenin
@@ -14768,7 +14810,7 @@ async function bvStuur(){
   // bijsturen op een voorstel: dezelfde update met jouw aanwijzing erbij, opnieuw laten invullen
   // bijsturen alleen op het voorstel dat nu in beeld is (bij dit ticket); anders is het een nieuwe update
   if(BW.voorstel && BW.voorstel.p === p && $('#bv-sam') && (!huidig || String(huidig.x.nr) === p.id)){ const v = BW.voorstel, s = bwS(p), nieuw = String(v.update).replace(/[\s.]+$/, '') + '. Bijsturen: ' + t; s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); v.stil = true; BW.voorstel = null;
-    await bvToon(p, true); const j = $('#bv-in'); if(!j) return; j.value = nieuw; return bvStuur(); }
+    await bvToon(p, !bvTerug(v)); const j = $('#bv-in'); if(!j) return; j.value = nieuw; return bvStuur(); }
   if(!BW.open){ bvBar(p, 'denk'); await bwStuur(t); if(!BW.voorstel && $('#detail').open && huidig && String(huidig.x.nr) === p.id) bvBar(p, 'vraag'); return; }   // losse melding
   const b = $('#bw-in'); if(!b) return; b.value = t; bvBar(p, 'denk');
   await bwStuur();
