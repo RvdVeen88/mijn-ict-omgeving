@@ -3216,7 +3216,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.44', VERSIE_DATUM = '22-12-2026';
+const VERSIE = 'v11.45', VERSIE_DATUM = '22-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3369,7 +3369,20 @@ document.addEventListener('contextmenu', e => {
 
 /* ---- werktijd: ma t/m vr binnen werktijden (zelfde rekenwijze als het SLA-dashboard) ---- */
 const hm = (s, std) => { const [h, m] = String(s || std).split(':').map(Number); return isNaN(h) ? hm(std, std) : [h, m || 0]; };
-function werkvenster(dag){ const wd = dag.getDay(); if(wd === 0 || wd === 6) return null;
+// officiële feestdagen (elk jaar berekend): dan is ICT dicht. Goede Vrijdag is een gewone werkdag; Bevrijdingsdag alleen vrij in lustrumjaren
+const feestCache = new Map();
+function feestdagen(j){
+  if(feestCache.has(j)) return feestCache.get(j);
+  const a = j % 19, b = Math.floor(j / 100), c = j % 100, d = Math.floor(b / 4), e = b % 4, g = Math.floor((8 * b + 13) / 25), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+    l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mnd = Math.floor((h + l - 7 * m + 114) / 31), dag = (h + l - 7 * m + 114) % 31 + 1;   // Eerste Paasdag
+  const iso = t => new Date(t).toISOString().slice(0, 10), p = n => iso(Date.UTC(j, mnd - 1, dag + n)), kd = new Date(Date.UTC(j, 3, 27)).getUTCDay() === 0 ? 26 : 27;
+  const f = new Map([[`${j}-01-01`, 'Nieuwjaarsdag'], [p(0), 'Eerste Paasdag'], [p(1), 'Tweede Paasdag'], [`${j}-04-${kd}`, 'Koningsdag'], ...(j % 5 ? [] : [[`${j}-05-05`, 'Bevrijdingsdag']]),
+    [p(39), 'Hemelvaartsdag'], [p(49), 'Eerste Pinksterdag'], [p(50), 'Tweede Pinksterdag'], [`${j}-12-25`, 'Eerste Kerstdag'], [`${j}-12-26`, 'Tweede Kerstdag']]);
+  feestCache.set(j, f); return f; }
+const feestNr = new Map();   // per jaar de feestdagen als maand*100+dag: snel, want dit loopt per melding per dag
+const feestdagVan = d => feestdagen(d.getFullYear()).get(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`) || '';
+const isWerkdag = d => { const w = d.getDay(); if(w === 0 || w === 6) return false; const j = d.getFullYear(); if(!feestNr.has(j)) feestNr.set(j, new Set([...feestdagen(j).keys()].map(k => +k.slice(5, 7) * 100 + +k.slice(8)))); return !feestNr.get(j).has((d.getMonth() + 1) * 100 + d.getDate()); };
+function werkvenster(dag){ if(!isWerkdag(dag)) return null;
   const [bh, bm] = hm(INST.werkBegin, '08:00'), [eh, em] = hm(INST.werkEind, '17:30');
   const a = new Date(dag); a.setHours(bh, bm, 0, 0); const b = new Date(dag); b.setHours(eh, em, 0, 0); return +b > +a ? [+a, +b] : null; }
 const volgendeDag = dag => beginDag(new Date(+dag + DAG + 2 * UUR));
@@ -6374,7 +6387,7 @@ function wvBereik(){
     if(v && t && +t >= +v) return {van: v, tot: new Date(+t + DAG), label: `${fmtDatum(v)} t/m ${fmtDatum(t)}`}; }
   const b = rapBereik(WV.periode === 'eigen' ? 'maand' : WV.periode); return {van: b.van, tot: b.tot, label: (WV_PERIODES.find(p => p[0] === WV.periode) || [, b.label])[1]};
 }
-const wvWerkdagen = (van, tot) => { let n = 0; const eind = Math.min(+tot, Date.now()); for(let t = new Date(van); +t < eind; t = new Date(+t + DAG)) if(t.getDay() % 6) n++; return Math.max(n, 1); };
+const wvWerkdagen = (van, tot) => { let n = 0; const eind = Math.min(+tot, Date.now()); for(let t = new Date(van); +t < eind; t = new Date(+t + DAG)) if(isWerkdag(t)) n++; return Math.max(n, 1); };
 const wvMediaan = l => { if(!l.length) return null; const s = [...l].sort((a, b) => a - b); return Math.round(s[Math.floor(s.length / 2)] * 10) / 10; };
 const wvGetal = n => n == null ? '–' : String(n).replace('.', ',');
 function wvCijfers(b){
@@ -12936,6 +12949,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.45', d: '22-12-2026', p: ['Feestdagen tellen niet meer als werkdag. Een melding van donderdagmiddag 24 december staat dus niet meteen op rood als je na Kerst begint. Dit geldt voor alle normen en signalen en voor Werkverdeling.', 'AI plant niets meer op een feestdag, maar op de eerstvolgende werkdag.']},
   {v: 'v11.44', d: '22-12-2026', p: ['AI is zuiniger en sneller: de controle op datalek en cyberincident, de trends en het weekbericht worden één keer gemaakt en daarna met alle collega’s gedeeld. Bij Dicteren gaat alleen het nieuwe stukje naar de AI.', 'De controle op datalek en cyberincident leest nu ook langere reacties helemaal mee.', 'Beheer › AI-voorstellen laat per functie het verbruik zien.', 'Knoppen zijn strakker en overal hetzelfde: geen balk meer om de knoppen heen, en wat je gekozen hebt heeft een zacht blauw vlak. Dat geldt voor het menu, de lijsten, To-do en de Rapportage.', 'In een melding zijn alle knoppen even hoog. Alleen Afhandelen is vol blauw. Interne notitie wordt geel zodra je het aanzet.']},
   {v: 'v11.43', d: '22-12-2026', p: ['Lijsten zijn rustiger: de status staat in gewone letters en oranje is weg, zodat rood en blauw weer opvallen.', 'De filterregel is verborgen. Klik op de trechter links in de kop om te filteren; staat er een filter aan, dan blijft de regel staan. Je eigen filters vind je rechts in die regel, onder het boekenlegger-icoon.', 'Donker thema: je ziet nu duidelijk welk menu-item gekozen is.', 'Emoji bij bijlagen, instructies en in de Rapportage zijn vervangen door lijniconen.', 'Is een lijst leeg, dan zie je wat er nog wel voor je openstaat en ga je er met één klik heen.', 'Kleine letters zijn overal wat groter.']},
   {v: 'v11.42', d: '22-12-2026', p: ['Rapportage: in “Vraagt nu aandacht” wordt niets meer half afgesneden en “+ … meer” staat niet meer door een regel heen. Past niet alles op je scherm, dan zie je hoeveel er nog zijn. Op je telefoon staan de blokken onder elkaar.', 'In- en uitdienst past weer helemaal op het scherm; de laatste kolom valt niet meer weg.', 'Lijsten: regels blijven even hoog als een collega een melding open heeft.', 'De schaduw van het zijpaneel heeft linksonder geen harde rand meer.']},
@@ -14269,8 +14283,8 @@ async function bwStuur(tArg){   // tArg: de update uit het AI-veld bovenin een l
     // 5. de AI kreeg de naam van de melder als "de melder" en geen telefoonnummers/e-mailadressen (privacy); in de tekst weer de echte gegevens
     acties.filter(a => a.tekst).forEach(a => { a.tekst = bvTerugAI(a.tekst, tekst); });
     try{ const vn = String(bwX(p).melder || '').split(/\s+/)[0]; if(vn && !eigenMelding(bwX(p))) acties.filter(a => a.soort === 'notitie' && a.tekst).forEach(a => { a.tekst = a.tekst.replace(/\b[Dd]e melder\b/g, vn); }); }catch(e){}
-    // 4. een geplande datum valt op een werkdag (weekend -> de maandag erna)
-    acties.filter(a => a.soort === 'gepland' && a.datum).forEach(a => { const d = new Date(a.datum + 'T12:00:00'), w = d.getDay(); if(w === 6 || w === 0){ const was = a.datum; d.setDate(d.getDate() + (w === 6 ? 2 : 1)); a.datum = tdIso(d); acties.filter(b => ['reactie', 'notitie'].includes(b.soort) && b.tekst).forEach(b => { b.tekst = bvDatumTekst(b.tekst, was, a.datum); }); a.waarom = (a.waarom ? a.waarom + ' ' : '') + 'Die dag viel in het weekend, daarom de maandag erna.'; } });
+    // 4. een geplande datum valt op een werkdag (weekend of feestdag -> de eerstvolgende werkdag)
+    acties.filter(a => a.soort === 'gepland' && a.datum).forEach(a => { const d = new Date(a.datum + 'T12:00:00'); if(!isNaN(d) && !isWerkdag(d)){ const was = a.datum, feest = feestdagVan(d); while(!isWerkdag(d)) d.setDate(d.getDate() + 1); a.datum = tdIso(d); acties.filter(b => ['reactie', 'notitie'].includes(b.soort) && b.tekst).forEach(b => { b.tekst = bvDatumTekst(b.tekst, was, a.datum); }); a.waarom = (a.waarom ? a.waarom + ' ' : '') + (feest ? `Die dag is ${feest}` : 'Die dag viel in het weekend') + ', daarom de eerstvolgende werkdag.'; } });
     s.kaarten.filter(k => k.st === 'open' && k.a.soort === 'locatie').forEach(k => { if(!acties.some(a => a.soort === 'locatie')) acties.push({...k.a, waarom: k.a.waarom || 'Locatie was leeg; dit is de vaste locatie van de melder.'}); k.st = 'over'; });
     // bij elke update: kritieke storing, datalek en cyberincident beoordelen (vaste regels + AI) op het hele ticket plus je update
     try{ const r = await (risP || bvRisico(bwX(p), tekst)); if(r) acties.push(r); }catch(e){}

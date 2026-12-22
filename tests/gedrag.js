@@ -117,6 +117,12 @@ const fouten = []; const ok = (n, goed, extra) => { console.log((goed ? '✓ ' :
     ok('knoppen op elk scherm dezelfde vorm', !af.size, [...af].slice(0, 6)); ok('gekozen item overal hetzelfde vlak', kleur.size === 1, [...kleur]); }
   // 16. gedeelde AI: bestaande melding wordt gedeeld, een getypte update of nieuwe melding niet
   { const r = await p.evaluate(async () => { const bron = dlBeoordeel.toString(); return /deel: true/.test(bron) && /\^\\d\+\$/.test(bron); }); ok('datalekcontrole: alleen bestaande meldingen worden gedeeld', r); }
+  // 17. feestdagen: officiële data, normen en AI-planning slaan ze over
+  { const r = await p.evaluate(() => { const D = (...a) => new Date(...a), uur = werkdagMs() / 36e5, u = (a, b) => Math.round(werkMs(a, b) / 36e5 * 10) / 10;
+      return {j26: [...feestdagen(2026).keys()].join(), j27: [...feestdagen(2027).keys()].join(), koning25: feestdagen(2025).has('2025-04-26'), bev: [feestdagen(2026).has('2026-05-05'), feestdagen(2030).has('2030-05-05')],
+        kerst: tdIso(new Date(plusWerk(D(2026, 11, 24, 16, 30), 2 * 36e5))), vrijdag: u(D(2026, 11, 25, 8), D(2026, 11, 25, 17)), week: u(D(2026, 11, 24, 7, 30), D(2026, 11, 28, 7, 30)) === uur, gewoon: u(D(2026, 11, 17, 7, 30), D(2026, 11, 21, 7, 30)) === 2 * uur, wd: wvWerkdagen(D(2026, 3, 27), D(2026, 3, 28)) + '/' + wvWerkdagen(D(2026, 3, 1), D(2026, 4, 1))}; });
+    ok('feestdagen 2026 en 2027 kloppen', r.j26 === '2026-01-01,2026-04-05,2026-04-06,2026-04-27,2026-05-14,2026-05-24,2026-05-25,2026-12-25,2026-12-26' && r.j27 === '2027-01-01,2027-03-28,2027-03-29,2027-04-27,2027-05-06,2027-05-16,2027-05-17,2027-12-25,2027-12-26' && r.koning25 && !r.bev[0] && r.bev[1], r);
+    ok('normen slaan feestdagen over', r.kerst === '2026-12-28' && r.vrijdag === 0 && r.week && r.gewoon, r); ok('werkdagen in april 2026: zonder Pasen en Koningsdag', r.wd === '1/20', r.wd); }
   ok('geen scriptfouten', !alleFouten.length, alleFouten.slice(0, 5));
   await b.close(); srv.close();
   if(fouten.length){ console.log(`\n${fouten.length} controle(s) mislukt`); process.exit(1); } console.log('\ngedragstest: alles ok');
