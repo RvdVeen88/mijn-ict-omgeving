@@ -123,6 +123,20 @@ const fouten = []; const ok = (n, goed, extra) => { console.log((goed ? '✓ ' :
         kerst: tdIso(new Date(plusWerk(D(2026, 11, 24, 16, 30), 2 * 36e5))), vrijdag: u(D(2026, 11, 25, 8), D(2026, 11, 25, 17)), week: u(D(2026, 11, 24, 7, 30), D(2026, 11, 28, 7, 30)) === uur, gewoon: u(D(2026, 11, 17, 7, 30), D(2026, 11, 21, 7, 30)) === 2 * uur, wd: wvWerkdagen(D(2026, 3, 27), D(2026, 3, 28)) + '/' + wvWerkdagen(D(2026, 3, 1), D(2026, 4, 1))}; });
     ok('feestdagen 2026 en 2027 kloppen', r.j26 === '2026-01-01,2026-04-05,2026-04-06,2026-04-27,2026-05-14,2026-05-24,2026-05-25,2026-12-25,2026-12-26' && r.j27 === '2027-01-01,2027-03-28,2027-03-29,2027-04-27,2027-05-06,2027-05-16,2027-05-17,2027-12-25,2027-12-26' && r.koning25 && !r.bev[0] && r.bev[1], r);
     ok('normen slaan feestdagen over', r.kerst === '2026-12-28' && r.vrijdag === 0 && r.week && r.gewoon, r); ok('werkdagen in april 2026: zonder Pasen en Koningsdag', r.wd === '1/20', r.wd); }
+  // 18. eerlijke cijfers: zelfde deel van de vorige periode, doorlooptijd overal in werkdagen, niet-opgepakte meldingen tellen als te laat
+  { const r = await p.evaluate(() => { const Echt = Date, op = (d, p) => { const vast = +new Echt(...d); window.Date = class extends Echt { constructor(...a){ a.length ? super(...a) : super(vast); } static now(){ return vast; } };
+        try{ const b = rapBereik(p), f = x => tdIso(new Echt(+x)) + ' ' + String(new Echt(+x).getHours()); return [b.van, b.vVan, b.vTot].map(f).join(' | '); } finally { window.Date = Echt; } };
+      return {ma: op([2026, 11, 21, 9], 'week'), mnd: op([2026, 11, 22, 15], 'maand'), kort: op([2027, 2, 31, 9], 'maand'), vm: op([2026, 11, 22, 15], 'vmaand'), vw: op([2026, 9, 28, 9], 'vweek')}; });
+    ok('vergelijken met hetzelfde deel van de vorige periode', r.ma === '2026-12-21 0 | 2026-12-14 0 | 2026-12-14 9' && r.mnd === '2026-12-01 0 | 2026-11-01 0 | 2026-11-22 15' && r.kort === '2027-03-01 0 | 2027-02-01 0 | 2027-03-01 0' && r.vm === '2026-11-01 0 | 2026-10-01 0 | 2026-11-01 0' && r.vw === '2026-10-19 0 | 2026-10-12 0 | 2026-10-19 0', r);
+    const d = await p.evaluate(() => { const D = (...a) => new Date(...a), x = {aangemaakt: D(2026, 11, 24, 8), statusDatum: D(2026, 11, 28, 8), afgesloten: true}; const oud = items, een = Object.assign({nr: '1', verantw: 'Tim Visser'}, x); items = [een];
+      try{ const b = {van: D(2026, 11, 28), tot: D(2026, 11, 29), vVan: D(2026, 11, 21), vTot: D(2026, 11, 22)}; return [doorloopWd(x), rapCijfers(b).doorloop, wvCijfers(b).doorloop]; } finally { items = oud; } });
+    ok('doorlooptijd in werkdagen, Rapportage gelijk aan Werkverdeling', d[0] === 1 && d[1] === 1 && d[2] === 1, d);
+    const n = await p.evaluate(() => { const oud = items, L = WVL.rijen, team = WV.team, col = WV.collegas, nu = Date.now(), t = new Date(nu - 20 * DAG), m = (nr, extra) => Object.assign({nr, sbid: nr, aangemaakt: t, verantw: '', status: 'Nieuw', sla: true, onderwerp: 'x', type: 'Incident'}, extra);
+      WV.collegas = [{naam: 'Tim Visser'}]; items = [m('1', {verantw: 'Tim Visser', status: 'In behandeling'}), m('2'), m('3', {aangemaakt: new Date(nu)})];
+      WVL.rijen = [{sb: '1', door: 'Tim Visser', t: new Date(+t + 6e4), act: 'Toewijzen aan mij', at: 108, taak: '', st: ''}, {sb: '2', door: 'Joyce Peeters', t, act: 'Insturen', at: 1, taak: '', st: ''}];
+      try{ const b = {van: new Date(nu - 25 * DAG), tot: new Date(nu + 1)}, uit = tm => { WV.team = tm; const rij = [{naam: 'Tim Visser', af: [], iu: [], tot: 0}], h = wvHistorie(b, rij); return [h.norm, h.liggen, rij[0].norm]; }; const a = uit('alle'), s = uit('Service'); WVL.rijen = []; return {a, s, leeg: uit('alle')}; }
+      finally { items = oud; WVL.rijen = L; WV.team = team; WV.collegas = col; } });
+    ok('niet opgepakte melding telt als te laat in het totaal, niet per collega', String(n.a) === '50,1,100' && String(n.s) === '100,0,100' && n.leeg[1] === 0, n); }
   ok('geen scriptfouten', !alleFouten.length, alleFouten.slice(0, 5));
   await b.close(); srv.close();
   if(fouten.length){ console.log(`\n${fouten.length} controle(s) mislukt`); process.exit(1); } console.log('\ngedragstest: alles ok');
