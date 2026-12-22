@@ -110,6 +110,13 @@ const fouten = []; const ok = (n, goed, extra) => { console.log((goed ? '✓ ' :
     const c2 = await b.newContext(), q = await c2.newPage(); await c2.route('**/*', r => { const u = r.request().url(); return u.startsWith('http://localhost:' + POORT) ? r.continue() : /afas-token/.test(u) && antw ? r.fulfill({...antw, contentType: 'application/json', headers: {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'}}) : r.abort(); });
     await c2.addInitScript(() => { if(!sessionStorage.getItem('gezet')){ localStorage.setItem('mict-rt', '"proef"'); sessionStorage.setItem('gezet', '1'); } }); await q.goto(`http://localhost:${POORT}/index.html`); await q.waitForTimeout(3500);
     const st = await q.evaluate(() => ({rt: localStorage.getItem('mict-rt'), knop: (document.querySelector('#k-in') || {}).textContent, tekst: (document.querySelector('#s-start .fout') || {}).textContent})); ok(`opstarten bij ${naam}: ${blijft ? 'aangemeld blijven' : 'opnieuw inloggen'}`, blijft ? !!st.rt && /Opnieuw/.test(st.knop) : !st.rt && /Inloggen/.test(st.knop), st); await c2.close(); }
+  // 15. één vorm voor knoppen: overal 8 px ronding, geen schaduw, gekozen = hetzelfde blauwe vlak
+  { await vers(); const af = new Set(), kleur = new Set(); for(const t of ['toegewezen', 'projecten', 'todo', 'rapport', 'werkverdeling', 'beheer']){ await p.evaluate(t => { tab = t; teken(); }, t); await w(700);
+      const r = await p.evaluate(() => { const uit = [], k = []; document.querySelectorAll('.knop,.wkeuze button,.rap-seg button,.chipknop2,.kolknop,.rail .r,#nav .it,.tdlijst').forEach(e => { if(!e.checkVisibility()) return; const c = getComputedStyle(e); if(c.borderTopLeftRadius !== '8px' || c.boxShadow !== 'none') uit.push(e.className + ' ' + c.borderTopLeftRadius + ' ' + c.boxShadow.slice(0, 30)); if(e.getAttribute('aria-pressed') === 'true') k.push(c.backgroundColor); }); return {uit, k}; });
+      r.uit.forEach(x => af.add(t + ': ' + x)); r.k.forEach(x => kleur.add(x)); }
+    ok('knoppen op elk scherm dezelfde vorm', !af.size, [...af].slice(0, 6)); ok('gekozen item overal hetzelfde vlak', kleur.size === 1, [...kleur]); }
+  // 16. gedeelde AI: bestaande melding wordt gedeeld, een getypte update of nieuwe melding niet
+  { const r = await p.evaluate(async () => { const bron = dlBeoordeel.toString(); return /deel: true/.test(bron) && /\^\\d\+\$/.test(bron); }); ok('datalekcontrole: alleen bestaande meldingen worden gedeeld', r); }
   ok('geen scriptfouten', !alleFouten.length, alleFouten.slice(0, 5));
   await b.close(); srv.close();
   if(fouten.length){ console.log(`\n${fouten.length} controle(s) mislukt`); process.exit(1); } console.log('\ngedragstest: alles ok');
