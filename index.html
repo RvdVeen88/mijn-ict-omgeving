@@ -3021,6 +3021,11 @@ html:not(.toetsnav) :focus-visible{outline:none!important}
 /* Ctrl ingedrukt met de muis op het zon-/maanicoon: het icoon wordt "DC", zodat je ziet dat deze klik het DC Klinieken-thema aanzet */
 html.ctrl-vast:not([data-dc]) .rail .r.thema:hover > svg{visibility:hidden}
 html.ctrl-vast:not([data-dc]) .rail .r.thema:hover::after{content:'';position:absolute;inset:0;margin:auto;width:24px;height:13px;background:var(--blauw);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22199.6 177.1 65.4 35.3%22%3E%3Cpath fill=%22%23FFFFFF%22 d=%22M 200.085938 211.046875 L 216.40625 211.046875 C 224.882812 211.046875 231.828125 205.644531 231.828125 194.199219 C 231.828125 181.238281 222.503906 178.476562 217.941406 178.476562 L 200.085938 178.476562 Z M 208.867188 183.890625 L 213.320312 183.890625 C 221.085938 183.890625 222.542969 189.972656 222.542969 194.523438 C 222.542969 199.964844 220.628906 205.644531 213.089844 205.644531 C 211.675781 205.625 210.265625 205.515625 208.867188 205.320312 Z M 263.914062 178.734375 C 260.058594 177.957031 256.128906 177.597656 252.191406 177.652344 C 241.507812 177.652344 234.335938 183.960938 234.335938 194.769531 C 234.335938 205.574219 241.480469 211.832031 252.191406 211.832031 C 256.347656 211.914062 260.492188 211.324219 264.460938 210.09375 L 264.460938 204.109375 C 261.527344 205.546875 258.320312 206.34375 255.046875 206.449219 C 247.550781 206.449219 243.730469 201.863281 243.730469 194.5625 C 243.730469 188.667969 246.230469 183.078125 254.183594 183.078125 C 257.535156 183.140625 260.84375 183.808594 263.957031 185.042969 Z M 263.914062 178.734375 %22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22199.6 177.1 65.4 35.3%22%3E%3Cpath fill=%22%23FFFFFF%22 d=%22M 200.085938 211.046875 L 216.40625 211.046875 C 224.882812 211.046875 231.828125 205.644531 231.828125 194.199219 C 231.828125 181.238281 222.503906 178.476562 217.941406 178.476562 L 200.085938 178.476562 Z M 208.867188 183.890625 L 213.320312 183.890625 C 221.085938 183.890625 222.542969 189.972656 222.542969 194.523438 C 222.542969 199.964844 220.628906 205.644531 213.089844 205.644531 C 211.675781 205.625 210.265625 205.515625 208.867188 205.320312 Z M 263.914062 178.734375 C 260.058594 177.957031 256.128906 177.597656 252.191406 177.652344 C 241.507812 177.652344 234.335938 183.960938 234.335938 194.769531 C 234.335938 205.574219 241.480469 211.832031 252.191406 211.832031 C 256.347656 211.914062 260.492188 211.324219 264.460938 210.09375 L 264.460938 204.109375 C 261.527344 205.546875 258.320312 206.34375 255.046875 206.449219 C 247.550781 206.449219 243.730469 201.863281 243.730469 194.5625 C 243.730469 188.667969 246.230469 183.078125 254.183594 183.078125 C 257.535156 183.140625 260.84375 183.808594 263.957031 185.042969 Z M 263.914062 178.734375 %22/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* afhandelen op de achtergrond mislukt: blijvende kaart, zelfde stijl als de herinnering. Staat er een melding open, dan ernaast of erboven, nooit over de knoppen */
+#misluktbox{position:fixed;right:24px;bottom:var(--meldboven);z-index:90;width:min(380px,calc(100vw - 32px))}
+#misluktbox.boven{bottom:auto;top:72px}
+.wz-rij{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--lijn);font-size:13.5px}.wz-rij span{flex:0 0 130px;color:var(--grijs)}
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -3183,7 +3188,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.40', VERSIE_DATUM = '22-12-2026';
+const VERSIE = 'v11.41', VERSIE_DATUM = '22-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -6997,7 +7002,7 @@ document.addEventListener('click', e => {
 function openDetailEcht(nr){
   setTimeout(() => { const p = $('#kbpaneel'); if(p && !p.hidden && p.classList.contains('naastlade')){ KB.inMelding = true; kbSuggesties(); kbTeken(); } }, 0);
   navNu = String(nr); document.querySelectorAll('#detail .navpijl').forEach(b => b.disabled = false); setTimeout(navPush, 0);
-  const x = items.find(y => String(y.nr) === String(nr)); if(!x) return; huidig = {x, wf:null};
+  const x = items.find(y => String(y.nr) === String(nr)); if(!x) return; huidig = {x, wf:null, wzStart: x.afgesloten ? null : wzStand(x)}; misluktWeg(x.nr);
   setTimeout(() => { if(huidig && huidig.x === x) kiZoek(x); }, 400);   // AI-knop: is er iets eerder opgelost?
   x._sg = signalen(x); markeerGelezen(x);
   const st = stapVan(x);
@@ -7660,7 +7665,7 @@ function zetKnoppen(){
     if(b.classList.contains('opgeslagen') || b.querySelector('.spin')) return;
     b.disabled = !tekst && !huidig.reactieAlGeplaatst; b.title = tekst || huidig.reactieAlGeplaatst ? 'Melding afhandelen; je reactie gaat mee naar de melder' : 'Schrijf eerst een reactie aan de melder'; });
 }
-setInterval(() => { zetKnoppen(); conceptBewaar(); }, 400);   // vangt ook voorstellen op die de app zelf invult
+setInterval(() => { zetKnoppen(); conceptBewaar(); misluktPlek(); }, 400);   // vangt ook voorstellen op die de app zelf invult
 function mailVooraf(){
   const el = $('#mailvooraf'); if(!el || !huidig) return;
   const x = huidig.x, uit = [], nb = huidig.klaar ? huidig.klaar.reactie.length : 0, tekst = ($('#tekst') && $('#tekst').value.trim()) || (nb ? 'bijlage' : ''), notitie = !!($('#notitie') && $('#notitie').checked);
@@ -8455,6 +8460,49 @@ addEventListener('beforeunload', e => { let open = opslaanLoopt > 0; try{ concep
 // bijhouden welke tekst je als interne notitie typte (voor het extra slot bij opslaan); zet je het vinkje zelf uit, dan is dat jouw keuze
 document.addEventListener('input', e => { if(!huidig || !e.target.closest || !e.target.closest('#detail .composer .tekstvak') || e.target.id === 'bv-in') return; setTimeout(() => { const n = $('#notitie'), t = $('#tekst'); if(huidig && n && t && n.checked) huidig.notitieTekst = t.value.trim(); }, 0); });
 document.addEventListener('change', e => { if(e.target.id !== 'notitie' || !huidig) return; if(e.target.checked) huidig.notitieTekst = (($('#tekst') || {}).value || '').trim(); else if(e.isTrusted) huidig.notitieTekst = ''; });
+/* Kaart 'Afhandelen niet gelukt': verschijnt als je intussen ergens anders bezig bent en blijft staan tot je iets kiest (ook na herladen). */
+const MISLUKT = 'submit-mislukt', mislukt = () => { try{ return JSON.parse(sessie.get(MISLUKT) || '[]') || []; }catch(e){ return []; } };
+function misluktZet(x){ sessie.set(MISLUKT, JSON.stringify([...mislukt().filter(m => m.nr !== String(x.nr)), {nr: String(x.nr), t: nrT(x), ond: x.onderwerp || ''}].slice(-5))); misluktTeken(); }
+function misluktWeg(nr){ const l = mislukt(); if(!l.length) return; sessie.set(MISLUKT, JSON.stringify(nr == null ? [] : l.filter(m => m.nr !== String(nr)))); misluktTeken(); }
+function misluktTeken(){
+  const l = mislukt(); let b = $('#misluktbox'); if(!l.length){ if(b) b.remove(); return; }
+  if(!b){ b = document.createElement('div'); b.id = 'misluktbox'; b.setAttribute('aria-live', 'assertive'); document.body.appendChild(b); }
+  b.innerHTML = `<div class="kritiekkaart herinnerkaart misluktkaart" role="alert"><div class="kk-kop">${ico('<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/>')}<b>${l.length === 1 ? 'Afhandelen niet gelukt' : `Afhandelen van ${l.length} meldingen niet gelukt`}</b></div>
+    <p class="hk-soort">${l.length === 1 ? 'De melding staat weer open en je tekst is bewaard.' : 'De meldingen staan weer open en je teksten zijn bewaard.'}</p>
+    <div class="hk-lijst">${l.map(m => `<button type="button" class="hk-rij" data-misopen="${esc(m.nr)}"><b>${esc(m.t)}</b><span>${esc(m.ond)}</span></button>`).join('')}</div>
+    <div class="kk-knoppen"><button type="button" class="knop" data-mislater>Later</button><button type="button" class="knop vol" data-misopen="${esc(l[0].nr)}">Melding openen</button></div></div>`;
+  misluktPlek();
+}
+function misluktPlek(){   // naast een open venster als daar ruimte is, anders bovenin; bij een venster dat alles blokkeert erin, anders is hij niet aan te klikken
+  const b = $('#misluktbox'); if(!b) return; const modaal = [...document.querySelectorAll('dialog[open]')].filter(d => d.matches(':modal')).pop(), host = modaal || document.body; if(b.parentNode !== host) host.appendChild(b);
+  const d = ['#detail', '#nieuw', '#projdlg'].map(q => $(q)).find(d => d && d.open), links = d ? d.getBoundingClientRect().left : 0, naast = !!d && !modaal && links > 420;
+  b.classList.toggle('boven', !!d && !naast); b.style.right = naast ? Math.round(innerWidth - links + 14) + 'px' : ''; }
+document.addEventListener('click', async e => { const k = e.target.closest && e.target.closest('#misluktbox'); if(!k) return; e.stopPropagation();
+  if(e.target.closest('[data-mislater]')){ misluktWeg(); return; }
+  const o = e.target.closest('[data-misopen]'); if(!o) return; const nr = o.dataset.misopen;
+  for(const d of ['#detail', '#nieuw', '#projdlg'].map(q => $(q))) if(d && d.open){ await sluitDialoog(d); if(d.open) return; }   // eerst de vraag als daar nog iets openstaat
+  if(BW.open) bwSluit(); navLijst = [nr]; openDetail(nr); }, true);
+setTimeout(misluktTeken, 3000);
+/* Heeft een collega deze melding gewijzigd sinds jij hem opende? Vlak voor het opslaan kijkt SubmIT in AFAS naar de vier velden die ertoe doen.
+   Lukt dat niet binnen 4 seconden, dan gaat het opslaan gewoon door. Je eigen wijzigingen (ook uit een ander tabblad) tellen niet mee. */
+const WZ = [['status', 'Status', x => x.afgesloten ? 'Afgehandeld' : toonStatus(x.status) || 'leeg'], ['verantw', 'Verantwoordelijke', x => x.verantw || 'niemand'], ['afdeling', 'Afdeling', x => x.afdeling || 'leeg'], ['gepland', 'Gepland', x => x.gepland ? fmtDatum(x.gepland) : 'leeg']];
+function wzStand(x){ const lo = (lokaalNieuw.get(String(x.nr)) || {}).velden || {}, m = {}; WZ.forEach(([k, , f]) => { if(!(k in lo) && !(k === 'status' && 'afgesloten' in lo)) m[k] = f(x); }); return m; }   // net zelf gewijzigd en nog niet terug uit AFAS: niet vergelijken
+async function wzControle(h){
+  const x = h.x, start = h.wzStart; if(!start || x.inuit || x.iu || !Object.keys(start).length) return true;
+  let vers = null;
+  try{ const r = await Promise.race([connectorAlles(INST.connSla, filterOp('Nummer', kaalNr(x.nr))), wacht(4000).then(() => null)]); if(r) vers = bouwItems(r, new Map(sbCache)).find(y => String(y.nr) === String(x.nr)); }catch(e){ console.info('SubmIT: controle op wijzigingen overgeslagen:', e.message); }
+  if(!vers) return true;
+  const nu = wzStand(vers), anders = WZ.filter(([k]) => k in start && k in nu && norm(start[k]) !== norm(nu[k])); if(!anders.length) return true;
+  const code = String(vers.wijzigingDoor || '').trim(), wie = /^\d+\./.test(code) ? codeNaam.get(code) || codeNaam.get(norm(code)) || '' : code; if((code && benIk(code)) || (wie && benIk(wie))) return true;
+  const ok = await new Promise(klaar => { const d = $('#vraag');
+    d.innerHTML = `<div class="dlg-in"><h2>${esc(wie ? wie.split(' ')[0] : 'Een collega')} heeft deze melding net gewijzigd</h2><p>Sinds jij hem opende:</p>${anders.map(([k, n]) => `<div class="wz-rij"><span>${n}</span><b>${esc(start[k])} → ${esc(nu[k])}</b></div>`).join('')}<p>Als je doorgaat, komen jouw wijzigingen hier overheen.</p>
+      <div class="vraag-knoppen"><button type="button" class="knop" data-v="nee">Terug</button><button type="button" class="knop vol" data-v="ja">Toch opslaan</button></div></div>`;
+    const af = w => { d.onclick = null; d.oncancel = null; d.close(); klaar(w); };
+    d.onclick = e => { const b = e.target.closest('[data-v]'); if(b) af(b.dataset.v === 'ja'); else if(e.target === d) af(false); }; d.oncancel = e => { e.preventDefault(); af(false); };
+    d.showModal(); d.querySelector('[data-v="nee"]').focus(); });
+  if(ok) h.wzStart = {...start, ...nu};
+  return ok;
+}
 async function reactieMetMail(x, tekst, notitie = false, objecten = null){
   if(!notitie && eigenMelding(x)){ await wfPost(x, {Tx: afasTekst(tekst)}, objecten, false); return 'eigen'; }
   const naam = await wfActie(x, notitie ? isNotitieActie : isReactieActie, {Tx: afasTekst(tekst)}, objecten, null, !!notitie);
@@ -8477,6 +8525,12 @@ function volgendeNr(x){ const i = navLijst.indexOf(String(x.nr)); if(i < 0) retu
   for(let k = i + 1; k < navLijst.length; k++) if(items.some(y => String(y.nr) === navLijst[k])) return navLijst[k];
   return null; }
 async function opslaanAlles(knopActie = null, sluiten = true){
+  { const h = huidig; if(!h || h.wzBezig) return;
+    if(knopActie != null || onopgeslagenWat($('#detail')).length){   // eerst kijken of een collega intussen iets wijzigde; pas daarna lezen we jouw velden, dus doortypen mag
+      const kn = ['#k-opslaan', '#k-afhandel'].map(q => $(q)).filter(Boolean); h.wzBezig = h.bezig = true; kn.forEach(k => k.disabled = true);
+      let door = true; try{ door = await wzControle(h); }finally{ h.wzBezig = h.bezig = false; kn.forEach(k => k.disabled = false); }
+      if(huidig !== h || !$('#detail').open){ toast(`Melding ${nrT(h.x)} is niet opgeslagen: je opende intussen iets anders.`, true); return; }
+      if(!door) return; } }
   try{ if(AITEKST && huidig && String(AITEKST.nr) === String(huidig.x.nr)) AITEKST.def = ($('#tekst') || {}).value || ''; }catch(e){}
   try{ if(BW.voorstel && huidig && String(BW.voorstel.nr) === String(huidig.x.nr) && BW.voorstel.monVoor) { BW.voorstel.monDef = monLees(BW.voorstel.acties); BW.voorstel.monAlleDef = monAlle(); } }catch(e){}   // monitoring: wat je uiteindelijk opslaat   // sluiten: true | false | 'volgende' (opslaan en de volgende melding openen, anders sluiten)
   const volgNr = sluiten === 'volgende' ? volgendeNr(huidig.x) : null;
@@ -8683,7 +8737,6 @@ async function opslaanAlles(knopActie = null, sluiten = true){
     opslaanFout = String(e.message || e); if(bvV) bvV.bezig = false;
     const al = gedaan.length ? `Al doorgevoerd: ${gedaan.join(', ')}. ` : '', tx = reactieGedaan ? (notitie ? 'Je notitie staat al in AFAS en gaat niet nog een keer mee' : 'Je reactie staat al in AFAS en gaat niet nog een keer mee') : 'Je tekst staat er nog';
     if(achter){ onthoudLokaal(x, {...lok, afgesloten: false}); tekenMetTelling(); h0.bezig = false;
-      toast(`Afhandelen van melding ${nrT(x)} lukte niet; de melding staat weer open.`, true);
       // de melding gaat weer open met wat je invulde en de fout in beeld (blijft staan), zodat niets ongemerkt terug in de lijst valt
       const fout = /HTTP 5\d\d/.test(e.message) && stap && !/^(gepland|reactie|bijlage)/i.test(stap)
         ? `${al}Afhandelen is niet gelukt: AFAS weigert de stap "${stap}" bij deze melding. Dat is een fout in AFAS zelf, niet in wat je invulde${(e.message.match(/\(AFAS-logreferentie [^)]+\)/) || [''])[0] ? ' ' + e.message.match(/\(AFAS-logreferentie [^)]+\)/)[0] : ''}. ${tx}; probeer het opnieuw of handel de melding af in AFAS.`
@@ -8692,7 +8745,7 @@ async function opslaanAlles(knopActie = null, sluiten = true){
       // wat je invulde blijft bij DEZE melding bewaard en komt terug zodra je hem opent. Staat er intussen iets anders open, dan blijft SubmIT daar af
       conceptZet(x.nr, {tekst: reactieGedaan ? '' : terug.tekst, notitie: !reactieGedaan && terug.notitie, status: terug.status, fout, geplaatst: reactieGedaan});
       const anders = [...document.querySelectorAll('dialog[open]')].length > 0 || BW.open;
-      if(anders) toast(`Afhandelen van melding ${nrT(x)} lukte niet. De melding staat weer open; je tekst staat klaar als je hem opent.`, true);
+      if(anders) misluktZet(x);
       else openDetail(x.nr);
       return; }
     // een algemene AFAS-fout bij een workflowstap: begrijpelijk uitleggen en onthouden (de keuzelijst waarschuwt de volgende keer)
@@ -12780,6 +12833,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.41', d: '22-12-2026', p: ['Lukt afhandelen niet terwijl je al met iets anders bezig bent, dan blijft daar een kaart van staan tot je iets kiest. Met Melding openen ga je er meteen naartoe; je tekst staat klaar.', 'Heeft een collega de status, verantwoordelijke, afdeling of planning gewijzigd terwijl jij de melding open had, dan zie je dat bij Opslaan of Afhandelen en kies je zelf of je doorgaat.']},
   {v: 'v11.40', d: '22-12-2026', p: ['Heeft AFAS bij het opstarten een storing, dan blijf je aangemeld en kun je het opnieuw proberen. Je hoeft alleen nog opnieuw in te loggen als dat echt nodig is.', 'Een to-do naar een andere lijst verplaatsen neemt nu ook stappen, bijlagen, herhaling en herinnering mee.', 'Met Tab en Enter kun je nu ook meldingen, projecten en to-do’s in een lijst openen.', 'Wie er online is en welke melding een collega open heeft, komt na een verbindingsprobleem vanzelf terug.', 'Lukt de AFAS-stap Inplannen niet, dan zie je dat nu.', 'Onder de motorkap: lettertype niet meer via Google, interne notities niet meer leesbaar in de browser en ongebruikte code opgeruimd.']},
   {v: 'v11.39', d: '22-12-2026', p: ['Een interne notitie blijft nu altijd intern. De AI kan het vinkje niet meer uitzetten terwijl jouw notitie er nog staat, en een notitie gaat nooit meer mee in een statusstap of afhandeling waarbij AFAS de melder mailt. Zet je het vinkje zelf uit, dan is dat jouw keuze; gebeurt het anders, dan vraagt SubmIT eerst of de tekst echt naar de melder mag.', 'P&B met AI plaatst een tekst voor de melder pas nadat jij hem hebt gelezen en akkoord hebt gegeven.', 'Lukt afhandelen of opslaan niet, dan blijft je tekst bewaard bij de juiste melding. Een andere melding die je intussen hebt geopend, blijft zoals hij is.', 'Annuleren en Bijsturen bij een AI-voorstel draaien alleen het voorstel terug. Je eigen tekst, velden en bijlagen blijven staan.', 'Geeft AFAS geen antwoord, dan verstuurt SubmIT niets vanzelf nog een keer. Een reactie die al geplaatst is, gaat bij opnieuw opslaan niet nog eens mee.', 'Herlaad of sluit je het tabblad met niet-opgeslagen werk, dan vraagt de browser of je dat zeker weet. Je tekst komt terug als je de melding weer opent in hetzelfde tabblad.', 'Alleen Cyberincident of Ernst datalek wijzigen kan weer worden opgeslagen.']},
   {v: 'v11.38', d: '20-12-2026', p: ['Houd je Ctrl ingedrukt met de muis op het zon-/maanicoon, dan staat er DC: zo zie je dat je met deze klik naar het DC Klinieken-thema gaat.']},
