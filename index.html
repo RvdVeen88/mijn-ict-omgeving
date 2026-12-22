@@ -828,13 +828,13 @@ input:is([type=date],[type=datetime-local]):is([value=""],:not([value])):not(:fo
 #k-opslaan{margin-left:auto;padding:8px 26px 8px 22px}
 select.afdkeuze.gewijzigd{color:var(--grijs)}
 
-dialog.vraagdlg{width:min(440px, calc(100vw - 32px))}
+dialog.vraagdlg{width:min(480px, calc(100vw - 32px))}
 dialog.vraagdlg.breed{width:min(580px,calc(100vw - 32px))}
 dialog.vraagdlg.breed .vraag-knoppen{flex-wrap:wrap}
 dialog.vraagdlg .dlg-in{gap:10px;padding:24px 26px 20px}
 dialog.vraagdlg h2{font-size:18px;color:var(--blauw)}
 dialog.vraagdlg p{margin:0;color:var(--grijs);line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;user-select:text}
-.vraag-knoppen{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+.vraag-knoppen{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:8px}.vraag-knoppen .knop{white-space:nowrap}
 .knop.vol.gevaar{background:var(--rood);border-color:var(--rood);color:#fff}
 .afdbevestig{display:inline-flex;align-items:center;gap:8px;margin-left:10px}
 .knop.klein{padding:3px 12px 3px 10px;font-size:12.5px}
@@ -2580,15 +2580,10 @@ body.naast #lijst th.k-status .kolgreep{display:none!important}
   .rail{box-shadow:-6px 10px 30px rgba(10,20,50,.12)!important}
   .nav{box-shadow:inset 1px 0 0 var(--lijn),10px 10px 30px rgba(10,20,50,.12)!important}
   .app::after{content:'';position:fixed;left:12px;top:12px;width:318px;height:calc(100vh - 12px - var(--voet-h,34px));box-sizing:border-box;border-radius:14px;padding:1px;pointer-events:none;z-index:6;   /* boven de iconenbalk (z 5), zodat de lijn over beide delen even sterk doorloopt */
-    
-    background:radial-gradient(130% 55% at 0% 0%,rgba(255,255,255,.9),rgba(255,255,255,.35) 35%,rgba(255,255,255,.06) 70%,transparent 100%),radial-gradient(90% 30% at 100% 100%,rgba(255,255,255,.18),transparent 80%);
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
     transition:width .35s cubic-bezier(.2,.7,.2,1)}
-  :root[data-thema="donker"] .app::after{background:radial-gradient(130% 55% at 0% 0%,rgba(255,255,255,.6),rgba(255,255,255,.2) 35%,rgba(255,255,255,.04) 70%,transparent 100%),radial-gradient(90% 30% at 100% 100%,rgba(255,255,255,.12),transparent 80%)}
   body.smal-menu .app::after{width:62px}
 }
-@media (min-width:1001px) and (prefers-color-scheme:dark){:root:not([data-thema="licht"]) .app::after{background:radial-gradient(130% 55% at 0% 0%,rgba(255,255,255,.6),rgba(255,255,255,.2) 35%,rgba(255,255,255,.04) 70%,transparent 100%),radial-gradient(90% 30% at 100% 100%,rgba(255,255,255,.12),transparent 80%)}}
-html.minder-glas .app::after{opacity:.5}
 
 /* kennismaking met de vernieuwde SubmIT */
 dialog.introdlg{width:min(620px,calc(100vw - 32px));padding:0;border:0;border-radius:18px;background:var(--vlak);color:var(--inkt);box-shadow:0 30px 80px rgba(5,20,50,.35),var(--glans)}
@@ -2627,10 +2622,7 @@ dialog.introdlg[open]{animation:introIn .38s cubic-bezier(.2,.8,.2,1)}@keyframes
 
 /* ===== één lichtbron voor alle glazen randen (zoals de menurand): het licht komt van linksboven.
    Elke rand is het helderst aan de kant naar het licht toe en loopt daarna weg; rechtsonder alleen een vleugje tegenlicht.
-   Hoe verder een element van het licht af staat (rechts, lager), hoe zachter zijn rand (--rim, gezet door SubmIT). ===== */
-:root{--rim-l:.95}
-:root[data-thema="donker"]{--rim-l:.6}
-@media (prefers-color-scheme:dark){:root:not([data-thema="licht"]){--rim-l:.6}}
+   Hoe het licht verloopt staat op één plek: --licht (zie 'glas, lichtrand en schaduw'). ===== */
 @media (min-width:1001px){
   .hoofdblok > header #lijst-kol,.blok.hoofdblok > header > .blokknoppen,#v-todo .todo-indeling > .todo-kop{position:relative}
   
@@ -2638,14 +2630,11 @@ dialog.introdlg[open]{animation:introIn .38s cubic-bezier(.2,.8,.2,1)}@keyframes
   #v-todo .todo-indeling > .todo-kop{box-shadow:var(--zweef)!important}
   :is(#v-todo .todo-indeling > .todo-kop,dialog.lade)::after{
     content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:7;box-sizing:border-box;
-    background:radial-gradient(140% 170% at 0% 0%,rgb(255 255 255 / calc(var(--rim-l) * var(--rim,1))) 0%,rgb(255 255 255 / calc(var(--rim-l) * var(--rim,1) * .32)) 38%,rgb(255 255 255 / calc(var(--rim-l) * var(--rim,1) * .06)) 70%,transparent 100%),
-               radial-gradient(70% 90% at 100% 100%,rgb(255 255 255 / calc(var(--rim-l) * .14)),transparent 75%);
+    background:var(--licht);
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
   /* de lijst scrolt zelf; daarom de rand als achtergrondlaag in de rand (die scrolt niet mee) */
   .hoofdblok > #lijst:not(:has(> .rap2)){border:1px solid transparent;box-shadow:var(--zweef)!important;
-    background:linear-gradient(var(--vlak),var(--vlak)) padding-box,
-               radial-gradient(140% 170% at 0% 0%,rgb(255 255 255 / calc(var(--rim-l) * var(--rim,1))) 0%,rgb(255 255 255 / calc(var(--rim-l) * var(--rim,1) * .3)) 30%,rgb(255 255 255 / calc(var(--rim-l) * var(--rim,1) * .05)) 65%,transparent 100%) border-box,
-               radial-gradient(60% 80% at 100% 100%,rgb(255 255 255 / calc(var(--rim-l) * .12)),transparent 75%) border-box!important}
+    background:linear-gradient(var(--vlak),var(--vlak)) padding-box,var(--licht)!important}
   dialog.lade{box-shadow:-18px 0 60px rgba(3,31,77,.22)!important}
 }
 
@@ -3054,20 +3043,43 @@ html body #v-todo .todo-lijsten .tdlijst,html body .tdlijst,html body .hoofdblok
 
 /* ===== glas, lichtrand en schaduw (v11.47) =====
    Eén schaduw voor alles wat zweeft (--zweef): een haarlijn, dichtbij strak, verder weg zacht. Iconenbalk en menu zijn samen één vlak,
-   dus de schaduw zit op de glaslaag eronder; apart wierpen ze een grauwe band op elkaar. De lichtrand loopt helemaal rond en is linksboven het sterkst. */
+   dus de schaduw zit op de glaslaag eronder; apart wierpen ze een grauwe band op elkaar. Op alle menu's en vensters valt het licht van linksboven. */
 :root{--zweef:0 0 0 .5px rgba(10,20,50,.10),0 1px 2px rgba(10,20,50,.05),0 6px 14px rgba(10,20,50,.06),0 22px 48px -8px rgba(10,20,50,.14)}
 :root[data-thema="donker"]{--zweef:0 0 0 .5px rgba(0,0,0,.6),0 2px 4px rgba(0,0,0,.25),0 22px 48px -8px rgba(0,0,0,.5)}
+/* het licht: een lichtpunt linksboven dat langs de randen uitdooft, een zachte weerkaatsing rechtsonder en daartussen bijna niets */
+:root{--licht:radial-gradient(430px 430px at 0 0,rgba(255,255,255,1),rgba(255,255,255,0.62) 28%,rgba(255,255,255,0.2) 62%,transparent) border-box,radial-gradient(300px 300px at 100% 100%,rgba(255,255,255,0.8),rgba(255,255,255,0.36) 38%,transparent) border-box,linear-gradient(rgba(255,255,255,0.1),rgba(255,255,255,0.1)) border-box;--licht-klein:radial-gradient(250px 250px at 0 0,rgba(255,255,255,1),rgba(255,255,255,0.62) 28%,rgba(255,255,255,0.2) 62%,transparent) border-box,radial-gradient(170px 170px at 100% 100%,rgba(255,255,255,0.8),rgba(255,255,255,0.36) 38%,transparent) border-box,linear-gradient(rgba(255,255,255,0.1),rgba(255,255,255,0.1)) border-box;--menu-vlak:color-mix(in srgb,var(--vlak) 84%,transparent);
+  --licht-val:radial-gradient(430px 430px at 0 0,#000,rgba(0,0,0,.55) 30%,rgba(0,0,0,.16) 65%,transparent),radial-gradient(300px 300px at 100% 100%,rgba(0,0,0,.7),rgba(0,0,0,.32) 35%,transparent),linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,.12));
+  --glas-kant:linear-gradient(to right,#000,rgba(0,0,0,.45) 4px,transparent 13px),linear-gradient(to left,#000,rgba(0,0,0,.45) 4px,transparent 13px),linear-gradient(to bottom,#000,rgba(0,0,0,.45) 4px,transparent 13px),linear-gradient(to top,#000,rgba(0,0,0,.45) 4px,transparent 13px)}
+:root[data-thema="donker"]{--licht:radial-gradient(430px 430px at 0 0,rgba(205,220,255,0.68),rgba(205,220,255,0.422) 28%,rgba(205,220,255,0.136) 62%,transparent) border-box,radial-gradient(300px 300px at 100% 100%,rgba(205,220,255,0.36),rgba(205,220,255,0.162) 38%,transparent) border-box,linear-gradient(rgba(205,220,255,0.045),rgba(205,220,255,0.045)) border-box;--licht-klein:radial-gradient(250px 250px at 0 0,rgba(205,220,255,0.68),rgba(205,220,255,0.422) 28%,rgba(205,220,255,0.136) 62%,transparent) border-box,radial-gradient(170px 170px at 100% 100%,rgba(205,220,255,0.36),rgba(205,220,255,0.162) 38%,transparent) border-box,linear-gradient(rgba(205,220,255,0.045),rgba(205,220,255,0.045)) border-box;}
+html.minder-glas{--menu-vlak:var(--vlak)}
+.glas-gloed,.glas-kleur{display:none}
 .rail .r svg.li.gelijk{overflow:visible}   /* de lijn valt net buiten het kader van het icoon: niet afsnijden */
 @media (min-width:1001px){
   html:root body .rail{box-shadow:none!important}
   html:root body .nav{box-shadow:inset 1px 0 0 var(--lijn)!important}
   .app::before{box-shadow:var(--zweef)}
-  html:root .app::after{background:conic-gradient(from -45deg at 50% 50%,#fff,rgba(255,255,255,.55) 12%,rgba(255,255,255,.12) 30%,rgba(255,255,255,.08) 42%,rgba(255,255,255,.55) 50%,rgba(255,255,255,.12) 60%,rgba(255,255,255,.08) 82%,rgba(255,255,255,.7) 95%,#fff)}
-  html:root[data-thema="donker"] .app::after{opacity:.5}
-  html:root.minder-glas .app::after{opacity:.35}
+  .app::after{background:var(--licht)}
+  .glas-gloed,.glas-kleur{display:block;position:fixed;left:12px;top:12px;width:318px;height:calc(100vh - 12px - var(--voet-h,34px));box-sizing:border-box;border-radius:14px;pointer-events:none;transition:width .35s cubic-bezier(.2,.7,.2,1)}
+  body.smal-menu :is(.glas-gloed,.glas-kleur){width:62px}
+  /* gloed ín het glas: volgt het licht. Kleur: het glas pakt bij het lichtpunt de achtergrond op */
+  .glas-gloed{z-index:6;box-shadow:inset 8px 8px 12px -7px #fff,inset -6px -6px 11px -6px rgba(40,65,120,.2);-webkit-mask:var(--licht-val);mask:var(--licht-val)}
+  .glas-kleur{z-index:5;-webkit-backdrop-filter:blur(3px) saturate(2.8) brightness(.98) contrast(1.08);backdrop-filter:blur(3px) saturate(2.8) brightness(.98) contrast(1.08);
+    -webkit-mask:radial-gradient(420px 420px at 0 0,#000,rgba(0,0,0,.55) 35%,transparent 90%),var(--glas-kant);mask:radial-gradient(420px 420px at 0 0,#000,rgba(0,0,0,.55) 35%,transparent 90%),var(--glas-kant);
+    -webkit-mask-composite:source-in,source-over,source-over,source-over,source-over;mask-composite:intersect,add,add,add,add}
+  :root[data-thema="donker"] .glas-gloed{box-shadow:inset 11px 11px 18px -10px rgba(150,185,255,.32),inset -9px -9px 14px -9px rgba(150,185,255,.24)}
+  :root[data-thema="donker"] .glas-kleur{-webkit-backdrop-filter:blur(3px) saturate(2) brightness(1.3);backdrop-filter:blur(3px) saturate(2) brightness(1.3)}
+  html.minder-glas :is(.glas-gloed,.glas-kleur){display:none}
+  html.minder-glas .app::after{opacity:.6}
+  /* uitklapmenu's: hetzelfde glas, dezelfde schaduw en hetzelfde licht; het licht verloopt korter omdat het vlak kleiner is */
+  html:root body :is(.ikmenu,#kolkeuze,#combo,#kfpop,.zoekres,#ookpop,.mbpop,.mfmenu,.kbkeuze,.vermeldlijst,.linkmenu,#pmpop,.statpop){border:1px solid transparent;border-radius:14px;box-shadow:var(--zweef);
+    background:linear-gradient(var(--menu-vlak),var(--menu-vlak)) padding-box,var(--licht-klein);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5)}
+  /* vensters in het midden en de kaarten rechtsonder */
+  html:root #herinnerbox .herinnerkaart{border:1px solid transparent;border-radius:14px;box-shadow:var(--zweef);background:linear-gradient(var(--vlak),var(--vlak)) padding-box,var(--licht-klein);corner-shape:superellipse(1.35)}
+  html:root dialog:is(.smal,.vraagdlg,.bekijkdlg,.fotodlg,.introdlg,#mfdlg,#aidlg,#sjdlg,#pbdlg,#levdlg,#kbgdlg,#auditdlg):not(.lade){border:1px solid transparent;border-radius:14px;box-shadow:var(--zweef),0 30px 80px -10px rgba(5,15,40,.3);background:linear-gradient(var(--vlak),var(--vlak)) padding-box,var(--licht)}
 }
+@media (prefers-reduced-transparency:reduce){.glas-gloed,.glas-kleur{display:none!important}}
 /* vloeiende hoeken zoals bij Apple, waar de browser het kan (Edge en Chrome); anders gewone ronding */
-@supports (corner-shape:squircle){.app::before,.app::after,.rail,.nav,.hoofdblok > #lijst,.rail .r,#nav .it,.tdlijst,.knop,.kolknop,.chipknop2,.wkeuze button,#herinnerbox,dialog{corner-shape:superellipse(1.35)}}
+@supports (corner-shape:squircle){.app::before,.app::after,.glas-gloed,.glas-kleur,.ikmenu,#kolkeuze,#combo,#kfpop,.zoekres,#ookpop,.mbpop,.mfmenu,.kbkeuze,.vermeldlijst,.linkmenu,#pmpop,.statpop,.rail,.nav,.hoofdblok > #lijst,.rail .r,#nav .it,.tdlijst,.knop,.kolknop,.chipknop2,.wkeuze button,#herinnerbox,dialog{corner-shape:superellipse(1.35)}}
 </style>
 <script src="mijn-ict-config.js"></script>
 </head>
@@ -3079,7 +3091,7 @@ html body #v-todo .todo-lijsten .tdlijst,html body .tdlijst,html body .hoofdblok
   <div class="kaart" id="kaart-start"></div>
 </section>
 
-<div class="app" id="app" hidden>
+<div class="app" id="app" hidden><i class="glas-kleur" aria-hidden="true"></i><i class="glas-gloed" aria-hidden="true"></i>
   <nav class="rail" aria-label="Onderdelen"><svg class="ri-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs><linearGradient id="ri-kaart" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#CFE1FC"/></linearGradient><linearGradient id="ri-blauw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5AAEFF"/><stop offset="1" stop-color="#1857C9"/></linearGradient><linearGradient id="ri-geel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFD866"/><stop offset="1" stop-color="#F08C00"/></linearGradient><linearGradient id="ri-roze" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF9DBF"/><stop offset="1" stop-color="#D9467A"/></linearGradient><linearGradient id="ri-paars" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A99BFF"/><stop offset="1" stop-color="#5546D1"/></linearGradient><linearGradient id="ri-groen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#47E0A0"/><stop offset="1" stop-color="#0B9466"/></linearGradient><mask id="ri-team-m" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><rect width="48" height="48" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="5"><circle cx="18" cy="18" r="7.5"/><path d="M4.5 41a13.5 11.5 0 0 1 27 0v.5a3 3 0 0 1-3 3h-21a3 3 0 0 1-3-3z"/></g></mask></defs></svg>
     <svg class="logo" viewBox="0 0 512 669" role="button" tabindex="0" data-weergave="mij" aria-label="Overzicht"><title>SubmIT · overzicht</title><g class="lg-hoofd"><path fill-rule="evenodd" d="M255.8 629.2L255.5 590.5L237.0 589.8C183.9 587.9 121.3 580.0 98.5 572.4C58.7 559.2 30.0 530.7 16.7 491.0C11.9 476.5 7.2 447.5 3.0 405.5C1.6 391.6 0.1 361.7 0.7 360.8C0.9 360.3 18.2 360.0 39.0 360.0L76.8 360.0L77.2 378.8L77.5 397.5L81.8 406.4C88.9 421.2 101.9 431.8 116.8 434.9C120.5 435.7 162.5 436.0 256.3 436.0C405.0 436.0 396.3 436.4 408.6 429.5C415.6 425.6 424.2 416.7 428.2 409.4C432.8 400.8 434.0 394.2 434.0 376.3L434.0 360.0L472.5 360.0L511.0 360.0L511.0 364.3C511.0 388.7 504.8 445.5 498.9 475.0C491.7 511.1 477.1 532.8 437.5 566.9C394.1 604.1 343.3 635.0 291.5 655.5C281.9 659.3 257.4 668.0 256.4 668.0C256.2 668.0 255.9 650.6 255.8 629.2ZM1.3 291.8C2.7 252.6 10.4 196.9 17.2 176.5C24.4 155.0 35.1 138.9 54.7 120.0C101.8 74.5 156.9 38.7 217.7 14.2C234.1 7.5 252.4 1.0 254.6 1.0C255.8 1.0 256.0 7.2 256.0 40.0L256.0 79.0L265.8 79.0C297.6 79.0 352.4 84.0 387.0 90.1C422.5 96.4 443.7 106.5 464.1 127.0C481.3 144.3 492.3 164.7 498.0 189.8C504.2 217.4 511.0 276.8 511.0 304.2L511.0 309.0L472.5 309.0L434.0 309.0L434.0 293.2C434.0 282.3 433.5 275.6 432.5 271.5C428.1 254.4 416.1 241.4 399.5 235.5L392.5 233.0L255.5 233.0L118.5 233.0L112.0 235.3C95.6 241.2 83.7 253.8 78.6 270.9C77.4 275.0 77.0 280.6 77.0 292.7L77.0 309.0L38.8 309.0L0.7 309.0L1.3 291.8Z"/><g class="lg-ogen"><rect class="oog ool" x="128" y="283" width="77" height="103" rx="18"/><rect class="oog oor" x="307" y="283" width="77" height="103" rx="18"/></g></g></svg>
     <button type="button" class="r" id="meld-knop" title="Meldingen (terug naar waar je was)" aria-label="Meldingen"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10M9 12h10M9 19h10"/><circle cx="4.5" cy="5" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="19" r="1"/></svg><svg class="ri" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="7" y="6" width="34" height="36" rx="8" fill="url(#ri-kaart)"/><rect x="7.5" y="6.5" width="33" height="35" rx="7.5" stroke="#6E9BE0" stroke-opacity=".35" stroke-width="1"/><circle cx="15" cy="16" r="3.2" fill="url(#ri-blauw)"/><rect x="21" y="13.5" width="14" height="5" rx="2.5" fill="#5D8FE0"/><circle cx="15" cy="24" r="3.2" fill="url(#ri-blauw)"/><rect x="21" y="21.5" width="14" height="5" rx="2.5" fill="#8DB3EE"/><circle cx="15" cy="32" r="3.2" fill="url(#ri-blauw)"/><rect x="21" y="29.5" width="9" height="5" rx="2.5" fill="#8DB3EE"/></svg></button>
@@ -3230,7 +3242,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.48', VERSIE_DATUM = '22-12-2026';
+const VERSIE = 'v11.49', VERSIE_DATUM = '22-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -13079,6 +13091,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.49', d: '22-12-2026', p: ['Mooier glas: op het menu, de uitklapmenu\'s en de vensters valt het licht nu van linksboven. Het dooft langs de randen uit en geeft rechtsonder een zachte weerkaatsing.', 'Knoppen in vraagvensters breken niet meer af over twee regels.']},
   {v: 'v11.48', d: '22-12-2026', groot: true, p: ['Nieuwe melding: SubmIT waarschuwt al tijdens het typen als het op een datalek, cyberincident of kritieke storing lijkt. AI leest daarna mee en verfijnt het advies. Maak je de melding aan zonder te markeren, dan vraagt SubmIT eerst of je dat zeker weet.', 'Open melding: AI zegt per veld wat niet meer klopt, zoals status, type, afdeling, locatie of geplande datum. Het advies staat onder het veld: ✓ neemt het over, × haalt het weg. Er verandert niets tot je opslaat.', 'Typ je in een reactie iets wat op een datalek of cyberincident wijst, dan komt het advies ook dan in beeld.', 'De criteria zijn nagelopen. Je ziet nu tot wanneer je kunt melden: een datalek binnen 72 uur, een ernstig cyberincident binnen 24 uur (Cyberbeveiligingswet).']},
   {v: 'v11.47', d: '22-12-2026', p: ['Verstuurt een account zelf verdachte mail, dan geeft SubmIT altijd het advies ernstig datalek en cyberincident, ook als AI niet werkt. Je ziet meteen wat je moet doen: sessies intrekken, wachtwoord en MFA resetten, en mailboxregels controleren.', 'Het menu is strakker afgewerkt: één zachte schaduw, een lichtrand die helemaal rondloopt en iconen die niet meer worden afgesneden.', 'Rapportage: onder het lijntje bij Doorlooptijd staat nu de juiste periode, de laatste 8 weken.']},
   {v: 'v11.46', d: '22-12-2026', p: ['Rapportage vergelijkt eerlijker: Deze week en Deze maand worden vergeleken met hetzelfde deel van de vorige week of maand. Op maandagochtend zie je dus niet meer het verschil met de zondag ervoor.', 'Doorlooptijd is overal in werkdagen (wd), ook in Rapportage, Trends, het overzicht en het Word-rapport. De getallen zijn daardoor lager dan voorheen; er is niet ineens sneller gewerkt.', 'Werkverdeling: Binnen norm telt nu ook meldingen mee die niemand op tijd heeft opgepakt. Het percentage kan daardoor lager uitvallen. Per collega verandert er niets.']},
@@ -15376,17 +15389,6 @@ function agMini(f){
 // wie al een eigen foto had: de kleine versie alsnog maken
 setTimeout(() => { const f = opslag.get('mict-ag-foto'); if(f && (!opslag.get('mict-ag-foto-mini') || opslag.get('mict-ag-foto-mini-v') !== 2)) agMini(f); }, 4000);   // ook de oude, kleine kopie vervangen door een scherpe
 
-/* hoe ver staat elk glazen element van het licht (linksboven)? Verder weg = zachtere rand */
-(function(){
-  const SEL = '.hoofdblok > header #lijst-kol, .blok.hoofdblok > header > .blokknoppen, .werk .bovenbalk, #v-todo .todo-wk, #v-todo .todo-indeling > .todo-kop, dialog.lade[open], .hoofdblok > #lijst';
-  const zet = () => document.querySelectorAll(SEL).forEach(e => { const r = e.getBoundingClientRect(); if(!r.width) return;
-    const x = Math.min(1, Math.max(0, r.left / innerWidth)), y = Math.min(1, Math.max(0, r.top / innerHeight));
-    e.style.setProperty('--rim', (1 - .42 * x - .22 * y).toFixed(2)); });
-  let w = 0; const plan = () => { clearTimeout(w); w = setTimeout(zet, 120); };
-  addEventListener('resize', plan); new MutationObserver(plan).observe(document.body, {attributes: true, attributeFilter: ['class']});
-  const l = document.getElementById('lijst'); if(l) new MutationObserver(plan).observe(l, {childList: true});
-  document.addEventListener('transitionend', plan); setTimeout(zet, 1500);
-})();
 
 // ook voordat de aanwezigheid binnen is: jij bent online
 setTimeout(() => { const n = $('#team-aantal'); if(n && !n.textContent.trim()) n.textContent = '1'; }, 1500);
