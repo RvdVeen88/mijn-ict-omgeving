@@ -6,7 +6,7 @@ var V={duinen:'linear-gradient(170deg,#E9D8BE,#C9B79C 50%,#8FA68E)',zee:'linear-
 if(k==='eigen'){var f=JSON.parse(localStorage.getItem('mict-ag-foto')||'null')||JSON.parse(localStorage.getItem('mict-ag-foto-mini')||'null');if(f){b='url("'+f+'")';r.style.setProperty('--ag-blur','4px');}}else if(V[k])b=V[k];
 if(b){r.classList.add('met-ag');r.style.setProperty('--ag',b);var m=JSON.parse(localStorage.getItem('mict-ag-meting')||'null');if(m){var kl=function(v,a,c){return Math.round(Math.min(c,Math.max(a,v))*100)/100},d=Math.max(0,(m.sd||0)-.1);r.style.setProperty('--ag-a-l',kl(.30+.30*(1-m.l)+.8*d,.32,.7));r.style.setProperty('--ag-a-d',kl(.58+.16*m.l+.6*d,.6,.85));}}})();}catch(e){}</script>
 <meta charset="utf-8">
-<script>try{if(sessionStorage.getItem('mict-dc')){var h=document.documentElement;h.setAttribute('data-dc','1');h.setAttribute('data-thema','licht');h.classList.add('met-ag');}}catch(e){}</script>
+<script>try{if(sessionStorage.getItem('mict-dc')){var h=document.documentElement;h.setAttribute('data-dc','1');h.setAttribute('data-thema','licht');h.classList.add('met-ag');}else{var t=JSON.parse(localStorage.getItem('mict-thema')||'null');document.documentElement.setAttribute('data-thema',t||(matchMedia('(prefers-color-scheme: dark)').matches?'donker':'licht'));}}catch(e){}</script>
 <!-- Beveiliging (vangnet): SubmIT mag alleen verbinding maken met AFAS, Microsoft (login, Graph, SharePoint) en de eigen Azure-functies.
      Verandert de AFAS-omgeving of de Function App van adres, pas dan connect-src hieronder aan. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.sharepoint.com https://graph.microsoft.com; connect-src 'self' https://88406.rest.afas.online https://func-dck-helpdesk-b8cpg3gmd6d5hsgp.westeurope-01.azurewebsites.net https://func-dck-kennis-bjdmb7b5aqb9bpdf.westeurope-01.azurewebsites.net https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com; worker-src 'self'; manifest-src 'self'; object-src 'self' blob:; frame-src 'self' blob: https://login.microsoftonline.com; base-uri 'self'; form-action 'self'">
@@ -556,45 +556,6 @@ input.veldfout{border-color:var(--rood)!important;box-shadow:0 0 0 3px color-mix
 .keuzes button[aria-pressed="true"]{background:var(--blauw);border-color:var(--blauw);color:var(--opaccent)}
 .laden{display:flex;align-items:center;gap:10px;color:var(--grijs)}
 .voortgang{display:flex;flex-direction:column;gap:8px}
-.intro{display:flex;justify-content:center;margin:2px 0 12px}
-.intro svg{width:300px;height:auto;overflow:visible}
-.intro .mk{transform:translateX(356px);transition:transform .7s cubic-bezier(.6,0,.2,1)}
-.intro .pijl-basis{fill:var(--lichtblauw-2);animation:iAdem 1.6s ease-in-out infinite}
-.intro .pijl-vol{fill:var(--blauw);clip-path:inset(0 calc((100 - var(--p)) * 1%) 0 0);transition:clip-path .45s ease-out}
-.intro .st{fill:var(--blauw);opacity:0;transform-box:fill-box;transform-origin:center}
-.intro .woord{fill:var(--blauw);opacity:0;transform:translateX(-40px);transition:opacity .45s ease .55s,transform .55s cubic-bezier(.2,.9,.3,1) .55s}
-.intro.klaar .mk{transform:translateX(0)}
-.intro.klaar .woord{opacity:1;transform:translateX(0)}
-.intro.klaar.vlieg .woord{opacity:0;transform:translateX(-30px);transition:opacity .2s ease,transform .25s ease}
-/* opstarten: het vliegende logo en de golf vanuit het logo */
-.opvlucht{position:fixed;z-index:300;pointer-events:none;transform-origin:0 0;transition:transform .7s cubic-bezier(.65,0,.25,1),opacity .25s ease}
-.opvlucht svg{display:block;width:100%;height:100%;fill:var(--blauw);overflow:visible}
-.opvlucht.weg{opacity:0}
-.opvlucht.weg-schiet{transition:transform .56s cubic-bezier(.7,0,.2,1),opacity .2s ease}
-.opvlucht .op-pijl{position:absolute;inset:0;transform-origin:50% 50%;transition:transform .2s cubic-bezier(.4,0,.2,1),opacity .2s ease}
-.opvlucht .op-recht{opacity:0;transform:scale(.4,.8)}
-.opvlucht.recht .op-zig{opacity:0;transform:rotate(var(--draai)) scale(1.15,.35)}
-.opvlucht.recht .op-recht{opacity:1;transform:rotate(var(--draai)) scale(.8)}
-.op-staart{position:absolute;left:50%;top:50%;width:0;height:6px;margin-top:-3px;border-radius:3px;transform-origin:0 50%;transform:rotate(var(--staart,0deg));background:linear-gradient(90deg,var(--blauw),transparent);filter:blur(1px);opacity:0}
-.opvlucht.weg-schiet .op-staart{animation:opStaart .56s ease-out forwards}
-@keyframes opStaart{0%{opacity:0;width:0}20%{opacity:.85;width:260%}80%{opacity:.7;width:320%}100%{opacity:0;width:0}}
-.rail .logo.op-plof{animation:opPlof .5s cubic-bezier(.3,1.6,.5,1)}
-@keyframes opPlof{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
-.op-ster svg{fill:var(--blauw)}
-#app.op-wacht{clip-path:circle(0 at var(--gx,40px) var(--gy,40px))}
-#app.op-golf{animation:opGolf .9s cubic-bezier(.45,0,.2,1) both}
-@keyframes opGolf{from{clip-path:circle(0 at var(--gx) var(--gy))}to{clip-path:circle(150vmax at var(--gx) var(--gy))}}
-.op-in{animation:opIn .45s ease both}
-@keyframes opIn{from{opacity:0;transform:translate(-6px,-6px)}to{opacity:1;transform:none}}
-.intro.klaar .st{animation:iSter .5s cubic-bezier(.3,1.6,.5,1) forwards}
-.intro.klaar .ster2{animation-delay:.75s}.intro.klaar .ster1{animation-delay:.85s}.intro.klaar .ster4{animation-delay:.95s}.intro.klaar .ster3{animation-delay:1.03s}
-@keyframes iSter{0%{opacity:0;transform:scale(0) rotate(-40deg)}70%{opacity:1;transform:scale(1.25) rotate(0)}100%{opacity:1;transform:scale(1)}}
-@keyframes iAdem{50%{opacity:.6}}
-#laad-voortgang .spoor{display:none}
-@media (prefers-reduced-motion: reduce){.intro .mk,.intro .woord,.intro .pijl-vol{transition:none}.intro .pijl-basis{animation:none}}
-#s-start.weg .kaart > :not(.intro){transition:opacity .3s;opacity:0}
-#s-start .kaart{transition:background-color .45s ease,box-shadow .45s ease}
-#s-start.weg .kaart{background-color:transparent;box-shadow:none}
 .voortgang .spoor{height:6px;border-radius:3px;background:var(--lijn);overflow:hidden}
 .voortgang .spoor i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--blauw-2),var(--blauw));transition:width .3s ease}
 .voortgang .regel{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--grijs)}
@@ -2091,41 +2052,36 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
 .bw-sub{margin:14px 0 4px 4px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--grijs)}
 .bw-tdvraag{display:flex;gap:10px;text-align:left;margin:22px auto 0;max-width:520px;font-size:14px;line-height:1.5;color:var(--inkt);padding-top:16px;border-top:1px solid var(--lijn)}.bw-tdvraag small{display:block;color:var(--grijs);font-size:12.5px}
 .bw-tdknop{margin-top:14px;display:flex;gap:8px;justify-content:center}
-/* ---- L4: start-/laadscherm zonder vlak, ring om het logo als voortgang ---- */
-.l4ring{display:none}
+/* ---- laadscherm: zonder vlak, het logo is zelf de voortgang ---- */
 #s-start.l4 .kaart{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;align-items:center;text-align:center;gap:0}
 
 
-#s-start.l4 .intro .pijl-vol{clip-path:none}
-#s-start.l4 .l4ring{display:block;position:absolute;inset:0;width:170px;height:170px;transform:rotate(-90deg);transition:opacity .35s ease}
-#s-start.l4 .l4ring circle{fill:none;stroke:color-mix(in srgb,var(--inkt) 14%,transparent);stroke-width:1.6}
-#s-start.l4 .l4ring .l4p{stroke:var(--blauw);stroke-linecap:round;stroke-dasharray:283;stroke-dashoffset:calc(283px - 2.83px * var(--p,0));transition:stroke-dashoffset .45s ease-out}
-#s-start.l4 .intro.klaar .l4ring{opacity:0}
-#s-start.l4 .groet h1{margin:0;font-size:18px;font-weight:400;color:var(--grijs)}#s-start.l4 .groet h1 b{font-weight:600;color:var(--inkt)}
-#s-start.l4 .l4-dt{margin-top:6px;font-size:14px;color:var(--grijs)}
-#s-start.l4 .voortgang{margin-top:18px;gap:2px;align-items:center}
-#s-start.l4 .voortgang .regel{justify-content:center;gap:6px;font-size:12.5px;color:var(--grijs)}#s-start.l4 .voortgang .regel b{color:var(--grijs);font-weight:500}#s-start.l4 .voortgang .regel b::before{content:'· '}
-#s-start.l4 .voortgang small.hint{display:none}
-#s-start.l4 .laden{font-size:13px;color:var(--grijs)}
-#s-start.l4 p.hint{font-size:12px;color:var(--grijs);margin:10px 0 0}#s-start.l4 p.hint:empty{display:none}
-@media (prefers-reduced-motion:reduce){#s-start.l4 .l4ring .l4p{transition:none}}
-/* ---- nieuw logo (robot) + startscherm E1: wakker worden, knipperen, knipoog en huppel ---- */
-#s-start .intro{display:flex;flex-direction:column;align-items:center;margin:0 auto 22px;position:static;width:auto;height:auto}
-#s-start .intro svg.robot{width:auto;height:96px;color:var(--inkt);overflow:visible}
-#s-start .intro .oog{transform-box:fill-box;transform-origin:50% 60%;animation:rWakker 2.6s ease-in-out forwards,rKnip 6s 3.2s infinite}
+/* laadscherm: het logo loopt vol met licht (--lp, 0 tot 100), dan strijkt er één glans over het logo, de begroeting en de randen van de app */
+@property --lp{syntax:'<number>';inherits:true;initial-value:0}
+:root{--lg-glans:#D6E6FF;--lg-strijk:#6E9CEB}:root[data-thema="donker"]{--lg-glans:#FFFFFF;--lg-strijk:#FFFFFF}
+:root[data-thema="donker"].op-laden{--lg-1:#8397C2;--lg-2:#6A80B0;--lg-3:#556A98}#lg-verloop stop{transition:stop-color .5s ease}
+#s-start .intro{display:flex;flex-direction:column;align-items:center;margin:0 auto 22px}
+.il{position:relative;width:74px;height:96px}.il svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.il .zw,.il .fr,.il .gl{display:none}
+.il .oog{transform-box:fill-box;transform-origin:50% 55%}#s-start:not(.l4) .il .oog{animation:rKnip 6s 3.2s infinite}
 .intro-wm{font-size:22px;margin-top:16px;color:var(--inkt);letter-spacing:-.01em}.intro-wm span{font-weight:300}.intro-wm b{font-weight:700}
-@keyframes rWakker{0%,12%{transform:scaleY(.08)}32%{transform:scaleY(.45)}44%{transform:scaleY(.4)}50%{transform:scaleY(.08)}58%{transform:scaleY(.6)}72%{transform:scaleY(.6)}76%{transform:scaleY(.08)}82%,92%{transform:scaleY(1)}96%{transform:scaleY(.1)}100%{transform:scaleY(1)}}
 @keyframes rKnip{0%,94%{transform:scaleY(1)}97%{transform:scaleY(.1)}100%{transform:scaleY(1)}}
-#s-start .intro.klaar .oog.ool{animation:rKnipoog .55s ease forwards}#s-start .intro.klaar .oog.oor{animation:none;transform:scaleY(1)}
-@keyframes rKnipoog{0%{transform:scaleY(1)}35%,65%{transform:scaleY(.08)}100%{transform:scaleY(1)}}
-#s-start .intro.klaar svg.robot{transform-origin:50% 100%;animation:rHup .6s .4s ease both}
-@keyframes rHup{0%{transform:translateY(0) scale(1,1)}20%{transform:translateY(0) scale(1.08,.9)}50%{transform:translateY(-22px) scale(.95,1.06)}80%{transform:translateY(0) scale(1.05,.94)}100%{transform:translateY(0) scale(1,1)}}
-#s-start.l4 #laad-voortgang .spoor{display:block;order:-1;width:280px;height:2px;border-radius:2px;margin:0 auto 10px;background:color-mix(in srgb,var(--inkt) 14%,transparent)}
-#s-start.l4 #laad-voortgang .spoor i{background:var(--inkt);border-radius:2px}
-#s-start.l4 .voortgang .regel b{display:none}
-#s-start.weg{opacity:0;transition:opacity .3s ease}
-.app.op-fade{opacity:0}.app.op-fade.op-fade-in{opacity:1;transition:opacity .45s ease}
-@media (prefers-reduced-motion:reduce){#s-start .intro .oog,.logo .oog{animation:none}}
+#s-start.l4 .intro{margin-bottom:46px;transition:--lp .4s ease-out;animation:ilIn .5s ease both}#s-start.l4 .intro-wm{display:none}#s-start.l4 .il,.op-vlucht .il{width:100px;height:130px}
+#s-start.l4 .il svg,.op-vlucht .il svg{display:block}.il .zw{opacity:.14}
+#s-start.l4 .il :is(.li,.fr){-webkit-mask-size:100% 340%;mask-size:100% 340%;-webkit-mask-position:0 calc(100% - 1%*var(--lp));mask-position:0 calc(100% - 1%*var(--lp))}
+#s-start.l4 .il .li{-webkit-mask-image:linear-gradient(155deg,#000 40%,transparent 60%);mask-image:linear-gradient(155deg,#000 40%,transparent 60%)}
+#s-start.l4 .il .fr{-webkit-mask-image:linear-gradient(155deg,transparent 44.5%,#000 50%,transparent 53%);mask-image:linear-gradient(155deg,transparent 44.5%,#000 50%,transparent 53%);transition:opacity .2s}
+.il :is(.fr,.gl) .lgv{fill:var(--lg-glans)}.il .gl{-webkit-mask:linear-gradient(115deg,transparent 39%,#000 47%,#000 53%,transparent 61%) 110% 0/320% 100%;mask:linear-gradient(115deg,transparent 39%,#000 47%,#000 53%,transparent 61%) 110% 0/320% 100%}
+#s-start.l4 .il .oog{transform:scaleY(.07);transition:transform .32s cubic-bezier(.3,1.3,.5,1)}#s-start.l4 .klaar .il .oog{transform:none}
+#s-start.l4 .klaar .il .fr{opacity:0}#s-start.l4 .klaar .il .gl{animation:ilGlans .7s .1s ease-in-out both}.op-vlucht .il :is(.zw,.fr,.gl){display:none}
+#s-start.l4 .groet{height:36px;white-space:nowrap;transition:opacity .18s}body:has(#s-start:not([hidden])) #tabbar{display:none}#s-start.l4 .groet h1{margin:0;padding:0 6px;font-size:24px;font-weight:300;line-height:36px;letter-spacing:-.015em;--ti:var(--inkt);color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(115deg,var(--ti) 41%,var(--lg-strijk) 48%,var(--lg-strijk) 52%,var(--ti) 59%);background-size:320% 100%;background-position:110% 0;animation:ilIn .6s ease both}#s-start.l4 .groet h1 b{font-weight:600;color:inherit}
+:root[data-thema="donker"] #s-start.l4 .groet h1{--ti:#A4AEC2}
+#s-start.l4 .klaar ~ .groet h1{animation:ilGlans2 .64s .1s cubic-bezier(.45,.05,.4,1) both}
+#s-start.l4 .il-laat{height:20px;margin:10px 0 0;font-size:13px;line-height:20px;color:var(--grijs);opacity:0;animation:ilIn .5s 4s ease forwards}#s-start.l4 .klaar ~ .il-laat{animation:none}
+@keyframes ilIn{from{opacity:0}to{opacity:1}}@keyframes ilGlans{from{-webkit-mask-position:110% 0;mask-position:110% 0}to{-webkit-mask-position:-10% 0;mask-position:-10% 0}}@keyframes ilGlans2{from{background-position:110% 0}to{background-position:-10% 0}}
+.op-vlucht{position:fixed;z-index:300;pointer-events:none;transform-origin:0 0}#app.op-komt .rail .logo{visibility:hidden}
+.op-rand{position:fixed;z-index:299;pointer-events:none;box-sizing:border-box;padding:1.6px;opacity:0;background:linear-gradient(115deg,transparent 42%,var(--lg-strijk) 50%,transparent 58%) 110% 0/320% 100% no-repeat;-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+@media (max-width:480px){#s-start.l4 .groet h1{font-size:21px}#s-start.l4 .kaart{padding:0}}
+@media (prefers-reduced-motion:reduce){#s-start.l4 .intro,#s-start.l4 .groet h1{animation:none}.il .oog,#s-start:not(.l4) .il .oog,.logo .oog{animation:none}}
 /* ---- robotje levend: kleine animaties, één tegelijk, willekeurig met pauzes ---- */
 .logo .lg-ogen{transition:transform .3s ease}.logo .lg-hoofd{transform-box:fill-box;transform-origin:50% 90%}
 .logo.lv-knip .oog{animation:lvKnip .28s ease}
@@ -3245,7 +3201,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.51', VERSIE_DATUM = '22-12-2026';
+const VERSIE = 'v11.52', VERSIE_DATUM = '23-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3544,10 +3500,8 @@ function maakVoortgang(namen, naarScherm){
 }
 const fmtGetal = n => n.toLocaleString('nl-NL');
 function laadScherm(p, geteld, schat){
-  introNiveau(p);
-  const ii = $('#intro'); if(ii) ii.style.setProperty('--p', p);
-  const el = $('#laad-voortgang'); if(el){ el.querySelector('i').style.width = p + '%'; el.querySelector('b').textContent = p + '%';
-    el.querySelector('small').textContent = geteld ? `${fmtGetal(geteld)}${schat ? ' van ~' + fmtGetal(schat) : ''} regels opgehaald` : p > 3 ? 'Openstaande meldingen ophalen uit AFAS…' : 'Verbinding maken met AFAS…'; }
+  const ii = $('#intro'); if(ii) ii.style.setProperty('--lp', p);
+  const el = $('#laad-voortgang'); if(el){ el.textContent = geteld ? `${fmtGetal(geteld)}${schat ? ' van ~' + fmtGetal(schat) : ''} regels opgehaald` : p > 3 ? 'Openstaande meldingen ophalen uit AFAS…' : 'Verbinding maken met AFAS…'; }
   const tb = $('#topbalk'); tb.classList.toggle('aan', !$('#app').hidden && p < 100); tb.querySelector('i').style.width = p + '%';
   if(!$('#app').hidden && p < 100) $('#bijgewerkt').textContent = `Bezig met verversen… ${p}%`;
 }
@@ -9015,7 +8969,7 @@ function autoRol(ik){
 const groetWoord = () => { const u = new Date().getHours(); return u < 12 ? 'Goedemorgen' : u < 18 ? 'Goedemiddag' : 'Goedenavond'; };
 const groet = naam => `<div class="groet"><h1>${groetWoord()}, <b>${esc(String(naam).split(' ')[0])}</b></h1></div>`;
 function toonStart(html, l4){ $('#app').hidden = true; $('#s-start').hidden = false; $('#s-start').classList.toggle('l4', !!l4); $('#kaart-start').innerHTML = html; }
-function startInlog(fout, opnieuw){
+function startInlog(fout, opnieuw){ document.documentElement.classList.remove('op-laden');
   toonStart(`${INTRO_LOGO}<p>Jouw meldingen en taken uit AFAS op één plek. Je logt in met je gewone werkaccount; alles wat je hier doet, staat in AFAS op jouw naam.</p>
     ${fout ? `<p class="fout">${esc(fout)}</p>` : ''}<div><button class="knop vol" id="k-in">${opnieuw ? 'Opnieuw proberen' : 'Inloggen met AFAS'}</button></div>`);
   $('#k-in').onclick = () => opnieuw ? location.replace(REDIRECT) : inloggen();
@@ -13094,6 +13048,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.52', d: '23-12-2026', p: ['Nieuw laadscherm: het logo loopt vol met licht terwijl je meldingen laden. Daarna strijkt er één glans over het logo, je naam en de randen van het scherm, en glijdt het logo naar zijn plek in het menu.', 'Het laadscherm is rustiger: alleen je begroeting. Duurt het laden langer dan een paar seconden, dan zie je eronder hoe ver hij is.']},
   {v: 'v11.51', d: '22-12-2026', p: ['Het logo heeft nu diep nachtblauw met een haarfijn randje licht van linksboven, net als de randen van het menu. Je ziet het in het menu, op het inlogscherm en als app-icoon.']},
   {v: 'v11.50', d: '22-12-2026', p: ['Nieuw logo: dezelfde SubmIT, maar lichter en in lijnen. Je ziet het in het menu, op het inlogscherm en als app-icoon.']},
   {v: 'v11.49', d: '22-12-2026', p: ['Mooier glas: op het menu, de uitklapmenu\'s en de vensters valt het licht nu van linksboven. Het dooft langs de randen uit en geeft rechtsonder een zachte weerkaatsing.', 'Knoppen in vraagvensters breken niet meer af over twee regels.']},
@@ -13785,29 +13740,42 @@ function mailKort(t){
 const mailAnoniem = t => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[e-mailadres]').replace(/(\+31|0)[\d\s-]{8,12}\d/g, '[telefoonnummer]').replace(/\b\d{9,}\b/g, '[nummer]');
 
 /* ================= opstarten ================= */
-// intro (SubmIT): de pijl vult zich met het echte laadpercentage; klaar = pijl schuift naar links, SubmIT verschijnt en de sterren springen open
+// laadscherm: het logo loopt vol met het echte laadpercentage; klaar = ogen open, één glans, en het logo glijdt naar zijn plek in het menu terwijl de app verschijnt
 const ROBOT = (cls = '') => `<svg class="robot ${cls}" viewBox="0 0 512 666.2" aria-hidden="true"><g><path class="lgv" fill-rule="evenodd" d="M256 0C212 13.8 161.5 36.7 115.6 66.1C83.5 86.7 61 107.4 44.5 128.5C29.4 147.7 19.3 165.2 13.3 187.2C3.7 222.1 0.5 266.1 0 311.5H82.1V287.2C82.1 259.7 105.1 237.6 133 237.6H379.4C407.4 237.6 429.9 259.7 429.9 287.2V311.5H512C511.5 261.5 507.4 222.1 497.8 183.5C484.9 141.3 458.8 113.8 410.2 95C365.2 78.5 304.6 73.9 256 79.4ZM231.2 35.3C193.6 49.1 147.7 73.4 113.3 99.1C87.2 118.8 65.6 139.9 50.5 162.9C42.2 175.3 39.5 185.8 34.9 205.1C28.4 231.7 26.2 259.2 25.2 287.2H57.8C59.6 245.9 91.8 213.3 133 213.3H379.4C420.7 213.3 452.4 245.9 454.2 287.2H486.8C485.4 250.5 481.3 215.6 472.5 186.3C462.5 151.4 438.6 129.4 404.6 117.9C361.5 103.7 306.5 98.2 260.1 98.2C221.1 98.2 186.7 102.8 158.3 110.1C179.8 96.3 202.8 88.5 231.2 82.6ZM256 666.2C300 652.4 350.5 629.4 396.4 600.1C428.5 579.4 451 558.8 467.5 537.7C482.6 518.4 492.7 501 498.7 479C508.3 444.1 511.5 400.1 512 354.6H429.9V379C429.9 406.5 406.9 428.5 379 428.5H132.6C104.6 428.5 82.1 406.5 82.1 379V354.6H0C0.5 404.6 4.6 444.1 14.2 482.6C27.1 524.8 53.2 552.4 101.8 571.2C146.8 587.7 207.4 592.3 256 586.8ZM280.8 630.8C318.4 617.1 364.3 592.7 398.7 567.1C424.8 547.3 446.4 526.2 461.5 503.3C469.8 490.9 472.5 480.3 477.1 461.1C483.6 434.5 485.8 406.9 486.8 379H454.2C452.4 420.2 420.2 452.8 379 452.8H132.6C91.3 452.8 59.6 420.2 57.8 379H25.2C26.6 415.7 30.7 450.5 39.5 479.9C49.5 514.8 73.4 536.8 107.4 548.2C150.5 562.5 205.5 568 251.9 568C290.9 568 325.3 563.4 353.7 556C332.2 569.8 309.2 577.6 280.8 583.6Z"/><rect class="lgr" x="-20" y="-20" width="560" height="710" mask="url(#lg-rg)"/><g class="oog ool"><rect class="lgr" x="134" y="284" width="64.7" height="97.7" rx="24"/><rect class="lgv" x="137.2" y="287.2" width="61.5" height="94.5" rx="22.4"/></g><g class="oog oor"><rect class="lgr" x="313.3" y="284" width="64.7" height="97.7" rx="24"/><rect class="lgv" x="316.5" y="287.2" width="61.5" height="94.5" rx="22.4"/></g></g></svg>`;   // het logo voor groot formaat; in het menu staat de stevigere versie voor klein formaat
-const INTRO_LOGO = `<div class="intro" id="intro" aria-hidden="true" style="--p:0">${ROBOT('intro-robot')}<div class="intro-wm"><span>Subm</span><b>IT</b></div></div>`;
-function introNiveau(){}   // het lichtspoor draait zolang het laden duurt; geen niveau nodig
-async function introUit(){ const i = $('#intro'); if(!i) return false;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-  const el = $('#laad-voortgang'); if(el){ const b = el.querySelector('i'); if(b) b.style.width = '100%'; }
-  await wacht(250); i.classList.add('klaar'); await wacht(1050);   // E1: knipoog en een klein huppeltje
-  $('#s-start').classList.add('weg'); await wacht(320);
-  const app = $('#app'); app.classList.add('op-fade'); toonApp(); $('#s-start').classList.remove('weg');
-  requestAnimationFrame(() => requestAnimationFrame(() => app.classList.add('op-fade-in')));
-  setTimeout(() => app.classList.remove('op-fade', 'op-fade-in'), 700);
+const INTRO_LOGO = `<div class="intro" id="intro" aria-hidden="true"><div class="il">${ROBOT('zw')}${ROBOT('li')}${ROBOT('fr')}${ROBOT('gl')}</div><div class="intro-wm"><span>Subm</span><b>IT</b></div></div>`;
+async function introUit(){ const i = $('#intro'); if(!i) return false; const h = document.documentElement;
+  if(document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches){ h.classList.remove('op-laden'); return false; }
+  i.style.setProperty('--lp', 100); await wacht(380); i.classList.add('klaar'); await wacht(620); const g = $('#kaart-start .groet'); if(g) g.style.opacity = 0; await wacht(180);
+  const van = i.querySelector('.il').getBoundingClientRect(), app = $('#app'), v = document.createElement('div'), los = [v];
+  v.className = 'op-vlucht'; v.style.cssText = `left:${van.x}px;top:${van.y}px`; v.innerHTML = `<div class="il">${ROBOT('li')}</div>`; document.body.appendChild(v);
+  app.classList.add('op-komt'); app.style.opacity = 0;
+  try{ toonApp(); } finally { h.classList.remove('op-laden'); }
+  try{
+    await wacht(30);
+    const speel = (el, kf, duur, vertraging = 0, easing = 'cubic-bezier(.2,.7,.2,1)', fill = 'both') => el.animate(kf, {duration: duur, delay: vertraging, easing, fill});
+    const l = app.querySelector('.rail .logo'), n = l && l.getBoundingClientRect();
+    if(n && n.width){ const s = n.height / van.height; speel(v, [{transform: 'none'}, {transform: `translate(${n.x + (n.width - van.width * s) / 2 - van.x}px,${n.y - van.y}px) scale(${s})`}], 780, 0, 'cubic-bezier(.65,0,.12,1)'); }
+    else speel(v, [{opacity: 1}, {opacity: 0}], 300);   // telefoon: geen logo in beeld, dus rustig weg
+    app.style.opacity = ''; const op = speel(app, [{opacity: 0}, {opacity: 1}], 560, 300, 'ease', 'backwards');
+    const blok = app.querySelector('.hoofdblok'); if(blok) speel(blok, [{transform: 'translateY(14px)'}, {transform: 'none'}], 600, 340, undefined, 'backwards');
+    if(n && n.width){   // de glans loopt door over de randen van het menu en de lijst
+      const r = app.querySelector('.rail').getBoundingClientRect(), nv = app.querySelector('#nav').getBoundingClientRect(), lijst = app.querySelector('.hoofdblok > #lijst') || blok;
+      const vak = (x, y, b, hg, rad, d) => { const e = document.createElement('i'); e.className = 'op-rand'; e.style.cssText = `left:${x}px;top:${y}px;width:${b}px;height:${hg}px;border-radius:${rad}`; document.body.appendChild(e); los.push(e);
+        speel(e, [{opacity: 0}, {opacity: 1, offset: .15}, {opacity: 1, offset: .8}, {opacity: 0}], 1100, d, 'linear'); speel(e, [{backgroundPosition: '110% 0'}, {backgroundPosition: '-10% 0'}], 1100, d, 'cubic-bezier(.45,.05,.4,1)'); };
+      vak(r.x, r.y, Math.max(r.right, nv.width ? nv.right : 0) - r.x, r.height, '14px', 620);
+      const q = lijst && lijst.getBoundingClientRect(); if(q && q.width > 200 && q.height > 40) vak(q.x, q.y, q.width, Math.min(q.height, innerHeight - q.y), getComputedStyle(lijst).borderRadius, 760);
+    }
+    setTimeout(() => { app.classList.remove('op-komt'); v.remove(); }, 900); setTimeout(() => los.forEach(e => e.remove()), 2100);
+  }catch(e){ app.style.opacity = ''; app.classList.remove('op-komt'); los.forEach(x => x.remove()); console.warn('overgang laadscherm:', e); }
   return true;
 }
-function laadKaart(naam){
-  const dt = (d => d.charAt(0).toUpperCase() + d.slice(1))(new Date().toLocaleDateString('nl-NL', {weekday: 'long', day: 'numeric', month: 'long'}));
-  toonStart(`${INTRO_LOGO}${naam ? groet(naam) + `<div class="l4-dt">${dt}</div>` : ''}
-    <div class="voortgang" id="laad-voortgang"><div class="regel"><span>${naam ? 'Ik haal eerst je openstaande meldingen op' : 'Meldingen ophalen uit AFAS'}</span><b>0%</b></div>
-    <div class="spoor"><i></i></div><small class="hint">Verbinding maken met AFAS…</small></div>
-    <p class="hint">${opslag.get(AANTAL) ? '' : 'De eerste keer duurt dit wat langer; daarna weet de pagina hoeveel er komt.'}</p>`, true);
+function laadKaart(naam){   // alleen de tekst erbij: het logo blijft staan en begint niet opnieuw
+  const l = $('#laad-voortgang'); if(!$('#intro') || !l){ laadBegin(); return laadKaart(naam); }
+  $('#kaart-start .groet').outerHTML = naam ? groet(naam) : '<div class="groet"></div>'; l.textContent = 'Verbinding maken met AFAS…';
 }
+function laadBegin(){ document.documentElement.classList.add('op-laden'); toonStart(`${INTRO_LOGO}<div class="groet"></div><div class="il-laat" id="laad-voortgang">Bezig met inloggen…</div>`, true); }
 (async function start(){
-  toonStart(INTRO_LOGO + '<div class="laden">Bezig met inloggen…</div>', true);
+  laadBegin();
   try{
     if(!DEMO){
       const terug = await terugVanAfas();
