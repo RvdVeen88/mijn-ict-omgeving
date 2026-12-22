@@ -606,6 +606,7 @@ input.veldfout{border-color:var(--rood)!important;box-shadow:0 0 0 3px color-mix
 
 .voet{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:6px 28px 10px;color:var(--grijs);font-size:12.5px;
   position:sticky;bottom:0;z-index:6;margin-top:auto;background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 45%,var(--bg3) 100%) fixed}   /* zelfde achtergrond als de pagina: geen losse balk */
+@media (min-width:701px){.werk > .voet{-webkit-mask-image:linear-gradient(90deg,transparent 6px,#000 28px);mask-image:linear-gradient(90deg,transparent 6px,#000 28px)}}   /* de schaduw van het zijpaneel loopt door, zonder harde rand */
 .voet .live{width:8px;height:8px;border-radius:50%;background:#22A06B;animation:knipper 2.4s ease-in-out infinite}
 .voet .live.uit{background:var(--grijs);animation:none}
 @keyframes knipper{50%{opacity:.35}}
@@ -1178,6 +1179,7 @@ select.voorstel,input.voorstel,textarea.voorstel,.linkveld.voorstel,.kaart2 sele
 .live{display:inline-flex;align-items:center;margin-right:6px;vertical-align:-4px;cursor:default}
 .live i{width:23px;height:23px;border-radius:50%;background:var(--lichtblauw-2);color:var(--blauw);font-style:normal;font-size:10px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px var(--vlak)}
 .live i + i{margin-left:-5px}
+.tabel .live{vertical-align:middle;margin-block:-6px;position:relative;top:-1px}   /* het rondje van een collega maakt de regel niet hoger en het onderwerp blijft op één lijn */
 .live.bezig i{background:var(--oranje-licht);color:var(--oranje)}
 .typt{display:inline-flex;gap:2px;margin-left:4px}
 .typt b{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.35;animation:typt 1.2s infinite}
@@ -2375,7 +2377,7 @@ button.rap-br:hover{background:color-mix(in srgb,var(--vlak) 35%,transparent)}bu
 .pb-scherm{display:grid;grid-template-rows:auto minmax(0,1.15fr) minmax(0,1fr);gap:16px;height:var(--pb-h,auto);min-height:520px}
 .pb-scherm .rap-tegels2.pb-tegels{grid-template-columns:repeat(6,minmax(0,1fr))}@media (max-width:1150px){.pb-scherm .rap-tegels2.pb-tegels{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .pb-r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;min-height:0}
-.pb-k{min-height:0;overflow:clip;overflow-clip-margin:8px;display:flex;flex-direction:column}.pb-k > h3{flex:none}.pb-k > :not(h3){min-height:0}
+.pb-k{min-height:0;overflow:clip;overflow-clip-margin:8px;display:flex;flex-direction:column}.pb-k > h3{flex:none}.pb-k > :not(h3){min-height:0}.pb-k > :is(.pb-sigl,.pb-sub,.pb-aandacht,.pb-meer,.rap-balken,.hint){flex-shrink:0}.pb-k .pas-weg{display:none!important}@media (max-width:700px){.pb-scherm{display:flex;flex-direction:column;height:auto!important;min-height:0}.pb-scherm .pb-r{grid-template-columns:minmax(0,1fr);gap:26px}.pb-k .sd-chw{flex:none;height:240px}.pb-scherm .rap-tegels2.pb-tegels{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}.pb-tegels .rap-sp{min-width:0;overflow:hidden}.tr-aanpak{grid-template-columns:minmax(0,1fr)}}.pb-k .pb-sig.kort small{-webkit-line-clamp:1}.pb-k .pb-sig.kop small{display:none}
 .pb-k h3 small{color:var(--grijs);font-weight:400}
 .pb-meer{margin-top:4px;font-size:12px;align-self:flex-start}
 .pb-sigl{display:flex;flex-direction:column;gap:4px;overflow:hidden}
@@ -3188,7 +3190,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.41', VERSIE_DATUM = '22-12-2026';
+const VERSIE = 'v11.42', VERSIE_DATUM = '22-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -4194,6 +4196,20 @@ function railIcoonGelijk(){
   }catch(e){} });
 }
 addEventListener('load', () => setTimeout(railIcoonGelijk, 0)); setTimeout(railIcoonGelijk, 1500);
+// In- en uitdienst: past alles niet naast elkaar, dan leveren de ruime kolommen in; de laatste kolom valt niet meer buiten beeld
+const IU_KRAP = {'iu-nr':74, 'iu-in':94, 'iu-med':150, 'iu-wie':128, 'iu-indienst':94, 'iu-uitdienst':94, 'iu-ict':166, 'iu-status':84};
+function pasInUit(t){
+  const kop = [...t.querySelectorAll('thead tr:first-child th')].filter(th => th.offsetParent !== null), ond = kop.find(th => th.dataset.sort === 'iu-ond'), ruimte = (t.parentElement && t.parentElement.clientWidth) || 0;
+  if(!ond || !ruimte || kop.some(th => kolZelf.has(th.dataset.sort))) return;
+  const rest = kop.filter(th => th !== ond), ruim = th => parseFloat((IU_KOLOMMEN.find(c => c.k === th.dataset.sort) || {}).bw) || 120, krap = th => IU_KRAP[th.dataset.sort] || ruim(th);
+  const over = ruimte - ONDERWERP_MIN; let somR = rest.reduce((n, th) => n + ruim(th), 0), somK = rest.reduce((n, th) => n + krap(th), 0);
+  for(const k of ['iu-in', 'iu-status']){ if(over >= somK) break; const i = rest.findIndex(th => th.dataset.sort === k); if(i < 0) continue;   // net als bij meldingen: eerst de minst belangrijke kolommen weg
+    somK -= krap(rest[i]); somR -= ruim(rest[i]); rest.splice(i, 1); t.querySelectorAll(`.k-${k}`).forEach(el => { el.style.display = 'none'; el.dataset.kolweg = '1'; }); }
+  if(over + 40 < somK) return;   // echt te smal: dan blijft de schuifbalk
+  const deel = Math.max(0, Math.min(1, (over - somK) / Math.max(1, somR - somK)));
+  rest.forEach(th => { th.style.width = Math.floor(krap(th) + (ruim(th) - krap(th)) * deel) + 'px'; });
+  ond.style.width = ''; t.style.minWidth = ''; t.style.width = Math.floor(ruimte) + 'px';
+}
 function pasTabelBreedtes(){
   telFilterKop();
   document.querySelectorAll('table.tabel[data-tabel]').forEach(houdOnderwerp);
@@ -4220,6 +4236,7 @@ function pasTabelBreedtes(){
     const teveel = Math.ceil(t.offsetWidth - ruimte);
     if(ruimte && teveel > 0){ const th = ['ond', 'p-naam', 'sig', 'iu-ond', 'h-ond'].map(k => kop.find(h => h.dataset.sort === k)).find(h => h && h.offsetWidth - teveel >= 160);
       if(th){ th.style.width = (parseFloat(th.style.width) - teveel) + 'px'; t.style.width = Math.floor(ruimte) + 'px'; } } });
+  document.querySelectorAll('table.tabel[data-tabel]').forEach(pasInUit);
 }
 addEventListener('resize', () => pasTabelBreedtes());
 function zetBreedtes(b){ kolBreedte = b; opslag.set(KOLBREED, b); teken(); }
@@ -11755,8 +11772,23 @@ function pbHoogte(){ const sc = document.querySelector('.pb-scherm'); if(!sc) re
   // daarna corrigeren op wat de schuifcontainer echt overhoudt (padding, zoom): geen schuifbalk
   let sp = sc.parentElement; while(sp && sp !== document.body && !/(auto|scroll)/.test(getComputedStyle(sp).overflowY)) sp = sp.parentElement;
   const el = sp && sp !== document.body ? sp : document.scrollingElement, over = el.scrollHeight - el.clientHeight;
-  if(over > 0) sc.style.setProperty('--pb-h', Math.max(520, sc.offsetHeight - over - 2) + 'px'); }
-addEventListener('resize', () => { if(typeof tab !== 'undefined' && tab === 'rapport' && RAP.dash === 'pb') pbHoogte(); });
+  if(over > 0) sc.style.setProperty('--pb-h', Math.max(520, sc.offsetHeight - over - 2) + 'px');
+  pbPas(); }
+// wat niet in een vak past wordt nooit half getoond: eerst de adviezen korter, dan minder regels (het aantal bij "+ … meer" telt mee), dan alleen de kop van een signaal
+function pbPas(){ document.querySelectorAll('.pb-scherm .pb-k').forEach(k => {
+  k.querySelectorAll('.pas-weg').forEach(e => e.classList.remove('pas-weg')); k.querySelectorAll('.pb-sig').forEach(e => e.classList.remove('kort', 'kop'));
+  const sig = [...k.querySelectorAll(':scope > .pb-sigl > .pb-sig')], rij = [...k.querySelectorAll(':scope > .pb-aandacht > .pb-rij')], balk = [...k.querySelectorAll(':scope > .rap-balken > .rap-br')], meer = k.querySelector(':scope > .pb-meer');
+  if(!sig.length && !rij.length && !balk.length) return;
+  if(meer && !meer.dataset.rest) meer.dataset.rest = (meer.textContent.match(/\d+/) || [0])[0];
+  const tel = () => { if(meer) meer.textContent = `+ ${+meer.dataset.rest + rij.filter(e => e.classList.contains('pas-weg')).length} meer`; }; tel();
+  const vol = () => { const o = k.getBoundingClientRect().bottom + 1; return [...k.children].some(e => !e.matches('.rap-vergroot') && e.offsetParent && e.getBoundingClientRect().bottom > o); };
+  const weg = (l, min) => { for(let i = l.length - 1; i >= min && vol(); i--){ l[i].classList.add('pas-weg'); tel(); } };
+  if(vol()) sig.forEach(e => e.classList.add('kort'));
+  weg(rij, meer ? 1 : rij.length); if(vol()) sig.forEach(e => e.classList.add('kop'));
+  weg(sig, 1); weg(balk, 1);
+  const n = k.querySelector(':scope > h3 > small'), sw = sig.filter(e => e.classList.contains('pas-weg')).length;   // past een signaal echt niet: "3 van 4" in de kop
+  if(sig.length && n){ if(!n.dataset.tot) n.dataset.tot = n.textContent.trim(); n.textContent = sw && +n.dataset.tot ? `${n.dataset.tot - sw} van ${n.dataset.tot}` : n.dataset.tot; } }); }
+addEventListener('resize', () => { if(typeof tab !== 'undefined' && tab === 'rapport') pbHoogte(); });
 // verloop: per maand drie staafjes (datalek, cyberincident, phishing) met een y-as en het aantal boven elke staaf; elk staafje is klikbaar
 // algemene staafgrafiek (HTML) met y-as: kolommen = labels, reeks = [{naam, kl, cel: [{v, nrs, tip}]}]; v mag een getal met decimalen zijn
 function rapStaven(labels, reeks, fmt = v => String(v)){
@@ -11903,7 +11935,7 @@ function tekenRapport(){
     </div>
   </div>`;
   pbHoogte();
-  rapMaat(); rapVergrootKnoppen();
+  rapMaat(); rapVergrootKnoppen(); pbPas();
 }
 const mdHtml = md => { let uit = '', lijst = false; String(md || '').split('\n').forEach(r => { const t = r.trim(); const inl = s => mdOpmaak(esc(s));
   if(/^[-*•]\s+/.test(t) || /^\d+[.)]\s+/.test(t)){ if(!lijst){ uit += '<ul>'; lijst = true; } uit += `<li>${inl(t.replace(/^([-*•]|\d+[.)])\s+/, ''))}</li>`; return; }
@@ -12833,6 +12865,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.42', d: '22-12-2026', p: ['Rapportage: in “Vraagt nu aandacht” wordt niets meer half afgesneden en “+ … meer” staat niet meer door een regel heen. Past niet alles op je scherm, dan zie je hoeveel er nog zijn. Op je telefoon staan de blokken onder elkaar.', 'In- en uitdienst past weer helemaal op het scherm; de laatste kolom valt niet meer weg.', 'Lijsten: regels blijven even hoog als een collega een melding open heeft.', 'De schaduw van het zijpaneel heeft linksonder geen harde rand meer.']},
   {v: 'v11.41', d: '22-12-2026', p: ['Lukt afhandelen niet terwijl je al met iets anders bezig bent, dan blijft daar een kaart van staan tot je iets kiest. Met Melding openen ga je er meteen naartoe; je tekst staat klaar.', 'Heeft een collega de status, verantwoordelijke, afdeling of planning gewijzigd terwijl jij de melding open had, dan zie je dat bij Opslaan of Afhandelen en kies je zelf of je doorgaat.']},
   {v: 'v11.40', d: '22-12-2026', p: ['Heeft AFAS bij het opstarten een storing, dan blijf je aangemeld en kun je het opnieuw proberen. Je hoeft alleen nog opnieuw in te loggen als dat echt nodig is.', 'Een to-do naar een andere lijst verplaatsen neemt nu ook stappen, bijlagen, herhaling en herinnering mee.', 'Met Tab en Enter kun je nu ook meldingen, projecten en to-do’s in een lijst openen.', 'Wie er online is en welke melding een collega open heeft, komt na een verbindingsprobleem vanzelf terug.', 'Lukt de AFAS-stap Inplannen niet, dan zie je dat nu.', 'Onder de motorkap: lettertype niet meer via Google, interne notities niet meer leesbaar in de browser en ongebruikte code opgeruimd.']},
   {v: 'v11.39', d: '22-12-2026', p: ['Een interne notitie blijft nu altijd intern. De AI kan het vinkje niet meer uitzetten terwijl jouw notitie er nog staat, en een notitie gaat nooit meer mee in een statusstap of afhandeling waarbij AFAS de melder mailt. Zet je het vinkje zelf uit, dan is dat jouw keuze; gebeurt het anders, dan vraagt SubmIT eerst of de tekst echt naar de melder mag.', 'P&B met AI plaatst een tekst voor de melder pas nadat jij hem hebt gelezen en akkoord hebt gegeven.', 'Lukt afhandelen of opslaan niet, dan blijft je tekst bewaard bij de juiste melding. Een andere melding die je intussen hebt geopend, blijft zoals hij is.', 'Annuleren en Bijsturen bij een AI-voorstel draaien alleen het voorstel terug. Je eigen tekst, velden en bijlagen blijven staan.', 'Geeft AFAS geen antwoord, dan verstuurt SubmIT niets vanzelf nog een keer. Een reactie die al geplaatst is, gaat bij opnieuw opslaan niet nog eens mee.', 'Herlaad of sluit je het tabblad met niet-opgeslagen werk, dan vraagt de browser of je dat zeker weet. Je tekst komt terug als je de melding weer opent in hetzelfde tabblad.', 'Alleen Cyberincident of Ernst datalek wijzigen kan weer worden opgeslagen.']},
