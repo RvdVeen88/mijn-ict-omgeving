@@ -3304,7 +3304,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.63', VERSIE_DATUM = '23-12-2026';
+const VERSIE = 'v11.64', VERSIE_DATUM = '23-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -4857,7 +4857,7 @@ const beginWeek = () => { const d = vandaagBegin(), dag = (d.getDay() + 6) % 7; 
 const mijnOpen = () => meld().filter(isMijn);
 // elk cijfer is ook een lijst: klik erop en je ziet precies die meldingen
 const KPI = [
-  {id:'k:actie', t:'Aandacht nodig', kl:'rood', f:() => mijnOpen().filter(actie), uitleg:'Over een norm: te lang geen reactie, wachten op melder of leverancier, verlopen planning'},
+  {id:'k:actie', t:'Aandacht nodig', kl:'rood', f:() => VAST.find(v => v.id === 'norm').f().filter(isMijn), uitleg:'Jouw meldingen in Aandacht: een mogelijk risico, te lang geen reactie, wachten op melder of leverancier, verlopen planning'},
   {id:'k:verlopen', t:'Planning verlopen', kl:'rood', f:() => mijnOpen().filter(x => x.gepland && +x.gepland < +vandaagBegin())},
   {id:'k:week', t:'Gepland deze week', f:() => mijnOpen().filter(x => x.gepland && +x.gepland >= +vandaagBegin() && +x.gepland <= +eindWeek()), uitleg:'Vandaag en de rest van deze week'},
   {id:'k:wacht', t:'Wacht op melder/leverancier', f:() => mijnOpen().filter(x => x.emmer === 'melder' || x.emmer === 'leverancier')},
@@ -5061,7 +5061,7 @@ function voorbladHtml(){
     <div class="ov-kop"><div><p class="vb-groet">${groet}, ${esc(voornaam)}</p><p class="vb-dag">${dag}</p></div></div>
     ${brfBlok()}
     ${(() => { const [a, ...rest] = waarden, laadt = !status.bijgewerkt;   // cijfers: aandacht groot uitgelicht, de rest rustig ernaast
-      return `<div class="ov-kpi"><button type="button" class="ov-hoofd${laadt ? ' laadt' : a.n ? '' : ' nul'}" data-weergave="${a.id}" title="${esc(a.uitleg || 'Toon deze meldingen')}"><b>${laadt ? '–' : a.n}</b><span>${laadt ? 'meldingen worden<br>geladen' : a.n === 0 ? 'niets vraagt<br>nu je aandacht' : a.n === 1 ? 'melding vraagt<br>nu je aandacht' : 'meldingen vragen<br>nu je aandacht'}${!laadt && a.n ? '<small>Bekijk ›</small>' : ''}</span></button>
+      return `<div class="ov-kpi"><button type="button" class="ov-hoofd${laadt ? ' laadt' : a.n ? '' : ' nul'}" data-weergave="norm" data-awmij title="${esc(a.uitleg || 'Toon deze meldingen')}"><b>${laadt ? '–' : a.n}</b><span>${laadt ? 'meldingen worden<br>geladen' : a.n === 0 ? 'niets vraagt<br>nu je aandacht' : a.n === 1 ? 'melding vraagt<br>nu je aandacht' : 'meldingen vragen<br>nu je aandacht'}${!laadt && a.n ? '<small>Bekijk ›</small>' : ''}</span></button>
         <div class="ov-rest">${rest.map(k => `<button type="button" class="ov-kl ${k.laadt || laadt ? 'laadt' : k.n ? (k.kl || '') : 'nul'}" data-weergave="${k.id}" title="${esc(k.laadt ? 'Wordt opgehaald…' : k.uitleg || 'Toon deze meldingen')}"><b>${k.laadt || laadt ? '–' : k.n}</b><span>${esc(k.t)}</span></button>`).join('')}</div></div>`; })()}
     <div class="ov-k2"><div>${focusBlok()}</div><div>${ovKomend()}</div></div>
     </div>
@@ -13108,6 +13108,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.64', d: '23-12-2026', p: ['Het overzicht en het menu tellen Aandacht weer gelijk: een mogelijk datalek, cyberincident of kritieke storing telt nu ook mee in “vraagt nu je aandacht”. Klik op het cijfer om ze te openen.']},
   {v: 'v11.63', d: '23-12-2026', p: ['Een gesloten melding met een mogelijk datalek of cyberincident laat nu bovenin zien waarom, met twee knoppen: Klopt zo (zo laten) of Markeren (alsnog aanzetten in AFAS).', 'Klopt zo geldt overal voor iedereen: de melding verdwijnt bij alle collega’s uit Aandacht en uit het dashboard Privacy en beveiliging, en komt niet terug.', 'Bij een gesloten melding vraagt de AI in Aandacht niet meer naar de stand van zaken.', 'Het kalendericoontje bij Storing opgelost is weer helemaal zichtbaar.']},
   {v: 'v11.62', d: '23-12-2026', p: ['Kwaliteit meldt niet meer dat een verantwoordelijke buiten de ICT-lijst staat: ook andere collega’s kunnen verantwoordelijk zijn. Alleen een melding in behandeling zonder verantwoordelijke zie je nog.', 'Kwaliteit meldt niet meer dat een melding zonder reactie is gesloten: alsnog reageren zou de melder alleen maar verwarren. Schrijft de melder zelf nog iets na het sluiten, dan zie je dat wel.']},
   {v: 'v11.61', d: '23-12-2026', groot: true, p: ['Aandacht heeft nu twee tabbladen. Aandacht: wat de werkvloer of de melder raakt, met mogelijke datalekken, cyberincidenten en kritieke storingen bovenaan, daarna wat verlopen is en wie op antwoord wacht. Kwaliteit: of de administratie klopt.', 'Kwaliteit kijkt naar je open en gesloten meldingen van de laatste 90 dagen: staat het type, de afdeling en de locatie goed, en schreef de melder nog iets na het sluiten? Bovenin de melding zie je wat er opvalt. Kies Overnemen of Klopt zo; er verandert niets vanzelf.', 'Klopt zo geldt voor alle collega’s: een bevinding komt daarna bij niemand meer terug.', 'Voor beheerders: de pagina Controle is opgegaan in Kwaliteit. Kies daar Alle om het hele team te controleren.']},
@@ -14142,7 +14143,8 @@ async function kwNeem(p){
   }catch(e){ kn.forEach(b => b.disabled = false); fout.textContent = `${geenAntwoord(e) ? 'AFAS gaf geen antwoord; kijk eerst in AFAS of de wijziging er al staat.' : (x.afgesloten ? 'AFAS staat dit bij deze gesloten melding niet toe: ' : 'Opslaan in AFAS lukte niet: ') + e.message}${gedaan.length ? ` Wel gelukt: ${gedaan.join(', ')}.` : ''}`; fout.hidden = false; }
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('[data-kwtab],[data-kwstart],[data-kwpat],[data-kwok],[data-kwmark],[data-kwneem],[data-kwkies],[data-kwopen],[data-kwnr]'); if(!t) return; const d = t.dataset;
+  const t = e.target.closest && e.target.closest('[data-kwtab],[data-kwstart],[data-kwpat],[data-kwok],[data-kwmark],[data-kwneem],[data-kwkies],[data-kwopen],[data-kwnr],[data-awmij]'); if(!t) return; const d = t.dataset;
+  if('awmij' in d){ if(werkOns){ werkOns = false; opslag.set('mict-werk-ons', false); } return; }   // cijfer op het overzicht = jouw meldingen; de gewone klik opent daarna Aandacht
   if('kwopen' in d){ KW.straks = true; KW.tel = innerWidth <= 700; return; }   // tegel in Beheer: de gewone klik opent daarna Aandacht
   e.stopPropagation(); e.preventDefault();
   if('kwtab' in d){ if(BW.open){ if(KW.tab === d.kwtab) return; const w = $('#detail'); if(w.open && onopgeslagen(w)){ toast('Sla eerst je wijzigingen in deze melding op.', true); return; } kwWissel(d.kwtab); } else { KW.tel = d.kwtab === 'kw'; teken(); kwBijOpenen(); } return; }
