@@ -2714,7 +2714,7 @@ dialog#detail.bwvoorstel #detail-in > .stappen{display:none}   /* signalen staan
 /* een eigen vraag van de AI staat boven het invoerveld, volledig leesbaar */
 .bv-regel.metvraag{flex-wrap:wrap;align-items:flex-start;row-gap:2px;padding-top:8px}
 .bv-regel .bv-vraagtx{flex:1 1 calc(100% - 40px);min-width:0;font-size:13px;line-height:1.45;color:var(--inkt);font-weight:500;white-space:normal}
-.bv-regel.metvraag textarea#bv-in{flex:1 1 0;min-width:0;margin-left:25px}
+.bv-regel.metvraag textarea#bv-in{flex:1 1 0;min-width:0;margin-left:33px}   /* recht onder de vraag */
 .bv-regel.metvraag #bv-stuur{align-self:flex-end}
 /* geen sleephoekje rechtsonder: de AI-regel ligt daar (het vak groeit vanzelf mee) */
 .tekstvak.metai textarea#tekst,.tekstvak.metai .linkveld[data-voor="tekst"]{resize:none!important}
@@ -2749,7 +2749,13 @@ dialog#detail.bwvoorstel #detail-in > .stappen{display:none}   /* signalen staan
 #detail .tekstvak.aiopen .bv-regel #bv-stuur{align-self:flex-end}
 #detail .tekstvak.aiopen .bv-regel textarea#bv-in{align-self:stretch;height:auto!important;min-height:0!important;max-height:none!important;overflow:auto;white-space:normal}
 #detail .tekstvak.aiopen .bv-regel.metvraag{align-content:flex-start}
-#detail .tekstvak.aiopen .bv-regel.metvraag textarea#bv-in{align-self:auto;min-height:84px!important;max-height:160px!important}
+#detail .tekstvak.aiopen .bv-regel.metvraag textarea#bv-in{align-self:auto;min-height:44px!important;max-height:160px!important}
+/* staat AI open, dan zit het gewone reactieveld als regel onderin: het spiegelbeeld van de AI-regel */
+.re-regel{display:none}
+#detail .tekstvak.metai.aiopen > .re-regel{position:absolute;left:1.5px;right:1.5px;bottom:1.5px;z-index:4;height:42px;display:flex;align-items:center;gap:11px;padding:0 14px;border:0;border-top:1px solid var(--lijn);border-radius:0 0 calc(var(--r-binnen,10px) - 1.5px) calc(var(--r-binnen,10px) - 1.5px);background:var(--vlak);color:var(--grijs);font:inherit;font-size:13px;text-align:left;cursor:text;animation:ilIn .25s ease both}
+.re-regel svg{flex:none;width:18px;height:18px;color:var(--blauw)}.re-regel span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.re-regel.heeft span{color:var(--inkt)}
+#detail .tekstvak.metai.aiopen > .re-regel:hover{background:color-mix(in srgb,var(--blauw) 4%,var(--vlak))}#detail .tekstvak.metai.aiopen > .re-regel:focus-visible{outline:2px solid var(--blauw-2);outline-offset:-3px}
+#detail .tekstvak.aiopen .bv-regel{bottom:43.5px;border-bottom-left-radius:0;border-bottom-right-radius:0}
 .bv-sam2{display:flex;flex-direction:column;gap:6px;margin:-2px 0 6px}
 .bv-sam2 .bv-upr{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--grijs);min-width:0}
 .bv-sam2 .bv-tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--inkt)}.bv-sam2 .bv-tx em{font-style:normal;color:var(--grijs)}
@@ -3227,7 +3233,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.58', VERSIE_DATUM = '23-12-2026';
+const VERSIE = 'v11.59', VERSIE_DATUM = '23-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -13077,6 +13083,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.59', d: '23-12-2026', p: ['Staat het AI-vak open (bijvoorbeeld in Aandacht), dan zie je onderin een regel met een potlood: één klik en je schrijft zelf een reactie. Was je al aan het typen, dan zie je daar het begin van je tekst.']},
   {v: 'v11.58', d: '23-12-2026', p: ['DC Klinieken-thema: een donkerder achtergrond met een verloop in DC-blauw. Teksten die los op de achtergrond staan zijn nu wit.', 'DC Klinieken-thema: eigen laadscherm. De letters DC Klinieken lichten op terwijl je meldingen laden, daarna strijkt er een glans in de huisstijlkleuren overheen.', 'Het DC Klinieken-thema blijft aan tot je het zelf uitzet, ook in een nieuw tabblad.']},
   {v: 'v11.57', d: '23-12-2026', p: ['DC Klinieken-thema: de hoeken van het menu zijn vloeiend; het dunne donkerblauwe randje in de ronding is weg.']},
   {v: 'v11.56', d: '23-12-2026', p: ['Eigen achtergrond: de regel onderin (Live · bijgewerkt om …) is scherp en rustig grijs, zonder de lichte waas erachter.']},
@@ -14859,9 +14866,19 @@ async function bvKlik(e){
   if(w === 'wijzig'){ s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); i.focus(); i.setSelectionRange(i.value.length, i.value.length); return; }   // de aangepaste update vervangt de oude: de AI krijgt de oude niet meer mee
   if(w === 'opnieuw'){ s.ber = s.ber.filter(m => !(m.rol === 'ik' && m.tekst === v.update)); return bvStuur(); }
 }
+function reRegel(tv){   // regel onderin bij een open AI-vak: terug naar je reactie, met het begin van wat je al typte
+  if(!tv) return; let r = tv.querySelector(':scope > .re-regel');
+  if(!r){ tv.insertAdjacentHTML('beforeend', '<button type="button" class="re-regel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span></span></button>'); r = tv.querySelector(':scope > .re-regel'); }
+  const t = (($('#tekst') || {}).value || '').replace(/\s+/g, ' ').trim(), n = !!($('#notitie') || {}).checked;
+  r.classList.toggle('heeft', !!t); r.lastChild.textContent = t ? (n ? 'Interne notitie: ' : '') + t.slice(0, 200) : n ? 'Schrijf zelf een interne notitie…' : 'Schrijf zelf een reactie aan de melder…'; r.title = n ? 'Naar je interne notitie' : 'Naar het reactieveld';
+  const v = tv.querySelector('.bv-vraagtx'); tv.style.minHeight = v && tv.classList.contains('aiopen') ? (v.offsetHeight + 118) + 'px' : '';   // lange vraag van AI: het vak groeit mee
+}
+document.addEventListener('mousedown', e => { if(e.target.closest && e.target.closest('.re-regel')) e.preventDefault(); });
+document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('.re-regel'); if(!r) return; const t = $('#tekst'); bvSchuif(r.closest('.tekstvak'), false); if(t) t.focus(); });
+document.addEventListener('change', e => { if(e.target.id === 'notitie') reRegel(document.querySelector('#detail .tekstvak.metai')); });
 function bvSchuif(tv, aan, van){   // AI-regel over het reactieveld schuiven (aan) of terug naar één regel; de reactie zelf blijft onaangeroerd
   if(!tv) return; const rg = tv.querySelector('#bv-upd'); if(van == null) van = rg ? rg.offsetTop : null;
-  tv.classList.toggle('aiopen', !!aan); if(rg){ rg.classList.remove('aiwissel'); void rg.offsetWidth; rg.classList.add('aiwissel'); clearTimeout(rg._ws); rg._ws = setTimeout(() => rg.classList.remove('aiwissel'), 420); }   // inhoud zacht in beeld
+  tv.classList.toggle('aiopen', !!aan); reRegel(tv); if(rg){ rg.classList.remove('aiwissel'); void rg.offsetWidth; rg.classList.add('aiwissel'); clearTimeout(rg._ws); rg._ws = setTimeout(() => rg.classList.remove('aiwissel'), 420); }   // inhoud zacht in beeld
   if(!rg || van == null || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
   const naar = rg.offsetTop; if(Math.abs(van - naar) > 2 && rg.animate) rg.animate([{top: van + 'px'}, {top: naar + 'px'}], {duration: 280, easing: 'cubic-bezier(.2,.7,.2,1)'}); }
 document.addEventListener('focusin', e => { const tv = e.target.closest && e.target.closest('#detail .tekstvak.metai'); if(!tv) return;
@@ -14870,8 +14887,8 @@ document.addEventListener('keydown', e => { if(e.key !== 'Escape' || !e.target |
   e.preventDefault(); e.stopPropagation(); const t = $('#tekst'); if(t) t.focus(); else bvSchuif(tv, false); }, true);   // Esc: terug naar je reactie, de dialoog blijft open
 document.addEventListener('mousedown', e => { const r = e.target.closest && e.target.closest('#detail #bv-upd'); if(!r || e.target.closest('button, textarea')) return;   // klik ergens in de AI-regel: meteen typen
   const i = $('#bv-in'); if(i && !i.disabled){ e.preventDefault(); i.focus(); } });
-document.addEventListener('focusout', e => { if(e.target.id !== 'bv-in') return; const tv = e.target.closest('.tekstvak');
-  setTimeout(() => { const i = $('#bv-in'), rg = $('#bv-upd'), f = document.activeElement; if(tv && i && !i.disabled && tv.classList.contains('aiopen') && !(rg && rg.contains(f))) bvSchuif(tv, false); }, 120); });   // weggeklikt: weer één regel (wat je typte blijft in de regel staan)
+document.addEventListener('focusout', e => { if(e.target.id !== 'bv-in' && !(e.target.matches && e.target.matches('.re-regel'))) return; const tv = e.target.closest('.tekstvak');
+  setTimeout(() => { const i = $('#bv-in'), rg = $('#bv-upd'), f = document.activeElement; if(tv && i && !i.disabled && tv.classList.contains('aiopen') && !(rg && rg.contains(f)) && !(f && f.matches('.re-regel'))) bvSchuif(tv, false); }, 120); });   // weggeklikt: weer één regel (wat je typte blijft in de regel staan)
 document.addEventListener('click', e => { const k = e.target.closest && e.target.closest('#k-opslaan'); const ss = $('#d-status');
   if(!k || !ss || ss.value !== 'sluit') return; const af = $('#k-afhandel'); if(!af || af.disabled) return; e.preventDefault(); e.stopPropagation(); af.click(); }, true);   // status Afgehandeld + Opslaan = afhandelen
 /* bijwerken met AI in elke melding (ook buiten Aandacht): hetzelfde AI-veld bovenin, dezelfde voorstellen in de velden */
@@ -14957,8 +14974,8 @@ function bvBar(p, mode){
   if(tv){ tv.insertAdjacentHTML('beforeend', h); tv.classList.add('metai');
     if(!tv.querySelector(':scope > .ai-rand')) tv.insertAdjacentHTML('beforeend', '<svg class="ai-rand" aria-hidden="true"><defs><linearGradient id="aiRandV" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stop-color="#1E6FD9"/><stop offset=".5" stop-color="#1E9EC9"/><stop offset="1" stop-color="#2DBFA6"/></linearGradient></defs><rect pathLength="1" stroke="url(#aiRandV)"/></svg>');   // de rand die zich tekent bij aanzetten
     { const rg = $('#bv-upd'), ruim = () => { const lv = tv.querySelector('.linkveld[data-voor="tekst"]') || $('#tekst'); if(lv && rg && rg.isConnected && !tv.classList.contains('aiopen')) lv.style.setProperty('padding-bottom', (rg.offsetHeight + 12) + 'px', 'important'); };
-      ruim(); if(window.ResizeObserver && rg){ const ro = new ResizeObserver(ruim); ro.observe(rg); } }
-    { const k = $('#k-clip'), o = tv.closest('.composer') && tv.closest('.composer').querySelector('.onder'); if(k && o && k.parentElement !== o){ k.classList.add('clipon'); o.prepend(k); } const m = $('.tekstvak > [data-mic="tekst"]'); if(m && o){ o.insertBefore(m, k && k.parentElement === o ? k.nextSibling : o.firstChild); } } { const open = mode === 'denk' || (mode === 'vraag' && document.activeElement && document.activeElement.id === 'bv-in'); if(open || oudTop == null) tv.classList.toggle('aiopen', open); else bvSchuif(tv, false, oudTop); }   /* na het resultaat: zichtbaar terugschuiven naar één regel */ if(sam) tv.closest('.composer').insertAdjacentHTML('afterend', sam); try{ pasHoogteAan($('#tekst')); }catch(e){} }
+      ruim(); if(window.ResizeObserver && rg){ const ro = new ResizeObserver(() => { ruim(); if(rg.isConnected && tv.classList.contains('aiopen')) reRegel(tv); }); ro.observe(rg); } }
+    { const k = $('#k-clip'), o = tv.closest('.composer') && tv.closest('.composer').querySelector('.onder'); if(k && o && k.parentElement !== o){ k.classList.add('clipon'); o.prepend(k); } const m = $('.tekstvak > [data-mic="tekst"]'); if(m && o){ o.insertBefore(m, k && k.parentElement === o ? k.nextSibling : o.firstChild); } } { const open = mode === 'denk' || (mode === 'vraag' && document.activeElement && document.activeElement.id === 'bv-in'); if(open || oudTop == null) { tv.classList.toggle('aiopen', open); reRegel(tv); } else bvSchuif(tv, false, oudTop); }   /* na het resultaat: zichtbaar terugschuiven naar één regel */ if(sam) tv.closest('.composer').insertAdjacentHTML('afterend', sam); try{ pasHoogteAan($('#tekst')); }catch(e){} }
   else kop.insertAdjacentHTML('afterend', h + sam);
   if(sc) sc.scrollTop = top;   // niet verspringen
   const i = $('#bv-in'); if(i){ i.value = waarde; bvInv(); if(mode === 'vraag' && BW.open) setTimeout(() => { const f = document.activeElement; if(i.isConnected && (!f || f === document.body || f.id === 'detail-in' || f.closest('#bw') || (f.closest('#detail') && !/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)))) i.focus({preventScroll: true}); }, 120); }   // in Aandacht meteen typen
