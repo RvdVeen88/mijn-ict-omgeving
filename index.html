@@ -811,7 +811,7 @@ select.afdkeuze:hover{border-bottom-color:var(--blauw-2)}
 /* keuzevelden in het ticket: allemaal even breed en met dezelfde inspringing, zodat ze netjes onder elkaar staan */
 .kaart2 select.afdkeuze,.kaart2 input.datumkeuze{box-sizing:border-box;width:230px;max-width:100%;padding:1px 20px 1px 6px;background-position:right 4px center;vertical-align:middle}
 .kaart2 select.afdkeuze.gewijzigd,.kaart2 input.datumkeuze.gewijzigd{padding:1px 20px 1px 6px}
-.kaart2 input.datumkeuze::-webkit-calendar-picker-indicator{margin-right:-14px}
+.kaart2 input.datumkeuze[type="date"]::-webkit-calendar-picker-indicator{margin-right:-14px}
 .tabel tr.ongelezen td{font-weight:700;color:var(--inkt)}
 .chip.info{background:transparent;color:var(--grijs);box-shadow:inset 0 0 0 1px var(--lijn)}
 .chip.ongelezen{background:var(--blauw);color:var(--opaccent);display:inline-flex;align-items:center;gap:5px}
@@ -2986,7 +2986,7 @@ dialog#detail.bwvoorstel #detail-in > .stappen{display:none}   /* signalen staan
 .bw-wl .bw-it.nu{background:var(--sel-vlak)}.bw-wl .bw-it.af b{color:var(--groen);text-decoration:line-through}.bw-wl .bw-it.af span{text-decoration:none;opacity:1}
 :is(.bw-it,.kw-balk,.kw-tel) span svg,.kw-balk b svg{width:12px;height:12px;vertical-align:-1.5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .kw-stand{margin:4px 12px 6px;font-size:12.5px;color:var(--grijs)}.kw-stand i{display:block;height:2px;margin-top:6px;border-radius:1px;background:linear-gradient(90deg,var(--blauw-2) var(--p),var(--lijn) var(--p))}
-.kw-balk{display:flex;align-items:center;gap:18px;background:var(--sel-vlak);border-radius:10px;padding:12px 16px;margin:0 0 14px}.kw-balk > div{flex:1;min-width:0}.kw-balk b{display:block;font-size:14.5px;font-weight:600;color:var(--inkt)}.kw-balk p{margin:2px 0 0;font-size:13px;color:var(--grijs)}.kw-balk p + b{margin-top:8px}.kw-balk p.fout{color:var(--rood)}.kw-balk > span{display:flex;gap:6px;flex:none}
+.kw-balk{display:flex;align-items:center;gap:18px;background:var(--sel-vlak);border-radius:10px;padding:12px 16px;margin:0 0 14px}.kw-balk > div{flex:1;min-width:0}.kw-balk b{display:block;font-size:14.5px;font-weight:600;color:var(--inkt)}.kw-balk p{margin:2px 0 0;font-size:13px;color:var(--grijs)}.kw-balk p + b{margin-top:8px}.kw-balk p.fout{color:var(--rood)}.kw-balk > span{display:flex;gap:6px;flex:none}.kw-balk.risico{background:var(--rood-licht)}.kw-balk.risico b{color:var(--rood)}
 .kw-tel h3{display:flex;gap:8px;margin:0;padding:14px 14px 6px;font-size:14px;font-weight:600;color:var(--inkt)}.kw-tel h3 i{font-style:normal;font-weight:500;color:var(--grijs)}.kw-tel > button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--lijn);background:none;padding:8px 14px;font:inherit}.kw-tel > button b{display:block;font-size:15px;font-weight:600;line-height:1.4;color:var(--inkt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kw-tel > button span{display:block;font-size:12.5px;color:var(--grijs)}
 @media (max-width:700px){.kw-balk{flex-direction:column;align-items:stretch;gap:10px}.kw-balk > span{justify-content:flex-end}dialog#detail .dlg-in > .kw-balk{order:1}}
 
@@ -3304,7 +3304,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.62', VERSIE_DATUM = '23-12-2026';
+const VERSIE = 'v11.63', VERSIE_DATUM = '23-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -7171,7 +7171,7 @@ function openDetailEcht(nr){
     [...document.querySelectorAll('#detail .kaart2 > span')].filter(sp => wegLabels.has(sp.textContent.replace(/\*/g, '').trim())).forEach(sp => { const b = sp.nextElementSibling; if(b && b.tagName === 'B') b.remove(); sp.remove(); });
     const lbl = [...document.querySelectorAll('#detail .kaart2 > span')].find(sp => sp.textContent.trim() === 'Melder'); if(lbl) lbl.textContent = 'Instuurder';
     const mi = $('#d-melderinfo'); if(mi) mi.remove(); }
-  $('#detail').dataset.gewijzigd = ''; toonLade($('#detail')); detailOpenT = Date.now(); if(!x.afgesloten) dlDetailInit(x);
+  $('#detail').dataset.gewijzigd = ''; toonLade($('#detail')); detailOpenT = Date.now(); if(!x.afgesloten) dlDetailInit(x); else kwRisicoBalk(x);
   if(!x.afgesloten && !x.iu && !BW.open) bvLosStart(x);   // elke open melding: bovenin het AI-veld om bij te werken (zelfde als Aandacht met AI)
   $('#detail-in').scrollTop = 0; zetNavPijlen(x); setTimeout(() => { tekenAanwezig(); seinAanwezig(); }, 50);
   $('#detail').oninput = e => { if(e.target.id === 'tekst') pasHoogteAan(e.target); if(e.target.id === 'tekst' && huidig && huidig.autoTekst != null && e.target.value !== huidig.autoTekst){ huidig.autoTekst = null; e.target.classList.remove('voorstel'); } mailVooraf(); };
@@ -11705,7 +11705,9 @@ function pbSignalen(b, d){
 /* ---- Controle: meldingen van de laatste 90 dagen die mogelijk niet goed zijn gemarkeerd als datalek of cyberincident ----
    Zelfde regels als het advies in de melding (werkinstructie); is een melding al door AI beoordeeld, dan telt die uitkomst. "Klopt zo" onthoudt SubmIT. */
 const PBC = {aiBezig: false};
-const pbOk = () => new Set(opslag.get('mict-pb-ok') || []);
+// "Klopt zo" bij een mogelijk risico: geldt voor iedereen, in Aandacht en in het dashboard Privacy en beveiliging
+const pbOk = () => new Set([...(opslag.get('mict-pb-ok') || []), ...[...kwOk()].filter(k => k.endsWith('|risico|')).map(k => k.split('|')[0])]);
+function pbOkZet(nr){ opslag.set('mict-pb-ok', [...new Set([...(opslag.get('mict-pb-ok') || []), String(nr)])].slice(-500)); kwOkZet(`${kaalNr(nr)}|risico|`); KW.risico.delete(String(nr)); }
 function pbControle(){
   const v90 = Date.now() - 90 * DAG, ok = pbOk(), ai = dlOnthoud(), gem = new Map((DLR.rijen || []).map(o => [String(o.nr), o]));
   const mist = [], teVeel = [];
@@ -11714,7 +11716,7 @@ function pbControle(){
     const r = a ? Object.assign({}, a, rr.cyber !== 'nee' && a.cyber === 'nee' ? {cyber: rr.cyber, cyberReden: rr.cyberReden} : {}) : rr;   // zegt AI 'geen cyberincident' maar herkennen de regels een storing: twijfel, dus niet weghalen
     const isDl = !!(x.datalek || g.datalek), isCy = !!(x.cyber || g.cyber);
     const redenen = [r.dl !== 'nee' && !isDl ? `datalek${r.dl === 'ernstig' ? ' (ernstig volgens de werkinstructie)' : ''}: ${r.dlReden || 'zie melding'}` : '', r.cyber !== 'nee' && !isCy ? `cyberincident: ${r.cyberReden || 'zie melding'}` : ''].filter(Boolean);
-    if(redenen.length) mist.push({x, waarom: redenen.join(' · '), ai: !!a, ernstig: r.dl === 'ernstig' || r.cyber === 'ernstig'});
+    if(redenen.length) mist.push({x, waarom: redenen.join(' · '), ai: !!a, ernstig: r.dl === 'ernstig' || r.cyber === 'ernstig', dl: r.dl !== 'nee' && !isDl, cy: r.cyber !== 'nee' && !isCy ? r.cyber : ''});
     else if((isDl && r.dl === 'nee') || (isCy && r.cyber === 'nee' && !x.kritiek)) teVeel.push({x, waarom: `aangevinkt als ${[isDl && r.dl === 'nee' ? 'datalek' : '', isCy && r.cyber === 'nee' ? 'cyberincident' : ''].filter(Boolean).join(' en ')}, maar ${a ? 'AI ziet' : 'de tekst geeft'} er geen aanwijzing voor`, ai: !!a});
   });
   mist.sort((a, c) => (c.ernstig - a.ernstig) || (+c.x.aangemaakt - +a.x.aangemaakt)); teVeel.sort((a, c) => +c.x.aangemaakt - +a.x.aangemaakt);
@@ -12145,7 +12147,7 @@ document.addEventListener('click', async e => {
   const tf = e.target.closest('[data-trfilter]'); if(tf){ TRD.filter = TRD.filter === tf.dataset.trfilter ? '' : tf.dataset.trfilter; tekenRapport(); return; }
   const tc = e.target.closest('[data-trchange]'); if(tc){ const t = (TRD.th || [])[+tc.dataset.trchange]; if(t) trMaakChange(t); return; }
   const kol = e.target.closest('[data-pbkol]'); if(kol){ RAP.pbKol = kol.dataset.pbkol; tekenRapport(); return; }
-  const pok = e.target.closest('[data-pbok]'); if(pok){ const ok = pbOk(); ok.add(pok.dataset.pbok); opslag.set('mict-pb-ok', [...ok].slice(-500)); toast('Onthouden: deze melding klopt'); tekenRapport(); return; }
+  const pok = e.target.closest('[data-pbok]'); if(pok){ pbOkZet(pok.dataset.pbok); toast('Onthouden voor iedereen: deze melding klopt'); tekenRapport(); return; }
   const db = e.target.closest('[data-rapdash]'); if(db){ RAP.dash = db.dataset.rapdash; opslag.set('mict-rap-dash', RAP.dash); RAP.periode = opslag.get(RAP_PKEY(RAP.dash)) || RAP_PSTD[RAP.dash]; tekenRapport(); return; }
   const p = e.target.closest('[data-rapper]'); if(p){ RAP.periode = p.dataset.rapper; opslag.set(RAP_PKEY(RAP.dash), RAP.periode); tekenRapport(); return; }
   if(e.target.closest('[data-rapai]')){ rapAnalyse(); return; }
@@ -12435,7 +12437,7 @@ async function dlDetailInit(x, opnieuw, bVast){
       $('#detail').dataset.gewijzigd = '1'; toast('Overgenomen: klik op Opslaan om het in AFAS vast te leggen'); teken(); return; }
     if(e.target.closest('[data-dlmail]')){ const l = opslag.get('mict-dl-gemaild') || []; if(!l.includes(String(x.nr))) opslag.set('mict-dl-gemaild', [...l, String(x.nr)].slice(-300)); setTimeout(teken, 400); return; }
     if(e.target.closest('[data-dlopnieuw]')){ vak.innerHTML = `<p class="hint">${AI_ICO(13)} AI beoordeelt de melding opnieuw…</p>`; dlDetailInit(x, true); return; }
-    if(e.target.closest('[data-dlnee]')){ const s = DL.negeer(); s.add(String(x.nr)); opslag.set('mict-dl-negeer', [...s].slice(-500)); kwOkZet(`${kaalNr(x.nr)}|risico|`); KW.risico.delete(String(x.nr)); vak.hidden = true; dlMarkeer({}, {a: $('#d-kritiek') && $('#d-kritiek').closest('label'), b: dd && dd.closest('label'), c: sel, d: csel}); }
+    if(e.target.closest('[data-dlnee]')){ const s = DL.negeer(); s.add(String(x.nr)); opslag.set('mict-dl-negeer', [...s].slice(-500)); pbOkZet(x.nr); vak.hidden = true; dlMarkeer({}, {a: $('#d-kritiek') && $('#d-kritiek').closest('label'), b: dd && dd.closest('label'), c: sel, d: csel}); }
   };
 }
 // typ je in een open melding iets wat op een datalek, cyberincident of kritieke storing wijst, dan kijkt SubmIT opnieuw (zelfde adviesblok). Bevestigt AI het niet, dan blijft het advies zoals het was.
@@ -13106,6 +13108,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.63', d: '23-12-2026', p: ['Een gesloten melding met een mogelijk datalek of cyberincident laat nu bovenin zien waarom, met twee knoppen: Klopt zo (zo laten) of Markeren (alsnog aanzetten in AFAS).', 'Klopt zo geldt overal voor iedereen: de melding verdwijnt bij alle collega’s uit Aandacht en uit het dashboard Privacy en beveiliging, en komt niet terug.', 'Bij een gesloten melding vraagt de AI in Aandacht niet meer naar de stand van zaken.', 'Het kalendericoontje bij Storing opgelost is weer helemaal zichtbaar.']},
   {v: 'v11.62', d: '23-12-2026', p: ['Kwaliteit meldt niet meer dat een verantwoordelijke buiten de ICT-lijst staat: ook andere collega’s kunnen verantwoordelijk zijn. Alleen een melding in behandeling zonder verantwoordelijke zie je nog.', 'Kwaliteit meldt niet meer dat een melding zonder reactie is gesloten: alsnog reageren zou de melder alleen maar verwarren. Schrijft de melder zelf nog iets na het sluiten, dan zie je dat wel.']},
   {v: 'v11.61', d: '23-12-2026', groot: true, p: ['Aandacht heeft nu twee tabbladen. Aandacht: wat de werkvloer of de melder raakt, met mogelijke datalekken, cyberincidenten en kritieke storingen bovenaan, daarna wat verlopen is en wie op antwoord wacht. Kwaliteit: of de administratie klopt.', 'Kwaliteit kijkt naar je open en gesloten meldingen van de laatste 90 dagen: staat het type, de afdeling en de locatie goed, en schreef de melder nog iets na het sluiten? Bovenin de melding zie je wat er opvalt. Kies Overnemen of Klopt zo; er verandert niets vanzelf.', 'Klopt zo geldt voor alle collega’s: een bevinding komt daarna bij niemand meer terug.', 'Voor beheerders: de pagina Controle is opgegaan in Kwaliteit. Kies daar Alle om het hele team te controleren.']},
   {v: 'v11.60', d: '23-12-2026', p: ['Op de telefoon zie je nu ongeveer twee keer zoveel meldingen: twee regels per melding, en geen losse titel en knoppen meer boven de lijst.', 'Op de telefoon staat de naam van de lijst bovenin. Tik erop voor je andere lijsten. Verversen en het tijdstip van bijwerken vind je onder Meer.', 'Het logo op het laadscherm is nu wit en past bij elke achtergrond. Onderweg naar het menu krijgt het zijn blauwe kleur.']},
@@ -14109,6 +14112,20 @@ function kwBalk(p){
   kop.insertAdjacentHTML('afterend', `<section id="kw-balk" class="kw-balk" aria-label="Kwaliteit"><div>${p.kw.map(f => `<b>${kwKort(f)}</b>${f.uitleg ? `<p>${esc(f.uitleg)}</p>` : ''}`).join('')}<p class="fout" hidden></p></div><span><button type="button" class="knop" data-kwok>Klopt zo</button>${v.length ? '<button type="button" class="knop vol" data-kwneem>Overnemen</button>' : ver ? '<button type="button" class="knop vol" data-kwkies>Collega kiezen</button>' : ''}</span></section>`);
   KW.punt = p;
 }
+// gesloten melding met een mogelijk risico: daar zijn de vinkjes en het adviesblok er niet meer, dus staat het hier, met de keuze om het zo te laten of alsnog te markeren
+function kwRisicoBalk(x, p){
+  const o = $('#kw-balk'); if(o) o.remove(); const k = KW.risico.get(String(x.nr)), kop = $('#detail-in .dlg-kop'); if(!k || !kop || !(k.dl || k.cy)) return;
+  kop.insertAdjacentHTML('afterend', `<section id="kw-balk" class="kw-balk risico" aria-label="Mogelijk risico"><div><b>Mogelijk ${esc(k.wat)}${k.ernstig ? ' (ernstig)' : ''}</b><p>${esc(dlHoofd(k.waarom).replace(/[.\s]*$/, '.'))} De melding is gesloten en niet zo gemarkeerd.${k.ernstig ? ' Markeer je hem alsnog, stem het dan af met P&IB.' : ''}</p><p class="fout" hidden></p></div><span><button type="button" class="knop" data-kwok title="Zo laten; ook collega’s zien hem hier niet meer">Klopt zo</button><button type="button" class="knop vol" data-kwmark title="Zet ${esc(k.wat)} aan in AFAS">Markeren</button></span></section>`);
+  KW.punt = p || {k: 'm', id: String(x.nr)};
+}
+async function kwRisicoKlik(p, mark){
+  const x = items.find(y => String(y.nr) === p.id), k = KW.risico.get(p.id), fout = $('#kw-balk .fout'); if(!x || !k) return;
+  if(!mark){ if(k.ernstig && !(await vraag('Zo laten?', `Deze melding lijkt een ernstig ${k.wat}. Kies je Klopt zo, dan verdwijnt hij bij iedereen uit de lijst.`, 'Klopt zo'))) return; pbOkZet(p.id); return kwVerder(p, `${nrT(x)}: klopt zo`); }
+  const kn = [...document.querySelectorAll('#kw-balk button')]; if(onopgeslagen($('#detail'))){ fout.textContent = 'Er staat nog niet-opgeslagen werk van jou in deze melding. Sla dat eerst op.'; fout.hidden = false; return; }
+  kn.forEach(b => b.disabled = true); fout.hidden = true;
+  try{ await pbZetMarkering(x, {dl: k.dl ? 'ja' : '', cyber: k.cy || ''}); KW.risico.delete(p.id); toast(`${nrT(x)}: gemarkeerd als ${k.wat}`); kwVerder(p, `${nrT(x)}: gemarkeerd als ${k.wat}`); }
+  catch(e){ kn.forEach(b => b.disabled = false); fout.textContent = e.message; fout.hidden = false; }
+}
 function kwVerder(p, tekst){ KW.lijst = null; BW.log.push(tekst); const d = $('#detail');
   if(BW.open && bwPunt() === p){ bwS(p).klaar = true; bwNaar(BW.i + 1); } else { const b = $('#kw-balk'); if(b) b.remove(); if(d.open){ d.dataset.gewijzigd = ''; d.close(); } if(tab === 'norm') teken(); } }
 async function kwNeem(p){
@@ -14125,7 +14142,7 @@ async function kwNeem(p){
   }catch(e){ kn.forEach(b => b.disabled = false); fout.textContent = `${geenAntwoord(e) ? 'AFAS gaf geen antwoord; kijk eerst in AFAS of de wijziging er al staat.' : (x.afgesloten ? 'AFAS staat dit bij deze gesloten melding niet toe: ' : 'Opslaan in AFAS lukte niet: ') + e.message}${gedaan.length ? ` Wel gelukt: ${gedaan.join(', ')}.` : ''}`; fout.hidden = false; }
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('[data-kwtab],[data-kwstart],[data-kwpat],[data-kwok],[data-kwneem],[data-kwkies],[data-kwopen],[data-kwnr]'); if(!t) return; const d = t.dataset;
+  const t = e.target.closest && e.target.closest('[data-kwtab],[data-kwstart],[data-kwpat],[data-kwok],[data-kwmark],[data-kwneem],[data-kwkies],[data-kwopen],[data-kwnr]'); if(!t) return; const d = t.dataset;
   if('kwopen' in d){ KW.straks = true; KW.tel = innerWidth <= 700; return; }   // tegel in Beheer: de gewone klik opent daarna Aandacht
   e.stopPropagation(); e.preventDefault();
   if('kwtab' in d){ if(BW.open){ if(KW.tab === d.kwtab) return; const w = $('#detail'); if(w.open && onopgeslagen(w)){ toast('Sla eerst je wijzigingen in deze melding op.', true); return; } kwWissel(d.kwtab); } else { KW.tel = d.kwtab === 'kw'; teken(); kwBijOpenen(); } return; }
@@ -14133,6 +14150,8 @@ document.addEventListener('click', e => {
   if('kwpat' in d){ const q = kwPatronen()[+d.kwpat]; if(q) rapLijst(q.t, q.nrs); return; }
   if('kwnr' in d){ const q = kwPunten().find(k => k.id === d.kwnr); navLijst = []; openDetail(d.kwnr); (async () => { for(let i = 0; i < 60 && !(huidig && String(huidig.x.nr) === d.kwnr && $('#detail-in .dlg-kop')); i++) await new Promise(r => setTimeout(r, 100)); if(huidig && String(huidig.x.nr) === d.kwnr) kwBalk(q); })(); return; }
   const p = KW.punt; if(!p) return;
+  if('kwmark' in d) return void kwRisicoKlik(p, true);
+  if('kwok' in d && !p.kw) return void kwRisicoKlik(p, false);
   if('kwok' in d){ p.kw.forEach(f => kwOkZet(kwSleutel(p.id, f))); kwVerder(p, `${p.id}: klopt zo`); return; }
   if('kwneem' in d) return void kwNeem(p);
   const s = $('#d-verantw'); if(s){ s.scrollIntoView({block: 'center', behavior: 'smooth'}); s.focus(); try{ s.showPicker && s.showPicker(); }catch(err){} }
@@ -14151,7 +14170,7 @@ function kwTelefoon(){
 function kwRisicoBij(){
   if(!DLR.rijen || DLR.fout || !items.length) return; const neg = DL.negeer(), ok = kwOk(), m = new Map(), ai = dlOnthoud(), weg = nr => neg.has(nr) || ok.has(`${kaalNr(nr)}|risico|`);
   const mist = pbControle().mist.filter(k => !weg(String(k.x.nr)));
-  mist.filter(k => k.ai || DEMO).forEach(k => m.set(String(k.x.nr), {wat: /^datalek/.test(k.waarom) ? 'datalek' : 'cyberincident', waarom: k.waarom}));
+  mist.filter(k => k.ai || DEMO).forEach(k => m.set(String(k.x.nr), {wat: [k.dl && 'datalek', k.cy && 'cyberincident'].filter(Boolean).join(' en '), waarom: k.waarom.replace(/(^| · )(datalek|cyberincident)( \([^)]*\))?: /g, '$1'), dl: k.dl, cy: k.cy, ernstig: k.ernstig}));
   items.filter(x => !x.afgesloten && !x.inuit && !x.kritiek && !isChange(x)).forEach(x => { const nr = String(x.nr), b = (ai[nr] || {}).b; if(b && b.v === DL_AI_V && b.kritiek === 'ja' && !weg(nr) && !m.has(nr)) m.set(nr, {wat: 'kritieke storing', waarom: b.kritiekReden || 'patiëntenzorg geblokkeerd'}); });
   const anders = m.size !== KW.risico.size || [...m.keys()].some(k => !KW.risico.has(k)); KW.risico = m; KW.risicoTodo = mist.filter(k => !k.ai && !DEMO && (isMijn(k.x) || isBeheerder())).map(k => k.x);
   if(anders){ items.forEach(x => { if(x._sg) x._sg = signalen(x); }); if(!$('#detail').open && !BW.open) teken(); }
@@ -14544,7 +14563,7 @@ async function bwKlik(e){
     if(w === 'openproject'){ const q = bwP(bwPunt()); if(q) openProject(q.code); return; }
     if(w === 'openmelding'){ const x = bwX(bwPunt()); if(x){ navLijst = []; openDetail(x.nr); } return; } }
   if(c){ const v = c.dataset.bwchip, p = bwPunt();
-    if(BW.modus === 'pb' && v === 'Klopt zo'){ const ok = pbOk(); ok.add(p.id); opslag.set('mict-pb-ok', [...ok].slice(-500)); bwS(p).klaar = true; BW.log.push(`${p.id}: klopt zo`); return bwNaar(BW.i + 1); }
+    if(BW.modus === 'pb' && v === 'Klopt zo'){ pbOkZet(p.id); bwS(p).klaar = true; BW.log.push(`${p.id}: klopt zo`); return bwNaar(BW.i + 1); }
     if(v === 'Overslaan'){ if(p) bwS(p).klaar = true; return bwNaar(BW.i + 1); }
     if(v === 'Losmaken' && p){ focusZet(bwFocusKey(p), false); BW.log.push(`Losgemaakt: ${kort((bwX(p) || {}).onderwerp || (bwP(p) || {}).onderwerp || (bwT(p) || {}).titel || '', 50)}`); bwS(p).klaar = true; return bwNaar(BW.i + 1); }
     const i = $('#bw-in'); if(/…$/.test(v)){ i.value = v.replace('…', ' '); i.focus(); i.dispatchEvent(new Event('input', {bubbles: true})); return; }
@@ -15121,7 +15140,7 @@ async function bvToon(p, fris = false){
   const al = d.open && d.classList.contains('bwvoorstel') && huidig && bvZelfde(x);
   if(!al || fris){ if(d.open){ d.dataset.gewijzigd = ''; d.close(); } d.classList.add('bwvoorstel'); bvPlek(); navLijst = []; openDetail(x.nr);
     for(let i = 0; i < 60; i++){ if(ronde !== bvRonde) return; if(($('#k-opslaan') || (x.afgesloten && $('#detail-in .dlg-kop'))) && huidig && bvZelfde(x)) break; await W(120); } }
-  if(ronde !== bvRonde || !BW.open) return; bvPlek(); if(p.kw) kwBalk(p); else { const o = $('#kw-balk'); if(o) o.remove(); bvBar(p, BW.bezig ? 'denk' : 'vraag'); }
+  if(ronde !== bvRonde || !BW.open) return; bvPlek(); if(p.kw) kwBalk(p); else if(x.afgesloten) kwRisicoBalk(x, p); else { const o = $('#kw-balk'); if(o) o.remove(); bvBar(p, BW.bezig ? 'denk' : 'vraag'); }
 }
 function bvVolg(){ const p = bwPunt(); if(!BW.open) return;
   if(p && p.k === 'm' && BW.modus !== 'pb' && bwX(p)){ if(!(BW.voorstel && BW.voorstel.p === p)) bvToon(p); }
