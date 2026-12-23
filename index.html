@@ -2071,6 +2071,9 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
 .il :is(.fr,.gl) .lgv{fill:var(--lg-glans)}.il :is(.zw,.fr,.gl) .lgo{display:none}.il .gl{-webkit-mask:linear-gradient(115deg,transparent 39%,#000 47%,#000 53%,transparent 61%) 110% 0/320% 100%;mask:linear-gradient(115deg,transparent 39%,#000 47%,#000 53%,transparent 61%) 110% 0/320% 100%}
 #s-start.l4 .il .oog{transform:scaleY(.07);transition:transform .32s cubic-bezier(.3,1.3,.5,1)}#s-start.l4 .klaar .il .oog{transform:none}
 #s-start.l4 .klaar .il .fr{opacity:0}#s-start.l4 .klaar .il .gl{animation:ilGlans .7s .1s ease-in-out both}.op-vlucht .il :is(.zw,.fr,.gl){display:none}
+/* op het laadscherm is het logo altijd wit, met een zachte schaduw: goed op elke achtergrond. Onderweg naar het menu krijgt het zijn blauwe kleur */
+#s-start.l4 .il :is(.zw,.li) .lgv,.op-vlucht .wit .lgv{fill:url(#lg-wit)}#s-start.l4 .il .lgo,.op-vlucht .wit .lgo{fill:#fff}#s-start.l4 .il{--lg-glans:#A9C0E8}
+#s-start.l4 .il,.op-vlucht .il .wit{filter:drop-shadow(0 1px 2px rgba(20,28,45,.28)) drop-shadow(0 8px 22px rgba(20,28,45,.22))}
 #s-start.l4 .groet{height:36px;white-space:nowrap;transition:opacity .18s}body:has(#s-start:not([hidden])) #tabbar{display:none}#s-start.l4 .groet h1{margin:0;padding:0 6px;font-size:24px;font-weight:300;line-height:36px;letter-spacing:-.015em;--ti:var(--inkt);color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(115deg,var(--ti) 41%,var(--lg-strijk) 48%,var(--lg-strijk) 52%,var(--ti) 59%);background-size:320% 100%;background-position:110% 0;animation:ilIn .6s ease both}#s-start.l4 .groet h1 b{font-weight:600;color:inherit}
 :root[data-thema="donker"] #s-start.l4 .groet h1{--ti:#A4AEC2}
 #s-start.l4 .klaar ~ .groet h1{animation:ilGlans2 .64s .1s cubic-bezier(.45,.05,.4,1) both}
@@ -2848,7 +2851,7 @@ dialog#detail.bwvoorstel #detail-in > .stappen{display:none}   /* signalen staan
   #tabbar i:empty{display:none}
   /* kop: tekstknop "Lijsten" en een grote titel */
   .menuknop{border:0!important;background:none!important;width:auto!important;color:var(--blauw)!important;font:500 15px var(--font);padding:0 4px!important;height:34px}
-  .menuknop svg{display:none}.menuknop::after{content:'Lijsten'}
+  .menuknop svg{display:none}
   .hoofdblok > header > .titelkap{background:none!important;box-shadow:none!important;padding:0!important;height:auto!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   .hoofdblok > header > .titelkap::after{display:none!important}
   .hoofdblok > header > .titelkap h2{font-size:30px!important;font-weight:700!important;letter-spacing:-.01em;color:var(--inkt)!important}
@@ -2917,6 +2920,61 @@ dialog#detail.bwvoorstel #detail-in > .stappen{display:none}   /* signalen staan
   body,.app,.scherm{min-height:100dvh!important}
   .werk{min-height:0!important;padding-bottom:calc(var(--onder) + 26px + env(safe-area-inset-bottom))!important}
   .werk > .voet{position:fixed!important;left:0;right:0;bottom:calc(var(--onder) + env(safe-area-inset-bottom));z-index:71;justify-content:center!important;padding:4px 12px!important;font-size:12px!important;background:color-mix(in srgb,var(--vlak) 84%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);min-height:0;height:auto}
+}
+
+/* telefoon (v11.60): twee regels per melding. De titel van de lijst staat in de bovenbalk en is de knop naar je andere lijsten; daaronder één regel met filters */
+#menu-knop .mk{display:none}
+@media (max-width:1000px){.ookknop{display:none}}
+@media (max-width:700px){
+  .bovenbalk{padding:4px 12px 4px 10px!important;min-height:48px;align-items:center}
+  #menu-knop{height:40px;flex:0 1 auto;min-width:0;color:var(--inkt)!important}
+  #menu-knop .mk{display:flex;align-items:center;gap:7px;min-width:0;font:700 18px/1.3 var(--font);letter-spacing:-.01em}
+  #menu-knop .mk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #menu-knop .mk b{flex:none;font-size:12.5px;font-weight:600;color:var(--blauw);background:var(--lichtblauw-2);border-radius:9px;padding:1px 8px}
+  #menu-knop .mk b:empty{display:none}
+  #menu-knop .mk svg{display:block;flex:none;width:15px;height:15px;stroke:var(--grijs);stroke-width:2.2}
+  #app .globzoek.open{left:12px;right:62px}
+  main{padding:4px 8px 16px!important}
+  #v-lijst .blok:has(> #lijst){margin-top:0!important}
+  #v-lijst .blok:has(> #lijst) > header{padding:6px 8px!important;row-gap:4px;align-items:center;border-bottom:1px solid var(--lijn)}
+  #v-lijst .blok:has(> #lijst) > header:not(:has(#lijst-kol > :not(.kolknop),#lijst-sub:not(:empty))){display:none}
+  #v-lijst .blok > header :is(#lijst-titel,#lijst-n,#lijst-sub:empty){display:none!important}
+  #v-lijst .blok > header #lijst-sub{padding:2px 8px}
+  #v-lijst #lijst-kol{align-items:center;gap:2px 6px}
+  #v-lijst #lijst-kol .wkeuze{background:none!important;box-shadow:none!important;padding:0;margin:0}
+  #v-lijst #lijst-kol .wkeuze.ook-bron{display:none}
+  #v-lijst .ookknop{display:inline-flex;align-items:center;gap:5px;margin-left:auto;height:32px;padding:0 8px;border:0;background:none;font:500 13px var(--font);color:var(--grijs)}
+  #v-lijst .ookknop b{color:var(--blauw)}
+  .werk #lijst .tabel tbody tr[data-nr]{display:grid!important;grid-template-columns:max-content fit-content(46%) minmax(0,1fr) max-content;grid-template-areas:"o o o s" "n m t t";column-gap:5px;row-gap:1px;padding:8px 12px 8px 25px;align-items:center}
+  .werk #lijst .tabel tbody tr[data-nr]::before{top:15px;left:10px;width:7px;height:7px;transform:translateX(var(--veeg,0px));transition:transform .2s ease}
+  .werk #lijst .tabel tbody tr.veegt::before{transition:none}
+  .werk #lijst .tabel tr[data-nr] td.ond{grid-area:o;min-width:0;display:block;white-space:nowrap;text-overflow:ellipsis;font-size:15px;line-height:1.4}
+  .werk #lijst .tabel tr[data-nr] td.ond .ond-sub{display:none}
+  .werk #lijst .tabel tr[data-nr] td.sig{grid-area:s;padding-left:8px;white-space:nowrap;line-height:1}
+  .werk #lijst .tabel tr[data-nr] :is(td.nr,td.nr *){font-weight:500;color:var(--grijs)}
+  .werk #lijst .tabel tr[data-nr] :is(td.nr,td.k-melder,td.k-status){font-size:12.5px;line-height:1.4;padding:0!important;align-self:center}
+  .werk #lijst .tabel tr[data-nr] td.nr{grid-area:n}
+  .werk #lijst .tabel tr[data-nr] td.k-melder{grid-area:m}
+  .werk #lijst .tabel tr[data-nr] td.k-status{grid-area:t;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .werk #lijst .tabel tr[data-nr] td.k-status::before{content:'· '}
+  .werk #lijst .tabel tr[data-nr] td.k-status .loz{display:inline;font-size:inherit;vertical-align:baseline;padding-block:0}
+  .werk #lijst .tabel tbody tr[data-proj]{grid-template-columns:max-content fit-content(46%) minmax(0,1fr) max-content;grid-template-areas:"o o o s" "n m t t";column-gap:5px;row-gap:1px;padding:8px 12px 8px 25px;align-items:center}
+  .werk #lijst .tabel tr[data-proj] td.k-p-naam{grid-area:o;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:600;line-height:1.4}
+  .werk #lijst .tabel tr[data-proj] td.k-p-voort{grid-area:s;padding-left:8px}
+  .werk #lijst .tabel tr[data-proj] :is(td.k-p-nr,td.k-p-rol,td.k-p-eind,td.k-p-nr *,td.k-p-rol *){font-size:12.5px;font-weight:500;line-height:1.4;color:var(--grijs);background:none;border:0;padding:0;box-shadow:none;align-self:center;text-align:left}
+  .werk #lijst .tabel tr[data-proj] td.k-p-nr{grid-area:n}.werk #lijst .tabel tr[data-proj] td.k-p-rol{grid-area:m}.werk #lijst .tabel tr[data-proj] td.k-p-eind{grid-area:t}
+  .werk #lijst .tabel tr[data-proj] :is(td.k-p-rol,td.k-p-eind)::before{content:'· '}
+  body:not(.navopen) .nav{box-shadow:none}
+  /* de regel 'Live · bijgewerkt' staat in Meer; hier alleen nog een dunne voortgangslijn, een nieuwe versie of een storing */
+  .werk{padding-bottom:calc(var(--onder) + 8px + env(safe-area-inset-bottom))!important}
+  .werk > .voet:not(.mislukt):not(:has(#k-update:not([hidden]))){display:contents!important}
+  .werk > .voet:not(.mislukt):not(:has(#k-update:not([hidden]))) > :not(#achter){display:none!important}
+  .werk > .voet:not(.mislukt):not(:has(#k-update:not([hidden]))) > #achter:not([hidden]){display:block;position:fixed;left:0;right:0;margin:0;z-index:73;bottom:calc(var(--onder) + env(safe-area-inset-bottom))}
+  .werk > .voet > #achter span{display:none}
+  .werk > .voet > #achter i{width:auto;height:2px;border-radius:0;background:none}
+  .werk > .voet:is(.mislukt,:has(#k-update:not([hidden]))) > #achter{display:none!important}
+  .werk:has(> .voet:is(.mislukt,:has(#k-update:not([hidden])))){padding-bottom:calc(var(--onder) + 44px + env(safe-area-inset-bottom))!important}
+  #meerblad .mb-live{color:var(--grijs);font-size:14px}
 }
 
 /* signalen als icoontjes (v9.52) */
@@ -3074,7 +3132,7 @@ html.minder-glas{--menu-vlak:var(--vlak)}
 <script src="mijn-ict-config.js"></script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="dc-glans" gradientUnits="userSpaceOnUse" x1="200" y1="0" x2="232" y2="0" spreadMethod="reflect"><stop offset="0" stop-color="#7FAAF5"/><stop offset=".38" stop-color="#F0D2B0"/><stop offset=".72" stop-color="#C98FC9"/><stop offset="1" stop-color="#8FA6F0"/></linearGradient><linearGradient id="lg-verloop" gradientUnits="userSpaceOnUse" x1="60" y1="20" x2="430" y2="650"><stop offset="0"/><stop offset=".5"/><stop offset="1"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="dc-glans" gradientUnits="userSpaceOnUse" x1="200" y1="0" x2="232" y2="0" spreadMethod="reflect"><stop offset="0" stop-color="#7FAAF5"/><stop offset=".38" stop-color="#F0D2B0"/><stop offset=".72" stop-color="#C98FC9"/><stop offset="1" stop-color="#8FA6F0"/></linearGradient><linearGradient id="lg-verloop" gradientUnits="userSpaceOnUse" x1="60" y1="20" x2="430" y2="650"><stop offset="0"/><stop offset=".5"/><stop offset="1"/></linearGradient><linearGradient id="lg-wit" gradientUnits="userSpaceOnUse" x1="60" y1="20" x2="430" y2="650"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".88"/><stop offset="1" stop-color="#fff" stop-opacity=".68"/></linearGradient></defs></svg>
 <div id="ag-laag" aria-hidden="true"></div><div id="ag-sluier" aria-hidden="true"></div>
 
 <!-- inlog / eerste keer -->
@@ -3233,7 +3291,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.59', VERSIE_DATUM = '23-12-2026';
+const VERSIE = 'v11.60', VERSIE_DATUM = '23-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -3860,6 +3918,7 @@ async function laadGegevensEcht(fase, stil){
     status = {bijgewerkt: new Date(), fout: null};
     vg.stop(); $('#live').classList.remove('uit'); laadScherm(100, 0, 0);
   }catch(e){ vg.stop(); status.fout = e.message; if(!stil) toast('Laden mislukt: ' + e.message, true); $('#topbalk').classList.remove('aan'); }
+  $('#bijgewerkt').parentNode.classList.toggle('mislukt', !!status.fout);
   $('#bijgewerkt').textContent = status.fout ? 'Laden mislukt: ' + status.fout : 'Live · bijgewerkt om ' + fmtTijd(status.bijgewerkt);
   return fase;
 }
@@ -13083,6 +13142,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.60', d: '23-12-2026', p: ['Op de telefoon zie je nu ongeveer twee keer zoveel meldingen: twee regels per melding, en geen losse titel en knoppen meer boven de lijst.', 'Op de telefoon staat de naam van de lijst bovenin. Tik erop voor je andere lijsten. Verversen en het tijdstip van bijwerken vind je onder Meer.', 'Het logo op het laadscherm is nu wit en past bij elke achtergrond. Onderweg naar het menu krijgt het zijn blauwe kleur.']},
   {v: 'v11.59', d: '23-12-2026', p: ['Staat het AI-vak open (bijvoorbeeld in Aandacht), dan zie je onderin een regel met een potlood: één klik en je schrijft zelf een reactie. Was je al aan het typen, dan zie je daar het begin van je tekst.']},
   {v: 'v11.58', d: '23-12-2026', p: ['DC Klinieken-thema: een donkerder achtergrond met een verloop in DC-blauw. Teksten die los op de achtergrond staan zijn nu wit.', 'DC Klinieken-thema: eigen laadscherm. De letters DC Klinieken lichten op terwijl je meldingen laden, daarna strijkt er een glans in de huisstijlkleuren overheen.', 'Het DC Klinieken-thema blijft aan tot je het zelf uitzet, ook in een nieuw tabblad.']},
   {v: 'v11.57', d: '23-12-2026', p: ['DC Klinieken-thema: de hoeken van het menu zijn vloeiend; het dunne donkerblauwe randje in de ronding is weg.']},
@@ -13791,13 +13851,15 @@ async function introUit(){ const i = $('#intro'); if(!i) return false;
   i.style.setProperty('--lp', 100); await wacht(380); i.classList.add('klaar'); await wacht(620); const g = $('#kaart-start .groet'); if(g) g.style.opacity = 0; await wacht(180);
   const van = i.querySelector('.il').getBoundingClientRect(), app = $('#app'), v = document.createElement('div'), los = [v];
   const dc = isDC(); if(dc){ v.className = 'op-dc'; v.innerHTML = DCL('li'); }
-  else { v.className = 'op-vlucht'; v.style.cssText = `left:${van.x}px;top:${van.y}px`; v.innerHTML = `<div class="il">${ROBOT('li')}</div>`; app.classList.add('op-komt'); }
+  else { v.className = 'op-vlucht'; v.style.cssText = `left:${van.x}px;top:${van.y}px`; v.innerHTML = `<div class="il">${ROBOT('li')}${ROBOT('wit')}</div>`; app.classList.add('op-komt'); }
   document.body.appendChild(v); app.style.opacity = 0;
   toonApp();
   try{
     await wacht(30);
     const speel = (el, kf, duur, vertraging = 0, easing = 'cubic-bezier(.2,.7,.2,1)', fill = 'both') => el.animate(kf, {duration: duur, delay: vertraging, easing, fill});
     const l = app.querySelector('.rail .logo'), n = l && l.getBoundingClientRect();
+    if(!dc && n && n.width){ const [bl, wit] = v.querySelectorAll('svg'); speel(bl, [{opacity: 0}, {opacity: 1}], 480, 200, 'ease'); speel(wit, [{opacity: 1}, {opacity: 0}], 480, 300, 'ease'); }   // van wit naar blauw
+    else if(!dc) v.querySelector('svg').remove();
     if(dc) speel(v, [{opacity: 1}, {opacity: 0}], 800, 250, 'ease');   // de letters worden weer zacht op de achtergrond
     else if(n && n.width){ const s = n.height / van.height; speel(v, [{transform: 'none'}, {transform: `translate(${n.x + (n.width - van.width * s) / 2 - van.x}px,${n.y - van.y}px) scale(${s})`}], 780, 0, 'cubic-bezier(.65,0,.12,1)'); }
     else speel(v, [{opacity: 1}, {opacity: 0}], 300);   // telefoon: geen logo in beeld, dus rustig weg
@@ -15199,7 +15261,7 @@ document.documentElement.classList.toggle('minder-glas', minderGlas());
   const terug = () => { voetTerug(); delen.forEach(o => { if(o.e.parentNode !== o.p) o.p.insertBefore(o.e, o.n && o.n.parentNode === o.p ? o.n : null); }); houder.remove(); if(document.body.classList.contains('kn-in-blok')) document.body.classList.remove('kn-in-blok'); document.querySelectorAll('.hoofdblok').forEach(b => b.classList.remove('hoofdblok')); };
   const plaats = () => { wacht = 0;
     const kop = mq.matches && [...werk.querySelectorAll('.blok > header')].find(h => h.offsetParent && h.parentElement.querySelector(':scope > #lijst'));
-    if(!kop){ if(document.body.classList.contains('kn-in-blok') || houder.isConnected) terug(); return; }
+    if(!kop){ if(document.body.classList.contains('kn-in-blok') || houder.isConnected) terug(); const t = innerWidth <= 700 && document.querySelector('#v-lijst .blok > header:has(> #lijst-kol)'); if(t) ookBouw(t.querySelector('#lijst-kol')); return; }   // telefoon: alleen ‘Toon ook’
     if(houder.parentNode !== kop) kop.appendChild(houder);
     delen.forEach(o => { if(o.e.parentNode !== houder) houder.appendChild(o.e); });
     const blok = kop.closest('.blok'); document.querySelectorAll('.hoofdblok').forEach(b => { if(b !== blok) b.classList.remove('hoofdblok'); }); blok.classList.add('hoofdblok');
@@ -15488,7 +15550,16 @@ setTimeout(() => { const n = $('#team-aantal'); if(n && !n.textContent.trim()) n
     <hr><button type="button" data-mb="kb">${I(P.kb)}Kennisbank</button>
     <button type="button" data-mb="mail">${I(P.mail)}ICT-mailbox</button>
     <button type="button" data-mb="rap">${I(P.rap)}Rapportage</button>
-    <hr><button type="button" data-mb="thema">${I(P.thema)}Licht of donker</button></div></div>`);
+    <hr><button type="button" data-mb="thema">${I(P.thema)}Licht of donker</button>
+    <button type="button" class="mb-live" data-mblive title="Nu verversen">${I('<path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/>')}<span></span></button></div></div>`);
+  // de titel van de pagina in de bovenbalk is de knop naar je andere lijsten
+  $('#menu-knop').insertAdjacentHTML('beforeend', '<span class="mk"><span></span><b></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>');
+  const mkT = $('#menu-knop .mk span'), mkN = $('#menu-knop .mk b'), zet = (e, t) => { if(e.textContent !== t) e.textContent = t; };
+  const mkBij = () => { const l = !$('#v-lijst').hidden, n = $('#lijst-n'), t = l ? $('#lijst-titel').textContent.trim() : tab === 'todo' ? 'To-do' : tab === 'mij' ? 'Overzicht' : $('#titel').textContent.trim();
+    zet(mkT, t || 'Lijsten'); zet(mkN, l && !n.hidden ? n.textContent : ''); if(TEL.matches) $('#menu-knop').setAttribute('aria-label', (t || 'Menu') + ', andere lijsten'); };
+  { const o = new MutationObserver(mkBij); o.observe($('#v-lijst'), {attributes: true, attributeFilter: ['hidden']}); ['#lijst-titel', '#lijst-n', '#titel'].forEach(q => o.observe($(q), {childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden']})); o.observe($('#nav'), {childList: true}); mkBij(); }
+  const lvBij = () => zet($('[data-mblive] span'), $('#bijgewerkt').textContent); new MutationObserver(lvBij).observe($('#bijgewerkt'), {childList: true}); lvBij();
+  $('[data-mblive]').onclick = () => ververs();
   const tbBij = () => { const t = navTellingen();
     document.querySelectorAll('#tabbar [data-tb]').forEach(b => { b.classList.toggle('aan', tab === b.dataset.tb); const n = t.get(b.dataset.tb); b.querySelector('i').textContent = b.dataset.tb === 'todo' || !n ? '' : n > 99 ? '99+' : n; }); };
   new MutationObserver(tbBij).observe($('#nav'), {childList: true});
