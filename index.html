@@ -1274,7 +1274,7 @@ dialog#detail .navpijl[hidden]{display:none}
 .lijntje{flex:0 0 46px;height:2px;background:var(--lijn);margin:0 10px}
 .lijntje.klaar{background:var(--blauw-2)}
 #lijst-kol{min-height:34px;display:inline-flex;align-items:center}
-.kaarten{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.kaarten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(255px,34%)),1fr));gap:14px}   /* naar de breedte van het vak zelf, niet van het venster: past het niet naast elkaar, dan onder elkaar */
 @media (max-width:1000px){.kaarten{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.kaarten{grid-template-columns:1fr}}
 .kaart2 a,a[href],summary,select,label{cursor:default}
@@ -1920,7 +1920,7 @@ body.bw-open .werk > .voet{position:fixed;right:0;bottom:0;left:auto;z-index:60;
 .bw-glas,#bw .knop:not(.vol){background:color-mix(in srgb,var(--vlak) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15)}
 .bw-kop{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--grijs);min-height:34px}
 .bw-kop b{color:var(--inkt);font-weight:600}.bw-kop .bw-titel{color:var(--inkt);font-weight:400}.bw-kop .ai-ico{width:22px;height:22px}
-.bw-stp{display:flex;gap:4px;margin-left:12px;flex-wrap:wrap;max-width:40vw}.bw-stp i{width:22px;height:5px;border-radius:3px;background:var(--lijn)}.bw-stp i.d{background:var(--groen)}.bw-stp i.n{background:var(--blauw-2)}
+.bw-kop > span:not(.bw-stp){flex:none;white-space:nowrap}.bw-kop{padding-right:52px}.bw-stp{display:flex;gap:clamp(1px,.25vw,4px);margin-left:12px;flex:0 1 auto;min-width:0;overflow:hidden}.bw-stp i{flex:0 1 22px;min-width:2px;width:22px;height:5px;border-radius:3px;background:var(--lijn)}.bw-stp i.d{background:var(--groen)}.bw-stp i.n{background:var(--blauw-2)}
 .bw-kop .bw-nav{margin-left:auto;display:flex;gap:8px}
 .bw-stapnav{display:flex;gap:6px;margin-left:4px}.bw-stapnav:empty{display:none}
 .bw-body{display:flex;gap:24px;flex:1;min-height:0;margin-top:16px}
@@ -2596,13 +2596,15 @@ dialog.introdlg[open]{animation:introIn .38s cubic-bezier(.2,.8,.2,1)}@keyframes
 }
 
 /* Aandacht met AI: schuifje tussen 'Wat je doorloopt' en de melding */
-.bw-wl{width:var(--bw-wl,290px)!important}
+.bw-wl{width:clamp(200px,var(--bw-wl,290px),max(200px,calc(100% - 24px - 620px)))!important}   /* de melding houdt altijd minstens 620 px; de lijst levert in als het venster smaller wordt */
 .bw-body:has(> .bw-schuif){gap:0}
 .bw-body > .bw-schuif{flex:none;width:24px;align-self:stretch;cursor:col-resize;position:relative;touch-action:none}
 .bw-body > .bw-schuif::before{content:'';position:absolute;left:50%;top:50%;width:4px;height:44px;margin:-22px 0 0 -2px;border-radius:4px;background:color-mix(in srgb,var(--inkt) 18%,transparent);transition:background .15s,height .15s,margin .15s}
 .bw-body > .bw-schuif:hover::before,.bw-body > .bw-schuif:focus-visible::before,body.bw-sleept .bw-body > .bw-schuif::before{background:var(--blauw-2,#5B8DEF);height:72px;margin-top:-36px}
 body.bw-sleept{cursor:col-resize;user-select:none}
-@media (max-width:1100px){.bw-body > .bw-schuif{display:none}}
+@media (max-width:1100px){.bw-body > .bw-schuif{display:none}.bw-body:has(> .bw-schuif){gap:12px}.bw-body > .bw-wl{width:100%!important;max-height:min(190px,28vh)}}
+/* kop van een smalle melding: titel op één regel, wie er meekijkt op een eigen regel eronder; zo blijven alle knoppen in beeld */
+@media (min-width:701px){dialog#detail .dlg-kop{container-type:inline-size;flex-wrap:wrap;row-gap:8px}dialog#detail .dlg-kop > :first-child{white-space:nowrap}@container (max-width:680px){dialog#detail .dlg-kop > .aanwezig{order:9;margin:0}dialog#detail .dlg-kop::after{content:'';order:8;flex-basis:100%;height:0}}}
 
 /* schuifje tussen de lijst en een melding ernaast (zoals in Windows): melding breder of smaller */
 .lade-schuif{display:none}
@@ -3200,7 +3202,7 @@ const INST = Object.assign({
   ictOe: 'ict|digitale zorg',            // organisatorische eenheid van het ICT-team (voor Toewijzen aan collega)   // medewerkers om als melder te kiezen: Medewerker, Roepnaam, Voorvoegsel, Achternaam, Organisatorische eenheid, Geblokkeerd
   verversMinuten: 5
 }, window.MIJNICT_CONFIG || {});
-const VERSIE = 'v11.53', VERSIE_DATUM = '23-12-2026';
+const VERSIE = 'v11.54', VERSIE_DATUM = '23-12-2026';
 const ICO_AFAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const AFAS_TICKET_URL = 'https://88406.afasinsite.nl/aanvraag-ict/beoordelen-aanvraag-ict?SbId={sbid}';
 async function openInAfas(x){
@@ -13047,6 +13049,7 @@ async function wisselWindows(){
 /* ================= Wat is er nieuw (releasenotes) =================
    Per versie in gewone taal wat je merkt. 'groot' = na de update één keer een kaartje; kleine verbeteringen alleen in het overzicht. */
 const RELEASES = [
+  {v: 'v11.54', d: '23-12-2026', p: ['Aandacht: maak je het venster smaller, dan houdt de melding genoeg ruimte en levert de lijst links in. Past het niet meer naast elkaar, dan staat de lijst erboven.', 'De voortgangsstreepjes bij Aandacht blijven op één regel, ook bij veel punten.', 'Een melding past zijn indeling aan zijn eigen breedte aan: de titel en alle knoppen blijven in beeld.']},
   {v: 'v11.53', d: '23-12-2026', p: ['Het logo is zachter: ingekleurd met een doorschijnend blauw verloop, met alleen de ogen vol. Je ziet het in het menu, op het laadscherm en het inlogscherm, en in het browsertabblad.', 'In het menu is het logo kleiner, zodat het past bij de iconen eronder.']},
   {v: 'v11.52', d: '23-12-2026', p: ['Nieuw laadscherm: het logo loopt vol met licht terwijl je meldingen laden. Daarna strijkt er één glans over het logo, je naam en de randen van het scherm, en glijdt het logo naar zijn plek in het menu.', 'Het laadscherm is rustiger: alleen je begroeting. Duurt het laden langer dan een paar seconden, dan zie je eronder hoe ver hij is.']},
   {v: 'v11.51', d: '22-12-2026', p: ['Het logo heeft nu diep nachtblauw met een haarfijn randje licht van linksboven, net als de randen van het menu. Je ziet het in het menu, op het inlogscherm en als app-icoon.']},
