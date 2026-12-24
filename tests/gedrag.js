@@ -235,6 +235,12 @@ const fouten = []; const ok = (n, goed, extra) => { console.log((goed ? '✓ ' :
       opslag.set('mict-achtergrond', ''); agToepas(); await new Promise(r => setTimeout(r, 400)); u.na = h.classList.contains('kop-wit') || h.classList.contains('vol-wit'); h.dataset.thema = oud; return u; });
     ok('Achtergrond: titel wit op donkere foto, donker op lichte foto, zonder waas', g.donker.wit && g.donker.kleur > .9 && !g.licht.wit && g.licht.kleur < .1 && !g.na && g.donker.waas === 'none' && /blur\(2px\)/.test(g.donker.blur), g);
     ok('Achtergrond: Overzicht wit op een donkere foto, Rapportage in licht verlicht met donkere letters', g.ov > .6 && g.rap < .1 && /rgba\(2\d\d/.test(g.rapWaas), g); }
+  // 31. Rapportage: titel en periode zijn keuzemenu's op één regel; kiezen, Escape en een andere pagina werken
+  { await vers(); const g = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), q = s => document.querySelector(s), u = {}; const d = document.createElement('button'); d.dataset.weergave = 'rapport'; document.body.append(d); d.click(); d.remove(); await w(1200);
+      q('.rap-titel').click(); u.open = !q('#rapkeus').hidden; q('#rapkeus [data-rapdash="pb"]').click(); await w(600); u.dicht = q('#rapkeus').hidden; u.titel = q('#lijst-titel').textContent.trim(); u.knoppen = !!q('[data-pbbw]') && !!q('[data-pbrapport]');
+      q('.rap-kb.per').click(); u.n = q('#rapkeus').querySelectorAll('button').length; q('#rapkeus [data-rapper="d90"]').click(); await w(600); u.per = RAP.periode + '|' + q('.rap-kb.per').textContent.trim();
+      q('.rap-kb.per').click(); document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); u.esc = q('#rapkeus').hidden; q('#nav [data-weergave="toegewezen"]').click(); await w(800); u.weg = !q('.rap-kb') && !q('.rap-titel'); return u; });
+    ok('Rapportage: titel en periode als keuzemenu op één regel', g.open && g.dicht && g.titel === 'Privacy en beveiliging' && g.knoppen && g.n === 7 && g.per === 'd90|Laatste 90 dagen' && g.esc && g.weg, g); }
   ok('geen scriptfouten', !alleFouten.length, alleFouten.slice(0, 5));
   await b.close(); srv.close();
   if(fouten.length){ console.log(`\n${fouten.length} controle(s) mislukt`); process.exit(1); } console.log('\ngedragstest: alles ok');
